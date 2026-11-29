@@ -402,7 +402,7 @@ public final class ShotHarness {
 	private static final boolean SKILLS_ONLY = false;
 	private static final boolean CHAR_ONLY = false;
 	private static final boolean BOW_ONLY = false;
-	private static final boolean ZXC_ONLY = true;
+	private static final boolean ZXC_ONLY = false;
 	private static final boolean MINE_ONLY = false;
 	private static final boolean REGROW_ONLY = false;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
