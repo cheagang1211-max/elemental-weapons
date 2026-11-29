@@ -188,7 +188,7 @@ public final class Regrow {
 							&& !st.canSurvive(ow, bp)) continue;   // 밑 땅이 없어졌으면 건너뜀
 					ow.setBlock(bp, st, Block.UPDATE_ALL);
 				}
-			Fx.burst(ow, Fx.dust(0x8CFF8C, 1.0F), first.getCenter(), 6, 0.6, 0.02);
+			Fx.burst(ow, Fx.dust(0x8CFF8C, 1.0F), net.minecraft.world.phys.Vec3.atCenterOf(first), 6, 0.6, 0.02);
 			queued.removeAll(p.pos());
 			it.remove();
 			changed = true;
