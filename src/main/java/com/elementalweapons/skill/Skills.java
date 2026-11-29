@@ -157,42 +157,56 @@ public final class Skills {
 					ElementFx.impact(l, el, pos.add(f.scale(2.5)), 3);
 					for (LivingEntity e : Fx.enemies(l, pos.add(f.scale(2)), 3.5)) Fx.hurt(l, p, e, 12 * m);
 					Fx.sound(l, pos, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
-				} else {   // 성역 결계
-					Vec3 c = pos;
+				} else {   // 천검 낙하: 하늘에서 빛의 검 10자루가 차례로 주변 적에게 꽂힘
+					List<LivingEntity> es = Fx.enemies(l, pos, 10);
 					run(l, p, a -> {
-						if (a % 20 == 0) {
-							ElementFx.rune(l, c1, c, 5, 24, 3F);
-							for (Player q : l.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(c, c).inflate(5))) {
-								q.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0));
-								q.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0));
-							}
-							for (LivingEntity e : Fx.enemies(l, c, 5)) { e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1)); Fx.hurt(l, p, e, 2 * m); }
+						if (a % 3 == 0 && a / 3 < 10) {
+							int i = a / 3;
+							Vec3 at;
+							if (!es.isEmpty()) { LivingEntity e = es.get(i % es.size()); at = e.isAlive() ? e.position() : pos.add(f.scale(4)); }
+							else { double ang = i * 2.4; at = pos.add(Math.cos(ang) * (3 + i * 0.5), 0, Math.sin(ang) * (3 + i * 0.5)); }
+							Fx.line(l, FxOptions.of(FxOptions.SHARD, c2, 0.35F, 6), at.add(0, 9, 0), at.add(0, 0.4, 0), 0.6);
+							Fx.at(l, slash(c1, 2.2F, 6).facing(l.getRandom().nextFloat() * 360, 0, 90), at.add(0, 1, 0));
+							ElementFx.groundRing(l, c1, at.add(0, 0.1, 0), 0.6, 1.8F, 8);
+							hit(l, p, at.add(0, 1, 0), 2.2, 9 * m, null);
+							Fx.sound(l, at, SoundEvents.TRIDENT_HIT, 1F, 1.3F + i * 0.03F);
 						}
-						return a >= 120;
+						return a >= 30;
 					});
-					Fx.sound(l, pos, SoundEvents.BEACON_ACTIVATE, 1F, 1.4F);
+					ElementFx.rune(l, c1, pos, 3, 30, 2F);
+					Fx.sound(l, pos, SoundEvents.BEACON_ACTIVATE, 1F, 1.6F);
 				}
 			}
 			case GREATSWORD -> {
-				if (s == 0) {   // 도약 내려찍기
-					launchSelf(p, new Vec3(f.x * 1.0, 0.95, f.z * 1.0));
+				if (s == 0) {   // 올려베기: 앞의 적들을 공중으로 띄워 올림
 					run(l, p, a -> {
-						if (a > 5 && (p.onGround() || a > 40)) {
-							ElementFx.impact(l, el, p.position(), 4);
-							ElementFx.groundRing(l, 0xFFFFFF, p.position(), 1.5, 3.2F, 9);
-							for (LivingEntity e : Fx.enemies(l, p.position(), 4)) { Fx.hurt(l, p, e, 14 * m); Fx.launch(e, 0, 0.5, 0); }
-							Fx.sound(l, p.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1F, 0.9F);
-							p.fallDistance = 0;
+						if (a == 3) {
+							Fx.at(l, slash(c2, 4.4F, 8).facing(yaw + 90, 0, -80), pos.add(f.scale(2)).add(0, 1.2, 0));
+							Fx.at(l, slash(c1, 3.8F, 8).facing(yaw + 90, 0, -70), pos.add(f.scale(2.4)).add(0, 1.6, 0));
+							for (LivingEntity e : Fx.enemies(l, pos.add(f.scale(2.5)).add(0, 1, 0), 3.4)) {
+								Vec3 to = e.position().subtract(pos).multiply(1, 0, 1);
+								if (to.lengthSqr() > 0.01 && to.normalize().dot(f) < 0.2) continue;   // 앞쪽만
+								Fx.hurt(l, p, e, 13 * m); Fx.launch(e, f.x * 0.2, 1.25, f.z * 0.2);
+								Fx.burst(l, ElementFx.particle(el), e.position().add(0, 1, 0), 8, 0.4, 0.1);
+							}
+							launchSelf(p, new Vec3(f.x * 0.3, 0.55, f.z * 0.3));
+							Fx.sound(l, pos, SoundEvents.PLAYER_ATTACK_STRONG, 1.2F, 0.7F);
 							return true;
 						}
-						if (a % 2 == 0) Fx.at(l, ElementFx.particle(el), p.position().add(0, 1, 0));
 						return false;
 					});
-				} else if (s == 1) {   // 회오리 베기
+				} else if (s == 1) {   // 삼단 베기: 한 걸음씩 나아가며 세 번 크게 벰, 마지막은 내려찍기
 					run(l, p, a -> {
-						if (a % 5 == 0) Fx.at(l, slash(a % 10 == 0 ? c1 : c2, 4.2F, 7).facing(yaw + a * 24, 90, 0), p.position().add(0, 1.0, 0));
-						if (a % 10 == 0) { hit(l, p, p.position(), 4.2, 7 * m, null); Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1F, 1.0F + a / 60F); }
-						return a >= 30;
+						if (a % 6 == 0 && a <= 12) {
+							int k = a / 6;
+							Vec3 c = p.position().add(f.scale(2.2)).add(0, 1, 0);
+							launchSelf(p, new Vec3(f.x * 0.55, 0.05, f.z * 0.55));
+							Fx.at(l, slash(k == 1 ? c1 : c2, 3.8F + k * 0.6F, 7).facing(yaw + 90, 0, k == 0 ? 35 : k == 1 ? -35 : 90), c);
+							hit(l, p, c, 2.8 + k * 0.4, (k == 2 ? 12 : 7) * m, null);
+							if (k == 2) { ElementFx.impact(l, el, c.add(0, -1, 0), 3); for (LivingEntity e : Fx.enemies(l, c, 3.2)) Fx.launch(e, f.x * 0.8, 0.4, f.z * 0.8); }
+							Fx.sound(l, c, k == 2 ? SoundEvents.MACE_SMASH_GROUND : SoundEvents.PLAYER_ATTACK_SWEEP, 1F, 0.8F + k * 0.15F);
+						}
+						return a >= 12;
 					});
 				} else {   // 검기 방출
 					Vec3 start = pos.add(0, 1.0, 0);
@@ -231,7 +245,7 @@ public final class Skills {
 						hit(l, p, c, 1.9, 10 * m, a <= 10 ? out : back);
 						return a >= 20;
 					});
-				} else {   // 대지 분쇄
+				} else {   // 운석 낙하: 높이 뛰어올라 세 겹 충격파로 내려찍음
 					launchSelf(p, new Vec3(f.x * 0.4, 1.15, f.z * 0.4));
 					run(l, p, a -> {
 						if (a > 6 && (p.onGround() || a > 45)) {
@@ -282,7 +296,7 @@ public final class Skills {
 					}
 					Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x1A1024, 0.5F, 16).grow(1.6F), p.position().add(0, 1, 0), 10, 0.4, 0.02);
 					Fx.sound(l, p.position(), SoundEvents.ENDERMAN_TELEPORT, 0.8F, 1.6F);
-				} else if (s == 1) {   // 칼날 폭풍: 단검 9자루를 부채꼴로 연달아 던짐 (관통, 맞을 때마다 출혈)
+				} else if (s == 1) {   // 칼날 부채: 단검 9자루를 부채꼴로 연달아 던짐 (관통, 맞을 때마다 출혈)
 					Set<LivingEntity> got = new HashSet<>();
 					run(l, p, a -> {
 						if (a % 2 == 0) {
@@ -307,50 +321,31 @@ public final class Skills {
 						}
 						return a >= 4;
 					});
-				} else {   // 천인 난무: 주변 적(최대 8)을 차례로 순간 이동하며 베고, 마지막에 원래 자리로 돌아와 은신
-					List<LivingEntity> es = new java.util.ArrayList<>(Fx.enemies(l, pos, 11));
-					if (es.size() > 8) es = es.subList(0, 8);
-					List<LivingEntity> targets = es;
-					Vec3 home = pos;
-					p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 50, 4, false, false));
-					int hits = Math.max(1, targets.size()) * (targets.size() <= 2 ? 3 : 1);
+				} else {   // 그림자 환영: 그림자 분신 셋이 세 갈래로 적진을 꿰뚫고 지나가며 베고 출혈을 새김 (본체는 은신)
+					p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 50, 0, false, false));
+					p.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 1, false, false));
+					Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x1A1024, 0.7F, 20).grow(1.8F), pos.add(0, 1, 0), 18, 1.0, 0.03);
+					List<Set<LivingEntity>> hitBy = List.of(new HashSet<>(), new HashSet<>(), new HashSet<>());
+					Vec3 o = pos;
+					float y0 = p.getYRot();
 					run(l, p, a -> {
-						if (targets.isEmpty()) {   // 적이 없으면 연막만
-							if (a == 0) {
-								p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 80, 0, false, false));
-								p.addEffect(new MobEffectInstance(MobEffects.SPEED, 80, 1, false, false));
-								Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x3A3448, 0.8F, 24).grow(1.8F), home.add(0, 1, 0), 24, 2.2, 0.01);
-							}
-							return true;
-						}
-						if (a % 3 == 0 && a / 3 < hits) {
-							LivingEntity e = targets.get((a / 3) % targets.size());
-							if (e.isAlive()) {
-								double ang = l.getRandom().nextDouble() * Math.PI * 2;
-								Vec3 at = e.position().add(Math.cos(ang) * (1.1 + e.getBbWidth() * 0.5), 0, Math.sin(ang) * (1.1 + e.getBbWidth() * 0.5));
-								if (!standable(l, net.minecraft.core.BlockPos.containing(at))) at = e.position();
-								Fx.line(l, FxOptions.of(FxOptions.SLASH, c2, 0.5F, 4), p.position().add(0, 1, 0), at.add(0, 1, 0), 0.8);
-								p.teleportTo(at.x, at.y, at.z);
-								Fx.at(l, slash(a % 6 == 0 ? c1 : c2, 2.0F, 5).facing(l.getRandom().nextFloat() * 360, 0, l.getRandom().nextFloat() * 120 - 60), e.position().add(0, e.getBbHeight() * 0.6, 0));
-								Fx.at(l, slash(0xFFFFFF, 1.6F, 4).facing(l.getRandom().nextFloat() * 360, 0, l.getRandom().nextFloat() * 120 - 60), e.position().add(0, e.getBbHeight() * 0.6, 0));
-								DaggerArts.strike(l, p, e, 13 * m, false);
+						for (int k = 0; k < 3; k++) {
+							int t = a - k * 4;
+							if (t < 0 || t > 12) continue;
+							Vec3 dir = Vec3.directionFromRotation(0, y0 + (k - 1) * 28);
+							Vec3 at = o.add(dir.scale(1 + t * 1.1)).add(0, 1, 0);
+							Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x241830, 0.45F, 10).grow(1.4F), at, 3, 0.25, 0.01);
+							Fx.at(l, FxOptions.of(FxOptions.SHARD, 0x6A2AA0, 0.4F, 4).spin(40F), at.add(0, 0.3, 0));
+							if (t % 3 == 0) Fx.at(l, slash(t % 6 == 0 ? c1 : c2, 1.6F, 4).facing(y0 + (k - 1) * 28 + 90, 0, t * 30 - 60), at);
+							for (LivingEntity e : Fx.enemies(l, at, 1.8)) if (hitBy.get(k).add(e)) {
+								DaggerArts.strike(l, p, e, 9 * m, false);
 								DaggerArts.bleed(l, p, e, 2);
-								Fx.sound(l, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 1.4F + l.getRandom().nextFloat() * 0.4F);
+								Fx.sound(l, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F, 1.5F + k * 0.1F);
 							}
 						}
-						if (a >= hits * 3 + 2) {
-							Fx.line(l, FxOptions.of(FxOptions.SMOKE, 0x2A2038, 0.35F, 10), p.position().add(0, 1, 0), home.add(0, 1, 0), 0.6);
-							p.teleportTo(home.x, home.y, home.z);
-							p.fallDistance = 0;
-							p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 50, 0, false, false));
-							Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x1A1024, 0.6F, 18).grow(1.7F), home.add(0, 1, 0), 16, 0.8, 0.02);
-							for (LivingEntity e : targets) if (e.isAlive()) Fx.at(l, slash(0xFF3040, 2.6F, 7).facing(l.getRandom().nextFloat() * 360, 0, 90), e.position().add(0, e.getBbHeight() * 0.6, 0));
-							Fx.sound(l, home, SoundEvents.ENDERMAN_TELEPORT, 0.9F, 0.8F);
-							return true;
-						}
-						return false;
+						return a >= 20;
 					});
-					Fx.sound(l, pos, SoundEvents.FIRE_EXTINGUISH, 1F, 0.6F);
+					Fx.sound(l, pos, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.2F, 1.0F);
 				}
 			}
 			case STAFF -> {
@@ -426,23 +421,38 @@ public final class Skills {
 				}
 			}
 			case SCYTHE -> {
-				if (s == 0) {   // 영혼 수확
-					for (LivingEntity e : Fx.enemies(l, pos, 8)) {
-						Vec3 d = pos.subtract(e.position()).multiply(1, 0, 1);
-						if (d.lengthSqr() > 1) d = d.normalize().scale(1.1);
-						Fx.launch(e, d.x, 0.25, d.z);
-						Fx.line(l, FxOptions.of(FxOptions.SMOKE, c1, 0.25F, 8), e.position().add(0, 1, 0), pos.add(0, 1, 0), 0.8);
+				if (s == 0) {   // 망자의 사슬: 사슬을 던져 처음 걸린 적을 끌어당겨 묶고, 사슬이 지나간 적도 벰
+					Vec3 eye = p.getEyePosition();
+					LivingEntity caught = null; double best = 99;
+					Set<LivingEntity> along = new HashSet<>();
+					for (LivingEntity e : Fx.enemies(l, eye.add(look.scale(7)), 9)) {
+						Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(eye);
+						double t = to.dot(look);
+						if (t > 0 && t < 14 && to.subtract(look.scale(t)).length() < 1.3 + e.getBbWidth() * 0.5) { along.add(e); if (t < best) { best = t; caught = e; } }
 					}
+					LivingEntity c = caught;
+					double reach = c == null ? 14 : best;
 					run(l, p, a -> {
-						if (a == 7) {
-							Fx.at(l, slash(c2, 3.6F, 8).facing(yaw, 90, 0), p.position().add(0, 1, 0));
-							Fx.at(l, slash(c1, 3.4F, 8).facing(yaw + 180, 90, 0), p.position().add(0, 1, 0));
-							hit(l, p, p.position(), 3.5, 9 * m, null);
-							Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.6F);
-							return true;
+						if (a <= 4) {
+							Vec3 tip = eye.add(look.scale(reach * a / 4.0));
+							Fx.line(l, FxOptions.of(FxOptions.SMOKE, c1, 0.2F, 6), eye.add(look), tip, 0.5);
+							Fx.at(l, FxOptions.of(FxOptions.SHARD, c2, 0.5F, 4).spin(30F), tip);
 						}
-						return false;
+						if (a == 4) {
+							for (LivingEntity e : along) Fx.hurt(l, p, e, (e == c ? 10 : 6) * m);
+							if (c != null) {
+								Vec3 d = pos.subtract(c.position()).multiply(1, 0, 1);
+								if (d.lengthSqr() > 4) Fx.launch(c, d.x * 0.22, 0.35, d.z * 0.22);
+								c.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 4));
+								c.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1));
+								Fx.sound(l, c.position(), SoundEvents.CHAIN_BREAK, 1.2F, 0.7F);
+							}
+						}
+						if (a > 4 && a < 40 && c != null && c.isAlive() && a % 3 == 0)
+							Fx.line(l, FxOptions.of(FxOptions.SMOKE, c1, 0.15F, 4), p.position().add(0, 1.2, 0), c.position().add(0, c.getBbHeight() * 0.6, 0), 0.7);
+						return a >= 40;
 					});
+					Fx.sound(l, pos, SoundEvents.CHAIN_PLACE, 1.2F, 0.6F);
 				} else if (s == 1) {   // 망령 질주
 					launchSelf(p, new Vec3(f.x * 2.4, 0.1, f.z * 2.4));
 					Set<LivingEntity> once = new HashSet<>();
@@ -469,33 +479,58 @@ public final class Skills {
 				if (s == 0) {   // 후퇴 사격
 					launchSelf(p, new Vec3(-f.x * 1.3, 0.5, -f.z * 1.3));
 					SpellManager.add(new ElementArrowSpell(l, p, el, 0.6F, p.getMainHandItem()));
-				} else if (s == 1) {   // 화살비
-					Vec3 c = Fx.lookPoint(p, 30);
-					ElementFx.rune(l, c1, c, 4, 44, 3F);
-					run(l, p, a -> {
-						if (a % 4 == 0) {
-							for (int k = 0; k < 4; k++) {
-								Vec3 g = c.add((l.getRandom().nextDouble() - 0.5) * 8, 0, (l.getRandom().nextDouble() - 0.5) * 8);
-								Fx.line(l, FxOptions.of(FxOptions.SHARD, c2, 0.2F, 5), g.add(0, 8, 0), g, 1.0);
-								Fx.at(l, ElementFx.particle(el), g);
-							}
-							for (LivingEntity e : Fx.enemies(l, c, 4.5)) Fx.hurt(l, p, e, 4 * m);
-							Fx.sound(l, c, SoundEvents.ARROW_HIT, 1F, 0.9F);
-						}
-						return a >= 40;
-					});
-				} else {   // 관통 화살
+				} else if (s == 1) {   // 폭렬 화살: 박힌 뒤 1초 있다 터지며 파편이 사방으로 튐
 					Vec3 eye = p.getEyePosition();
-					Vec3 end = eye.add(look.scale(30));
-					for (LivingEntity e : Fx.enemies(l, eye.add(look.scale(15)), 16)) {
+					var hr = l.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(look.scale(28)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+					Vec3 end = hr.getLocation();
+					LivingEntity stuck = null; double best = eye.distanceTo(end);
+					for (LivingEntity e : Fx.enemies(l, eye.add(look.scale(best / 2)), best / 2 + 2)) {
 						Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(eye);
-						double along = to.dot(look);
-						if (along > 0 && along < 30 && to.subtract(look.scale(along)).length() < 1.6) Fx.hurt(l, p, e, 20 * m);
+						double t = to.dot(look);
+						if (t > 0 && t < best && to.subtract(look.scale(t)).length() < 1.0 + e.getBbWidth() * 0.5) { best = t; stuck = e; }
 					}
-					Fx.line(l, FxOptions.of(FxOptions.ORB, c2, 0.35F, 10), eye.add(look), end, 0.5);
-					Fx.line(l, FxOptions.of(FxOptions.STAR, 0xFFFFFF, 0.25F, 8).spin(10F), eye.add(look), end, 1.5);
-					for (int k = 0; k < 6; k++) Fx.at(l, FxOptions.of(FxOptions.RING, c1, 0.6F, 10).grow(1.8F).facing(yaw, -p.getXRot(), 0), eye.add(look.scale(2 + k * 4)));
-					Fx.sound(l, pos, SoundEvents.TRIDENT_THUNDER.value(), 0.6F, 1.6F);
+					LivingEntity st = stuck;
+					Vec3 hitAt = eye.add(look.scale(best));
+					Fx.line(l, FxOptions.of(FxOptions.SHARD, c2, 0.25F, 5), eye.add(look), hitAt, 0.8);
+					if (st != null) Fx.hurt(l, p, st, 6 * m);
+					run(l, p, a -> {
+						Vec3 at = st != null && st.isAlive() ? st.position().add(0, st.getBbHeight() * 0.6, 0) : hitAt;
+						if (a < 20 && a % 4 == 0) { Fx.at(l, FxOptions.of(FxOptions.RING, c1, 0.4F + a * 0.04F, 5).grow(1.5F), at); Fx.sound(l, at, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, 1.2F + a * 0.04F); }
+						if (a == 20) {
+							ElementFx.impact(l, el, at, 4);
+							for (int k = 0; k < 10; k++) {
+								double ang = k * Math.PI / 5;
+								Fx.line(l, FxOptions.of(FxOptions.SHARD, c2, 0.18F, 6), at, at.add(Math.cos(ang) * 5, 0.5, Math.sin(ang) * 5), 0.8);
+							}
+							for (LivingEntity e : Fx.enemies(l, at, 5)) {
+								Fx.hurt(l, p, e, 16 * m);
+								Vec3 d = e.position().subtract(at).multiply(1, 0, 1);
+								if (d.lengthSqr() > 0.01) { d = d.normalize(); Fx.launch(e, d.x * 0.9, 0.45, d.z * 0.9); }
+							}
+							Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.1F);
+							return true;
+						}
+						return false;
+					});
+					Fx.sound(l, pos, SoundEvents.CROSSBOW_SHOOT, 1F, 0.8F);
+				} else {   // 공중 난사: 높이 뛰어올라 떠 있는 동안 아래의 적들에게 화살을 퍼부음
+					launchSelf(p, new Vec3(-f.x * 0.3, 1.25, -f.z * 0.3));
+					run(l, p, a -> {
+						if (a == 8) p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, false, false));
+						if (a >= 8 && a < 32 && a % 2 == 0) {
+							List<LivingEntity> es = Fx.enemies(l, p.position().add(0, -4, 0), 14);
+							Vec3 from = p.position().add(0, 1.2, 0);
+							Vec3 to = es.isEmpty() ? p.position().add(f.scale(6)).add((l.getRandom().nextDouble() - 0.5) * 6, -6, (l.getRandom().nextDouble() - 0.5) * 6)
+									: es.get((a / 2) % es.size()).position().add(0, 1, 0);
+							Fx.line(l, FxOptions.of(FxOptions.SHARD, (a / 2) % 2 == 0 ? c1 : c2, 0.2F, 5), from, to, 0.9);
+							Fx.at(l, ElementFx.particle(el), to);
+							if (!es.isEmpty()) Fx.hurt(l, p, es.get((a / 2) % es.size()), 7 * m);
+							Fx.sound(l, from, SoundEvents.ARROW_SHOOT, 0.7F, 1.3F + (a % 6) * 0.05F);
+						}
+						return a >= 32;
+					});
+					Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0xFFFFFF, 0.5F, 12).grow(1.5F), pos.add(0, 0.2, 0), 10, 0.6, 0.05);
+					Fx.sound(l, pos, SoundEvents.PHANTOM_FLAP, 1F, 1.2F);
 				}
 			}
 			case SHIELD -> {

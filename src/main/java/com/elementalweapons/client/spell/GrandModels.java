@@ -21,8 +21,9 @@ public final class GrandModels {
 	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11;
 	/** 무기 우클릭 연출: 12 낙하 영검  13 대검 원진  14 거대 망치  15 충격 결정 고리  16 초승달 낫날  17 마도서 */
 	public static final int BLADE = 12, BLADE_RING = 13, HAMMER = 14, SHOCK = 15, CRESCENT = 16, TOME = 17, SPIRIT_BOW = 18, METEOR = 19, BEAM = 20;
-	public static final int COUNT = 21;
-	public static final float[] SCALE = {6F, 6F, 5F, 6F, 6F, 7F, 7F, 8F, 6F, 7F, 7F, 6F, 1.5F, 1.7F, 1.6F, 1.2F, 1.35F, 1.3F, 1.1F, 1.8F, 3F};
+	public static final int GIANT_HAMMER = 21;
+	public static final int COUNT = 22;
+	public static final float[] SCALE = {6F, 6F, 5F, 6F, 6F, 7F, 7F, 8F, 6F, 7F, 7F, 6F, 1.5F, 1.7F, 1.6F, 1.2F, 1.35F, 1.3F, 1.1F, 1.8F, 3F, 6.5F};
 
 	public static class State extends LivingEntityRenderState {
 		public int kind, elem;
@@ -88,7 +89,7 @@ public final class GrandModels {
 			case ABYSS -> abyss(root);
 			case BLADE -> sword(root);
 			case BLADE_RING -> bladeRing(root);
-			case HAMMER -> hammer(root);
+			case HAMMER, GIANT_HAMMER -> hammer(root);
 			case SHOCK -> shock(root);
 			case CRESCENT -> crescent(root);
 			case TOME -> tome(root);
@@ -756,7 +757,7 @@ public final class GrandModels {
 					if (sp != null) sp.yRot = t * 0.35F * (1.2F - ph);
 					if (rr != null) { rr.yRot = -t * 0.08F; float k = 0.3F + 0.7F * ease(ph * 2); rr.xScale = k; rr.zScale = k; }
 				}
-				case HAMMER -> {
+				case HAMMER, GIANT_HAMMER -> {
 					ModelPart arm = get("arm");
 					// 하늘에서 떨어져 내리꽂힘 (위치는 서버가 옮김) → 꽂힌 뒤 부르르 떨림
 					float wob = ph > 0.3F ? Mth.sin(t * 2.2F) * 0.05F * Math.max(0, 1 - (ph - 0.3F) * 3) : 0;

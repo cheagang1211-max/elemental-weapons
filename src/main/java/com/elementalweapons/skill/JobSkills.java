@@ -151,7 +151,7 @@ public final class JobSkills {
 					return a >= waves * 6;
 				});
 			}
-			case 81 -> {   // 파쇄자: 대지 분쇄 — 앞으로 땅이 갈라지며 적을 띄움
+			case 81 -> {   // 파쇄자: 지맥 파쇄 — 앞으로 땅이 갈라지며 적을 띄움
 				int lines = awake ? 3 : 1;
 				Set<LivingEntity> once = new HashSet<>();
 				circle(l, p, e, pos, 3, 30, awake);
@@ -185,34 +185,33 @@ public final class JobSkills {
 				});
 				Fx.sound(l, pos, SoundEvents.BEACON_ACTIVATE, 1.2F, 1.2F);
 			}
-			case 32 -> {   // 용기사: 용의 도약 — 높이 뛰어올라 내리꽂음
-				Vec3 tg = Fx.lookPoint(p, awake ? 22 : 16);
-				Skills.launchSelf(p, new Vec3(0, 1.6, 0));
+			case 32 -> {   // 용기사: 용의 숨결 — 앞으로 2초 동안 원소의 숨결을 내뿜음 (각성: 더 넓고 길게, 끝에 폭발)
+				int dur = awake ? 50 : 36;
+				double width = awake ? 0.55 : 0.42, range = awake ? 11 : 8;
 				Skills.run(l, p, a -> {
-					if (a == 10) {
-						p.teleportTo(tg.x, tg.y + 6, tg.z);
-						Skills.launchSelf(p, new Vec3(0, -3, 0));
+					Vec3 eye = p.getEyePosition().add(0, -0.2, 0), dir = p.getLookAngle();
+					for (int k = 0; k < 5; k++) {
+						double d = 1 + l.getRandom().nextDouble() * range;
+						Vec3 side = dir.cross(new Vec3(0, 1, 0)).normalize().scale((l.getRandom().nextDouble() - 0.5) * d * width * 2);
+						Vec3 at = eye.add(dir.scale(d)).add(side).add(0, (l.getRandom().nextDouble() - 0.5) * d * width, 0);
+						Fx.at(l, ElementFx.particle(e), at);
+						if (k < 2) Fx.at(l, ElementFx.dust(e, 1.6F), at);
 					}
-					if (a == 14 || (a > 10 && p.onGround() && a < 30)) {
-						circle(l, p, e, tg, 4.5, 30, awake);
-						ElementFx.impact(l, e, p.position(), 4.5);
-						for (LivingEntity t : Fx.enemies(l, p.position().add(0, 1, 0), 4.8)) {
-							hurt(l, p, t, 9 * m);
-							Vec3 dd = t.position().subtract(p.position()).multiply(1, 0, 1);
-							if (dd.lengthSqr() > 0.01) dd = dd.normalize();
-							Fx.launch(t, dd.x * 1.2, 0.6, dd.z * 1.2);
+					if (a % 4 == 0) {
+						for (LivingEntity t : Fx.enemies(l, eye.add(dir.scale(range / 2)), range / 2 + 1.5)) {
+							Vec3 to = t.position().add(0, t.getBbHeight() / 2, 0).subtract(eye);
+							double along = to.dot(dir);
+							if (along > 0 && along < range && to.subtract(dir.scale(along)).length() < 1 + along * width) {
+								hurt(l, p, t, 2.6F * m);
+								if (a % 12 == 0) com.elementalweapons.spell.ElementEffects.strike(e, l, p, t.position());
+							}
 						}
-						if (awake) {   // 각성: 착지 후 용의 숨결
-							Vec3 f = Fx.flatLook(p);
-							for (double d = 1; d < 8; d += 0.8) Fx.burst(l, ElementFx.particle(e), p.position().add(f.scale(d)).add(0, 1, 0), 6, d * 0.2, 0.03);
-							for (LivingEntity t : Fx.enemies(l, p.position().add(f.scale(4)).add(0, 1, 0), 4)) hurt(l, p, t, 6 * m);
-						}
-						Fx.sound(l, p.position(), SoundEvents.ENDER_DRAGON_GROWL, 0.8F, 1.4F);
-						p.resetFallDistance();
-						return true;
+						Fx.sound(l, eye, SoundEvents.FIRECHARGE_USE, 0.5F, 0.6F + l.getRandom().nextFloat() * 0.3F);
 					}
-					return a >= 30;
+					if (a == dur && awake) { Vec3 endp = Fx.lookPoint(p, (int) range); ElementFx.impact(l, e, endp, 4); area(l, p, endp.add(0, 1, 0), 4, 8 * m); }
+					return a >= dur;
 				});
+				Fx.sound(l, pos, SoundEvents.ENDER_DRAGON_GROWL, 0.8F, 1.4F);
 			}
 			case 41 -> {   // 그림자: 그림자 분신 — 적 사이를 순간 이동하며 벰
 				List<LivingEntity> es = Fx.enemies(l, chest, 12);

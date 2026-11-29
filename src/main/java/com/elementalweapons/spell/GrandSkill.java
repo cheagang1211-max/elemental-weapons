@@ -34,7 +34,7 @@ import com.elementalweapons.mob.ModMobs;
  *  서포터(마법서) 여신의 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
-	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11;
+	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
 	public static final int COOLDOWN = 600;
 
@@ -60,13 +60,14 @@ public class GrandSkill extends Spell {
 	public static int kindFor(WeaponType t, Element e) {
 		return switch (t) {
 			case SWORD -> SWORD;
-			case GREATSWORD, HAMMER -> AXE;
+			case GREATSWORD -> AXE;
+			case HAMMER -> GIANT_HAMMER;
 			case DAGGER -> DAGGER;
 			case BOW -> BOW;
 			case SCYTHE -> REAPER;
 			case BOOK -> GODDESS;
 			case STAFF -> switch (e) {
-				case FIRE, ELECTRIC -> TITAN; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> ABYSS; case LIGHT -> -1;
+				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> ABYSS; case LIGHT -> -1;
 			};
 			default -> -1;
 		};
@@ -74,7 +75,7 @@ public class GrandSkill extends Spell {
 	public static String name(int kind, Element e) {
 		return switch (kind) {
 			case SWORD -> "성검 강림"; case AXE -> "거신의 전부"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "여신의 성역";
-			case TITAN -> e == Element.ELECTRIC ? "뇌신 강림" : "염제 강림"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
+			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 강타"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
 		};
 	}
@@ -169,7 +170,7 @@ public class GrandSkill extends Spell {
 		if (!caster.isAlive() || caster.level() != level) { end(); return true; }
 		boolean done = switch (kind) {
 			case SWORD -> sword(); case AXE -> axe(); case DAGGER -> dagger(); case BOW -> bow(); case REAPER -> reaper(); case GODDESS -> goddess();
-			case TITAN -> titan(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
+			case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
 		};
 		if (done) end();
 		return done;
@@ -412,6 +413,79 @@ public class GrandSkill extends Spell {
 	}
 
 	// ---------------- 마법사(바람): 폭풍의 대붕 ----------------
+	// ---------------- 전사(망치): 천붕 강타 — 하늘 끝에서 거대한 망치가 떨어져 세상을 내리침 ----------------
+	private final List<GrandVisual> rings = new ArrayList<>();
+	private boolean hammer() {
+		float yaw = yawOf(caster.position().subtract(target));
+		if (age == 0) {
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 9, 90, false));
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 34, 0), 7, 30, true));
+			main = spawn(GIANT_HAMMER, target.add(0, 60, 0));
+			Fx.sound(level, target, SoundEvents.WARDEN_SONIC_CHARGE, 1.5F, 0.5F);
+		}
+		// 0~22: 하늘에서 천천히 들어 올려졌다가 → 22~30: 가속하며 떨어짐
+		if (age <= 30) {
+			double y = age < 22 ? 60 - 18 * ease(age / 22F) : 42 * (1 - Math.pow((age - 22) / 8.0, 2));
+			place(main, target.add(0, Math.max(0, y), 0), yaw);
+			if (main != null) main.setPhase(age < 30 ? 0.1F : 0.35F);
+			if (age > 22) Fx.burst(level, ElementFx.particle(el), target.add(0, Math.max(0, y) + 6, 0), 10, 2.5, 0.2);
+		}
+		if (age == 30) {
+			boom(target, 11, 60);
+			for (LivingEntity e : foes(11)) { Vec3 d = e.position().subtract(target).multiply(1, 0, 1); if (d.lengthSqr() > 0.01) d = d.normalize(); e.push(d.x * 1.2, 1.1, d.z * 1.2); e.hurtMarked = true; }
+			for (int i = 0; i < 12; i++) { double a = i * Math.PI / 6; ElementEffects.strike(el, level, caster, ground(level, target.add(Math.cos(a) * 7, 0, Math.sin(a) * 7))); }
+			Fx.sound(level, target, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2F, 0.4F);
+			Fx.sound(level, target, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.5F);
+		}
+		// 충격파 세 겹이 차례로 퍼짐
+		for (int k = 0; k < 3; k++) {
+			int st = 30 + k * 7;
+			if (age == st) { GrandVisual g = spawn(SHOCK_V, target.add(0, 0.05, 0)); if (g != null) { g.setPitch(2.2F + k * 1.8F); rings.add(g); } }
+			if (age >= st && age < st + 24 && k < rings.size() && rings.get(k) != null) {
+				rings.get(k).setPhase((age - st) / 24F);
+				if (age == st + 4) { double r = 5 + k * 3.5; for (LivingEntity e : foes(r + 1.5)) if (e.distanceToSqr(target) > (r - 2.5) * (r - 2.5)) { hurtOne(e, 18); e.push(0, 0.5, 0); e.hurtMarked = true; } }
+			}
+		}
+		// 꽂힌 망치가 부르르 떨다가 땅속으로 가라앉음
+		if (age > 30 && main != null) {
+			main.setPhase(Math.min(1, 0.35F + (age - 30) / 50F));
+			if (age > 70) place(main, target.add(0, -(age - 70) * 0.9, 0), yaw);
+		}
+		if (age == 92) { for (GrandVisual g : rings) if (g != null) g.discard(); }
+		return age >= 95;
+	}
+	private void hurtOne(LivingEntity e, float dmg) { Fx.hurt(level, caster, e, dmg); }
+
+	// ---------------- 마법사(전기): 천뢰의 심판 — 하늘의 마법진에서 벼락이 소용돌이치며 조여 오다 거대한 뇌주가 내리꽂힘 ----------------
+	private boolean thunder() {
+		if (age == 0) {
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 22, 0), 13, 100, true));
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 11, 100, false));
+			Fx.sound(level, target, SoundEvents.TRIDENT_THUNDER.value(), 2F, 0.5F);
+		}
+		// 10~67: 바깥에서 안쪽으로 나선을 그리며 벼락 20발
+		if (age >= 10 && age < 70 && (age - 10) % 3 == 0) {
+			int i = (age - 10) / 3;
+			double a = i * 0.95, r = 12 - i * 0.55;
+			Vec3 p = ground(level, target.add(Math.cos(a) * r, 0, Math.sin(a) * r));
+			ElectricStormSpell.bolt(level, caster, p, 10F);
+		}
+		// 70: 가운데에 거대한 뇌주
+		if (age == 70) {
+			main = spawn(BEAM_V, target.add(0, 24, 0));
+			if (main != null) main.setPitch(90);
+			Fx.sound(level, target, SoundEvents.LIGHTNING_BOLT_THUNDER, 2F, 0.6F);
+		}
+		if (age >= 70 && age < 92 && main != null) main.setPhase(Math.min(1, (age - 70) / 5F) * (age > 86 ? (92 - age) / 6F : 1));
+		if (age == 74) {
+			boom(target, 10, 50);
+			for (int i = 0; i < 12; i++) { double a = i * Math.PI / 6; ElectricStormSpell.bolt(level, caster, ground(level, target.add(Math.cos(a) * 8, 0, Math.sin(a) * 8)), 12F); }
+			for (LivingEntity e : foes(10)) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 80, 3));
+		}
+		if (age >= 74 && age < 90 && age % 4 == 2) for (LivingEntity e : foes(4)) hurtOne(e, 8);
+		return age >= 94;
+	}
+
 	private boolean roc() {
 		if (age == 0) { main = spawn(ROC, target.add(20, 24, 0)); SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 12, 140, false)); }
 		double a = age * 0.09;

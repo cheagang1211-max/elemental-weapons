@@ -402,7 +402,7 @@ public final class ShotHarness {
 	private static final boolean SKILLS_ONLY = false;
 	private static final boolean CHAR_ONLY = false;
 	private static final boolean BOW_ONLY = false;
-	private static final boolean ZXC_ONLY = false;
+	private static final boolean ZXC_ONLY = true;
 	private static final boolean MINE_ONLY = false;
 	private static final boolean REGROW_ONLY = false;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
@@ -486,20 +486,25 @@ public final class ShotHarness {
 
 	// ---------------- 활 쏘기 동작 ----------------
 	// ---------------- Z/X/C 스킬 점검 ----------------
-	private static final WeaponType[] ZT = {WeaponType.HAMMER};
+	private static final WeaponType[] ZT = {WeaponType.HAMMER, WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.SCYTHE, WeaponType.BOW};
 	private static final double BIG = 1_000_000;
 
 	private static void zxcDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 45, idx = f / per, k = f % per;
 		if (idx >= ZT.length * 3) {
-			// 도전과제 화면
-			if (f - ZT.length * 3 * per == 2) server.execute(() -> { ServerPlayer p = sp(server);
-				for (String a : new String[]{"journey/skill", "journey/finisher", "bosses/voltra", "bosses/ignis", "explore/capital_gardens", "craft/dust"}) com.elementalweapons.growth.Achieve.grant(p, a);
-				log("[ADV] 서버 도전과제 수 " + server.getAdvancements().getAllAdvancements().size()); });
-			if (f - ZT.length * 3 * per == 20) { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.gui.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(mc.player.connection.getAdvancements())); }
-			if (f - ZT.length * 3 * per == 12) shot(mc, "y1_reward_chat");
-			if (f - ZT.length * 3 * per == 30) shot(mc, "y0_advancements");
-			if (f - ZT.length * 3 * per == 40) { log("DONE"); mc.stop(); }
+			int g = f - ZT.length * 3 * per;
+			if (g == 1) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			if (g > 1) look(mc, 0, 12);
+			if (g == 2) server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ - 10); p.setYRot(0);
+				com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.FIRE, com.elementalweapons.spell.GrandSkill.GIANT_HAMMER); });
+			if (g == 18) shot(mc, "u0_hammer_fall");
+			if (g == 33) shot(mc, "u1_hammer_impact");
+			if (g == 44) shot(mc, "u2_hammer_rings");
+			if (g == 110) server.execute(() -> { ServerPlayer p = sp(server);
+				com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.ELECTRIC, com.elementalweapons.spell.GrandSkill.THUNDER); });
+			if (g == 150) shot(mc, "u3_thunder_spiral");
+			if (g == 184) shot(mc, "u4_thunder_beam");
+			if (g == 230) { log("DONE"); mc.stop(); }
 			return;
 		}
 		WeaponType wt = ZT[idx / 3]; int slot = idx % 3;
