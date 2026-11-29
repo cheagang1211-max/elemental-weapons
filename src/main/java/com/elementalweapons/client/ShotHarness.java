@@ -486,7 +486,7 @@ public final class ShotHarness {
 
 	// ---------------- 활 쏘기 동작 ----------------
 	// ---------------- Z/X/C 스킬 점검 ----------------
-	private static final WeaponType[] ZT = {WeaponType.HAMMER, WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.SCYTHE, WeaponType.BOW};
+	private static final WeaponType[] ZT = {WeaponType.HAMMER};
 	private static final double BIG = 1_000_000;
 
 	private static void zxcDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -504,6 +504,7 @@ public final class ShotHarness {
 				com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.ELECTRIC, com.elementalweapons.spell.GrandSkill.THUNDER); });
 			if (g == 150) shot(mc, "u3_thunder_spiral");
 			if (g == 184) shot(mc, "u4_thunder_beam");
+			if (g == 190) shot(mc, "u5_thunder_beam");
 			if (g == 230) { log("DONE"); mc.stop(); }
 			return;
 		}
