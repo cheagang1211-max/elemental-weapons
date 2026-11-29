@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "elementalweapons:aether_pickaxe"
+		},
+		"title": "결정 광맥",
+		"description": "천공성의 입구를 지나 원소 결정 광산에 들어간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:explore/capital_gardens",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"AdvancementFilterMixin",
-		"AdvancementRewardMixin"
+		"AdvancementRewardMixin",
+		"PlayerAdvancementsAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

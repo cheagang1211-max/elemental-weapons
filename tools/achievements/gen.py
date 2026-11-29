@@ -58,6 +58,7 @@ for b, name, icon in BIOMES[1:9]:
 adv(f"{E}/elemental_abyss", f"{E}/elemental_ocean", "minecraft:sculk", "심연을 들여다본 자", "멀리 떨어진 원소의 심연에 들어선다", {"v": biome("elemental_abyss")}, frame="goal")
 adv(f"{E}/all", f"{E}/elemental_abyss", "minecraft:filled_map", "천공의 지도", "하늘 세계의 모든 지역을 밟는다",
     {b: biome(b) for b, _, _ in BIOMES}, frame="challenge", req=[[b] for b, _, _ in BIOMES])
+adv(f"{E}/mine", f"{E}/capital_gardens", "aether_pickaxe", "결정 광맥", "천공성의 입구를 지나 원소 결정 광산에 들어간다")
 adv(f"{E}/summit", f"{E}/capital_gardens", "minecraft:bell", "정상의 종", "정상의 종을 울려 오늘의 하사품을 받는다")
 
 # ───────────── 3. 보스 토벌 ─────────────

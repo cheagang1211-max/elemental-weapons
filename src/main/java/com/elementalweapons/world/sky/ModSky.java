@@ -31,6 +31,7 @@ public final class ModSky {
 
 	public static void initialize() {
 		BossGate.initialize();
+		CrystalMine.initialize();
 		Annex.initialize();
 		ArenaDuel.initialize();
 		ShrineBlessing.initialize();

@@ -162,9 +162,8 @@ public final class Characters {
 			slots.set(r.active(), snapshot(p));
 			CompoundTag target = slots.get(slot);
 			slots.set(slot, new CompoundTag());
-			Long daily = p.getAttached(com.elementalweapons.world.sky.Summit.DAILY);   // 매일 선물은 계정 하나에 한 번
+			swapAdvancements(p, r.active(), slot);   // 도전과제도 캐릭터마다 따로
 			if (target.isEmpty()) fresh(p); else restore(p, target.getCompoundOrEmpty("data"));
-			if (daily != null) p.setAttached(com.elementalweapons.world.sky.Summit.DAILY, daily);
 			p.setAttached(ROSTER, new Roster(slot, slots));
 			resync(p);
 			p.sendSystemMessage(Component.literal(target.isEmpty() ? "✦ 새 캐릭터 " + (slot + 1) + " 을(를) 시작합니다!" : "✦ 캐릭터 " + (slot + 1) + " (으)로 플레이합니다.").withStyle(ChatFormatting.GOLD));
@@ -172,6 +171,24 @@ public final class Characters {
 			ElementalWeaponsMod.LOGGER.error("[캐릭터] 바꾸기 실패", ex);
 			p.sendSystemMessage(Component.literal("캐릭터를 바꾸지 못했습니다. 지금 캐릭터로 계속합니다.").withStyle(ChatFormatting.RED));
 		}
+	}
+
+	/**
+	 * 도전과제(발전 과제) 진행을 캐릭터마다 따로: 지금 파일을 <uuid>.slotN.json 으로 보관하고
+	 * 바꿀 캐릭터의 파일을 제자리에 넣은 뒤 다시 읽음 (새 캐릭터는 빈 상태). 다시 읽을 땐 알림 없이 통째로 바뀜.
+	 */
+	private static void swapAdvancements(ServerPlayer p, int from, int to) throws java.io.IOException {
+		var adv = p.getAdvancements();
+		adv.save();
+		java.nio.file.Path main = ((com.elementalweapons.mixin.common.PlayerAdvancementsAccessor) adv).elementalweapons$path();
+		String base = main.getFileName().toString().replace(".json", "");
+		java.nio.file.Path keep = main.resolveSibling(base + ".slot" + from + ".json");
+		java.nio.file.Path load = main.resolveSibling(base + ".slot" + to + ".json");
+		if (java.nio.file.Files.exists(main)) java.nio.file.Files.copy(main, keep, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		if (java.nio.file.Files.exists(load)) java.nio.file.Files.copy(load, main, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		else java.nio.file.Files.deleteIfExists(main);
+		adv.reload(p.level().getServer().getAdvancements());
+		adv.flushDirty(p, false);
 	}
 
 	/** 지금 플레이어 상태를 저장본으로 */
