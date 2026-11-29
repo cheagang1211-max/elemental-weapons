@@ -432,7 +432,7 @@ public class GrandSkill extends Spell {
 		}
 		if (age == 30) {
 			boom(target, 11, 60);
-			for (LivingEntity e : foes(11)) { Vec3 d = e.position().subtract(target).multiply(1, 0, 1); if (d.lengthSqr() > 0.01) d = d.normalize(); e.push(d.x * 1.2, 1.1, d.z * 1.2); e.hurtMarked = true; }
+			for (LivingEntity e : foes(11)) { Vec3 d = e.position().subtract(target).multiply(1, 0, 1); if (d.lengthSqr() > 0.01) d = d.normalize(); Fx.launch(e, d.x * 1.2, 1.1, d.z * 1.2); }
 			for (int i = 0; i < 12; i++) { double a = i * Math.PI / 6; ElementEffects.strike(el, level, caster, ground(level, target.add(Math.cos(a) * 7, 0, Math.sin(a) * 7))); }
 			Fx.sound(level, target, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2F, 0.4F);
 			Fx.sound(level, target, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.5F);
@@ -443,7 +443,7 @@ public class GrandSkill extends Spell {
 			if (age == st) { GrandVisual g = spawn(SHOCK_V, target.add(0, 0.05, 0)); if (g != null) { g.setPitch(2.2F + k * 1.8F); rings.add(g); } }
 			if (age >= st && age < st + 24 && k < rings.size() && rings.get(k) != null) {
 				rings.get(k).setPhase((age - st) / 24F);
-				if (age == st + 4) { double r = 5 + k * 3.5; for (LivingEntity e : foes(r + 1.5)) if (e.distanceToSqr(target) > (r - 2.5) * (r - 2.5)) { hurtOne(e, 18); e.push(0, 0.5, 0); e.hurtMarked = true; } }
+				if (age == st + 4) { double r = 5 + k * 3.5; for (LivingEntity e : foes(r + 1.5)) if (e.distanceToSqr(target) > (r - 2.5) * (r - 2.5)) { hurtOne(e, 18); Fx.launch(e, 0, 0.5, 0); } }
 			}
 		}
 		// 꽂힌 망치가 부르르 떨다가 땅속으로 가라앉음

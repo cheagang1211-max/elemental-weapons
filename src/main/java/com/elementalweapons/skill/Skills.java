@@ -330,13 +330,13 @@ public final class Skills {
 					float y0 = p.getYRot();
 					run(l, p, a -> {
 						for (int k = 0; k < 3; k++) {
-							int t = a - k * 4;
-							if (t < 0 || t > 12) continue;
+							int tt = a - k * 4;
+							if (tt < 0 || tt > 12) continue;
 							Vec3 dir = Vec3.directionFromRotation(0, y0 + (k - 1) * 28);
-							Vec3 at = o.add(dir.scale(1 + t * 1.1)).add(0, 1, 0);
+							Vec3 at = o.add(dir.scale(1 + tt * 1.1)).add(0, 1, 0);
 							Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x241830, 0.45F, 10).grow(1.4F), at, 3, 0.25, 0.01);
 							Fx.at(l, FxOptions.of(FxOptions.SHARD, 0x6A2AA0, 0.4F, 4).spin(40F), at.add(0, 0.3, 0));
-							if (t % 3 == 0) Fx.at(l, slash(t % 6 == 0 ? c1 : c2, 1.6F, 4).facing(y0 + (k - 1) * 28 + 90, 0, t * 30 - 60), at);
+							if (tt % 3 == 0) Fx.at(l, slash(tt % 6 == 0 ? c1 : c2, 1.6F, 4).facing(y0 + (k - 1) * 28 + 90, 0, tt * 30 - 60), at);
 							for (LivingEntity e : Fx.enemies(l, at, 1.8)) if (hitBy.get(k).add(e)) {
 								DaggerArts.strike(l, p, e, 9 * m, false);
 								DaggerArts.bleed(l, p, e, 2);
@@ -427,8 +427,8 @@ public final class Skills {
 					Set<LivingEntity> along = new HashSet<>();
 					for (LivingEntity e : Fx.enemies(l, eye.add(look.scale(7)), 9)) {
 						Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(eye);
-						double t = to.dot(look);
-						if (t > 0 && t < 14 && to.subtract(look.scale(t)).length() < 1.3 + e.getBbWidth() * 0.5) { along.add(e); if (t < best) { best = t; caught = e; } }
+						double tq = to.dot(look);
+						if (tq > 0 && tq < 14 && to.subtract(look.scale(tq)).length() < 1.3 + e.getBbWidth() * 0.5) { along.add(e); if (tq < best) { best = tq; caught = e; } }
 					}
 					LivingEntity c = caught;
 					double reach = c == null ? 14 : best;
@@ -486,8 +486,8 @@ public final class Skills {
 					LivingEntity stuck = null; double best = eye.distanceTo(end);
 					for (LivingEntity e : Fx.enemies(l, eye.add(look.scale(best / 2)), best / 2 + 2)) {
 						Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(eye);
-						double t = to.dot(look);
-						if (t > 0 && t < best && to.subtract(look.scale(t)).length() < 1.0 + e.getBbWidth() * 0.5) { best = t; stuck = e; }
+						double tq = to.dot(look);
+						if (tq > 0 && tq < best && to.subtract(look.scale(tq)).length() < 1.0 + e.getBbWidth() * 0.5) { best = tq; stuck = e; }
 					}
 					LivingEntity st = stuck;
 					Vec3 hitAt = eye.add(look.scale(best));
