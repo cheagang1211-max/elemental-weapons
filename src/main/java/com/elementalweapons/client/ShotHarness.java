@@ -287,6 +287,11 @@ public final class ShotHarness {
 
 	// ---------------- 나무·꽃 재생 ----------------
 	private static BlockPos rgLog, rgFlower;
+	private static int countLeaves(ServerLevel l, BlockPos c) {
+		int n = 0;
+		for (BlockPos q : BlockPos.betweenClosed(c.offset(-3, 1, -3), c.offset(3, 8, 3))) if (l.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES)) n++;
+		return n;
+	}
 	private static int countLogs(ServerLevel l, BlockPos c) {
 		int n = 0;
 		for (BlockPos q : BlockPos.betweenClosed(c.offset(-4, -2, -4), c.offset(4, 10, 4)))
@@ -301,7 +306,7 @@ public final class ShotHarness {
 			rgLog = null; rgFlower = null;
 			for (BlockPos q : BlockPos.betweenClosed(c.offset(-60, -30, -60), c.offset(60, 30, 60))) {
 				var st = l.getBlockState(q);
-				if (rgLog == null && st.is(net.minecraft.tags.BlockTags.LOGS) && l.getBlockState(q.below()).is(net.minecraft.tags.BlockTags.DIRT)) rgLog = q.immutable();
+				if (rgLog == null && st.is(net.minecraft.tags.BlockTags.LOGS) && l.getBlockState(q.below()).is(net.minecraft.tags.BlockTags.DIRT) && countLeaves(l, q) > 20) rgLog = q.immutable();
 				if (rgFlower == null && st.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) rgFlower = q.immutable();
 				if (rgLog != null && rgFlower != null) break;
 			}
