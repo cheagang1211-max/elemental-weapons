@@ -294,22 +294,23 @@ public final class ShotHarness {
 		if (f == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
 		if (f > 2 && f < 60) lookAt(mc, E.getX() + 0.5, E.getY(), E.getZ() + 2);
 		if (f == 55) shot(mc, "m0_entry_top");
-		if (f == 60) server.execute(() -> { ServerPlayer p = sp(server); p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(E.getX() + 0.5, E.getY(), E.getZ() - 6); p.setYRot(0); });
+		if (f == 60) server.execute(() -> { ServerPlayer p = sp(server); p.getAbilities().flying = false; p.onUpdateAbilities(); p.teleportTo(E.getX() + 0.5, E.getY() + 1, E.getZ() - 11); p.setYRot(0); });
 		if (f > 60 && f < 90) look(mc, 0, 5);
 		if (f == 75) shot(mc, "m1_entry_front");
+		if (f > 60 && f < 90 && f >= 76) {}
 		if (f == 80) server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(E.getX() + 0.5, E.getY(), E.getZ() + 0.5); });
 		if (f == 110) server.execute(() -> log("[MINE] 들어간 뒤 위치 " + sp(server).blockPosition() + " 도전과제 " + advDone(sp(server))));
-		if (f > 100 && f < 130) look(mc, 180, 10);
-		if (f == 125) shot(mc, "m2_hub");
+		if (f > 100 && f < 200) look(mc, 180, 10);
+		if (f == 195) shot(mc, "m2_hub");
 		for (int s = 0; s < 7; s += 2) {
-			int base = 140 + s * 25, ss = s;
+			int base = 210 + s * 30, ss = s;
 			double a = (s + 0.5) * Math.PI * 2 / 7 - Math.PI;
 			if (f == base) server.execute(() -> { ServerPlayer p = sp(server);
 				p.teleportTo(C.getX() + 0.5 + Math.cos(a) * 14, C.getY() + 1, C.getZ() + 0.5 + Math.sin(a) * 14); });
-			if (f > base && f < base + 24) lookAt(mc, C.getX() + 0.5 + Math.cos(a) * 40, C.getY() + 4, C.getZ() + 0.5 + Math.sin(a) * 40);
-			if (f == base + 20) shot(mc, "m3_sector" + ss);
+			if (f > base && f < base + 29) lookAt(mc, C.getX() + 0.5 + Math.cos(a) * 40, C.getY() + 4, C.getZ() + 0.5 + Math.sin(a) * 40);
+			if (f == base + 28) shot(mc, "m3_sector" + ss);
 		}
-		if (f == 330) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
+		if (f == 420) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
 			// 가장 가까운 원석 하나 캐 보기
 			BlockPos best = null;
 			for (BlockPos q : BlockPos.betweenClosed(p.blockPosition().offset(-12, -2, -12), p.blockPosition().offset(12, 8, 12)))
@@ -321,10 +322,10 @@ public final class ShotHarness {
 			else log("[MINE] 원석 못 찾음");
 			long mobs = l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(30), m -> m.entityTags().contains("ew_mine")).size();
 			log("[MINE] 광산 몹 " + mobs); });
-		if (f == 340) shot(mc, "m4_mobs");
-		if (f == 345) server.execute(() -> sp(server).teleportTo(C.getX() + 0.5, C.getY() + 1, C.getZ() + 0.5));
-		if (f == 380) server.execute(() -> log("[MINE] 귀환 후 위치 " + sp(server).blockPosition()));
-		if (f == 385) { log("DONE"); mc.stop(); }
+		if (f == 440) shot(mc, "m4_mobs");
+		if (f == 445) server.execute(() -> sp(server).teleportTo(C.getX() + 0.5, C.getY() + 1, C.getZ() + 0.5));
+		if (f == 480) server.execute(() -> log("[MINE] 귀환 후 위치 " + sp(server).blockPosition()));
+		if (f == 485) { log("DONE"); mc.stop(); }
 	}
 
 	private static void charTest(Minecraft mc, IntegratedServer server, int f) {

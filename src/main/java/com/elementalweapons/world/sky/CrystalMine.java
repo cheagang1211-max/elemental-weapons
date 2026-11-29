@@ -99,6 +99,11 @@ public final class CrystalMine {
 
 	public static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(CrystalMine::tick);
+		// 처음 한 번 짓는 데 몇 초 걸리므로 서버가 켜질 때 미리 지어 둠 (게임 중 멈춤 방지)
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			try { if (ModSky.active(server.overworld())) ensureBuilt(server.overworld()); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[광산] 짓기 오류", ex); }
+		});
 		// 던전 안: 결정 원석만 캘 수 있고, 캐면 결정이 더 나옴
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
 			if (!(level instanceof ServerLevel sl) || player.isCreative() || !inside(sl, Vec3.atCenterOf(pos))) return true;
