@@ -241,6 +241,7 @@ public final class ShotHarness {
 	private static void focus(Minecraft mc, IntegratedServer server, int f) {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
+		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
 		if (ZXC_ONLY) { if (f >= 60) zxcDemo(mc, server, f - 60); return; }
 		if (BOW_ONLY) { if (f >= 60) bowDemo(mc, server, f - 60); return; }
@@ -282,6 +283,45 @@ public final class ShotHarness {
 		for (var h : p.level().getServer().getAdvancements().getAllAdvancements())
 			if (h.id().getNamespace().equals("elementalweapons") && p.getAdvancements().getOrStartProgress(h).isDone()) n++;
 		return n;
+	}
+
+	// ---------------- 나무·꽃 재생 ----------------
+	private static BlockPos rgLog, rgFlower;
+	private static int countLogs(ServerLevel l, BlockPos c) {
+		int n = 0;
+		for (BlockPos q : BlockPos.betweenClosed(c.offset(-4, -2, -4), c.offset(4, 10, 4)))
+			if (l.getBlockState(q).is(net.minecraft.tags.BlockTags.LOGS) || l.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES)) n++;
+		return n;
+	}
+	private static void regrowDemo(Minecraft mc, IntegratedServer server, int f) {
+		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
+			com.elementalweapons.world.sky.Regrow.SPEED = 60;
+			BlockPos c = p.blockPosition();
+			rgLog = null; rgFlower = null;
+			for (BlockPos q : BlockPos.betweenClosed(c.offset(-60, -20, -60), c.offset(60, 20, 60))) {
+				var st = l.getBlockState(q);
+				if (rgLog == null && st.is(net.minecraft.tags.BlockTags.LOGS) && l.getBlockState(q.below()).is(net.minecraft.tags.BlockTags.DIRT)) rgLog = q.immutable();
+				if (rgFlower == null && st.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) rgFlower = q.immutable();
+				if (rgLog != null && rgFlower != null) break;
+			}
+			log("[REGROW] 나무 " + rgLog + " 꽃 " + rgFlower);
+			if (rgLog != null) { p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(rgLog.getX() + 0.5, rgLog.getY() + 3, rgLog.getZ() - 7.5); } });
+		if (f == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (f > 2 && rgLog != null) lookAt(mc, rgLog.getX() + 0.5, rgLog.getY() + 3, rgLog.getZ() + 0.5);
+		if (f == 20) shot(mc, "r0_before");
+		if (f == 22) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
+			log("[REGROW] 베기 전 나무 블록 " + countLogs(l, rgLog));
+			p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE));
+			for (int y = 0; y < 8; y++) { BlockPos q = rgLog.above(y); if (l.getBlockState(q).is(net.minecraft.tags.BlockTags.LOGS)) p.gameMode.destroyBlock(q); }
+			if (rgFlower != null) p.gameMode.destroyBlock(rgFlower);
+			// 잎 시듦 빨리
+			for (int i = 0; i < 40; i++) for (BlockPos q : BlockPos.betweenClosed(rgLog.offset(-4, 0, -4), rgLog.offset(4, 10, 4))) { var st = l.getBlockState(q); if (st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) st.randomTick(l, q.immutable(), l.getRandom()); }
+			log("[REGROW] 벤 뒤 나무 블록 " + countLogs(l, rgLog) + " 꽃 " + (rgFlower == null ? "-" : l.getBlockState(rgFlower).toString())); });
+		if (f == 40) shot(mc, "r1_cut");
+		if (f == 220) server.execute(() -> { ServerLevel l = (ServerLevel) sp(server).level();
+			log("[REGROW] 9초 뒤 나무 블록 " + countLogs(l, rgLog) + " 꽃 " + (rgFlower == null ? "-" : l.getBlockState(rgFlower).toString())); });
+		if (f == 225) shot(mc, "r2_regrown");
+		if (f == 230) { log("DONE"); mc.stop(); }
 	}
 
 	// ---------------- 결정 광산 ----------------
@@ -358,6 +398,7 @@ public final class ShotHarness {
 	private static final boolean BOW_ONLY = false;
 	private static final boolean ZXC_ONLY = false;
 	private static final boolean MINE_ONLY = false;
+	private static final boolean REGROW_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

@@ -42,6 +42,8 @@ public final class Regrow {
 	private Regrow() {}
 
 	public static final int PLANT_DELAY = 20 * 60 * 3, TREE_DELAY = 20 * 60 * 8;
+	/** 시험용 빨리 감기 */
+	public static int SPEED = 1;
 
 	public record Pending(long due, List<Long> pos, List<BlockState> states) {
 		static final Codec<Pending> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -139,7 +141,7 @@ public final class Regrow {
 					}
 				}
 			}
-			add(l, new Pending(now + TREE_DELAY, ps, ss));
+			add(l, new Pending(now + TREE_DELAY / SPEED, ps, ss));
 		} else {
 			ps.add(key); ss.add(state);
 			if (state.getBlock() instanceof DoublePlantBlock) {   // 두 칸짜리 꽃·풀은 짝도
@@ -147,7 +149,7 @@ public final class Regrow {
 				BlockState os = l.getBlockState(other);
 				if (os.is(state.getBlock())) { ps.add(other.asLong()); ss.add(os); }
 			}
-			add(l, new Pending(now + PLANT_DELAY, ps, ss));
+			add(l, new Pending(now + PLANT_DELAY / SPEED, ps, ss));
 		}
 	}
 
@@ -159,7 +161,7 @@ public final class Regrow {
 	}
 
 	private static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 100 != 61) return;
+		if (server.getTickCount() % (SPEED > 1 ? 10 : 100) != (SPEED > 1 ? 1 : 61)) return;
 		ServerLevel ow = server.overworld();
 		if (!active(ow)) return;
 		load(ow);
