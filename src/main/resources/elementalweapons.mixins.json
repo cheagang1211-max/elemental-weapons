@@ -5,7 +5,8 @@
 	"mixins": [
 		"AdvancementFilterMixin",
 		"AdvancementRewardMixin",
-		"PlayerAdvancementsAccessor"
+		"PlayerAdvancementsAccessor",
+		"BlockPlaceMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
