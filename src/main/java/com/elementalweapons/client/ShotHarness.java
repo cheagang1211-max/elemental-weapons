@@ -294,11 +294,12 @@ public final class ShotHarness {
 		return n;
 	}
 	private static void regrowDemo(Minecraft mc, IntegratedServer server, int f) {
-		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
+		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(40, 160, 70); });
+		if (f == 30) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
 			com.elementalweapons.world.sky.Regrow.SPEED = 60;
 			BlockPos c = p.blockPosition();
 			rgLog = null; rgFlower = null;
-			for (BlockPos q : BlockPos.betweenClosed(c.offset(-60, -20, -60), c.offset(60, 20, 60))) {
+			for (BlockPos q : BlockPos.betweenClosed(c.offset(-60, -30, -60), c.offset(60, 30, 60))) {
 				var st = l.getBlockState(q);
 				if (rgLog == null && st.is(net.minecraft.tags.BlockTags.LOGS) && l.getBlockState(q.below()).is(net.minecraft.tags.BlockTags.DIRT)) rgLog = q.immutable();
 				if (rgFlower == null && st.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) rgFlower = q.immutable();
@@ -307,9 +308,9 @@ public final class ShotHarness {
 			log("[REGROW] 나무 " + rgLog + " 꽃 " + rgFlower);
 			if (rgLog != null) { p.getAbilities().flying = true; p.onUpdateAbilities(); p.teleportTo(rgLog.getX() + 0.5, rgLog.getY() + 3, rgLog.getZ() - 7.5); } });
 		if (f == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
-		if (f > 2 && rgLog != null) lookAt(mc, rgLog.getX() + 0.5, rgLog.getY() + 3, rgLog.getZ() + 0.5);
-		if (f == 20) shot(mc, "r0_before");
-		if (f == 22) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
+		if (f > 31 && rgLog != null) lookAt(mc, rgLog.getX() + 0.5, rgLog.getY() + 3, rgLog.getZ() + 0.5);
+		if (f == 50) shot(mc, "r0_before");
+		if (f == 52) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel l = (ServerLevel) p.level();
 			log("[REGROW] 베기 전 나무 블록 " + countLogs(l, rgLog));
 			p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_AXE));
 			for (int y = 0; y < 8; y++) { BlockPos q = rgLog.above(y); if (l.getBlockState(q).is(net.minecraft.tags.BlockTags.LOGS)) p.gameMode.destroyBlock(q); }
@@ -317,11 +318,11 @@ public final class ShotHarness {
 			// 잎 시듦 빨리
 			for (int i = 0; i < 40; i++) for (BlockPos q : BlockPos.betweenClosed(rgLog.offset(-4, 0, -4), rgLog.offset(4, 10, 4))) { var st = l.getBlockState(q); if (st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) st.randomTick(l, q.immutable(), l.getRandom()); }
 			log("[REGROW] 벤 뒤 나무 블록 " + countLogs(l, rgLog) + " 꽃 " + (rgFlower == null ? "-" : l.getBlockState(rgFlower).toString())); });
-		if (f == 40) shot(mc, "r1_cut");
-		if (f == 220) server.execute(() -> { ServerLevel l = (ServerLevel) sp(server).level();
+		if (f == 70) shot(mc, "r1_cut");
+		if (f == 250) server.execute(() -> { ServerLevel l = (ServerLevel) sp(server).level();
 			log("[REGROW] 9초 뒤 나무 블록 " + countLogs(l, rgLog) + " 꽃 " + (rgFlower == null ? "-" : l.getBlockState(rgFlower).toString())); });
-		if (f == 225) shot(mc, "r2_regrown");
-		if (f == 230) { log("DONE"); mc.stop(); }
+		if (f == 255) shot(mc, "r2_regrown");
+		if (f == 260) { log("DONE"); mc.stop(); }
 	}
 
 	// ---------------- 결정 광산 ----------------
