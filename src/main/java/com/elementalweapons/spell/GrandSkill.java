@@ -472,11 +472,18 @@ public class GrandSkill extends Spell {
 		}
 		// 70: 가운데에 거대한 뇌주
 		if (age == 70) {
-			main = spawn(BEAM_V, target.add(0, 12, 0));
-			if (main != null) main.setPitch(90);
 			Fx.sound(level, target, SoundEvents.LIGHTNING_BOLT_THUNDER, 2F, 0.6F);
 		}
-		if (age >= 70 && age < 92 && main != null) main.setPhase(4F * Math.min(1, (age - 70) / 5F) * (age > 86 ? (92 - age) / 6F : 1));
+		if (age >= 70 && age < 90) {   // 하늘에서 땅까지 굵은 뇌주
+			double w = age < 86 ? 1.6 : (90 - age) * 0.4;
+			for (int k = 0; k < 6; k++) {
+				double a = age * 0.7 + k * Math.PI / 3;
+				Vec3 off = new Vec3(Math.cos(a) * w, 0, Math.sin(a) * w);
+				Fx.line(level, ElementFx.dust(el, 2.4F), target.add(off).add(0, 22, 0), target.add(off), 0.7);
+			}
+			Fx.line(level, Fx.dust(0xFFFFFF, 2.6F), target.add(0, 22, 0), target, 0.5);
+			if (age % 3 == 0) ElectricStormSpell.bolt(level, caster, randAround(target, 2), 0F);
+		}
 		if (age == 74) {
 			boom(target, 10, 50);
 			for (int i = 0; i < 12; i++) { double a = i * Math.PI / 6; ElectricStormSpell.bolt(level, caster, ground(level, target.add(Math.cos(a) * 8, 0, Math.sin(a) * 8)), 12F); }
