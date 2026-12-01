@@ -311,7 +311,7 @@ public final class ShotHarness {
 			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
 			for (int sw = 0; sw < 3; sw++) {
 				int at = 6 + sw * (dur + 4);
-				if (k == at) mc.player.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (k == at) { var an = mc.player.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, an == null ? net.minecraft.world.item.component.SwingAnimation.DEFAULT : an, true); }
 				if (k == at + (int) (dur * 0.5F)) shot(mc, "x" + idx + "_" + wt.id + "_" + (sw + 1));
 			}
 			return;
