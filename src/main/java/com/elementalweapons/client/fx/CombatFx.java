@@ -237,7 +237,9 @@ public final class CombatFx {
 		SOLID.clear();                              // 밝은 배경에서도 보이는 것 (반투명)
 		if (TRAILS) for (AbstractClientPlayer p : mc.level.players()) {
 			if (p.distanceToSqr(c) > 64 * 64 || p.isInvisible()) continue;
-			trail(p, partial, c, quads);
+			boolean fp = p == mc.player && mc.options.getCameraType().isFirstPerson();
+			if (fp) trail(p, partial, c, quads);
+			else sampledTrail(p, c, quads);
 		}
 		if (AFTERIMAGE && !GHOSTS.isEmpty()) {
 			float now = mc.level.getGameTime() + partial;
@@ -248,7 +250,14 @@ public final class CombatFx {
 				ghost(g.pos.subtract(c), g.yaw, g.color, 0.5F * (1 - age), quads);
 			}
 		}
-		if (DEBUG) {   // 시험: 카메라 앞 3칸에 빨간 사각형
+		if (DEBUG) for (var en : SAMPLES.entrySet()) if (!en.getValue().isEmpty()) {   // 시험: 마지막 칼끝 표시
+			Sample sm = en.getValue().peekLast();
+			for (Vec3 pnt : new Vec3[]{sm.tip.subtract(c), sm.base.subtract(c)}) {
+				quad(SOLID, pnt.add(-0.08, -0.08, 0), pnt.add(0.08, -0.08, 0), pnt.add(0.08, 0.08, 0), pnt.add(-0.08, 0.08, 0), ORIGIN == 0 ? 0xFF2020 : 0x20FF20, 1, 1, 1, 1);
+				quad(SOLID, pnt.add(0, -0.08, -0.08), pnt.add(0, -0.08, 0.08), pnt.add(0, 0.08, 0.08), pnt.add(0, 0.08, -0.08), ORIGIN == 0 ? 0xFF2020 : 0x20FF20, 1, 1, 1, 1);
+			}
+		}
+		if (DEBUG && false) {   // 시험: 카메라 앞 3칸에 빨간 사각형
 			Vec3 f = Vec3.directionFromRotation(cam.xRot(), cam.yRot()).scale(3);
 			quad(quads, f.add(-0.5, -0.5, 0), f.add(0.5, -0.5, 0), f.add(0.5, 0.5, 0), f.add(-0.5, 0.5, 0), 0xFF2020, 0.9F, 0.9F, 0.9F, 0.9F);
 			if ((++dbgN % 60) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 사각형 {}개, 잔상 {}", quads.size(), GHOSTS.size());
@@ -288,7 +297,117 @@ public final class CombatFx {
 		q[o] = (float) v.x; q[o + 1] = (float) v.y; q[o + 2] = (float) v.z; q[o + 3] = r; q[o + 4] = g; q[o + 5] = b; q[o + 6] = Mth.clamp(a, 0, 1);
 	}
 
-	// ---------------------------------------------------------------- ① 검기 궤적
+	// ---------------------------------------------------------------- ① 검기 궤적 — 실제 칼끝 따라가기
+	/** 칼날 위 두 점 (아이템 모델 좌표, 1칸 = 16): [손잡이 쪽 y, 칼끝 y, 칼끝 x] — 낫은 휘어진 날 끝 */
+	private static float[] bladePoints(WeaponType t) {
+		return switch (t) {
+			case SWORD -> new float[]{12, 28.5F, 8};
+			case GREATSWORD -> new float[]{11, 29.5F, 8};
+			case HAMMER -> new float[]{24, 31, 8};
+			case DAGGER -> new float[]{12, 24, 8};
+			case SCYTHE -> new float[]{24, 19, -2};
+			case STAFF -> new float[]{24, 30.5F, 8};
+			default -> null;
+		};
+	}
+
+	private record Sample(long nano, Vec3 base, Vec3 tip, float t) {}
+	private static final Map<Integer, java.util.ArrayDeque<Sample>> SAMPLES = new HashMap<>();
+	private static int curId = -1; private static WeaponType curType;
+	/** 아이템 모델 원점 보정 (시험으로 확인한 값) */
+	public static float ORIGIN = 0F;
+
+	public static void beginItem(int id, ItemStack st) {
+		curId = -1; curType = null;
+		if (!TRAILS || id < 0) return;
+		WeaponType t = st.getItem() instanceof ElementalWeaponItem w ? w.type() : st.getItem() instanceof TrainingWeaponItem tw ? tw.type() : null;
+		if (t == null || bladePoints(t) == null) return;
+		curId = id; curType = t;
+	}
+
+	public static void endItem() { curId = -1; curType = null; }
+
+	public static void sampleItem(org.joml.Matrix4f m) {
+		if (curId < 0) return;
+		int id = curId; WeaponType t = curType;
+		curId = -1;   // 겹친 모델층은 한 번만
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) return;
+		var e = mc.level.getEntity(id);
+		if (!(e instanceof LivingEntity le)) return;
+		var cam = mc.gameRenderer.mainCamera();
+		float partial = cam.getCameraEntityPartialTicks(mc.getDeltaTracker());
+		float sw = le.getSwingAnimation(partial);
+		java.util.ArrayDeque<Sample> q = SAMPLES.computeIfAbsent(id, k -> new java.util.ArrayDeque<>());
+		long now = System.nanoTime();
+		if (!q.isEmpty() && now - q.peekLast().nano < 2_000_000L) return;
+		float[] b = bladePoints(t);
+		Vec3 c = cam.position();
+		Vec3 base = c.add(xf(m, b[2] == 8 ? 8 : (8 + b[2]) / 2, b[0], 8)), tip = c.add(xf(m, b[2], b[1], 8));
+		q.addLast(new Sample(now, base, tip, sw));
+		while (q.size() > 40 || (!q.isEmpty() && now - q.peekFirst().nano > 400_000_000L)) q.pollFirst();
+		if (SAMPLES.size() > 100) SAMPLES.clear();
+	}
+
+	private static Vec3 xf(org.joml.Matrix4f m, float x, float y, float z) {
+		org.joml.Vector4f v = new org.joml.Vector4f(x / 16F - ORIGIN, y / 16F - ORIGIN, z / 16F - ORIGIN, 1F).mul(m);
+		return new Vec3(v.x, v.y, v.z);
+	}
+
+	private static Vec3 cat(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double u) {
+		double u2 = u * u, u3 = u2 * u;
+		return p1.scale(2).add(p2.subtract(p0).scale(u)).add(p0.scale(2).subtract(p1.scale(5)).add(p2.scale(4)).subtract(p3).scale(u2))
+				.add(p1.scale(3).subtract(p0).subtract(p2.scale(3)).add(p3).scale(u3)).scale(0.5);
+	}
+
+	/** 실제 칼끝 기록으로 그리는 궤적. 그린 게 없으면 false */
+	private static boolean sampledTrail(AbstractClientPlayer p, Vec3 cam, List<float[]> out) {
+		java.util.ArrayDeque<Sample> q = SAMPLES.get(p.getId());
+		if (q == null || q.size() < 2) return false;
+		Held h = held(p);
+		if (h == null || !melee(h.type())) return false;
+		long now = System.nanoTime();
+		List<Sample> ss = new ArrayList<>();
+		for (Sample s0 : q) if (now - s0.nano < 240_000_000L && s0.t > 0.2F && s0.t < 0.92F) ss.add(s0);
+		if (ss.size() < 2) return ss.size() == 1 || !q.isEmpty() && now - q.peekLast().nano < 100_000_000L;
+		int col = color(h.el());
+		List<Vec3> bs = new ArrayList<>(), ts = new ArrayList<>(); List<Float> al = new ArrayList<>();
+		for (int i = 0; i < ss.size() - 1; i++) {
+			Sample a0 = ss.get(Math.max(0, i - 1)), a1 = ss.get(i), a2 = ss.get(i + 1), a3 = ss.get(Math.min(ss.size() - 1, i + 2));
+			int sub = 6;
+			for (int k = 0; k < sub; k++) {
+				double u = k / (double) sub;
+				bs.add(cat(a0.base, a1.base, a2.base, a3.base, u).subtract(cam));
+				ts.add(cat(a0.tip, a1.tip, a2.tip, a3.tip, u).subtract(cam));
+				long nn = (long) Mth.lerp(u, a1.nano, a2.nano);
+				al.add((float) Math.pow(Mth.clamp(1 - (now - nn) / 240_000_000.0, 0, 1), 1.6));
+			}
+		}
+		Sample last = ss.get(ss.size() - 1);
+		bs.add(last.base.subtract(cam)); ts.add(last.tip.subtract(cam)); al.add((float) Math.pow(Mth.clamp(1 - (now - last.nano) / 240_000_000.0, 0, 1), 1.6));
+		ribbon(bs, ts, al, col, out);
+		return true;
+	}
+
+	/** 칼날이 쓸고 간 띠 + 하얀 심 + 바깥 번짐 */
+	private static void ribbon(List<Vec3> bs, List<Vec3> ts, List<Float> al, int col, List<float[]> out) {
+		for (int i = 1; i < ts.size(); i++) {
+			Vec3 pi = bs.get(i - 1), po = ts.get(i - 1), in = bs.get(i), o = ts.get(i);
+			float a0 = al.get(i - 1), a1 = al.get(i);
+			if (a0 <= 0.01F && a1 <= 0.01F) continue;
+			Vec3 r0 = po.subtract(pi).normalize(), r1 = o.subtract(in).normalize();
+			Vec3 pt = po.add(r0.scale(0.04)), tip = o.add(r1.scale(0.04));
+			quad(out, pi, po, o, in, col, a0 * 0.1F, a0 * 0.85F, a1 * 0.85F, a1 * 0.1F);
+			quad(SOLID, pi, po, o, in, col, 0, a0 * 0.4F, a1 * 0.4F, 0);
+			Vec3 up0 = r0.cross(o.subtract(po)).normalize().scale(0.06), up1 = up0;
+			if (!Double.isFinite(up0.x)) { up0 = new Vec3(0, 0.06, 0); up1 = up0; }
+			quad(SOLID, pt.subtract(up0), pt.add(up0), tip.add(up1), tip.subtract(up1), 0xFFFFFF, a0 * 0.9F, a0 * 0.9F, a1 * 0.9F, a1 * 0.9F);
+			quad(SOLID, pt.subtract(r0.scale(0.07)), pt.add(r0.scale(0.07)), tip.add(r1.scale(0.07)), tip.subtract(r1.scale(0.07)), 0xFFFFFF, a0 * 0.9F, a0 * 0.9F, a1 * 0.9F, a1 * 0.9F);
+			quad(out, po, pt.add(r0.scale(0.2)), tip.add(r1.scale(0.2)), o, col, a0 * 0.5F, 0, 0, a1 * 0.5F);
+		}
+	}
+
+	// ---------------------------------------------------------------- ① 검기 궤적 (1인칭: 계산된 호)
 	/** 궤적 모양: mode 0 수평(roll 기울임) · 1 수직 · 2 찌르기, a0→a1(도), 반지름, 중심 높이 */
 	private record Arc(int mode, float a0, float a1, float roll, float r, float cy) {}
 

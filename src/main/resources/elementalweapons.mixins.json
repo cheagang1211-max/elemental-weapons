@@ -6,7 +6,8 @@
 		"AdvancementFilterMixin",
 		"AdvancementRewardMixin",
 		"PlayerAdvancementsAccessor",
-		"BlockPlaceMixin"
+		"BlockPlaceMixin",
+		"SwingSpeedMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

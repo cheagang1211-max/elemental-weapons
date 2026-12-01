@@ -10,4 +10,6 @@ public interface SwingStep {
 	float[] elementalweapons$bow();
 	/** 내 캐릭터인지 (히트스톱용) */
 	boolean elementalweapons$local();
+	/** 엔티티 id (검기 궤적용) */
+	int elementalweapons$id();
 }

@@ -61,7 +61,9 @@ public final class Combo {
 		ServerLevel l = (ServerLevel) p.level();
 		long now = l.getGameTime();
 		long[] s = STATE.computeIfAbsent(p.getUUID(), k -> new long[]{-999, 0});
-		if (now - s[0] < interval(type)) return;          // 너무 빠른 연타는 무시
+		// 공격 속도에 맞춤: 무기를 다시 휘두를 수 있을 만큼(공격 쿨다운의 80%) 기다려야 다음 콤보로 이어짐
+		int gap = Math.max(3, Math.round(p.getCurrentItemAttackStrengthDelay() * 0.8F));
+		if (now - s[0] < gap) return;          // 너무 빠른 연타는 무시
 		s[1] = now - s[0] > WINDOW ? 1 : s[1] + 1;
 		s[0] = now;
 		boolean fin = s[1] >= 3;
@@ -70,28 +72,40 @@ public final class Combo {
 		if (fin && el != null) com.elementalweapons.growth.Achieve.grant(p, "journey/finisher");
 		float m = el == null ? 0.8F : SkillInfo.tierMult(SkillInfo.tier(ModGrowth.get(p).level()));
 		int rgb = el == null ? 0xFFF2DA : ElementFx.color(el);
-		try {
-			switch (type) {
-				case STAFF -> staff(l, p, el, rgb, m, fin);
-				case BOOK -> book(l, p, el, rgb, m, fin);
+		final Element fel = el; final WeaponType ft = type;
+		Runnable act = () -> { try {
+			switch (ft) {
+				case STAFF -> staff(l, p, fel, rgb, m, fin);
+				case BOOK -> book(l, p, fel, rgb, m, fin);
 				case BOW -> bow(l, p, m, fin);
 				default -> {
-					if (type == WeaponType.SCYTHE && !fin) crescent(l, p, rgb, m);
+					if (ft == WeaponType.SCYTHE && !fin) crescent(l, p, rgb, m);
 					if (fin) {
-						melee(l, p, type, el, rgb, m);
-						if (el != null) ElementMotion.finisher(l, p, el, p.position().add(Fx.flatLook(p).scale(2)));
+						melee(l, p, ft, fel, rgb, m);
+						if (fel != null) ElementMotion.finisher(l, p, fel, p.position().add(Fx.flatLook(p).scale(2)));
 					}
 				}
 			}
 		} catch (Throwable t) {
 			com.elementalweapons.ElementalWeaponsMod.LOGGER.error("[COMBO] 오류", t);
-		}
+		} };
+		// 휘두르는 동작의 '맞는 순간'(동작 길이의 40%)에 맞춰 터지게
+		int impact = Math.round(swingTicks(p, held) * 0.4F);
+		if (impact <= 0) act.run();
+		else Skills.run(l, p, a -> { if (a >= impact) { act.run(); return true; } return false; });
 		int shown = fin ? 3 : (int) s[1];
 		p.sendOverlayMessage(Component.literal(fin ? "✦ " + finisherName(type) + "!" : "⚔ 콤보 " + shown + " / 3")
 				.withStyle(fin ? ChatFormatting.GOLD : ChatFormatting.WHITE));
 	}
 
 	public static void forget(UUID id) { STATE.remove(id); }
+
+	/** 공격 동작 길이(틱): 무기 기본 길이, 단 공격 속도가 빠르면 그만큼 짧게 (SwingSpeedMixin 과 같은 규칙) */
+	public static int swingTicks(net.minecraft.world.entity.player.Player p, ItemStack st) {
+		var an = st.get(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION);
+		int base = an == null ? 6 : an.duration();
+		return Math.max(4, Math.min(base, Math.round(p.getCurrentItemAttackStrengthDelay())));
+	}
 
 	// ---------------- 근접 마무리 ----------------
 	private static void hurt(ServerLevel l, ServerPlayer p, LivingEntity e, float dmg) {

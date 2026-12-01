@@ -291,6 +291,8 @@ public final class ShotHarness {
 	private static final Element[] FXE = {Element.LIGHT, Element.FIRE, Element.ELECTRIC, Element.DARK, Element.WATER};
 	private static void fxDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
+		com.elementalweapons.client.fx.CombatFx.DEBUG = true;
+		com.elementalweapons.client.fx.CombatFx.ORIGIN = idx % 2 == 0 ? 0F : 0.5F;
 		if (idx < FXT.length) {
 			WeaponType wt = FXT[idx];
 			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
@@ -307,6 +309,7 @@ public final class ShotHarness {
 				p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(FXE[idx]).get(wt))); });
 			if (k == 2) { mc.options.setCameraType(idx % 2 == 0 ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
 			if (k > 2) look(mc, 35, idx % 2 == 0 ? -12 : 14);
+			if (k == 5) shot(mc, "x" + idx + "_" + wt.id + "_0idle");
 			// 세 번 휘두름 (콤보 1·2·3)
 			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
 			for (int sw = 0; sw < 3; sw++) {
@@ -453,7 +456,7 @@ public final class ShotHarness {
 	private static final boolean ZXC_ONLY = false;
 	private static final boolean MINE_ONLY = false;
 	private static final boolean REGROW_ONLY = false;
-	private static final boolean FX_ONLY = false;
+	private static final boolean FX_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
