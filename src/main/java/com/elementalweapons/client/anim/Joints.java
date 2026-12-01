@@ -84,12 +84,12 @@ public final class Joints {
 				String cm = c.elementalweapons$comment();
 				var grow = c.elementalweapons$grow();
 				boolean mir = c.elementalweapons$mirror();
-				CubeDefinition upper = new CubeDefinition(cm, o.x(), o.y(), o.z(), d.x(), h2, d.z(), uv.u(), uv.v(), grow, mir, ts.u(), ts.v(), up);
+				CubeDefinition upper = new CubeDefinition(cm, uv.u(), uv.v(), o.x(), o.y(), o.z(), d.x(), h2, d.z(), grow, mir, ts.u(), ts.v(), up);
 				List<CubeDefinition> low = new ArrayList<>();
 				// 아래 마디 옆면: 텍스처에서 옆면 아래 절반 (윗면·밑면 줄은 그대로라 v만 h/2 내림)
-				low.add(new CubeDefinition(cm, o.x(), 0, o.z(), d.x(), h2, d.z(), uv.u(), uv.v() + h2, grow, mir, ts.u(), ts.v(), side));
+				low.add(new CubeDefinition(cm, uv.u(), uv.v() + h2, o.x(), 0, o.z(), d.x(), h2, d.z(), grow, mir, ts.u(), ts.v(), side));
 				// 손·발 밑면: 원래 텍스처 위치 그대로인 두께 0 상자
-				if (!down.isEmpty()) low.add(new CubeDefinition(cm, o.x(), h2, o.z(), d.x(), 0, d.z(), uv.u(), uv.v(), grow, mir, ts.u(), ts.v(), down));
+				if (!down.isEmpty()) low.add(new CubeDefinition(cm, uv.u(), uv.v(), o.x(), h2, o.z(), d.x(), 0, d.z(), grow, mir, ts.u(), ts.v(), down));
 				List<CubeDefinition> ul = new ArrayList<>(); ul.add(upper);
 				PartDefinition np = PartDefinitionAccessor.elementalweapons$create(ul, acc(p).elementalweapons$pose());
 				parent.addOrReplaceChild(name, np);

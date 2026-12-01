@@ -242,7 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
-		if (JOINT_ONLY) { if (f >= 70) jointDemo(mc, server, f - 70); return; }
+		if (JOINT_ONLY) { if (f >= 140) jointDemo(mc, server, f - 140); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
 		if (ZXC_ONLY) { if (f >= 60) zxcDemo(mc, server, f - 60); return; }
@@ -361,6 +361,7 @@ public final class ShotHarness {
 				com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 8 : 4;
 			}
 			String nm = "j" + idx + "_" + wt.id + (front ? "_front" : "_side");
+			if (k > 3 && k < 30) mc.player.walkAnimation.setSpeed(0);
 			if (k == 30) shot(mc, nm + "_0stance");
 			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
 			int at = 34;
