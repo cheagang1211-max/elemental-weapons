@@ -291,8 +291,6 @@ public final class ShotHarness {
 	private static final Element[] FXE = {Element.LIGHT, Element.FIRE, Element.ELECTRIC, Element.DARK, Element.WATER};
 	private static void fxDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
-		com.elementalweapons.client.fx.CombatFx.DEBUG = true;
-		com.elementalweapons.client.fx.CombatFx.DEBUG_TYPE = idx % 2 == 1;
 		if (idx < FXT.length) {
 			WeaponType wt = FXT[idx];
 			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
@@ -307,8 +305,8 @@ public final class ShotHarness {
 				p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
 				ModGrowth.set(p, ModGrowth.get(p).withClass(wt.playerClass().ordinal()));
 				p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(FXE[idx]).get(wt))); });
-			if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
-			if (k > 2) look(mc, 35, 5);
+			if (k == 2) { mc.options.setCameraType(idx % 2 == 0 ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+			if (k > 2) look(mc, 35, idx % 2 == 0 ? -12 : 14);
 			// 세 번 휘두름 (콤보 1·2·3)
 			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
 			for (int sw = 0; sw < 3; sw++) {

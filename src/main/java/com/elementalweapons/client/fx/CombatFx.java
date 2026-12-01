@@ -298,11 +298,11 @@ public final class CombatFx {
 		}
 		return switch (t) {
 			case SWORD -> step == 1 ? new Arc(0, 10, 175, 38, 1.75F, 1.25F) : step == 2 ? new Arc(0, 172, 8, 32, 1.75F, 1.15F) : new Arc(2, 0.45F, 2.3F, 0, 0, 1.3F);
-			case GREATSWORD -> step == 1 ? new Arc(0, -25, 205, 6, 2.4F, 1.15F) : step == 2 ? new Arc(0, 205, -25, -6, 2.4F, 1.15F) : new Arc(1, 118, -45, 0, 2.5F, 1.3F);
+			case GREATSWORD -> step == 1 ? new Arc(0, -25, 205, 18, 2.4F, 1.15F) : step == 2 ? new Arc(0, 205, -25, -16, 2.4F, 1.15F) : new Arc(1, 118, -45, 0, 2.5F, 1.3F);
 			case HAMMER -> step == 1 ? new Arc(0, -15, 195, 14, 2.2F, 1.1F) : step == 2 ? new Arc(1, -55, 115, 0, 2.2F, 1.2F) : new Arc(1, 120, -50, 0, 2.3F, 1.3F);
 			case DAGGER -> step == 1 ? new Arc(2, 0.4F, 1.6F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 160, 15, -22, 1.25F, 1.25F) : new Arc(0, -90, 270, 0, 1.35F, 1.1F);
-			case SCYTHE -> step == 1 ? new Arc(0, -35, 215, 10, 2.7F, 0.85F) : step == 2 ? new Arc(0, 200, -20, -42, 2.5F, 1.2F) : new Arc(0, -90, 270, 5, 2.7F, 0.95F);
-			case STAFF -> step == 1 ? new Arc(2, 0.4F, 2.0F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 25, 155, 0, 1.7F, 1.2F) : new Arc(1, 115, -25, 0, 1.9F, 1.3F);
+			case SCYTHE -> step == 1 ? new Arc(0, -35, 215, 16, 2.7F, 0.85F) : step == 2 ? new Arc(0, 200, -20, -42, 2.5F, 1.2F) : new Arc(0, -90, 270, 5, 2.7F, 0.95F);
+			case STAFF -> step == 1 ? new Arc(2, 0.4F, 2.0F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 25, 155, 14, 1.7F, 1.2F) : new Arc(1, 115, -25, 0, 1.9F, 1.3F);
 			default -> null;
 		};
 	}
@@ -351,22 +351,30 @@ public final class CombatFx {
 		Vec3 base = new Vec3(Mth.lerp(partial, p.xo, p.getX()), Mth.lerp(partial, p.yo, p.getY()), Mth.lerp(partial, p.zo, p.getZ())).subtract(cam);
 		int col = color(h.el());
 		float heavy = h.type() == WeaponType.GREATSWORD || h.type() == WeaponType.HAMMER || h.type() == WeaponType.SCYTHE ? 1.15F : 1F;
-		int n = 22;
-		Vec3 pi = null, po = null, ci = null, co = null;
+		int n = 24;
+		Vec3 pi = null, po = null, pt = null;
 		for (int i = 0; i <= n; i++) {
 			float s = Mth.lerp(i / (float) n, sFrom, sNow);
 			float k = i / (float) n;   // 0 오래된 쪽 → 1 칼끝
-			Vec3 in = toWorld(base, right, fwd, local(a, s, a.mode == 2 ? 0.7F : 0.5F, mirror));
+			// 칼날이 쓸고 간 면: 안쪽은 살짝 위로 들려 원뿔 모양 → 어느 각도에서 봐도 두께가 보임
+			Vec3 lin = local(a, s, a.mode == 2 ? 0.7F : 0.45F, mirror).add(0, a.mode == 0 ? 0.32 : 0, 0);
+			Vec3 in = toWorld(base, right, fwd, lin);
 			Vec3 o = toWorld(base, right, fwd, local(a, s, 1.0F * heavy, mirror));
-			Vec3 cin = toWorld(base, right, fwd, local(a, s, a.mode == 2 ? 0.92F : 0.84F, mirror));
-			Vec3 cout = toWorld(base, right, fwd, local(a, s, 1.02F * heavy, mirror));
+			Vec3 tip = toWorld(base, right, fwd, local(a, s, 1.03F * heavy, mirror));
 			if (pi != null) {
 				float k0 = (i - 1) / (float) n;
-				float a0 = fade * k0 * k0 * 0.75F, a1 = fade * k * k * 0.75F;
-				quad(out, pi, po, o, in, col, a0 * 0.35F, a0, a1, a1 * 0.35F);
-				quad(out, ci, co, cout, cin, 0xFFFFFF, a0 * 1.2F, a0 * 1.3F, a1 * 1.3F, a1 * 1.2F);
+				float a0 = fade * k0 * k0, a1 = fade * k * k;
+				// 속성 색 띠 (안쪽은 투명 → 칼끝 쪽 진하게)
+				quad(out, pi, po, o, in, col, 0, a0 * 0.85F, a1 * 0.85F, 0);
+				// 칼끝 자리를 따라가는 하얀 심: 위아래·안팎 두 방향 리본 (어느 각도든 보임)
+				Vec3 rad0 = po.subtract(pi).normalize().scale(0.07), rad1 = o.subtract(in).normalize().scale(0.07);
+				Vec3 up = new Vec3(0, 0.07, 0);
+				quad(out, pt.subtract(up), pt.add(up), tip.add(up), tip.subtract(up), 0xFFFFFF, a0 * 1.4F, a0 * 1.4F, a1 * 1.4F, a1 * 1.4F);
+				quad(out, pt.subtract(rad0), pt.add(rad0), tip.add(rad1), tip.subtract(rad1), 0xFFFFFF, a0 * 1.4F, a0 * 1.4F, a1 * 1.4F, a1 * 1.4F);
+				// 바깥 번짐
+				quad(out, po, pt.add(rad0.scale(3)), tip.add(rad1.scale(3)), o, col, a0 * 0.5F, 0, 0, a1 * 0.5F);
 			}
-			pi = in; po = o; ci = cin; co = cout;
+			pi = in; po = o; pt = tip;
 		}
 	}
 
