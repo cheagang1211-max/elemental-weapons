@@ -8,4 +8,6 @@ public interface SwingStep {
 	float[] elementalweapons$motion();
 	/** 활 쏘기: BowPose.update 결과 */
 	float[] elementalweapons$bow();
+	/** 내 캐릭터인지 (히트스톱용) */
+	boolean elementalweapons$local();
 }

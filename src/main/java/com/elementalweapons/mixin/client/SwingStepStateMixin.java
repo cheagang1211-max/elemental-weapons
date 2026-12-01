@@ -22,12 +22,15 @@ public abstract class SwingStepStateMixin implements SwingStep {
 	@Override public float[] elementalweapons$bow() { return elementalweapons$bowValue; }
 	@Override public float[] elementalweapons$motion() { return elementalweapons$motionValue; }
 
+	@Unique private boolean elementalweapons$localValue;
+	@Override public boolean elementalweapons$local() { return elementalweapons$localValue; }
 	@Override public int elementalweapons$step() { return elementalweapons$stepValue; }
 	@Override public void elementalweapons$setStep(int step) { elementalweapons$stepValue = step; }
 
 	@Inject(method = "extractArmedEntityRenderState", at = @At("TAIL"), require = 0)
 	private static void elementalweapons$extract(LivingEntity entity, ArmedEntityRenderState state, ItemModelResolver resolver, float partial, CallbackInfo ci) {
 		((SwingStep) state).elementalweapons$setStep(SwingTracker.step(entity));
+		((SwingStepStateMixin) (Object) state).elementalweapons$localValue = entity == net.minecraft.client.Minecraft.getInstance().player;
 		com.elementalweapons.client.anim.BowPose.update(entity, partial, ((SwingStep) state).elementalweapons$bow());
 		float[] m = ((SwingStep) state).elementalweapons$motion();
 		if (entity instanceof net.minecraft.world.entity.player.Player p) {

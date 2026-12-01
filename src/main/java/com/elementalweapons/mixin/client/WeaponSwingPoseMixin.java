@@ -34,6 +34,8 @@ public abstract class WeaponSwingPoseMixin<T extends HumanoidRenderState> {
 	@Inject(method = "setupAttackAnimation", at = @At("TAIL"), require = 0)
 	private void elementalweapons$weaponSwing(T s, CallbackInfo ci) {
 		float t = s.swingAnimation;
+		if (s instanceof com.elementalweapons.client.anim.SwingStep st && st.elementalweapons$local())
+			t = com.elementalweapons.client.fx.CombatFx.adjust(net.minecraft.client.Minecraft.getInstance().player, t);
 		if (t <= 0 || s.rightHandItemStack == null) return;
 		WeaponType type; com.elementalweapons.item.Element el = null;
 		if (s.rightHandItemStack.getItem() instanceof ElementalWeaponItem w) { type = w.type(); el = w.element(); }

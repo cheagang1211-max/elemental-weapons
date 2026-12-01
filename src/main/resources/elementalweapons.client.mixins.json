@@ -6,6 +6,7 @@
 		"EntityTurnMixin",
 		"StarFieldMixin",
 		"WeaponSwingPoseMixin",
+		"CameraFxMixin",
 		"SwingStepStateMixin",
 		"FirstPersonSwingMixin",
 		"SmoothMotionMixin"

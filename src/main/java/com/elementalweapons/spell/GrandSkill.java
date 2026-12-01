@@ -100,6 +100,7 @@ public class GrandSkill extends Spell {
 	public static void cast(ServerLevel level, Player p, Element el, int kind) {
 		SpellManager.add(new GrandSkill(level, p, el, kind));
 		if (p instanceof ServerPlayer sp) {
+			CombatFxNet.cine(sp, 70, ElementFx.color(el));
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(2, 24, 8));
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("")));
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal("✦ " + name(kind, el) + " ✦").withStyle(s -> s.withColor(ElementFx.color(el)).withBold(true))));

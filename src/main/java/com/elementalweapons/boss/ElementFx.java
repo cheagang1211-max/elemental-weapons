@@ -89,6 +89,7 @@ public final class ElementFx {
 
 	/** 착탄 연출: 바닥 충격파 고리 + 번쩍임 + 속성 그림 입자 */
 	public static void impact(ServerLevel level, Element e, Vec3 pos, double r) {
+		if (r >= 2.5) com.elementalweapons.spell.CombatFxNet.shake(level, pos, r, (float) Math.min(1.0, r / 9.0));
 		RandomSource rnd = level.getRandom();
 		int c1 = color(e), c2 = color2(e);
 		groundRing(level, c1, pos, r * 0.45, 2.2F, 11);

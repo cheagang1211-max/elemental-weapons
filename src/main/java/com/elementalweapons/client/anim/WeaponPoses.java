@@ -88,6 +88,8 @@ public final class WeaponPoses {
 	}
 
 	private static float smooth(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+	/** 살짝 지나쳤다가 돌아오는 타격 (묵직하고 탄력 있게) */
+	private static float backOut(float x) { x = Mth.clamp(x, 0, 1); float c = 1.4F; float u = x - 1; return 1 + (c + 1) * u * u * u + c * u * u; }
 	private static float cubic(float x) { x = Mth.clamp(x, 0, 1); return x < 0.5F ? 4 * x * x * x : 1 - (float) Math.pow(-2 * x + 2, 3) / 2; }
 
 	/** 시간 t(0~1)를 속성에 맞게 바꿈 */
@@ -110,7 +112,9 @@ public final class WeaponPoses {
 		// 무게: 처음·끝에서 원래 자세와 부드럽게 섞임
 		float w = t0 < 0.15F ? smooth(t0 / 0.15F) : t0 > 0.82F ? 1 - smooth((t0 - 0.82F) / 0.18F) : 1F;
 		// 경로: 준비(0~0.25) → 빠른 타격(0.25~0.55) → 멈춤
-		Pose p = t < 0.25F ? m.from : t < 0.55F ? m.from.lerp(m.to, cubic((t - 0.25F) / 0.3F)) : m.to;
+		Pose p = t < 0.25F ? m.from.lerp(m.from, 0) : t < 0.58F ? m.from.lerp(m.to, backOut((t - 0.25F) / 0.33F)) : m.to;
+		// 준비 동작: 반대로 살짝 당겼다가 (예비 동작)
+		if (t < 0.25F) { float pre = Mth.sin(t / 0.25F * (float) Math.PI) * 0.12F; p = m.from.lerp(m.to, -pre); }
 		boolean melee = type != WeaponType.STAFF && type != WeaponType.BOOK && type != WeaponType.BOW;
 		float k = Mth.sin(t0 * (float) Math.PI);
 		float aim = m.aim ? head.xRot : 0;
@@ -129,6 +133,14 @@ public final class WeaponPoses {
 		body.xRot = Mth.lerp(w, body.xRot, bx); body.yRot = Mth.lerp(w, body.yRot, by);
 		head.xRot += hx * w;
 		rightLeg.xRot = Mth.lerp(w * 0.8F, rightLeg.xRot, p.rl); leftLeg.xRot = Mth.lerp(w * 0.8F, leftLeg.xRot, p.ll);
+		// 몸 싣기: 타격 순간 무릎을 굽히듯 낮아지고 앞으로 기울며, 무거운 무기일수록 깊게
+		if (melee && !m.spin) {
+			float heavy = type == WeaponType.GREATSWORD || type == WeaponType.HAMMER ? 1F : type == WeaponType.SCYTHE ? 0.8F : type == WeaponType.DAGGER ? 0.45F : 0.65F;
+			float dip = w * heavy * (t < 0.3F ? 0.25F * smooth(t / 0.3F) : t < 0.62F ? 0.25F + 0.75F * smooth((t - 0.3F) / 0.2F) : 1F - smooth((t - 0.62F) / 0.3F));
+			body.y += 2.4F * dip; head.y += 2.4F * dip; rightArm.y += 2.4F * dip; leftArm.y += 2.4F * dip;
+			body.xRot += 0.18F * dip; head.xRot -= 0.1F * dip;
+			rightLeg.z += 1.6F * dip; leftLeg.z += 1.6F * dip; rightLeg.y += 0.4F * dip; leftLeg.y += 0.4F * dip;
+		}
 		float b = body.yRot;
 		rightArm.x = -Mth.cos(b) * 5.0F; rightArm.z = Mth.sin(b) * 5.0F;
 		leftArm.x = Mth.cos(b) * 5.0F; leftArm.z = -Mth.sin(b) * 5.0F;

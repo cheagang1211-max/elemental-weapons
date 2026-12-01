@@ -241,6 +241,7 @@ public final class ShotHarness {
 	private static void focus(Minecraft mc, IntegratedServer server, int f) {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
+		if (FX_ONLY) { if (f >= 40) fxDemo(mc, server, f - 40); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
 		if (ZXC_ONLY) { if (f >= 60) zxcDemo(mc, server, f - 60); return; }
@@ -283,6 +284,52 @@ public final class ShotHarness {
 		for (var h : p.level().getServer().getAdvancements().getAllAdvancements())
 			if (h.id().getNamespace().equals("elementalweapons") && p.getAdvancements().getOrStartProgress(h).isDone()) n++;
 		return n;
+	}
+
+	// ---------------- 전투 연출 ----------------
+	private static final WeaponType[] FXT = {WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.HAMMER, WeaponType.DAGGER, WeaponType.SCYTHE};
+	private static final Element[] FXE = {Element.LIGHT, Element.FIRE, Element.ELECTRIC, Element.DARK, Element.WATER};
+	private static void fxDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 70, idx = f / per, k = f % per;
+		if (idx < FXT.length) {
+			WeaponType wt = FXT[idx];
+			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+				if (idx == 0) {
+					for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+						lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+						for (int dy = 0; dy < 5; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+					}
+					server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "attribute " + p.getScoreboardName() + " minecraft:camera_distance base set 4.5");
+				}
+				p.getAbilities().flying = false; p.onUpdateAbilities();
+				p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+				ModGrowth.set(p, ModGrowth.get(p).withClass(wt.playerClass().ordinal()));
+				p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(FXE[idx]).get(wt))); });
+			if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+			if (k > 2) look(mc, 35, 5);
+			// 세 번 휘두름 (콤보 1·2·3)
+			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
+			for (int sw = 0; sw < 3; sw++) {
+				int at = 6 + sw * (dur + 4);
+				if (k == at) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (k == at + (int) (dur * 0.5F)) shot(mc, "x" + idx + "_" + wt.id + "_" + (sw + 1));
+			}
+			return;
+		}
+		int g = f - FXT.length * per;
+		if (g == 0) server.execute(() -> sp(server).teleportTo(RX, RY, RZ));
+		if (g == 2) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		if (g > 2) look(mc, 90, 10);
+		if (g == 10) server.execute(() -> sp(server).teleportTo(RX + 7, RY, RZ));   // 순간 이동 → 잔상
+		if (g == 12) shot(mc, "x8_ghost");
+		if (g == 30) server.execute(() -> { ServerPlayer p = sp(server); p.setDeltaMovement(-1.6, 0.1, 0); p.hurtMarked = true; });
+		if (g == 32) shot(mc, "x9_dash");
+		if (g == 50) server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ - 8); p.setYRot(0);
+			com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.FIRE, com.elementalweapons.spell.GrandSkill.GIANT_HAMMER); });
+		if (g > 50) look(mc, 0, 12);
+		if (g == 62) shot(mc, "x10_cine");
+		if (g == 82) shot(mc, "x11_cine_impact");
+		if (g == 150) { log("DONE"); mc.stop(); }
 	}
 
 	// ---------------- 나무·꽃 재생 ----------------
@@ -405,6 +452,7 @@ public final class ShotHarness {
 	private static final boolean ZXC_ONLY = false;
 	private static final boolean MINE_ONLY = false;
 	private static final boolean REGROW_ONLY = false;
+	private static final boolean FX_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

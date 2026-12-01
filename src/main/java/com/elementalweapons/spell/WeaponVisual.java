@@ -48,6 +48,7 @@ public class WeaponVisual extends Spell {
 
 	public static void initialize() {
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(Special.TYPE, Special.CODEC);
+		CombatFxNet.initialize();
 	}
 
 	public static void announce(Player caster) {
