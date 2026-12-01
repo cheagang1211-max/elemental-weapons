@@ -330,6 +330,7 @@ public final class CombatFx {
 		Held h = held(p);
 		if (h == null || !melee(h.type())) return;
 		float t0 = adjust(p, p.getSwingAnimation(partial));
+		if (DEBUG && (dbgN % 20) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 궤적 {} t={} 휘두름={} 단계={}", h.type(), t0, p.isSwinging(), SwingTracker.step(p));
 		if (t0 <= 0) return;
 		Arc a = arc(h.type(), SwingTracker.step(p));
 		if (a == null) return;
