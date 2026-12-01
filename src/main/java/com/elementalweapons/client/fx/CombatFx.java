@@ -331,10 +331,11 @@ public final class CombatFx {
 		if (h == null || !melee(h.type())) return;
 		float t0 = adjust(p, p.getSwingAnimation(partial));
 		if (DEBUG && (dbgN % 20) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 궤적 {} t={} 휘두름={} 단계={}", h.type(), t0, p.isSwinging(), SwingTracker.step(p));
+		if (DEBUG && t0 <= 0) t0 = 0.5F;
 		if (t0 <= 0) return;
 		Arc a = arc(h.type(), SwingTracker.step(p));
 		if (a == null) return;
-		float t = WeaponPoses.time(h.el(), t0);
+		float t = DEBUG ? 0.55F : WeaponPoses.time(h.el(), t0);
 		// 진행도: 준비(0~0.25)에는 없음 → 빠른 타격(0.25~0.55) 동안 그려지며 → 이후 희미해짐
 		if (t < 0.24F) return;
 		float sNow = cubic((t - 0.25F) / 0.3F);
