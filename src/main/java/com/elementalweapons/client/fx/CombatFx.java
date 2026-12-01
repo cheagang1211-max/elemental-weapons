@@ -233,7 +233,8 @@ public final class CombatFx {
 		var cam = mc.gameRenderer.mainCamera();
 		Vec3 c = cam.position();
 		float partial = cam.getCameraEntityPartialTicks(mc.getDeltaTracker());
-		List<float[]> quads = new ArrayList<>();   // {x,y,z, r,g,b,a} × 4
+		List<float[]> quads = new ArrayList<>();   // 빛나는 것 (더하기 혼합) {x,y,z, r,g,b,a} × 4
+		SOLID.clear();                              // 밝은 배경에서도 보이는 것 (반투명)
 		if (TRAILS) for (AbstractClientPlayer p : mc.level.players()) {
 			if (p.distanceToSqr(c) > 64 * 64 || p.isInvisible()) continue;
 			trail(p, partial, c, quads);
@@ -243,7 +244,8 @@ public final class CombatFx {
 			for (Ghost g : GHOSTS) {
 				float age = (now - g.born) / g.life;
 				if (age < 0 || age > 1) continue;
-				ghost(g.pos.subtract(c), g.yaw, g.color, 0.42F * (1 - age) * (1 - age), quads);
+				ghost(g.pos.subtract(c), g.yaw, g.color, 0.55F * (1 - age) * (1 - age), SOLID);
+				ghost(g.pos.subtract(c), g.yaw, g.color, 0.5F * (1 - age), quads);
 			}
 		}
 		if (DEBUG) {   // 시험: 카메라 앞 3칸에 빨간 사각형
@@ -251,12 +253,18 @@ public final class CombatFx {
 			quad(quads, f.add(-0.5, -0.5, 0), f.add(0.5, -0.5, 0), f.add(0.5, 0.5, 0), f.add(-0.5, 0.5, 0), 0xFF2020, 0.9F, 0.9F, 0.9F, 0.9F);
 			if ((++dbgN % 60) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 사각형 {}개, 잔상 {}", quads.size(), GHOSTS.size());
 		}
+		if (!SOLID.isEmpty()) {
+			List<float[]> solid = new ArrayList<>(SOLID);
+			out.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, vc) -> { for (float[] q : solid) for (int i = 0; i < 4; i++) vtx(vc, pose, q, i); });
+		}
 		if (quads.isEmpty()) return;
 		out.submitCustomGeometry(ps, DEBUG_TYPE ? RenderTypes.debugQuads() : RenderTypes.lightning(), (pose, vc) -> {
 			for (float[] q : quads)
 				for (int i = 0; i < 4; i++) vtx(vc, pose, q, i);
 		});
 	}
+
+	private static final List<float[]> SOLID = new ArrayList<>();
 
 	private static void vtx(VertexConsumer vc, PoseStack.Pose pose, float[] q, int i) {
 		int o = i * 7;
@@ -368,8 +376,10 @@ public final class CombatFx {
 				// 칼끝 자리를 따라가는 하얀 심: 위아래·안팎 두 방향 리본 (어느 각도든 보임)
 				Vec3 rad0 = po.subtract(pi).normalize().scale(0.07), rad1 = o.subtract(in).normalize().scale(0.07);
 				Vec3 up = new Vec3(0, 0.07, 0);
-				quad(out, pt.subtract(up), pt.add(up), tip.add(up), tip.subtract(up), 0xFFFFFF, a0 * 1.4F, a0 * 1.4F, a1 * 1.4F, a1 * 1.4F);
-				quad(out, pt.subtract(rad0), pt.add(rad0), tip.add(rad1), tip.subtract(rad1), 0xFFFFFF, a0 * 1.4F, a0 * 1.4F, a1 * 1.4F, a1 * 1.4F);
+				quad(SOLID, pt.subtract(up), pt.add(up), tip.add(up), tip.subtract(up), 0xFFFFFF, a0 * 0.9F, a0 * 0.9F, a1 * 0.9F, a1 * 0.9F);
+				quad(SOLID, pt.subtract(rad0), pt.add(rad0), tip.add(rad1), tip.subtract(rad1), 0xFFFFFF, a0 * 0.9F, a0 * 0.9F, a1 * 0.9F, a1 * 0.9F);
+				// 밝은 하늘에서도 보이게: 속성 색 띠를 반투명으로 한 겹 더
+				quad(SOLID, pi, po, o, in, col, 0, a0 * 0.4F, a1 * 0.4F, 0);
 				// 바깥 번짐
 				quad(out, po, pt.add(rad0.scale(3)), tip.add(rad1.scale(3)), o, col, a0 * 0.5F, 0, 0, a1 * 0.5F);
 			}
