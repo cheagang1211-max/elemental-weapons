@@ -17,11 +17,13 @@ public abstract class CameraFxMixin {
 	@Shadow public abstract float xRot();
 	@Shadow public abstract float yRot();
 	@Shadow protected abstract void setRotation(float yRot, float xRot);
+	@Shadow protected abstract void setPosition(net.minecraft.world.phys.Vec3 pos);
 
 	@Inject(method = "update", at = @At("TAIL"), require = 0)
 	private void elementalweapons$shake(DeltaTracker dt, CallbackInfo ci) {
 		float[] s = CombatFx.cameraShake(dt.getGameTimeDeltaPartialTick(false));
 		if (s != null) setRotation(yRot() + s[0], xRot() + s[1]);
+		if (CombatFx.debugCamPos != null) { setPosition(CombatFx.debugCamPos); setRotation(CombatFx.debugCamYaw, CombatFx.debugCamPitch); }
 	}
 
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true, require = 0)

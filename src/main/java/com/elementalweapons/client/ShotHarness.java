@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (JOINT_ONLY) { if (f >= 70) jointDemo(mc, server, f - 70); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
 		if (ZXC_ONLY) { if (f >= 60) zxcDemo(mc, server, f - 60); return; }
@@ -332,6 +333,52 @@ public final class ShotHarness {
 		if (g == 62) shot(mc, "x10_cine");
 		if (g == 82) shot(mc, "x11_cine_impact");
 		if (g == 150) { log("DONE"); mc.stop(); }
+	}
+
+	// ---------------- 관절 동작 ----------------
+	private static final WeaponType[] JT = {WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.HAMMER};
+	private static void jointDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 80, idx = f / per, k = f % per;
+		if (idx < JT.length * 2) {
+			WeaponType wt = JT[idx % JT.length];
+			boolean front = idx >= JT.length;
+			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+				if (idx == 0) for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+					lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+					for (int dy = 0; dy < 5; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+				}
+				p.getAbilities().flying = false; p.onUpdateAbilities();
+				p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+				ModGrowth.set(p, ModGrowth.get(p).withClass(wt.playerClass().ordinal()));
+				p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(wt))); });
+			if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+			if (k > 2) {
+				look(mc, 0, 0); mc.player.yBodyRot = 0; mc.player.yBodyRotO = 0;
+				// 옆(오른쪽)에서 / 앞쪽 비스듬히
+				double px = mc.player.getX(), py = mc.player.getY() + 1.0, pz = mc.player.getZ();
+				if (!front) { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 3.6, py, pz); com.elementalweapons.client.fx.CombatFx.debugCamYaw = -90; }
+				else { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 2.4, py + 0.3, pz + 2.8); com.elementalweapons.client.fx.CombatFx.debugCamYaw = 220; }
+				com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 8 : 4;
+			}
+			String nm = "j" + idx + "_" + wt.id + (front ? "_front" : "_side");
+			if (k == 30) shot(mc, nm + "_0stance");
+			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
+			int at = 34;
+			if (k == at) { var an = mc.player.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, an == null ? net.minecraft.world.item.component.SwingAnimation.DEFAULT : an, true); }
+			if (k == at + Math.round(dur * 0.2F)) shot(mc, nm + "_1wind");
+			if (k == at + Math.round(dur * 0.45F)) shot(mc, nm + "_2hit");
+			if (k == at + Math.round(dur * 0.68F)) shot(mc, nm + "_3follow");
+			return;
+		}
+		int g = f - JT.length * 2 * per;
+		// 걷기 (옆에서)
+		if (g == 0) server.execute(() -> sp(server).teleportTo(RX, RY, RZ - 6));
+		if (g > 0 && g < 40) { look(mc, 0, 0); if (g == 1) { savedInput = mc.player.input; mc.player.input = new net.minecraft.client.player.ClientInput() { @Override public void tick() { this.moveVector = new net.minecraft.world.phys.Vec2(0, 1); } }; }
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(mc.player.getX() - 3.6, mc.player.getY() + 1, mc.player.getZ()); com.elementalweapons.client.fx.CombatFx.debugCamYaw = -90; }
+		if (g == 20) shot(mc, "j9_walk_a");
+		if (g == 24) shot(mc, "j9_walk_b");
+		if (g == 40) { if (savedInput != null) mc.player.input = savedInput; com.elementalweapons.client.fx.CombatFx.debugCamPos = null; }
+		if (g == 50) { log("DONE"); mc.stop(); }
 	}
 
 	// ---------------- 나무·꽃 재생 ----------------
@@ -455,6 +502,7 @@ public final class ShotHarness {
 	private static final boolean MINE_ONLY = false;
 	private static final boolean REGROW_ONLY = false;
 	private static final boolean FX_ONLY = false;
+	private static final boolean JOINT_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

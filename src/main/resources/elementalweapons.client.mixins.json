@@ -11,7 +11,13 @@
 		"ItemLayerTransformMixin",
 		"SwingStepStateMixin",
 		"FirstPersonSwingMixin",
-		"SmoothMotionMixin"
+		"SmoothMotionMixin",
+		"PartDefinitionAccessor",
+		"CubeDefinitionAccessor",
+		"LimbSplitMixin",
+		"JointsMixin",
+		"PlayerHandJointMixin",
+		"FirstPersonArmJointMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

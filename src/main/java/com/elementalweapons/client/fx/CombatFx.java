@@ -49,6 +49,9 @@ import com.elementalweapons.spell.CombatFxNet;
  *  설정: config/elementalweapons-client.properties (trails / afterimage / shake / cinematic = true/false)
  */
 public final class CombatFx {
+	/** 테스트 촬영용 고정 카메라 (평소 null) */
+	public static net.minecraft.world.phys.Vec3 debugCamPos; public static float debugCamYaw, debugCamPitch;
+
 	private CombatFx() {}
 
 	// ---------------------------------------------------------------- 설정
