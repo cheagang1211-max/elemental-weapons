@@ -52,6 +52,8 @@ public final class CombatFx {
 	private CombatFx() {}
 
 	// ---------------------------------------------------------------- 설정
+	public static boolean DEBUG = false, DEBUG_TYPE = false;
+	private static int dbgN;
 	public static boolean TRAILS = true, AFTERIMAGE = true, SHAKE = true, CINEMATIC = true;
 
 	private static void loadConfig() {
@@ -244,8 +246,13 @@ public final class CombatFx {
 				ghost(g.pos.subtract(c), g.yaw, g.color, 0.42F * (1 - age) * (1 - age), quads);
 			}
 		}
+		if (DEBUG) {   // 시험: 카메라 앞 3칸에 빨간 사각형
+			Vec3 f = Vec3.directionFromRotation(cam.xRot(), cam.yRot()).scale(3);
+			quad(quads, f.add(-0.5, -0.5, 0), f.add(0.5, -0.5, 0), f.add(0.5, 0.5, 0), f.add(-0.5, 0.5, 0), 0xFF2020, 0.9F, 0.9F, 0.9F, 0.9F);
+			if ((++dbgN % 60) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 사각형 {}개, 잔상 {}", quads.size(), GHOSTS.size());
+		}
 		if (quads.isEmpty()) return;
-		out.submitCustomGeometry(ps, RenderTypes.lightning(), (pose, vc) -> {
+		out.submitCustomGeometry(ps, DEBUG_TYPE ? RenderTypes.debugQuads() : RenderTypes.lightning(), (pose, vc) -> {
 			for (float[] q : quads)
 				for (int i = 0; i < 4; i++) vtx(vc, pose, q, i);
 		});

@@ -241,7 +241,7 @@ public final class ShotHarness {
 	private static void focus(Minecraft mc, IntegratedServer server, int f) {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
-		if (FX_ONLY) { if (f >= 40) fxDemo(mc, server, f - 40); return; }
+		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
 		if (ZXC_ONLY) { if (f >= 60) zxcDemo(mc, server, f - 60); return; }
@@ -291,6 +291,8 @@ public final class ShotHarness {
 	private static final Element[] FXE = {Element.LIGHT, Element.FIRE, Element.ELECTRIC, Element.DARK, Element.WATER};
 	private static void fxDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
+		com.elementalweapons.client.fx.CombatFx.DEBUG = true;
+		com.elementalweapons.client.fx.CombatFx.DEBUG_TYPE = idx % 2 == 1;
 		if (idx < FXT.length) {
 			WeaponType wt = FXT[idx];
 			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
@@ -324,6 +326,7 @@ public final class ShotHarness {
 		if (g == 12) shot(mc, "x8_ghost");
 		if (g == 30) server.execute(() -> { ServerPlayer p = sp(server); com.elementalweapons.spell.Fx.launch(p, -1.6, 0.1, 0); });
 		if (g == 32) shot(mc, "x9_dash");
+		if (g == 48 && mc.gui.hud.isHidden()) mc.gui.hud.toggle();
 		if (g == 50) server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ - 8); p.setYRot(0);
 			com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.FIRE, com.elementalweapons.spell.GrandSkill.GIANT_HAMMER); });
 		if (g > 50) look(mc, 0, 12);
