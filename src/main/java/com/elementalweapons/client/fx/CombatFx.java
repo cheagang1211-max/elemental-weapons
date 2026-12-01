@@ -52,7 +52,7 @@ public final class CombatFx {
 	private CombatFx() {}
 
 	// ---------------------------------------------------------------- 설정
-	public static boolean DEBUG = false, DEBUG_TYPE = false;
+	public static boolean DEBUG = false, DEBUG_TYPE = false, LOG = false;
 	private static int dbgN;
 	public static boolean TRAILS = true, AFTERIMAGE = true, SHAKE = true, CINEMATIC = true;
 
@@ -330,12 +330,10 @@ public final class CombatFx {
 		Held h = held(p);
 		if (h == null || !melee(h.type())) return;
 		float t0 = adjust(p, p.getSwingAnimation(partial));
-		if (DEBUG && (dbgN % 20) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 궤적 {} t={} 휘두름={} 단계={}", h.type(), t0, p.isSwinging(), SwingTracker.step(p));
-		if (DEBUG && t0 <= 0) t0 = 0.5F;
 		if (t0 <= 0) return;
 		Arc a = arc(h.type(), SwingTracker.step(p));
 		if (a == null) return;
-		float t = DEBUG ? 0.55F : WeaponPoses.time(h.el(), t0);
+		float t = WeaponPoses.time(h.el(), t0);
 		// 진행도: 준비(0~0.25)에는 없음 → 빠른 타격(0.25~0.55) 동안 그려지며 → 이후 희미해짐
 		if (t < 0.24F) return;
 		float sNow = cubic((t - 0.25F) / 0.3F);
@@ -343,6 +341,7 @@ public final class CombatFx {
 		if (fade <= 0.01F) return;
 		float sFrom = Math.max(0, sNow - (a.mode == 2 ? 0.7F : 0.62F));
 		if (sNow - sFrom < 0.01F) return;
+		if (LOG) ElementalWeaponsMod.LOGGER.info("[연출] 궤적 {} t0={} t={} s={}~{} fade={}", h.type(), t0, t, sFrom, sNow, fade);
 		boolean mirror = h.el() == Element.DARK;
 		float yaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
 		if (h.el() == Element.WIND) yaw += t * 360F;

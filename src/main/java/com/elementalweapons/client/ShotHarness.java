@@ -291,6 +291,7 @@ public final class ShotHarness {
 	private static final Element[] FXE = {Element.LIGHT, Element.FIRE, Element.ELECTRIC, Element.DARK, Element.WATER};
 	private static void fxDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
+		com.elementalweapons.client.fx.CombatFx.LOG = true;
 		if (idx < FXT.length) {
 			WeaponType wt = FXT[idx];
 			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
@@ -312,6 +313,7 @@ public final class ShotHarness {
 			for (int sw = 0; sw < 3; sw++) {
 				int at = 6 + sw * (dur + 4);
 				if (k == at) { var an = mc.player.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, an == null ? net.minecraft.world.item.component.SwingAnimation.DEFAULT : an, true); }
+				if (k == at + (int) (dur * 0.5F)) log("[연출] 촬영 " + mc.player.getSwingAnimation(0) + " " + mc.player.isSwinging());
 				if (k == at + (int) (dur * 0.5F)) shot(mc, "x" + idx + "_" + wt.id + "_" + (sw + 1));
 			}
 			return;
