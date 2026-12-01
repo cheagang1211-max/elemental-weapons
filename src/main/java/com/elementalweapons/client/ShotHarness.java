@@ -311,7 +311,7 @@ public final class ShotHarness {
 			int dur = switch (wt) { case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; default -> 13; };
 			for (int sw = 0; sw < 3; sw++) {
 				int at = 6 + sw * (dur + 4);
-				if (k == at) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (k == at) mc.player.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
 				if (k == at + (int) (dur * 0.5F)) shot(mc, "x" + idx + "_" + wt.id + "_" + (sw + 1));
 			}
 			return;
@@ -322,7 +322,7 @@ public final class ShotHarness {
 		if (g > 2) look(mc, 90, 10);
 		if (g == 10) server.execute(() -> sp(server).teleportTo(RX + 7, RY, RZ));   // 순간 이동 → 잔상
 		if (g == 12) shot(mc, "x8_ghost");
-		if (g == 30) server.execute(() -> { ServerPlayer p = sp(server); p.setDeltaMovement(-1.6, 0.1, 0); p.hurtMarked = true; });
+		if (g == 30) server.execute(() -> { ServerPlayer p = sp(server); com.elementalweapons.spell.Fx.launch(p, -1.6, 0.1, 0); });
 		if (g == 32) shot(mc, "x9_dash");
 		if (g == 50) server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ - 8); p.setYRot(0);
 			com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.FIRE, com.elementalweapons.spell.GrandSkill.GIANT_HAMMER); });

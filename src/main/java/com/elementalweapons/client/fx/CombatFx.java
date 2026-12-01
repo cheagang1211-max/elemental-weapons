@@ -228,7 +228,7 @@ public final class CombatFx {
 	private static void render(PoseStack ps, net.minecraft.client.renderer.SubmitNodeCollector out) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
-		var cam = mc.gameRenderer.getMainCamera();
+		var cam = mc.gameRenderer.mainCamera();
 		Vec3 c = cam.position();
 		float partial = cam.getCameraEntityPartialTicks(mc.getDeltaTracker());
 		List<float[]> quads = new ArrayList<>();   // {x,y,z, r,g,b,a} × 4
