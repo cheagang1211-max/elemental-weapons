@@ -30,8 +30,8 @@ import com.elementalweapons.mob.ModMobs;
 
 /**
  * 대형 기술 (직업 × 속성 49종). 모양·동작은 직업(무기)이, 색·재질·맞았을 때 효과는 속성이 정함.
- *  기사(검) 성검 강림 / 전사(대검·망치) 거신의 전부 / 암살자(단검) 천인참 / 궁수(활) 천궁 / 사신(낫) 명계의 대낫
- *  서포터(마법서) 여신의 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
+ *  기사(검) 비전 분쇄 / 전사(대검) 단죄의 대검 / 파괴자(망치) 천붕 폭격 / 암살자(단검) 천인참 / 궁수(활) 천궁 / 사신(낫) 명계의 대낫
+ *  서포터(마법서) 벚꽃 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
 	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22;
@@ -74,8 +74,8 @@ public class GrandSkill extends Spell {
 	}
 	public static String name(int kind, Element e) {
 		return switch (kind) {
-			case SWORD -> "성검 강림"; case AXE -> "거신의 전부"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "여신의 성역";
-			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 강타"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
+			case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
+			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
 		};
 	}
@@ -178,125 +178,181 @@ public class GrandSkill extends Spell {
 	}
 	private void end() { for (GrandVisual g : vis) if (g != null && g.isAlive()) { Fx.burst(level, ElementFx.dust(el, 1.6F), g.position(), 30, 2, 0.05); g.discard(); } vis.clear(); }
 
-	// ---------------- 기사: 성검 강림 ----------------
+	// ---------------- 공통 도움 ----------------
+	private Vec3 right() { return new Vec3(-fwd.z, 0, fwd.x); }
+	private double rnd(double a, double b) { return a + level.getRandom().nextDouble() * (b - a); }
+	private final Map<Integer, Integer> hits = new HashMap<>();
+	/** 같은 적에게 너무 많이 들어가지 않게 (max번까지) */
+	private boolean allow(LivingEntity e, int max) { int n = hits.merge(e.getId(), 1, Integer::sum); return n <= max; }
+	private static double segDist(Vec3 p, Vec3 a, Vec3 b) {
+		Vec3 ab = b.subtract(a); double t = Mth.clamp(p.subtract(a).dot(ab) / Math.max(1e-6, ab.lengthSqr()), 0, 1);
+		return p.distanceTo(a.add(ab.scale(t)));
+	}
+	private void smoke(Vec3 p, int n, double r) {
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.5, p.z, n, r, r * 0.6, r, 0.04);
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, p.x, p.y + 0.4, p.z, n, r * 0.8, r * 0.4, r * 0.8, 0.08);
+	}
+
+	// ---------------- 기사: 비전 분쇄 — 적을 조준한 뒤 거대한 빛의 검으로 내려쳐 수정 가시가 솟음 ----------------
 	private boolean sword() {
+		Vec3 h = target.subtract(caster.position()).multiply(1, 0, 1);
+		h = h.lengthSqr() < 1e-4 ? fwd : h.normalize();
+		float L = 24;
+		if (age == 0) {
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 7, 70, false));
+			for (LivingEntity e : foes(13)) Vfx.circle(level, e.position().add(0, e.getBbHeight() * 0.55, 0), 1.3F, Vfx.CYAN, 40, true);
+			Vfx.circle(level, target.add(0, 1.2, 0), 2.4F, Vfx.CYAN, 40, true);
+			Vfx.swing(level, target.subtract(h.scale(L * 0.75)).add(0, L * 0.66, 0), target, L, Vfx.CYAN, 60);
+			Fx.sound(level, target, SoundEvents.BEACON_POWER_SELECT, 1.6F, 0.6F);
+		}
+		if (age == 24) {
+			boom(target, 8, 50);
+			for (LivingEntity e : foes(8)) Fx.launch(e, 0, 0.8, 0);
+			// 수정 가시가 땅을 뚫고 사방으로 솟음
+			for (int i = 0; i < 18; i++) {
+				double a = rnd(0, Math.PI * 2), d = rnd(0.5, 6.5);
+				Vec3 b = ground(level, target.add(Math.cos(a) * d, 0, Math.sin(a) * d)).add(0, -0.6, 0);
+				Vec3 dir = new Vec3(Math.cos(a) * rnd(0.3, 0.9), 1, Math.sin(a) * rnd(0.3, 0.9)).normalize();
+				Vfx.beam(level, b, b.add(dir.scale(rnd(3, 7.5))), (float) rnd(0.8, 1.6), Vfx.CYAN, 46, Vfx.GROW | Vfx.TAPER, i / 5);
+			}
+			// 하늘로 솟는 가는 빛줄기들
+			for (int i = 0; i < 14; i++) {
+				Vec3 b = randAround(target, 10);
+				Vfx.beam(level, b, b.add(0, rnd(14, 24), 0), 0.18F, Vfx.CYAN, 22, Vfx.GROW, level.getRandom().nextInt(14));
+			}
+			Vfx.ring(level, target.add(0, 0.6, 0), 1, 14, 0.8F, 0, Vfx.CYAN, 14, false);
+			Vfx.rocks(level, target, 4, 12, 36);
+			for (LivingEntity e : foes(10)) ElementEffects.strike(el, level, caster, e.position());
+			Fx.sound(level, target, SoundEvents.AMETHYST_BLOCK_BREAK, 2F, 0.5F);
+			Fx.sound(level, target, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2F, 0.7F);
+		}
+		if (age > 26 && age < 66 && age % 8 == 2) {   // 가시에 찔림
+			hurt(target, 7, 7);
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, target.x, target.y + 1, target.z, 14, 4, 1.5, 4, 0.05);
+		}
+		return age >= 70;
+	}
+
+	// ---------------- 전사: 단죄의 대검 — 빛기둥과 함께 거대한 대검이 꽂히고 X자 참격, 바위가 튀고 황금 고리가 휩쓺 ----------------
+	private final Set<Integer> wave2 = new HashSet<>();
+	private boolean axe() {
 		float yaw = yawOf(caster.position().subtract(target));
 		if (age == 0) {
-			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 7, 110, false));
-			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 58, 0), 7, 30, true));
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 7, 95, false));
 			main = spawn(SWORD, target.add(0, 60, 0));
+			Vfx.beam(level, target.add(0, 70, 0), target.add(0, -1, 0), 4.2F, Vfx.GOLD, 22, 0);
+			Fx.sound(level, target, SoundEvents.BEACON_ACTIVATE, 1.8F, 0.5F);
 		}
-		if (age <= 18) {
-			float f = age / 18F;
-			place(main, target.add(0, 60 * (1 - f * f) - 4 * f, 0), yaw);
-			if (age % 2 == 0) Fx.line(level, ElementFx.particle(el), target.add(0, 60 * (1 - f * f) + 34, 0), target.add(0, 90, 0), 1.5);
-		}
-		if (age == 18) {
-			boom(target, 8, 40);
+		if (age <= 14) { float f = age / 14F; place(main, target.add(0, 60 * (1 - f * f) - 4 * f, 0), yaw); }
+		if (age == 14) {
+			boom(target, 8, 45);
+			Vec3 r = right(), c = target.add(0, 2.6, 0);
+			for (int k = -1; k <= 1; k += 2) {
+				Vec3 d = r.scale(k).add(0, 0.85, 0).normalize().scale(7);
+				Vfx.beam(level, c.subtract(d), c.add(d), 1.6F, Vfx.RED, 16, Vfx.DIAMOND | Vfx.GROW);
+				Vfx.beam(level, c.subtract(d.scale(0.8)), c.add(d.scale(0.8)), 0.7F, Vfx.ORANGE, 16, Vfx.DIAMOND | Vfx.GROW, 1);
+			}
+			Vfx.rocks(level, target, 5, 16, 40);
 			for (int i = 0; i < 6; i++) { double a = i * Math.PI / 3; ElementEffects.strike(el, level, caster, ground(level, target.add(Math.cos(a) * 6, 0, Math.sin(a) * 6))); }
-			Fx.sound(level, target, SoundEvents.ANVIL_LAND, 1.5F, 0.5F);
+			Fx.sound(level, target, SoundEvents.ANVIL_LAND, 1.6F, 0.5F);
 		}
-		if (age > 18 && age <= 40) {
-			double r = (age - 18) * 0.7;
-			Fx.ring(level, ElementFx.particle(el), target.add(0, 0.3, 0), r, (int) (12 + r * 6), age * 0.1);
-			for (LivingEntity e : Fx.enemies(level, target, r + 1)) if (e.distanceTo(caster) > 0 && e.position().distanceTo(target) > r - 1.2 && hitOnce.add(e.getId())) { Fx.hurt(level, caster, e, 10); e.push(0, 0.6, 0); }
-		}
-		if (age > 18 && age < 100) {
-			place(main, target.add(0, -4, 0), yaw);
-			if (main != null) main.setPhase(Math.min(1, (age - 18) / 20F));
-			if (age % 12 == 0) { hurt(target, 7, 6); ElementEffects.strike(el, level, caster, randAround(target, 6)); }
-		}
-		if (age >= 100) place(main, target.add(0, -4 + (age - 100) * (age - 100) * 0.18, 0), yaw);
-		return age >= 120;
-	}
-
-	// ---------------- 전사: 거신의 전부 ----------------
-	private boolean axe() {
-		Vec3 away = target.subtract(caster.position()); away = new Vec3(away.x, 0, away.z).normalize();
-		float yaw = yawOf(away.scale(-1));
-		Vec3 pivot = target.add(0, 26.5, 0);
-		if (age == 0) { SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 6, 100, false)); main = spawn(AXE, pivot); }
-		place(main, pivot, yaw);
-		for (int k = 0; k < 3; k++) {
-			int s = k * 35;
-			if (age == s) strike(main, 0);
-			if (age == s + 14) {
-				float dmg = k == 2 ? 45 : 30; double r = k == 2 ? 9 : 6;
-				boom(target, r, dmg);
-				for (int i = 1; i <= 3; i++) ElementEffects.strike(el, level, caster, ground(level, target.add(away.scale(i * 3.5))));
-				for (LivingEntity e : Fx.enemies(level, target, r)) e.push(0, 0.7, 0);
-				Fx.sound(level, target, SoundEvents.ANVIL_LAND, 1.6F, 0.4F);
+		// 황금 고리 두 번 휩쓸기
+		if (age == 17) Vfx.ring(level, target.add(0, 1.3, 0), 1.5F, 22, 1.1F, 0, Vfx.GOLD, 18, false);
+		if (age == 31) { Vfx.ring(level, target.add(0, 1.0, 0), 1.5F, 24, 0.8F, 0, Vfx.GOLD, 18, false); Fx.sound(level, target, SoundEvents.PLAYER_ATTACK_SWEEP, 2F, 0.5F); }
+		if (age == 17) Fx.sound(level, target, SoundEvents.PLAYER_ATTACK_SWEEP, 2F, 0.6F);
+		for (int w = 0; w < 2; w++) {
+			int st = w == 0 ? 17 : 31;
+			if (age > st && age <= st + 14) {
+				double rr = 1.5 + 22 * (1 - Math.pow(1 - (age - st) / 18.0, 3));
+				Set<Integer> once = w == 0 ? hitOnce : wave2;
+				for (LivingEntity e : Fx.enemies(level, target, rr + 1)) if (e.position().distanceTo(target) > rr - 2.5 && once.add(e.getId())) { Fx.hurt(level, caster, e, w == 0 ? 14 : 10); e.push(0, 0.5, 0); }
 			}
 		}
-		return age >= 105;
+		if (age > 14 && age < 80) {
+			place(main, target.add(0, -4, 0), yaw);
+			if (main != null) main.setPhase(Math.min(1, (age - 14) / 20F));
+			if (age % 14 == 0) hurt(target, 6, 6);
+		}
+		if (age >= 80) place(main, target.add(0, -4 + (age - 80) * (age - 80) * 0.2, 0), yaw);
+		return age >= 96;
 	}
 
-	// ---------------- 암살자: 천인참 ----------------
+	// ---------------- 암살자: 천인참 — 어둠이 터진 뒤 검은 칼자국이 그물처럼 겹겹이 새겨짐 ----------------
 	private boolean dagger() {
 		if (age == 0) {
-			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 20, 0), 12, 80, true));
-			for (int i = 0; i < 12; i++) spawn(DAGGER, target.add(0, 30, 0));
+			Vfx.circle(level, target, 6.5F, Vfx.PURPLE, 70, false);
+			Fx.sound(level, target, SoundEvents.ENDERMAN_TELEPORT, 1.5F, 0.5F);
 		}
-		double spin = age * 0.06;
-		for (int i = 0; i < vis.size(); i++) {
-			GrandVisual g = vis.get(i);
-			if (g == null || !g.isAlive()) continue;
-			double a = spin + i * Math.PI / 6;
-			Vec3 ring = target.add(Math.cos(a) * 11, 20 + (age < 25 ? (1 - ease(age / 25F)) * 20 : 0), Math.sin(a) * 11);
-			int dive = 28 + i * 4;
-			if (age < dive) place(g, ring, (float) Math.toDegrees(a));
-			else if (age < dive + 4) {
-				if (diveTo[i] == null) diveTo[i] = foeOrRandom(9);
-				float f = (age - dive) / 4F;
-				place(g, ring.lerp(diveTo[i].add(0, -1.5, 0), f * f), (float) Math.toDegrees(a));
-				Fx.line(level, ElementFx.particle(el), ring, g.position(), 2);
-			} else if (age == dive + 4) {
-				hurt(diveTo[i], 3, 14);
-				ElementEffects.strike(el, level, caster, diveTo[i]);
-				Fx.sound(level, diveTo[i], SoundEvents.TRIDENT_HIT, 1.2F, 0.7F);
-			} else if (age > dive + 12) { Fx.burst(level, ElementFx.dust(el, 1.4F), g.position(), 12, 1, 0.05); g.discard(); }
+		if (age == 3) {   // 어둠 폭발
+			Vec3 c = target.add(0, 1.2, 0);
+			for (int i = 0; i < 20; i++) {
+				Vec3 d = new Vec3(rnd(-1, 1), rnd(-0.2, 1), rnd(-1, 1));
+				if (d.lengthSqr() < 0.05) continue;
+				Vfx.beam(level, c, c.add(d.normalize().scale(rnd(4, 8))), (float) rnd(0.6, 1.2), Vfx.PURPLE, 12, Vfx.GROW | Vfx.TAPER | Vfx.DARK);
+			}
+			hurt(target, 4.5, 12);
+			Fx.burst(level, Fx.dust(0xB33CFF, 2.5F), c, 40, 2.5, 0.2);
+			Fx.sound(level, target, SoundEvents.WARDEN_SONIC_BOOM, 0.9F, 1.4F);
 		}
-		if (age == 82) {
-			for (int k = -1; k <= 1; k += 2) Fx.line(level, ElementFx.particle(el), target.add(-8, 1, -8 * k), target.add(8, 1, 8 * k), 0.3);
+		if (age >= 8 && age < 54 && age % 2 == 0) {   // 칼자국 그물
+			for (int k = 0; k < 2; k++) {
+				Vec3 c = target.add(rnd(-3, 3), rnd(0.6, 3.2), rnd(-3, 3));
+				double yaw = rnd(0, Math.PI * 2), pit = rnd(-0.55, 0.55);
+				Vec3 d = new Vec3(Math.cos(yaw) * Math.cos(pit), Math.sin(pit), Math.sin(yaw) * Math.cos(pit)).scale(rnd(8, 12));
+				Vec3 a = c.subtract(d), b = c.add(d);
+				Vfx.beam(level, a, b, (float) rnd(0.35, 0.6), Vfx.PURPLE, 30, Vfx.GROW | Vfx.DIAMOND | Vfx.DARK);
+				for (LivingEntity e : foes(12)) if (segDist(e.position().add(0, e.getBbHeight() * 0.5, 0), a, b) < 1.4 && allow(e, 16)) Fx.hurt(level, caster, e, 3.5F);
+			}
+			if (age % 4 == 0) Fx.sound(level, target, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, (float) rnd(1.2, 1.8));
+			if (age % 6 == 0) Fx.burst(level, Fx.dust(0x6A1AAA, 2F), target.add(0, 1.5, 0), 6, 3, 0.05);
+		}
+		if (age == 58) {
 			boom(target, 8, 30);
-			Fx.sound(level, target, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5F, 0.6F);
+			Vfx.ring(level, target.add(0, 0.2, 0), 1, 11, 0, 0.8F, Vfx.PURPLE, 16, true);
+			Fx.burst(level, Fx.dust(0xB33CFF, 3F), target.add(0, 1.5, 0), 60, 4, 0.1);
+			for (LivingEntity e : foes(8)) ElementEffects.strike(el, level, caster, e.position());
 		}
-		return age >= 92;
+		return age >= 70;
 	}
 
-	// ---------------- 궁수: 천궁 ----------------
-	private GrandVisual arrow;
+	// ---------------- 궁수: 천궁 — 숲의 정령이 날개를 펴고, 거대한 초록 창살이 비스듬히 쏟아짐 ----------------
+	private final List<Object[]> pending = new ArrayList<>();
 	private boolean bow() {
-		Vec3 bowPos = caster.position().add(fwd.scale(5)).add(0, 20, 0);
-		Vec3 dir = target.subtract(bowPos);
-		float yaw = yawOf(dir), pitch = (float) Math.toDegrees(Math.atan2(-dir.y, Math.hypot(dir.x, dir.z)));
-		if (age == 0) { main = spawn(BOW, bowPos); SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 9, 100, false)); }
-		if (main != null && main.isAlive()) {
-			place(main, bowPos, yaw); main.setPitch(pitch);
-			main.setPhase(age < 30 ? ease(age / 30F) : age < 34 ? 1 - (age - 30) / 4F : 0);
+		Vec3 r = right();
+		if (age == 0) {
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 9, 90, false));
+			Vec3 back = caster.position().add(0, 1.6, 0).subtract(fwd.scale(0.8));
+			for (int sd = -1; sd <= 1; sd += 2) for (int k = 0; k < 6; k++) {
+				double a = Math.toRadians(15 + k * 17);
+				Vec3 tip = back.add(r.scale(sd * Math.cos(a) * (5.5 + k * 0.5))).add(0, Math.sin(a) * (4.5 + k * 0.4), 0).subtract(fwd.scale(1.2));
+				Vfx.beam(level, back, tip, 1.5F - k * 0.12F, Vfx.GREEN, 75, Vfx.GROW | Vfx.TAPER, k * 2);
+			}
+			for (LivingEntity e : foes(13)) Vfx.circle(level, e.position().add(0, e.getBbHeight() * 0.55, 0), 1.4F, Vfx.GREEN, 70, true);
+			Vfx.circle(level, target, 7, Vfx.GREEN, 85, false);
+			Fx.sound(level, caster.position(), SoundEvents.AZALEA_LEAVES_PLACE, 2F, 0.5F);
 		}
-		if (age == 30) {
-			strike(main, 0);
-			arrow = spawn(ARROW, bowPos);
-			Fx.sound(level, bowPos, SoundEvents.CROSSBOW_SHOOT, 1.6F, 0.5F);
+		if (age >= 10 && age < 70 && age % 2 == 0) {
+			Vec3 p = foeOrRandom(9).add(rnd(-1.2, 1.2), 0, rnd(-1.2, 1.2));
+			Vec3 from = p.subtract(fwd.scale(rnd(9, 14))).add(r.scale(rnd(-5, 5))).add(0, rnd(22, 30), 0);
+			Vfx.beam(level, from, p, (float) rnd(0.45, 0.7), Vfx.GREEN, 12, Vfx.GROW | Vfx.TAPER);
+			pending.add(new Object[]{age + 3, p});
+			if (age % 6 == 0) Fx.sound(level, p, SoundEvents.ARROW_SHOOT, 1.4F, 0.6F);
 		}
-		if (arrow != null && age > 30 && age <= 38) {
-			float f = (age - 30) / 8F;
-			place(arrow, bowPos.lerp(target.add(0, 1, 0), f), yaw); arrow.setPitch(pitch);
-			Fx.burst(level, ElementFx.dust(el, 1.5F), arrow.position(), 6, 0.5, 0.02);
+		for (var it = pending.iterator(); it.hasNext(); ) {
+			Object[] o = it.next();
+			if ((int) o[0] != age) continue;
+			Vec3 p = (Vec3) o[1];
+			hurt(p, 1.8, 7);
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 0.4, p.z, 8, 0.6, 0.3, 0.6, 0.1);
+			if (level.getRandom().nextInt(3) == 0) ElementEffects.strike(el, level, caster, p);
+			it.remove();
 		}
-		if (age == 38) {
-			boom(target, 6, 40);
-			if (arrow != null) { arrow.discard(); vis.remove(arrow); }
+		if (age == 74) {
+			Vfx.beam(level, target.subtract(fwd.scale(16)).add(0, 42, 0), target, 2.6F, Vfx.GREEN, 20, Vfx.GROW | Vfx.TAPER);
+			Fx.sound(level, target, SoundEvents.TRIDENT_THROW.value(), 2F, 0.5F);
 		}
-		if (age > 38 && age < 92 && age % 2 == 0) {
-			Vec3 p = randAround(target, 9);
-			Fx.line(level, ElementFx.particle(el), p.add(0, 18, 0), p, 1.2);
-			hurt(p, 1.8, 6);
-			if (age % 6 == 0) ElementEffects.strike(el, level, caster, p);
-		}
-		if (age == 70 && main != null) { main.discard(); vis.remove(main); main = null; }
-		return age >= 95;
+		if (age == 78) { boom(target, 7, 40); Vfx.ring(level, target, 1, 9, 0, 0.9F, Vfx.GREEN, 16, true); Vfx.rocks(level, target, 3, 10, 30); }
+		return age >= 92;
 	}
 
 	// ---------------- 사신: 명계의 대낫 ----------------
@@ -316,25 +372,27 @@ public class GrandSkill extends Spell {
 		return age >= 128;
 	}
 
-	// ---------------- 서포터: 여신의 성역 ----------------
+	// ---------------- 서포터: 벚꽃 성역 — 분홍 빛기둥이 내려앉고 거대한 벚나무가 자라 꽃잎을 흩뿌리며 치유 ----------------
 	private Vec3 stand;
 	private boolean goddess() {
 		if (age == 0) {
-			stand = ground(level, caster.position().add(fwd.scale(13)));
-			main = spawn(GODDESS, stand.add(0, -46, 0));
+			stand = ground(level, caster.position().add(fwd.scale(9)));
+			Vfx.beam(level, stand.add(0, 60, 0), stand.add(0, -1, 0), 3.2F, Vfx.PINK, 24, 0);
+			Vfx.circle(level, stand, 7, Vfx.PINK, 175, false);
 			SpellManager.add(new MagicCircle(level, caster, el, caster.position().add(0, 0.1, 0), 13, 175, false));
+			Fx.sound(level, stand, SoundEvents.AMETHYST_BLOCK_RESONATE, 2F, 0.6F);
 		}
-		float y = age < 30 ? -46 + 46 * ease(age / 30F) : age > 165 ? -46 * ease((age - 165) / 15F) : 0;
-		place(main, stand.add(0, y, 0), yawOf(fwd.scale(-1)));
-		if (main != null) main.setPhase(age < 30 ? 0 : ease((age - 30) / 25F));
+		if (age == 8) { Vfx.tree(level, stand, 17, level.getRandom().nextInt(100000), 172); Fx.sound(level, stand, SoundEvents.CHERRY_LEAVES_PLACE, 2F, 0.5F); }
+		if (age > 30 && age < 170 && age % 2 == 0)
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES, stand.x, stand.y + 12, stand.z, 14, 7, 3, 7, 0.02);
 		if (age == 30) ElementEffects.supportAura(el, level, caster);
 		if (age >= 40 && age <= 165 && age % 10 == 0) {
 			Vec3 c = caster.position();
 			for (Player p : level.getEntitiesOfClass(Player.class, caster.getBoundingBox().inflate(14))) Fx.supportHeal(caster, p, 0.05F);
-			hurt(c, 14, 6);
-			Fx.ring(level, ElementFx.particle(el), c.add(0, 0.3, 0), 14, 60, age * 0.05);
-			if (age % 20 == 0) { var f = Fx.enemies(level, c, 14); if (!f.isEmpty()) ElementEffects.strike(el, level, caster, f.get(level.getRandom().nextInt(f.size())).position()); }
-			for (int i = 0; i < 3; i++) { Vec3 p = randAround(c, 12); Fx.line(level, ElementFx.particle(el), p, p.add(0, 10, 0), 0.8); }
+			hurt(stand, 14, 6);
+			if (age % 30 == 0) Vfx.ring(level, stand.add(0, 0.2, 0), 1, 14, 0, 0.7F, Vfx.PINK, 22, true);
+			if (age % 20 == 0) { var f = Fx.enemies(level, stand, 14); if (!f.isEmpty()) ElementEffects.strike(el, level, caster, f.get(level.getRandom().nextInt(f.size())).position()); }
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, c.x, c.y + 2, c.z, 2, 0.6, 0.4, 0.6, 0);
 		}
 		return age >= 180;
 	}
@@ -414,9 +472,40 @@ public class GrandSkill extends Spell {
 	}
 
 	// ---------------- 마법사(바람): 폭풍의 대붕 ----------------
-	// ---------------- 전사(망치): 천붕 강타 — 하늘 끝에서 거대한 망치가 떨어져 세상을 내리침 ----------------
+	// ---------------- 파괴자(망치): 천붕 폭격 — 붉은 마법진 위로 불기둥이 연달아 떨어져 폭발하고, 마지막에 거대 망치가 내리침 ----------------
 	private final List<GrandVisual> rings = new ArrayList<>();
 	private boolean hammer() {
+		if (age == 0) {
+			Vfx.circle(level, target, 11, Vfx.RED, 140, false);
+			Vfx.ring(level, target, 7, 7, 0, 0.35F, Vfx.RED, 140, true);
+			Vfx.ring(level, target, 14.5F, 14.5F, 0, 0.45F, Vfx.RED, 140, true);
+			Fx.sound(level, target, SoundEvents.WARDEN_SONIC_CHARGE, 1.5F, 0.5F);
+		}
+		// 불기둥 폭격 5발
+		if (age >= 8 && age <= 56 && (age - 8) % 12 == 0) {
+			Vec3 p = age == 8 ? target : foeOrRandom(11);
+			Vfx.beam(level, p.add(0, 55, 0), p.add(0, -0.5, 0), 3.6F, Vfx.ORANGE, 16, Vfx.GROW);
+			Vfx.beam(level, p.add(0, 55, 0), p.add(0, -0.5, 0), 1.4F, 0xFFE08A, 12, Vfx.GROW);
+			pending.add(new Object[]{age + 3, p});
+			Fx.sound(level, p, SoundEvents.FIRECHARGE_USE, 2F, 0.5F);
+		}
+		for (var it = pending.iterator(); it.hasNext(); ) {
+			Object[] o = it.next();
+			if ((int) o[0] != age) continue;
+			Vec3 p = (Vec3) o[1];
+			boom(p, 4.5, 16);
+			smoke(p, 30, 1.8);
+			Vfx.rocks(level, p, 3, 8, 30);
+			Vfx.ring(level, p, 0.5F, 6, 0, 0.8F, Vfx.ORANGE, 14, true);
+			it.remove();
+		}
+		if (age >= 50) {
+			if (age == 80) { smoke(target, 60, 4); Vfx.rocks(level, target, 6, 18, 40); Vfx.beam(level, target.add(0, 50, 0), target, 5F, Vfx.ORANGE, 14, 0); }
+			return hammerFinale(age - 50);
+		}
+		return false;
+	}
+	private boolean hammerFinale(int age) {
 		float yaw = yawOf(caster.position().subtract(target));
 		if (age == 0) {
 			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 9, 90, false));

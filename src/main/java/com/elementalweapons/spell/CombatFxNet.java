@@ -35,9 +35,29 @@ public final class CombatFxNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 대형 기술 도형 연출 (빛기둥·고리·마법진·칼날·나무 등). 모양은 client/fx/SkillVfx */
+	public record Vfx(int kind, float ax, float ay, float az, float bx, float by, float bz, float size, int color, int life, int flags, int delay) implements CustomPacketPayload {
+		public static final Type<Vfx> TYPE = new Type<>(ElementalWeaponsMod.id("fx_vfx"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Vfx> CODEC = StreamCodec.of((buf, v) -> {
+			buf.writeVarInt(v.kind); buf.writeFloat(v.ax); buf.writeFloat(v.ay); buf.writeFloat(v.az);
+			buf.writeFloat(v.bx); buf.writeFloat(v.by); buf.writeFloat(v.bz); buf.writeFloat(v.size);
+			buf.writeInt(v.color); buf.writeVarInt(v.life); buf.writeVarInt(v.flags); buf.writeVarInt(v.delay);
+		}, buf -> new Vfx(buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+				buf.readInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public static void initialize() {
 		PayloadTypeRegistry.clientboundPlay().register(Shake.TYPE, Shake.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cine.TYPE, Cine.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Vfx.TYPE, Vfx.CODEC);
+	}
+
+	/** 주변 플레이어 모두에게 도형 연출 전송 */
+	public static void vfx(ServerLevel l, Vfx v) {
+		Vec3 at = new Vec3(v.ax(), v.ay(), v.az());
+		for (ServerPlayer p : l.players())
+			if (p.position().distanceToSqr(at) < 160 * 160 && ServerPlayNetworking.canSend(p, Vfx.TYPE)) ServerPlayNetworking.send(p, v);
 	}
 
 	/** 큰 충격 주변 플레이어 화면을 흔듦 (가까울수록 세게) */

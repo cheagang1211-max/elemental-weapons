@@ -205,6 +205,7 @@ public final class CombatFx {
 			if (cineTicks == 0 && cinePrev != null) { mc.options.setCameraType(cinePrev); cinePrev = null; }
 		}
 		trackGhosts(mc);
+		SkillVfx.tick(mc);
 	}
 
 	public static void initialize() {
@@ -227,6 +228,7 @@ public final class CombatFx {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Shake.TYPE, (p, ctx) -> shake(p.power(), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Cine.TYPE, (p, ctx) -> startCine(p.ticks(), p.color()));
+		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Vfx.TYPE, (p, ctx) -> SkillVfx.receive(p));
 	}
 
 	// ================================================================ 그리기
@@ -265,6 +267,7 @@ public final class CombatFx {
 			quad(quads, f.add(-0.5, -0.5, 0), f.add(0.5, -0.5, 0), f.add(0.5, 0.5, 0), f.add(-0.5, 0.5, 0), 0xFF2020, 0.9F, 0.9F, 0.9F, 0.9F);
 			if ((++dbgN % 60) == 0) ElementalWeaponsMod.LOGGER.info("[연출] 사각형 {}개, 잔상 {}", quads.size(), GHOSTS.size());
 		}
+		SkillVfx.render(c, mc.level.getGameTime() + partial, quads, SOLID);
 		if (!SOLID.isEmpty()) {
 			List<float[]> solid = new ArrayList<>(SOLID);
 			out.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, vc) -> { for (float[] q : solid) for (int i = 0; i < 4; i++) vtx(vc, pose, q, i); });

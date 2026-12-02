@@ -1,0 +1,31 @@
+package com.elementalweapons.spell;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
+
+/** 대형 기술 도형 연출 보내기 (서버). 그리는 쪽은 client/fx/SkillVfx */
+public final class Vfx {
+	private Vfx() {}
+	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5;
+	/** 빛줄기 옵션 */
+	public static final int GROW = 1, TAPER = 2, DIAMOND = 4, DARK = 8, BILLBOARD = 16, FLAT = 32;
+
+	public static final int GOLD = 0xFFC23A, GREEN = 0x5CFF6E, PURPLE = 0xB33CFF, RED = 0xFF2A2A, ORANGE = 0xFF9428, PINK = 0xFF9CCB, CYAN = 0x4FEFFF;
+
+	private static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, float size, int color, int life, int flags, int delay) {
+		CombatFxNet.vfx(l, new CombatFxNet.Vfx(kind, (float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z, size, color, life, flags, delay));
+	}
+	/** a → b 빛줄기 (폭 w). GROW: a에서 b로 뻗어 나감, TAPER: b 쪽이 뾰족, DIAMOND: 양끝 뾰족, DARK: 검은 심 */
+	public static void beam(ServerLevel l, Vec3 a, Vec3 b, float w, int color, int life, int flags) { send(l, BEAM, a, b, w, color, life, flags, 0); }
+	public static void beam(ServerLevel l, Vec3 a, Vec3 b, float w, int color, int life, int flags, int delay) { send(l, BEAM, a, b, w, color, life, flags, delay); }
+	/** 퍼지는 고리: 반지름 r0 → r1, 높이 h (FLAT이면 바닥 띠, w = 띠 폭) */
+	public static void ring(ServerLevel l, Vec3 c, float r0, float r1, float h, float w, int color, int life, boolean flat) { send(l, RING, c, new Vec3(r0, r1, h), w, color, life, flat ? FLAT : 0, 0); }
+	/** 마법진 (바닥에 눕거나 BILLBOARD면 화면을 봄) */
+	public static void circle(ServerLevel l, Vec3 c, float r, int color, int life, boolean billboard) { send(l, CIRCLE, c, Vec3.ZERO, r, color, life, billboard ? BILLBOARD : FLAT, 0); }
+	/** 거대한 빛의 검이 pivot에서 target으로 내려침 (길이 len) */
+	public static void swing(ServerLevel l, Vec3 pivot, Vec3 target, float len, int color, int life) { send(l, SWING, pivot, target, len, color, life, 0, 0); }
+	/** 벚나무가 자라남 */
+	public static void tree(ServerLevel l, Vec3 base, float height, int seed, int life) { send(l, TREE, base, new Vec3(seed, 0, 0), height, PINK, life, 0, 0); }
+	/** 땅에서 튀어 오르는 바위 조각 */
+	public static void rocks(ServerLevel l, Vec3 c, float spread, int count, int life) { send(l, ROCKS, c, new Vec3(count, l.getRandom().nextInt(10000), 0), spread, 0x6E6A70, life, 0, 0); }
+}

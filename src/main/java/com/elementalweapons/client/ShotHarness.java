@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (GRAND_ONLY) { if (f >= 140) grandDemo(mc, server, f - 140); return; }
 		if (JOINT_ONLY) { if (f >= 140) jointDemo(mc, server, f - 140); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
@@ -333,6 +334,46 @@ public final class ShotHarness {
 		if (g == 62) shot(mc, "x10_cine");
 		if (g == 82) shot(mc, "x11_cine_impact");
 		if (g == 150) { log("DONE"); mc.stop(); }
+	}
+
+	// ---------------- 대형 기술 (영상 연출) ----------------
+	private static final int[] GK = {com.elementalweapons.spell.GrandSkill.SWORD, com.elementalweapons.spell.GrandSkill.AXE, com.elementalweapons.spell.GrandSkill.DAGGER,
+			com.elementalweapons.spell.GrandSkill.BOW, com.elementalweapons.spell.GrandSkill.GODDESS, com.elementalweapons.spell.GrandSkill.GIANT_HAMMER};
+	private static final WeaponType[] GW = {WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.BOW, WeaponType.BOOK, WeaponType.HAMMER};
+	private static final int[][] GT = {{12, 20, 26, 40}, {6, 15, 22, 34}, {4, 20, 40, 59}, {5, 30, 60, 79}, {6, 30, 60, 120}, {12, 22, 70, 82}};
+	private static void grandDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 160, idx = f / per, k = f % per;
+		if (idx >= GK.length) { if (f == GK.length * per + 5) { log("DONE"); mc.stop(); } return; }
+		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			if (idx == 0) {
+				for (int dx = -22; dx <= 22; dx++) for (int dz = -10; dz <= 34; dz++) {
+					lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+					for (int dy = 0; dy < 8; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+				}
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "attribute " + p.getScoreboardName() + " minecraft:camera_distance base set 9");
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set midnight");
+			}
+			for (Entity e : dummies) e.discard(); dummies.clear();
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0); p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			ModGrowth.set(p, ModGrowth.get(p).withClass(GW[idx].playerClass().ordinal()));
+			p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(GW[idx])));
+			for (int i = 0; i < 5; i++) {
+				var e = net.minecraft.world.entity.EntityTypes.HUSK.create(lv, EntitySpawnReason.COMMAND);
+				if (e == null) continue;
+				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+				e.snapTo(RX + (i - 2) * 2.2, RY, RZ + 15 + Math.abs(i - 2) * 1.2, 180, 0);
+				e.setNoAi(true);
+				e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(BIG); e.setHealth((float) BIG);
+				lv.addFreshEntity(e); dummies.add(e);
+			} });
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2 && k < 150) look(mc, 0, 14);
+		if (k == 10) server.execute(() -> { ServerPlayer p = sp(server); p.setXRot(14);
+			com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.FIRE, GK[idx]); });
+		for (int j = 0; j < 4; j++) if (k == 10 + GT[idx][j]) shot(mc, "g" + idx + "_" + GW[idx].id + "_" + j);
+		if (k == 155) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
+			log("[GRAND] " + GW[idx].id + " 총 피해 " + Math.round(dmg)); });
 	}
 
 	// ---------------- 관절 동작 ----------------
@@ -504,6 +545,7 @@ public final class ShotHarness {
 	private static final boolean REGROW_ONLY = false;
 	private static final boolean FX_ONLY = false;
 	private static final boolean JOINT_ONLY = false;
+	private static final boolean GRAND_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
