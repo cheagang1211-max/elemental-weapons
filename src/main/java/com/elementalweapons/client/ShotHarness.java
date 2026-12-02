@@ -242,7 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
-		if (GRAND_ONLY) { if (f >= 140) grandDemo(mc, server, f - 140); return; }
+		if (GRAND_ONLY) { if (f >= 260) grandDemo(mc, server, f - 260); return; }
 		if (JOINT_ONLY) { if (f >= 140) jointDemo(mc, server, f - 140); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
 		if (MINE_ONLY) { if (f >= 40) mineDemo(mc, server, f - 40); return; }
@@ -368,7 +368,14 @@ public final class ShotHarness {
 				lv.addFreshEntity(e); dummies.add(e);
 			} });
 		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
-		if (k > 2 && k < 150) look(mc, 0, 14);
+		if (k > 2 && k < 150) {
+			look(mc, 0, 14);
+			double cx = mc.player.getX() + 9, cy = mc.player.getY() + 5.5, cz = mc.player.getZ() + 2, tx = mc.player.getX(), ty = mc.player.getY() + 4, tz = mc.player.getZ() + 15;
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+		}
+		if (k == 150) com.elementalweapons.client.fx.CombatFx.debugCamPos = null;
 		if (k == 10) server.execute(() -> { ServerPlayer p = sp(server); p.setXRot(14);
 			com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.FIRE, GK[idx]); });
 		for (int j = 0; j < 4; j++) if (k == 10 + GT[idx][j]) shot(mc, "g" + idx + "_" + GW[idx].id + "_" + j);

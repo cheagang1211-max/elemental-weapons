@@ -325,7 +325,7 @@ public class GrandSkill extends Spell {
 			for (int sd = -1; sd <= 1; sd += 2) for (int k = 0; k < 6; k++) {
 				double a = Math.toRadians(15 + k * 17);
 				Vec3 tip = back.add(r.scale(sd * Math.cos(a) * (5.5 + k * 0.5))).add(0, Math.sin(a) * (4.5 + k * 0.4), 0).subtract(fwd.scale(1.2));
-				Vfx.beam(level, back, tip, 1.5F - k * 0.12F, Vfx.GREEN, 75, Vfx.GROW | Vfx.TAPER, k * 2);
+				Vfx.beam(level, back, tip, 0.8F - k * 0.06F, 0x2FAA48, 60, Vfx.GROW | Vfx.TAPER, k * 2);
 			}
 			for (LivingEntity e : foes(13)) Vfx.circle(level, e.position().add(0, e.getBbHeight() * 0.55, 0), 1.4F, Vfx.GREEN, 70, true);
 			Vfx.circle(level, target, 7, Vfx.GREEN, 85, false);
@@ -376,7 +376,7 @@ public class GrandSkill extends Spell {
 	private Vec3 stand;
 	private boolean goddess() {
 		if (age == 0) {
-			stand = ground(level, caster.position().add(fwd.scale(9)));
+			stand = ground(level, caster.position().add(fwd.scale(14)));
 			Vfx.beam(level, stand.add(0, 60, 0), stand.add(0, -1, 0), 3.2F, Vfx.PINK, 24, 0);
 			Vfx.circle(level, stand, 7, Vfx.PINK, 175, false);
 			SpellManager.add(new MagicCircle(level, caster, el, caster.position().add(0, 0.1, 0), 13, 175, false));
