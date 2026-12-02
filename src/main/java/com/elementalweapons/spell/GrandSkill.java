@@ -334,7 +334,7 @@ public class GrandSkill extends Spell {
 		if (age >= 10 && age < 70 && age % 2 == 0) {
 			Vec3 p = foeOrRandom(9).add(rnd(-1.2, 1.2), 0, rnd(-1.2, 1.2));
 			Vec3 from = p.subtract(fwd.scale(rnd(9, 14))).add(r.scale(rnd(-5, 5))).add(0, rnd(22, 30), 0);
-			Vfx.beam(level, from, p, (float) rnd(0.45, 0.7), Vfx.GREEN, 12, Vfx.GROW | Vfx.TAPER);
+			Vfx.beam(level, from, p, (float) rnd(0.9, 1.3), Vfx.GREEN, 14, Vfx.GROW | Vfx.TAPER);
 			pending.add(new Object[]{age + 3, p});
 			if (age % 6 == 0) Fx.sound(level, p, SoundEvents.ARROW_SHOOT, 1.4F, 0.6F);
 		}
@@ -382,7 +382,7 @@ public class GrandSkill extends Spell {
 			SpellManager.add(new MagicCircle(level, caster, el, caster.position().add(0, 0.1, 0), 13, 175, false));
 			Fx.sound(level, stand, SoundEvents.AMETHYST_BLOCK_RESONATE, 2F, 0.6F);
 		}
-		if (age == 8) { Vfx.tree(level, stand, 17, level.getRandom().nextInt(100000), 172); Fx.sound(level, stand, SoundEvents.CHERRY_LEAVES_PLACE, 2F, 0.5F); }
+		if (age == 8) { Vfx.tree(level, stand, 15, level.getRandom().nextInt(100000), 172); Fx.sound(level, stand, SoundEvents.CHERRY_LEAVES_PLACE, 2F, 0.5F); }
 		if (age > 30 && age < 170 && age % 2 == 0)
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES, stand.x, stand.y + 12, stand.z, 14, 7, 3, 7, 0.02);
 		if (age == 30) ElementEffects.supportAura(el, level, caster);

@@ -250,8 +250,8 @@ public final class SkillVfx {
 		float shrink = u > 0.88F ? 1 - smooth((u - 0.88F) / 0.12F) : 1;
 		int bark = 0x3E2232, barkHi = 0x5E3550;
 		// 줄기: 살짝 굽으며 올라감
-		float tw = H * 0.075F;
-		Vec3 top = base.add(H * 0.06, H * 0.55, -H * 0.03);
+		float tw = H * 0.045F;
+		Vec3 top = base.add(H * 0.06, H * 0.42, -H * 0.03);
 		int steps = 14;
 		float trunkGrow = Math.min(1, grow * 1.6F);
 		for (int i = 0; i < steps; i++) {
@@ -259,13 +259,13 @@ public final class SkillVfx {
 			if (t > trunkGrow) break;
 			Vec3 p = base.add(top.subtract(base).scale(t)).add(Math.sin(t * 3) * H * 0.03, 0, 0);
 			float w = tw * (1.15F - 0.35F * t) * shrink;
-			box(solid, p, w, H * 0.55F / steps * 0.6F, w, i % 3 == 0 ? barkHi : bark, al);
+			box(solid, p, w, H * 0.42F / steps * 0.6F, w, i % 3 == 0 ? barkHi : bark, al);
 		}
 		// 가지 5개 + 꽃 덩어리
 		int nb = 5;
 		for (int b = 0; b < nb; b++) {
 			double ang = b * Math.PI * 2 / nb + r.nextFloat() * 0.6;
-			float len = H * (0.32F + r.nextFloat() * 0.14F), rise = H * (0.22F + r.nextFloat() * 0.15F);
+			float len = H * (0.36F + r.nextFloat() * 0.16F), rise = H * (0.16F + r.nextFloat() * 0.16F);
 			Vec3 end = top.add(Math.cos(ang) * len, rise, Math.sin(ang) * len);
 			float bg = Mth.clamp((grow - 0.35F) / 0.4F, 0, 1);
 			int bs = 8;
@@ -281,15 +281,15 @@ public final class SkillVfx {
 			if (fg <= 0) continue;
 			int nc = 7;
 			for (int k = 0; k < nc; k++) {
-				Vec3 off = new Vec3((r.nextFloat() - 0.5F) * H * 0.28F, (r.nextFloat() - 0.3F) * H * 0.14F, (r.nextFloat() - 0.5F) * H * 0.28F);
-				float cs = H * (0.07F + r.nextFloat() * 0.06F) * fg * (1 + 0.04F * Mth.sin(ticks * 0.15F + k));
+				Vec3 off = new Vec3((r.nextFloat() - 0.5F) * H * 0.34F, (r.nextFloat() - 0.2F) * H * 0.12F, (r.nextFloat() - 0.5F) * H * 0.34F);
+				float cs = H * (0.08F + r.nextFloat() * 0.06F) * fg * (1 + 0.04F * Mth.sin(ticks * 0.15F + k));
 				box(solid, end.add(off.scale(0.6 + 0.4 * fg)), cs, cs * 0.8F, cs, PETAL[(b + k) % PETAL.length], al);
 			}
 		}
 		// 가운데 위 큰 꽃 덩어리
 		float fg = Mth.clamp((grow - 0.7F) / 0.3F, 0, 1) * shrink;
 		if (fg > 0) for (int k = 0; k < 6; k++) {
-			Vec3 off = new Vec3((r.nextFloat() - 0.5F) * H * 0.3F, H * 0.28F + r.nextFloat() * H * 0.1F, (r.nextFloat() - 0.5F) * H * 0.3F);
+			Vec3 off = new Vec3((r.nextFloat() - 0.5F) * H * 0.3F, H * 0.22F + r.nextFloat() * H * 0.08F, (r.nextFloat() - 0.5F) * H * 0.3F);
 			float cs = H * (0.09F + r.nextFloat() * 0.05F) * fg;
 			box(solid, top.add(off), cs, cs * 0.8F, cs, PETAL[k % PETAL.length], al);
 		}
