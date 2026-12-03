@@ -238,6 +238,24 @@ public final class Joints {
 			backLeg.xRot += 0.2F * strike * heavy * aw;
 		}
 
+		// 동작 클립 (스킬·점프·착지·맞음·대기 동작 64가지)
+		float[] c = st != null ? st.elementalweapons$clip() : null;
+		if (c != null) {
+			body.xRot += c[PlayerClips.BX]; body.yRot += c[PlayerClips.BY]; body.zRot += c[PlayerClips.BZ];
+			head.xRot += c[PlayerClips.HX]; head.yRot += c[PlayerClips.HY];
+			rA.xRot += c[PlayerClips.RX]; rA.yRot += c[PlayerClips.RY] + c[PlayerClips.BY]; rA.zRot += c[PlayerClips.RZ];
+			lA.xRot += c[PlayerClips.LX]; lA.yRot += c[PlayerClips.LY] + c[PlayerClips.BY]; lA.zRot += c[PlayerClips.LZ];
+			rE += c[PlayerClips.RE]; lE += c[PlayerClips.LE];
+			rL.xRot += c[PlayerClips.RL]; lL.xRot += c[PlayerClips.LL];
+			rK += c[PlayerClips.RK]; lK += c[PlayerClips.LK];
+			float dip = c[PlayerClips.DIP];
+			body.y += dip; head.y += dip; rA.y += dip; lA.y += dip;
+			if (Math.abs(c[PlayerClips.BY]) > 0.001F) {
+				float b = body.yRot;
+				rA.x = -Mth.cos(b) * 5F; rA.z = Mth.sin(b) * 5F;
+				lA.x = Mth.cos(b) * 5F; lA.z = -Mth.sin(b) * 5F;
+			}
+		}
 		rE = Mth.clamp(rE, -2.3F, 0.05F); lE = Mth.clamp(lE, -2.3F, 0.05F);
 		rK = Mth.clamp(rK, 0F, 2.1F); lK = Mth.clamp(lK, 0F, 2.1F);
 		for (ModelPart p : lowers[0]) { p.xRot = rE; p.yRot = rTw; }

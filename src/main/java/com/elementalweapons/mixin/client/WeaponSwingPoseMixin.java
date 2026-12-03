@@ -41,6 +41,7 @@ public abstract class WeaponSwingPoseMixin<T extends HumanoidRenderState> {
 		if (s.rightHandItemStack.getItem() instanceof ElementalWeaponItem w) { type = w.type(); el = w.element(); }
 		else if (s.rightHandItemStack.getItem() instanceof com.elementalweapons.item.TrainingWeaponItem w) type = w.type();
 		else return;
+		if (s instanceof com.elementalweapons.client.anim.SwingStep cs && cs.elementalweapons$clip()[com.elementalweapons.client.anim.PlayerClips.N] > 0.05F) return;   // 스킬 동작이 대신함
 		int step = ((com.elementalweapons.client.anim.SwingStep) s).elementalweapons$step();
 		com.elementalweapons.client.anim.WeaponPoses.apply(type, el, step, t, head, body, rightArm, leftArm, rightLeg, leftLeg);
 	}

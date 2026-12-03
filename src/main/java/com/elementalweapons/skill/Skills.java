@@ -79,7 +79,7 @@ public final class Skills {
 			ok = false;
 		}
 		if (!ok) return;
-		com.elementalweapons.spell.WeaponVisual.announce(p);   // 스킬마다 공격 동작
+		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
 		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
 		ready[key] = now + cd;
 		SkillNet.sendCooldown(p, slot, cd);

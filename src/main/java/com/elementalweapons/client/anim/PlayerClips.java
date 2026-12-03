@@ -1,0 +1,169 @@
+package com.elementalweapons.client.anim;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+import com.elementalweapons.item.ElementalWeaponItem;
+import com.elementalweapons.item.TrainingWeaponItem;
+import com.elementalweapons.item.WeaponType;
+
+/**
+ * 플레이어 동작 64가지 (몸·머리·어깨·팔꿈치·엉덩이·무릎·몸 낮추기).
+ *  0~26 무기별 Z·X·C 스킬 (무기 순서 × 3) / 27~35 무기별 우클릭 기술 / 36~39 V(전직) 기술 / 40~48 무기별 궁극기
+ *  49 점프 · 50 착지 · 51 세게 착지 · 52~53 맞음 · 54~61·63 대기 동작 · 62 회피 구르기
+ * 서버 번호: 0~26 그대로, 100+무기 = 우클릭, 200+n = V 기술, 300+무기 = 궁극기, 62 = 회피
+ */
+public final class PlayerClips {
+	private PlayerClips() {}
+
+	public static final String[] CH = {"bx", "by", "bz", "hx", "hy", "rx", "ry", "rz", "lx", "ly", "lz", "re", "le", "rl", "ll", "rk", "lk", "dip"};
+	public static final int BX = 0, BY = 1, BZ = 2, HX = 3, HY = 4, RX = 5, RY = 6, RZ = 7, LX = 8, LY = 9, LZ = 10, RE = 11, LE = 12, RL = 13, LL = 14, RK = 15, LK = 16, DIP = 17, N = 18;
+	private static final ChannelSet SET = new ChannelSet(CH, Set.of("by", "bz", "hy", "ry", "ly", "rz", "lz"));
+
+	private static final String[] SPECS = {
+		// ---- Z·X·C (무기 순서: 단검 검 대검 지팡이 망치 방패 마법서 낫 활)
+		"단검 그림자 걸음|Q|14|bx -.1 .5 .3;dip 0 2 1;rx .4 .8 .6;lx .4 .8 .6;rk 0 .6 .4;lk 0 .6 .4;hx 0 -.3 -.2;rl 0 -.6 -.4;ll 0 .5 .4",
+		"단검 칼날 부채|S|16|rx .5 -1.8 -1.2;lx .5 -1.8 -1.2;ry .8 -.7 -.5;ly -.8 .7 .5;by .4 -.3 -.2;re -1.4 0 -.3;le -1.4 0 -.3",
+		"단검 그림자 환영|S|20|by! 6.283;rx 0 -1.4 -1.2;rz 0 1.2 1;lx 0 -1.4 -1.2;lz 0 -1.2 -1;dip 0 1.5 1;rk 0 .5 .4;lk 0 .5 .4",
+		"검 돌진 찌르기|Q|14|rx -.5 -1.6 -1.5;ry 0 -.15 -.1;bx -.2 .35 .25;by .5 -.25 -.2;rl 0 .4 .3;ll 0 -.9 -.7;lk 0 .5 .4;rk 0 .2 .1;dip 0 1.2 .8;lx 0 .6 .4",
+		"검 회전 베기|S|18|by! 6.283;rx -.8 -1.5 -1.4;rz 0 .9 .7;lz 0 -.6 -.5;dip 0 1 .6",
+		"검 하늘 가르기|H|24|rx -3.0 -.4 -.5;lx -2.8 -.5 -.6;bx -.3 .45 .3;hx -.4 .3 .2;dip -1 1.5 1;rk 0 .7 .5;lk 0 .4 .3;rl 0 -.5 -.4;ll 0 .4 .3",
+		"대검 올려베기|S|18|rx .5 -2.9 -2.6;lx .5 -2.9 -2.6;bx .4 -.35 -.25;hx .3 -.4 -.3;dip 1.5 -.8 -.3;rk .7 0 0;lk .7 0 0",
+		"대검 삼단 베기|P|24|ry .9 -1.0 -.8;rx -1.4 -1.5 -1.4;ly 1.2 -.8 -.6;lx -1.4 -1.5 -1.4;by .8 -.8 -.6;dip .5 1 .5",
+		"대검 대지 분쇄|H|26|rx -3.1 -.5 -.6;lx -3.1 -.5 -.6;bx -.4 .7 .5;dip -.5 2.5 2;rk .3 1 .8;lk .3 1 .8;hx -.3 .4 .3;rl 0 -.6 -.4;ll 0 .5 .4",
+		"지팡이 내리꽂기|S|18|rx -2.9 -1.2 -1.3;lx -2.4 -1.0 -1.1;bx -.2 .25 .2;dip 0 1.2 .8;rk 0 .5 .3;lk 0 .5 .3",
+		"지팡이 원 그리기|P|22|rx -1.5 -1.7 -1.5;ry .8 -.8 .5;lx -.6 -.8 -.6;hy .2 -.2 .1;by .2 -.25 .15",
+		"지팡이 하늘로|R|26|rx -1.2 -3.1 -2.9;lx -1.0 -2.9 -2.7;rz 0 .2 .2;lz 0 -.2 -.2;bx .1 -.3 -.25;hx .2 -.6 -.5;dip .8 -.5 -.4",
+		"망치 휘둘러 치기|S|18|ry 1.2 -1.1 -.8;rx -1.0 -1.1 -1.0;ly 1.4 -.9 -.6;lx -1.0 -1.1 -1.0;by 1 -.9 -.6;dip .5 1 .6;rk 0 .5 .3",
+		"망치 땅 울리기|H|22|rx -3.3 -.3 -.4;lx -3.3 -.3 -.4;bx -.5 .8 .6;dip -1 2.5 2;rk 0 1.1 .9;lk 0 1.1 .9;rl 0 -.7 -.5;ll 0 .6 .4",
+		"망치 뛰어올라 치켜들기|H|26|dip 1.5 -1 1;rx .3 -3.3 -.4;lx .3 -3.3 -.4;bx .3 -.4 .7;hx .3 -.6 .4;rk 1 0 1;lk 1 0 1",
+		"방패 밀치기|Q|14|lx -.6 -1.5 -1.4;ly .4 .2 .2;bx -.2 .4 .3;by -.4 .3 .2;dip .5 1 .7;ll 0 -.7 -.5;lk 0 .4 .3;rx .3 .5 .4",
+		"방패 버티기|S|20|lx -1.2 -1.4 -1.4;ly .6 .6 .6;rx -.4 -.8 -.8;bx .1 .25 .25;dip .8 1.6 1.6;rk .4 .8 .8;lk .4 .8 .8;rl 0 -.4 -.4;ll 0 .3 .3",
+		"방패 내려찍기|H|22|lx -3.0 -.5 -.6;rx -2.6 -.6 -.6;bx -.3 .6 .5;dip -.5 2 1.5;rk 0 .9 .7;lk 0 .9 .7",
+		"마법서 펼쳐 밀기|S|16|lx -1.0 -1.7 -1.6;rx -1.0 -1.1 -1.0;ry -.3 -.4 -.3;bx -.1 .15 .1;by .2 -.2 -.15;le -1.2 0 -.2",
+		"마법서 높이 들기|R|22|rx -1.0 -2.9 -2.7;lx -1.0 -2.9 -2.7;rz 0 -.3 -.25;lz 0 .3 .25;hx .2 -.6 -.5;bx .1 -.25 -.2",
+		"마법서 축복|S|24|rz 0 1.3 1.1;lz 0 -1.3 -1.1;rx -1 -.6 -.5;lx -1 -.6 -.5;hx .3 -.4 -.3;bx .2 -.2 -.1;dip .8 -.6 -.3",
+		"낫 사슬 던지기|S|16|rx .6 -1.8 -1.3;ry .5 -.4 -.3;by .6 -.5 -.3;lx 0 -.6 -.4;re -1.4 0 -.2",
+		"낫 낮게 회전|S|20|by! 6.283;rx -1.3 -1.4 -1.3;rz 0 -1.0 -.9;lx -1.3 -1.4 -1.3;lz 0 .7 .6;dip 0 2 1.5;rk 0 .9 .7;lk 0 .9 .7",
+		"낫 내려긋기|H|24|rx -3.0 -.6 -.7;lx -2.6 -.4 -.5;bx -.3 .55 .4;by .3 -.3 -.2;dip 0 1.5 1;rk 0 .6 .4",
+		"활 물러나며 쏘기|Q|16|dip 0 2.5 1;bx 0 -.3 -.2;rl 0 .7 .4;ll 0 -.5 -.3;rk 0 1 .6;lk 0 1 .6;lx -1.4 -1.5 -1.5;rx -1.4 -1.5 -1.4;ry 0 .3 .3",
+		"활 힘껏 당기기|S|20|lx -1.5 -1.6 -1.6;rx -1.4 -1.5 -1.4;ry -.2 .6 .4;re 0 -1.6 0;by .3 -.4 -.3;bz 0 -.1 -.05;hy 0 .2 .15;rl 0 .3 .2;ll 0 -.3 -.2",
+		"활 하늘 난사|P|26|lx -2.0 -2.6 -2.4;rx -2.0 -2.5 -2.3;re -1.2 -.2 -.6;hx -.3 -.6 -.5;bx .1 -.25 -.2;dip 0 -1 -.5",
+		// ---- 우클릭 27~35
+		"단검 교차 베기|Q|14|rx -1.6 -.5 -.6;ry -.6 .8 .6;lx -1.6 -.5 -.6;ly .6 -.8 -.6;bx -.15 .2 .1",
+		"검 치켜들어 긋기|H|22|rx -3.0 -.5 -.6;rz .3 -.2 -.1;bx -.2 .35 .2;hx -.35 .2 .1;rl 0 -.6 -.4;ll 0 .5 .3",
+		"대검 땅에 꽂기|H|24|rx -3 -.7 -.7;lx -3 -.7 -.7;bx -.3 .7 .6;dip 0 2 1.8;rk 0 .9 .8;lk 0 .9 .8",
+		"지팡이 휘돌리기|P|20|rx -1.2 -2.0 -1.6;ry .6 -.6 .4;lx -.4 -.6 -.5;by .3 -.3 .2",
+		"망치 뛰어 내리찍기|H|26|dip 1 -1.5 2;rx -3.4 -.2 -.3;lx -3.4 -.2 -.3;bx -.5 .9 .7;rk .8 0 1;lk .8 0 1;hx -.4 .4 .3",
+		"방패 돌진|Q|16|lx -1.4 -1.5 -1.5;bx 0 .5 .4;dip 0 1.5 1;rl 0 -.8 -.6;ll 0 .6 .5",
+		"마법서 주문|S|20|rx -1.0 -3.0 -2.8;lx -1.0 -3.0 -2.8;bx .1 -.3 -.2;hx .1 -.55 -.4",
+		"낫 두 바퀴|S|22|by! 12.566;rx -1.4 -1.4 -1.4;rz 0 -1.2 -1.1;lx -1.4 -1.4 -1.4;lz 0 .8 .7;dip 0 1 1",
+		"활 정조준|S|18|lx -1.5 -1.6 -1.6;rx -1.4 -1.5 -1.5;re 0 -1.4 -1.2;hy 0 .15 .1",
+		// ---- V 기술 36~39
+		"기합|R|24|rz 0 .9 .7;lz 0 -.9 -.7;rx -.3 -.5 -.4;lx -.3 -.5 -.4;bx .2 -.3 -.2;hx .2 -.4 -.3;dip 1 -.5 0",
+		"무기 겨누기|S|20|rx -.5 -1.6 -1.5;lx 0 -.8 -.7;le 0 -1.2 -1;by .3 -.4 -.3;bx 0 .15 .1;rl 0 .4 .3;ll 0 -.5 -.4",
+		"회전 도약|S|22|by! 6.283;dip 1.2 -2 0;rk .9 1.3 .4;lk .9 1.3 .4;rz 0 .6 .4;lz 0 -.6 -.4",
+		"땅 짚고 일어서기|H|24|dip 0 3 2;bx 0 .6 .4;lx 0 -1.2 -1;rk 0 1.6 1.2;lk 0 .6 .4;rl 0 -1 -.8;hx 0 -.4 -.3",
+		// ---- 궁극기 40~48
+		"단검 그림자 도약|H|30|dip 1.5 -2 0;by! 6.283;rx -.5 -2.5 -.8;lx -.5 -2.5 -.8;bx .4 -.4 .4;rk 1 1.4 .4;lk 1 1.4 .4",
+		"검 빛의 검 소환|R|34|rx -1 -3.1 -2.9;rz 0 .2 .15;lx -.2 .4 .3;lz 0 -.6 -.5;hx .1 -.7 -.6;bx .1 -.3 -.25;dip .6 -.4 -.3",
+		"대검 꽂고 버티기|H|32|rx -3.0 -1.0 -1.0;lx -3.0 -1.0 -1.0;bx -.3 .6 .6;dip -.5 2.2 2;rk 0 1 .9;lk 0 1 .9;hx -.4 -.2 -.2",
+		"지팡이 세워 기도|I|34|rx -1.0 -1.8 -1.7;lx -1.0 -1.8 -1.7;ry 0 -.4 -.4;ly 0 .4 .4;hx .3 .5 .4;bx .1 .2 .2;dip .5 1 1;rk .2 .5 .4;lk .2 .5 .4",
+		"망치 하늘로 치켜들기|R|34|rx -1 -3.3 -3.1;lx -1 -3.3 -3.1;bx .2 -.4 -.3;hx .2 -.7 -.5;dip 1 -.8 -.5",
+		"방패 세워 막기|S|30|lx -1.2 -1.5 -1.5;ly .5 .6 .6;rx -1 -2.6 -2.4;bx .1 .2 .2;dip .5 1.4 1.3;rk .3 .7 .6;lk .3 .7 .6",
+		"마법서 꽃 피우기|R|34|rz 0 1.4 1.2;lz 0 -1.4 -1.2;rx -.5 -1.2 -1;lx -.5 -1.2 -1;hx .2 -.6 -.4;bx .1 -.3 -.2;dip .5 -1 -.6",
+		"낫 들어 강림|H|32|rx -.8 -3.0 -1.2;lx -.6 -2.6 -1;by .4 -.4 .2;bx .2 -.3 .4;dip 0 -.5 1",
+		"활 하늘로 시위|R|34|lx -1.8 -2.8 -2.6;rx -1.8 -2.7 -2.5;re -.3 -1.2 -1;hx -.2 -.8 -.6;bx .1 -.35 -.3;rl 0 .3 .2;ll 0 -.4 -.3",
+		// ---- 몸놀림 49~53
+		"점프|Q|12|rx 0 -.6 -.2;lx 0 -.6 -.2;rz 0 .4 .2;lz 0 -.4 -.2;rk .3 .9 .4;lk .3 .9 .4;rl 0 -.5 -.2;bx 0 .15 .05",
+		"착지|Q|10|dip 1.6 .6 0;rk 1.0 .4 0;lk 1.0 .4 0;rl -.4 -.1 0;ll -.4 -.1 0;bx .2 .1 0;rz .25 .1 0;lz -.25 -.1 0",
+		"세게 착지|S|16|dip 3 2 0;rk 1.6 1.2 0;lk 1.6 1.2 0;rl -.9 -.6 0;ll -.9 -.6 0;bx .5 .35 0;hx .3 .2 0;rx -.6 -.3 0;lx -.6 -.3 0",
+		"맞음 젖혀짐|Q|10|bx -.3 -.1 0;hx -.35 -.1 0;rz .3 .1 0;lz -.3 -.1 0;by .2 .05 0",
+		"맞음 움츠림|Q|10|bx .35 .1 0;bz .2 .05 0;hx .3 .1 0;dip 1 .3 0;rx -.4 -.1 0",
+		// ---- 대기 54~61
+		"두리번|I|70|hy .7 -.7 0;by .15 -.15 0",
+		"기지개|I|60|rx -2.4 -3.0 -1;lx -2.4 -3.0 -1;rz .2 .4 .1;lz -.2 -.4 -.1;bx 0 -.25 -.1;hx 0 -.4 -.1",
+		"어깨 풀기|I|50|rx -.8 .5 -.3;lx .5 -.8 .3;bz .08 -.08 0",
+		"무기 살피기|I|60|rx -.9 -1.0 -.4;ry -.5 -.6 -.2;re -.6 -.8 -.3;hx .4 .45 .1;hy -.3 -.35 -.1",
+		"숨 고르기|I|50|bx .15 .25 .05;dip .4 .7 .2;hx .2 .25 .05;rz .1 .15 0;lz -.1 -.15 0",
+		"목 풀기|I|40|bz .12 -.12 0;hx .2 0 0;hy .3 -.3 0",
+		"발끝 두드리기|P|50|rk 0 .5 .2;rl 0 -.2 -.1",
+		"무기 어깨에 걸치기|I|80|rx -2.4 -2.5 -2.4;ry -.6 -.7 -.6;re -1.4 -1.5 -1.4;hy .1 .15 .1",
+		// ---- 62 회피, 63 무기 돌리기
+		"회피 구르기|Q|14|dip 0 4 1;bx 0 .9 .3;rk 0 1.6 .6;lk 0 1.6 .6;rl 0 -1.2 -.5;ll 0 -1.2 -.5;rx 0 -1.2 -.5;lx 0 -1.2 -.5;hx 0 .5 .2",
+		"무기 돌리기|P|50|ry .6 -.6 .3;re -.5 -.5 -.3;rx -.4 -.6 -.4",
+	};
+	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
+
+	/** 서버 번호 → 동작 번호 */
+	public static int map(int server) {
+		if (server >= 300) return 40 + Math.min(8, server - 300);
+		if (server >= 200) return 36 + ((server - 200) & 3);
+		if (server >= 100) return 27 + Math.min(8, server - 100);
+		return server >= 0 && server < ALL.size() ? server : -1;
+	}
+
+	private static final class State {
+		final Clip.Playback pb = new Clip.Playback();
+		boolean ground = true; int air; float lastVy, still, nextIdle = 200, lastHurt = -99, time;
+		final Random rnd = new Random();
+	}
+	private static final Map<Player, State> MAP = new WeakHashMap<>();
+	private static boolean skillClip(int id) { return id >= 0 && id <= 48 || id == 62; }
+
+	public static void start(Player p, int serverId) {
+		int id = map(serverId);
+		if (id < 0) return;
+		State st = MAP.computeIfAbsent(p, k -> new State());
+		st.pb.play(ALL.get(id), id, p.tickCount + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		st.still = 0;
+	}
+
+	/** 지금 스킬 동작이 크게 재생 중인지 (평타 동작을 덮어쓸지) */
+	public static boolean busy(Player p) {
+		State st = MAP.get(p);
+		return st != null && skillClip(st.pb.curId) && !st.pb.done(st.time);
+	}
+
+	public static void sample(Player p, float partial, float[] out) {
+		State st = MAP.computeIfAbsent(p, k -> new State());
+		float now = p.tickCount + partial;
+		float dt = Math.max(0, now - st.time); st.time = now;
+		boolean g = p.onGround();
+		float vy = (float) p.getDeltaMovement().y;
+		boolean free = st.pb.done(now) || !skillClip(st.pb.curId);
+		if (!p.isPassenger() && !p.isSwimming() && !p.isFallFlying() && !p.getAbilities().flying) {
+			if (st.ground && !g && vy > 0.25F && free) st.pb.play(ALL.get(49), 49, now);
+			if (!st.ground && g && free) {
+				if (st.lastVy < -0.75F) st.pb.play(ALL.get(51), 51, now);
+				else if (st.air > 6) st.pb.play(ALL.get(50), 50, now);
+			}
+		}
+		st.air = g ? 0 : st.air + 1;
+		st.ground = g; st.lastVy = vy;
+		if (p.hurtTime >= 8 && now - st.lastHurt > 10 && free) { st.lastHurt = now; int k = 52 + st.rnd.nextInt(2); st.pb.play(ALL.get(k), k, now); }
+		// 대기 동작: 가만히 서 있고 휘두르지 않을 때
+		boolean idleOk = g && p.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && p.swingTime == 0 && !p.isUsingItem() && !p.isShiftKeyDown();
+		st.still = idleOk ? st.still + dt : 0;
+		int cur = st.pb.curId;
+		if (!idleOk && (cur >= 54 && cur <= 61 || cur == 63)) st.pb.stop(now);
+		if (idleOk && st.pb.done(now) && st.still > st.nextIdle) {
+			int[] pool = {54, 55, 56, 57, 58, 59, 60, 61, 63};
+			int k = pool[st.rnd.nextInt(pool.length)];
+			ItemStack h = p.getMainHandItem();
+			boolean weapon = h.getItem() instanceof ElementalWeaponItem || h.getItem() instanceof TrainingWeaponItem;
+			if (!weapon && (k == 57 || k == 61 || k == 63)) k = 54;
+			if (weapon && h.getItem() instanceof ElementalWeaponItem w && w.type() == WeaponType.BOW && k == 63) k = 57;
+			st.pb.play(ALL.get(k), k, now);
+			st.still = 0; st.nextIdle = 140 + st.rnd.nextInt(200);
+		}
+		float w = st.pb.sample(now, out);
+		out[N] = skillClip(st.pb.curId) ? w : 0;
+	}
+}

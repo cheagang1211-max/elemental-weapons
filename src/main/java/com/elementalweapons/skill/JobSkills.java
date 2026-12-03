@@ -63,6 +63,7 @@ public final class JobSkills {
 		READY.put(p.getUUID(), now + cd);
 		SkillNet.sendCooldown(p, SLOT, cd);
 		p.sendOverlayMessage(Component.literal("✦ " + Jobs.skill(cls, d.branch(), d.stage())).withStyle(st -> st.withColor(ElementFx.color(e)).withBold(true)));
+		com.elementalweapons.spell.WeaponVisual.announce(p, 200 + (cls + d.branch()) % 4);
 	}
 
 	private static void hurt(ServerLevel l, Player p, LivingEntity e, float dmg) { Fx.hurt(l, p, e, dmg); e.damageCooldownTime = 0; }

@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (MOTION_ONLY) { if (f >= 260) motionDemo(mc, server, f - 260); return; }
 		if (GRAND_ONLY) { if (f >= 260) grandDemo(mc, server, f - 260); return; }
 		if (JOINT_ONLY) { if (f >= 140) jointDemo(mc, server, f - 140); return; }
 		if (REGROW_ONLY) { if (f >= 40) regrowDemo(mc, server, f - 40); return; }
@@ -334,6 +335,62 @@ public final class ShotHarness {
 		if (g == 62) shot(mc, "x10_cine");
 		if (g == 82) shot(mc, "x11_cine_impact");
 		if (g == 150) { log("DONE"); mc.stop(); }
+	}
+
+	// ---------------- 동작 64가지 (보스·플레이어) ----------------
+	private static final int[] BM = {0, 6, 8, 17, 20, 28, 32, 41, 45, 57, 62};
+	private static final int[] PM = {4, 8, 13, 22, 301, 304, 62, 36, 51, 55};
+	private static final List<Entity> mBoss = new ArrayList<>();
+	private static void motionDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 40;
+		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			for (int dx = -14; dx <= 14; dx++) for (int dz = -8; dz <= 22; dz++) {
+				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+				for (int dy = 0; dy < 10; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+			}
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+			String[] ids = ModEntities.BOSSES.keySet().toArray(new String[0]);
+			int[] pick = {0, ids.length / 3, ids.length * 2 / 3};
+			for (int i = 0; i < 3; i++) {
+				Entity e = ModEntities.BOSSES.get(ids[pick[i]]).create(lv, EntitySpawnReason.COMMAND);
+				if (e == null) continue;
+				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+				e.snapTo(RX + (i - 1) * 7, RY, RZ + 13, 180, 0);
+				if (e instanceof net.minecraft.world.entity.Mob m) { m.setNoAi(true); m.setYHeadRot(180); m.setYBodyRot(180); }
+				e.setInvulnerable(true);
+				lv.addFreshEntity(e); mBoss.add(e);
+				log("[MOTION] boss " + ids[pick[i]]);
+			}
+		});
+		if (f == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		int bossEnd = 60 + BM.length * per;
+		if (f > 2 && f < bossEnd) look(mc, 0, -8);
+		if (f >= 60 && f < bossEnd) {
+			int i = (f - 60) / per, k = (f - 60) % per;
+			if (k == 0) server.execute(() -> { for (Entity e : mBoss) if (e instanceof com.elementalweapons.boss.ElementalBoss b) b.playMotion(BM[i]); });
+			int ticks = com.elementalweapons.client.anim.BossClips.ALL.get(BM[i]).ticks;
+			if (k == 2 + Math.round(ticks * 0.5F)) shot(mc, "b" + i + "_" + BM[i]);
+		}
+		if (f == bossEnd) server.execute(() -> { for (Entity e : mBoss) e.discard(); mBoss.clear();
+			ServerPlayer p = sp(server); p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(WeaponType.SWORD))); });
+		if (f == bossEnd + 2) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		if (f > bossEnd + 2) {
+			look(mc, 0, 0); mc.player.yBodyRot = 0; mc.player.yBodyRotO = 0;
+			double px = mc.player.getX(), py = mc.player.getY() + 1.0, pz = mc.player.getZ();
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 2.6, py + 0.4, pz + 3.0);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = 220; com.elementalweapons.client.fx.CombatFx.debugCamPitch = 8;
+			int g = f - bossEnd - 20;
+			if (g >= 0) {
+				int i = g / per, k = g % per;
+				if (i >= PM.length) { if (k == 5) { log("DONE"); mc.stop(); } return; }
+				if (k == 0) com.elementalweapons.client.anim.PlayerClips.start(mc.player, PM[i]);
+				int id = com.elementalweapons.client.anim.PlayerClips.map(PM[i]);
+				int ticks = com.elementalweapons.client.anim.PlayerClips.ALL.get(id).ticks;
+				if (k == Math.round(ticks * 0.5F)) shot(mc, "p" + i + "_" + id);
+			}
+		}
 	}
 
 	// ---------------- 대형 기술 (영상 연출) ----------------
@@ -553,6 +610,7 @@ public final class ShotHarness {
 	private static final boolean FX_ONLY = false;
 	private static final boolean JOINT_ONLY = false;
 	private static final boolean GRAND_ONLY = false;
+	private static final boolean MOTION_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

@@ -39,10 +39,11 @@ public class WeaponVisual extends Spell {
 	}
 
 	/** 서버 → 클라: 이 엔티티의 다음 휘두르기는 '우클릭 특수 동작' */
-	public record Special(int entity) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+	/** motion: 동작 번호 (client/anim/PlayerClips.map), -1 = 기본 특수 휘두르기 */
+	public record Special(int entity, int motion) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
 		public static final Type<Special> TYPE = new Type<>(com.elementalweapons.ElementalWeaponsMod.id("special_swing"));
 		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Special> CODEC =
-				net.minecraft.network.codec.ByteBufCodecs.VAR_INT.map(Special::new, Special::entity);
+				net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Special::entity, net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Special::motion, Special::new);
 		@Override public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() { return TYPE; }
 	}
 
@@ -51,8 +52,9 @@ public class WeaponVisual extends Spell {
 		CombatFxNet.initialize();
 	}
 
-	public static void announce(Player caster) {
-		Special sp = new Special(caster.getId());
+	public static void announce(Player caster) { announce(caster, -1); }
+	public static void announce(Player caster, int motion) {
+		Special sp = new Special(caster.getId(), motion);
 		java.util.Set<net.minecraft.server.level.ServerPlayer> to = new java.util.HashSet<>(net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(caster));
 		if (caster instanceof net.minecraft.server.level.ServerPlayer self) to.add(self);
 		for (var p : to) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, sp);

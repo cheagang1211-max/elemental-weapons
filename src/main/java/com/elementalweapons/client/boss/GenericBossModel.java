@@ -10,6 +10,8 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
+import com.elementalweapons.client.anim.BossClips;
+
 /**
  * 모든 보스가 쓰는 모델. 파트 이름 규칙으로 애니메이션이 자동 적용됩니다.
  *  body(호흡·둥실) head(시선) head1~3 / jaw / right_arm(2) left_arm(2) / right_wing(2) left_wing(2)
@@ -50,7 +52,10 @@ public class GenericBossModel extends EntityModel<BossRenderState> {
 	public void setupAnim(BossRenderState s) {
 		super.setupAnim(s);
 		float t = s.ageInTicks;
-		float w1 = ease(s.pose[1]), w2 = ease(s.pose[2]), w3 = ease(s.pose[3]);
+		float[] cl = s.clip;
+		float cw = cl[BossClips.N];   // 동작 클립이 재생 중이면 고정 공격 자세는 줄이고 클립이 이끔
+		float keep = 1F - 0.6F * cw;
+		float w1 = ease(s.pose[1]) * keep, w2 = ease(s.pose[2]) * keep, w3 = ease(s.pose[3]) * keep;
 		float act = Math.min(1F, w1 + w2 + w3), calm = 1F - act;
 		float walk = s.walkAnimationPos, amt = s.walkS;
 		float idle = 1F - amt;
@@ -61,8 +66,8 @@ public class GenericBossModel extends EntityModel<BossRenderState> {
 		// 예비 동작(뒤로 젖힘) → 내지르기(앞으로 튕김): 공격 자세가 바뀐 직후 0.5초
 		float ag = s.actAge;
 		boolean attacking = s.attackPose > 0;
-		float wind = attacking ? (ag < 5 ? ease(ag / 5F) : ag < 9 ? 1 - ease((ag - 5) / 4F) : 0) : 0;
-		float punch = attacking && ag >= 5 && ag < 14 ? Mth.sin((ag - 5) / 9F * Mth.PI) : 0;
+		float wind = (attacking ? (ag < 5 ? ease(ag / 5F) : ag < 9 ? 1 - ease((ag - 5) / 4F) : 0) : 0) * (1 - cw);
+		float punch = (attacking && ag >= 5 && ag < 14 ? Mth.sin((ag - 5) / 9F * Mth.PI) : 0) * (1 - cw);
 		float shake = attacking && ag >= 5 && ag < 11 ? Mth.sin(ag * 3.1F) * (1 - (ag - 5) / 6F) : 0;
 
 		ModelPart body = p("body");
@@ -169,7 +174,38 @@ public class GenericBossModel extends EntityModel<BossRenderState> {
 			lg.yRot += Mth.cos(walk * 0.8F + ph) * 0.35F * amt + Mth.sin(t * 0.05F + i) * 0.04F;
 			lg.zRot += Math.abs(Mth.sin(walk * 0.8F + ph)) * 0.25F * amt * (i % 2 == 0 ? 1 : -1);
 		}
+		applyClip(cl);
 	}
+
+	/** 동작 클립 64가지를 부위마다 더함 (없는 부위는 건너뜀) */
+	private void applyClip(float[] c) {
+		ModelPart body = p("body"), head = p("head");
+		if (body != null) { body.xRot += c[BossClips.BX]; body.yRot += c[BossClips.BY]; body.zRot += c[BossClips.BZ]; body.y += c[BossClips.Y]; body.z += c[BossClips.Z]; }
+		if (head != null) {
+			head.xRot += c[BossClips.HX]; head.yRot += c[BossClips.HY]; head.zRot += c[BossClips.HZ];
+			if (body == null) { head.y += c[BossClips.Y]; head.z += c[BossClips.Z]; head.xRot += c[BossClips.BX] * 0.5F; head.yRot += c[BossClips.BY]; }
+		}
+		add(p("right_arm"), c[BossClips.RX], c[BossClips.RY], c[BossClips.RZ]);
+		add(p("left_arm"), c[BossClips.LX], c[BossClips.LY], c[BossClips.LZ]);
+		add(p("right_arm2"), c[BossClips.RE], 0, 0);
+		add(p("left_arm2"), c[BossClips.LE], 0, 0);
+		add(p("right_leg"), c[BossClips.RL], 0, 0); add(p("left_leg"), c[BossClips.LL], 0, 0);
+		add(p("front_right_leg"), c[BossClips.LL], 0, 0); add(p("front_left_leg"), c[BossClips.RL], 0, 0);
+		add(p("right_leg2"), c[BossClips.RK], 0, 0); add(p("left_leg2"), c[BossClips.LK], 0, 0);
+		for (int i = 1; i <= 8; i++) { ModelPart lg = p("leg" + i); if (lg == null) break; lg.zRot += (i % 2 == 0 ? 1 : -1) * (c[BossClips.RK] + c[BossClips.LK]) * 0.25F; lg.xRot += (i % 2 == 0 ? c[BossClips.RL] : c[BossClips.LL]) * 0.5F; }
+		ModelPart rw = p("right_wing"), lw = p("left_wing"), rw2 = p("right_wing2"), lw2 = p("left_wing2");
+		add(rw, 0, c[BossClips.WY], c[BossClips.W]); add(lw, 0, -c[BossClips.WY], -c[BossClips.W]);
+		add(rw2, 0, 0, c[BossClips.W] * 0.5F); add(lw2, 0, 0, -c[BossClips.W] * 0.5F);
+		for (int i = 1; i <= 8; i++) { ModelPart tl = p("tail" + i); if (tl == null) break; tl.yRot += c[BossClips.TY] * 0.35F; tl.xRot += c[BossClips.TX] * 0.3F; }
+		for (int i = 1; i <= 4; i++) { ModelPart nk = p("neck" + i); if (nk == null) break; nk.xRot += c[BossClips.HX] * 0.25F; nk.yRot += c[BossClips.HY] * 0.2F; }
+		for (int i = 1; i <= 8; i++) { ModelPart cp = p("cape" + i); if (cp == null) break; cp.xRot += -c[BossClips.BX] * 0.5F + Math.abs(c[BossClips.Z]) * 0.04F; }
+		ModelPart jaw = p("jaw");
+		if (jaw != null) jaw.xRot += c[BossClips.J];
+		for (int i = 1; i <= 3; i++) { ModelPart h = p("head" + i); if (h != null) { h.xRot += c[BossClips.H3] + c[BossClips.HX] * 0.6F; h.yRot += c[BossClips.HY] * 0.6F; } }
+		for (int i = 1; i <= 2; i++) { ModelPart tw = p("twin" + i); if (tw != null) { tw.xRot += c[BossClips.BX] * 0.6F; tw.y += c[BossClips.Y]; } }
+	}
+
+	private static void add(ModelPart m, float x, float y, float z) { if (m != null) { m.xRot += x; m.yRot += y; m.zRot += z; } }
 
 	private void arm(ModelPart a, ModelPart a2, int side, float sway, float walk, float amt, float breath, float w1, float w2, float w3, float fl) {
 		if (a == null) return;

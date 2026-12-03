@@ -55,7 +55,7 @@ public final class ElementSkills {
 	/** 우클릭 기술 실행. 실행했으면 true */
 	public static boolean cast(WeaponType t, Element e, ServerLevel l, Player p) {
 		Ctx c = new Ctx(l, p, e);
-		if (t != WeaponType.BOW) WeaponVisual.announce(p);
+		WeaponVisual.announce(p, 100 + t.ordinal());
 		switch (t) {
 			case DAGGER -> dagger(c);
 			case SWORD -> sword(c);

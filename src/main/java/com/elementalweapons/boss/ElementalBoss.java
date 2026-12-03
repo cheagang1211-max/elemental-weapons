@@ -43,6 +43,9 @@ import com.elementalweapons.item.Element;
 public abstract class ElementalBoss extends Monster {
 	private static final EntityDataAccessor<Integer> ATTACK_POSE =
 			SynchedEntityData.defineId(ElementalBoss.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> ACTION =
+			SynchedEntityData.defineId(ElementalBoss.class, EntityDataSerializers.INT);
+	private int actionSeq;
 
 	protected final ServerBossEvent bossBar;
 	private long bigHealth;
@@ -165,6 +168,7 @@ public abstract class ElementalBoss extends Monster {
 		int newPhase = ratio > 0.66 ? 1 : ratio > 0.33 ? 2 : 3;
 		if (newPhase > phase) {
 			phase = newPhase;
+			playMotion(62);
 			onPhaseChange(level, phase);
 		}
 	}
@@ -215,10 +219,27 @@ public abstract class ElementalBoss extends Monster {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(ATTACK_POSE, 0);
+		builder.define(ACTION, 0);
 	}
 
 	public int getAttackPose() { return this.entityData.get(ATTACK_POSE); }
-	protected void setAttackPose(int pose) { this.entityData.set(ATTACK_POSE, pose); }
+	protected void setAttackPose(int pose) {
+		if (pose > 0 && pose != getAttackPose()) playMotion(pickMotion(pose));
+		this.entityData.set(ATTACK_POSE, pose);
+	}
+	public int getMotionAction() { return this.entityData.get(ACTION); }
+	/** 동작 재생 (번호는 client/anim/BossClips 참고) */
+	public void playMotion(int id) { this.entityData.set(ACTION, (++actionSeq << 8) | (id & 255)); }
+	/** 기술(패턴)·보스 종류·페이즈마다 다른 동작: 시전 0~15, 돌진 16~27, 방출 28~43 */
+	private int pickMotion(int pose) {
+		int key = (current == null ? 0 : current.name().hashCode()) * 31 + this.getType().toString().hashCode() + phase * 7 + (actionSeq % 2) * 3;
+		key = Math.abs(key ^ (key >>> 13));
+		return switch (pose) {
+			case 1 -> key % 16;
+			case 2 -> 16 + key % 12;
+			default -> 28 + key % 16;
+		};
+	}
 
 	// ===== AI =====
 	@Override

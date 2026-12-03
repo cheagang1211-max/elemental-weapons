@@ -53,6 +53,7 @@ public class GenericBossRenderer<T extends Mob & PosedEntity> extends MobRendere
 		sm.update(entity, partialTick, state.attackPose, state.walkAnimationSpeed, state.yRot, state.xRot);
 		System.arraycopy(sm.pose, 0, state.pose, 0, 4);
 		state.walkS = sm.walk; state.headYawS = sm.headYaw; state.headPitchS = sm.headPitch;
+		com.elementalweapons.client.anim.BossClips.sample(entity, partialTick, state.attackPose, entity.getMotionAction(), sm.walk, state.clip);
 		state.actAge = sm.actAge; state.turn = sm.turn; state.vy = sm.vy; state.flinch = sm.flinch;
 	}
 

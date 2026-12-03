@@ -12,4 +12,6 @@ public interface SwingStep {
 	boolean elementalweapons$local();
 	/** 엔티티 id (검기 궤적용) */
 	int elementalweapons$id();
+	/** 플레이어 동작 클립 값 (PlayerClips 채널) + 마지막 칸 = 스킬 동작 세기 */
+	float[] elementalweapons$clip();
 }

@@ -99,6 +99,7 @@ public class GrandSkill extends Spell {
 
 	public static void cast(ServerLevel level, Player p, Element el, int kind) {
 		SpellManager.add(new GrandSkill(level, p, el, kind));
+		if (p.getMainHandItem().getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w) WeaponVisual.announce(p, 300 + w.type().ordinal());
 		if (p instanceof ServerPlayer sp) {
 			CombatFxNet.cine(sp, 70, ElementFx.color(el));
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(2, 24, 8));

@@ -38,8 +38,11 @@ public final class GrowthClient {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "tutorial_hud"), TutorialHud::render);
 		ClientTickEvents.END_CLIENT_TICK.register(GrowthClient::tick);
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.spell.WeaponVisual.Special.TYPE, (p, ctx) -> {
-			com.elementalweapons.client.anim.SwingTracker.markSpecial(p.entity());
 			var lv = Minecraft.getInstance().level;
+			boolean clip = p.motion() >= 0 && com.elementalweapons.client.anim.PlayerClips.map(p.motion()) >= 0
+					&& lv != null && lv.getEntity(p.entity()) instanceof net.minecraft.world.entity.player.Player;
+			if (clip) com.elementalweapons.client.anim.PlayerClips.start((net.minecraft.world.entity.player.Player) lv.getEntity(p.entity()), p.motion());
+			else com.elementalweapons.client.anim.SwingTracker.markSpecial(p.entity());
 			if (lv != null && lv.getEntity(p.entity()) instanceof net.minecraft.world.entity.LivingEntity le)
 				le.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 		});
