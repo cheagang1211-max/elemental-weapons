@@ -359,7 +359,6 @@ public final class ShotHarness {
 				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
 				e.snapTo(RX + (i - 1) * 7, RY, RZ + 13, 180, 0);
 				if (e instanceof net.minecraft.world.entity.Mob m) { m.setNoAi(true); m.setYHeadRot(180); m.setYBodyRot(180); }
-				e.setInvulnerable(true);
 				lv.addFreshEntity(e); mBoss.add(e);
 				log("[MOTION] boss " + ids[pick[i]]);
 			}

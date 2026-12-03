@@ -149,7 +149,7 @@ public final class PlayerClips {
 		st.ground = g; st.lastVy = vy;
 		if (p.hurtTime >= 8 && now - st.lastHurt > 10 && free) { st.lastHurt = now; int k = 52 + st.rnd.nextInt(2); st.pb.play(ALL.get(k), k, now); }
 		// 대기 동작: 가만히 서 있고 휘두르지 않을 때
-		boolean idleOk = g && p.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && p.swingTime == 0 && !p.isUsingItem() && !p.isShiftKeyDown();
+		boolean idleOk = g && p.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && p.getAttackAnim(0F) == 0F && !p.isUsingItem() && !p.isShiftKeyDown();
 		st.still = idleOk ? st.still + dt : 0;
 		int cur = st.pb.curId;
 		if (!idleOk && (cur >= 54 && cur <= 61 || cur == 63)) st.pb.stop(now);
