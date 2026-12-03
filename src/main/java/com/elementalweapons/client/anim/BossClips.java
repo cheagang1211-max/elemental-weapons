@@ -96,6 +96,7 @@ public final class BossClips {
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
+	public static boolean DEBUG = false;
 	private static final class State {
 		final Clip.Playback pb = new Clip.Playback();
 		int lastSeq = Integer.MIN_VALUE;
@@ -117,7 +118,7 @@ public final class BossClips {
 			st.nextIdle = now + 60 + st.rnd.nextInt(120);
 			if (e.tickCount < 40 && e instanceof com.elementalweapons.boss.ElementalBoss) st.pb.play(ALL.get(60 + (e.getId() & 1)), 60, now);
 		}
-		if (seq != st.lastSeq) { st.lastSeq = seq; if (id < ALL.size()) st.pb.play(ALL.get(id), id, now); }
+		if (seq != st.lastSeq) { if (DEBUG) com.elementalweapons.ElementalWeaponsMod.LOGGER.info("[CLIP] {} seq {} -> clip {}", e.getName().getString(), seq, id); st.lastSeq = seq; if (id < ALL.size()) st.pb.play(ALL.get(id), id, now); }
 		if (e.deathTime > 0 && !st.dying) { st.dying = true; st.pb.play(ALL.get(58 + (e.getId() & 1)), 58, now); }
 		if (!st.dying && e.hurtTime >= 8 && now - st.lastHurt > 10 && (st.pb.done(now) || isIdle(st.pb.curId))) {
 			st.lastHurt = now;

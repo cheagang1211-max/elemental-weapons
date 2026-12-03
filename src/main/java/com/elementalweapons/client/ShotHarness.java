@@ -370,7 +370,11 @@ public final class ShotHarness {
 			int i = (f - 60) / per, k = (f - 60) % per;
 			if (k == 0) server.execute(() -> { for (Entity e : mBoss) if (e instanceof com.elementalweapons.boss.ElementalBoss b) b.playMotion(BM[i]); });
 			int ticks = com.elementalweapons.client.anim.BossClips.ALL.get(BM[i]).ticks;
-			if (k == 2 + Math.round(ticks * 0.5F)) shot(mc, "b" + i + "_" + BM[i]);
+			if (k == 2 + Math.round(ticks * 0.5F)) {
+				com.elementalweapons.client.anim.BossClips.DEBUG = true;
+				for (Entity ce : mc.level.entitiesForRendering()) if (ce instanceof com.elementalweapons.boss.ElementalBoss b) log("[MOTION] client " + b.getName().getString() + " action=" + b.getMotionAction() + " pose=" + b.getAttackPose());
+				shot(mc, "b" + i + "_" + BM[i]);
+			}
 		}
 		if (f == bossEnd) server.execute(() -> { for (Entity e : mBoss) e.discard(); mBoss.clear();
 			ServerPlayer p = sp(server); p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(WeaponType.SWORD))); });
