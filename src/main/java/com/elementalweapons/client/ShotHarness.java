@@ -368,7 +368,7 @@ public final class ShotHarness {
 		if (f > 2 && f < bossEnd) look(mc, 0, -8);
 		if (f >= 60 && f < bossEnd) {
 			int i = (f - 60) / per, k = (f - 60) % per;
-			if (k == 0) server.execute(() -> { log("[MOTION] server list " + mBoss.size()); for (Entity e : mBoss) if (e instanceof com.elementalweapons.boss.ElementalBoss b) { b.playMotion(BM[i]); log("[MOTION] server " + b.getName().getString() + " removed=" + b.isRemoved() + " action=" + b.getMotionAction()); } });
+			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); var bs = p.level().getEntitiesOfClass(com.elementalweapons.boss.ElementalBoss.class, p.getBoundingBox().inflate(40)); if (i == 0) log("[MOTION] live bosses " + bs.size()); for (var b : bs) b.playMotion(BM[i]); });
 			int ticks = com.elementalweapons.client.anim.BossClips.ALL.get(BM[i]).ticks;
 			if (k == 2 + Math.round(ticks * 0.5F)) {
 				com.elementalweapons.client.anim.BossClips.DEBUG = true;
