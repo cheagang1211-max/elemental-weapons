@@ -6,6 +6,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -102,6 +103,7 @@ public final class BossClips {
 		int lastSeq = Integer.MIN_VALUE;
 		float nextIdle = -1, lastHurt = -99;
 		boolean seen, dying;
+		float height = 2;
 		final Random rnd = new Random();
 	}
 	private static final Map<LivingEntity, State> MAP = new WeakHashMap<>();
@@ -114,11 +116,14 @@ public final class BossClips {
 
 	private static void play(State st, String model, int id, float now) {
 		BbAnimations.Anim bb = BbAnimations.get(model, id);
-		st.pb.play(ALL.get(id), id, now, bb != null ? bb.ticks : ALL.get(id).ticks);
+		// 덩치가 클수록 묵직하게(느리게), 작을수록 날렵하게
+		float tempo = Mth.clamp(0.8F + st.height * 0.07F, 0.85F, 1.3F);
+		st.pb.play(ALL.get(id), id, now, bb != null ? bb.ticks : Math.round(ALL.get(id).ticks * tempo));
 	}
 
 	public static void sample(LivingEntity e, String model, float partial, int attackPose, int action, float walk, float[] out) {
 		State st = MAP.computeIfAbsent(e, k -> new State());
+		st.height = e.getBbHeight();
 		float now = e.tickCount + partial;
 		int seq = action >>> 8, id = action & 255;
 		if (!st.seen) {

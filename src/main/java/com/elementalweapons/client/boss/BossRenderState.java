@@ -13,5 +13,6 @@ public class BossRenderState extends LivingEntityRenderState {
 	public float actAge = 99;
 	/** 동작 클립 값 (BossClips 채널) + 마지막 칸 = 공격 동작 세기 */
 	public final float[] clip = new float[com.elementalweapons.client.anim.BossClips.SIZE];
+	public int entityId;
 	public float walkS, headYawS, headPitchS, turn, vy, flinch;
 }

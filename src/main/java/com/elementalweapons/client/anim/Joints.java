@@ -263,6 +263,7 @@ public final class Joints {
 		for (ModelPart p : lowers[2]) p.xRot = rK;
 		for (ModelPart p : lowers[3]) p.xRot = lK;
 		// 블록벤치로 만든 플레이어 동작 (있는 번호만)
+		if (player && st != null) Secondary.player(st.elementalweapons$id(), s.ageInTicks, s.bodyRot, amt, body, head, rA, lA, lowers[0], lowers[1]);
 		if (c != null && player) {
 			int ci = (int) c[PlayerClips.INFO], pi = (int) c[PlayerClips.INFO + 2];
 			java.util.function.Function<String, ModelPart[]> parts = n -> switch (n) {

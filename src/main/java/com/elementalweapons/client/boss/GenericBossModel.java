@@ -179,12 +179,20 @@ public class GenericBossModel extends EntityModel<BossRenderState> {
 		int ci = (int) cl[BossClips.INFO], pi = (int) cl[BossClips.INFO + 2];
 		if (ci >= 0) { var a = com.elementalweapons.client.anim.BbAnimations.get(modelId, ci); if (a != null) a.apply(this::bbParts, cl[BossClips.INFO + 1], 1); }
 		if (pi >= 0) { var a = com.elementalweapons.client.anim.BbAnimations.get(modelId, pi); if (a != null) a.apply(this::bbParts, cl[BossClips.INFO + 3], cl[BossClips.INFO + 4]); }
+		// 꼬리·목·망토·날개·아래팔·턱이 한 박자 늦게 따라옴
+		com.elementalweapons.client.anim.Secondary.boss(s.entityId, s.ageInTicks, s.bodyRot, s.vy, this::p);
 	}
 
 	/** 동작 클립 64가지를 부위마다 더함 (없는 부위는 건너뜀) */
 	private void applyClip(float[] c) {
 		ModelPart body = p("body"), head = p("head");
-		if (body != null) { body.xRot += c[BossClips.BX]; body.yRot += c[BossClips.BY]; body.zRot += c[BossClips.BZ]; body.y += c[BossClips.Y]; body.z += c[BossClips.Z]; }
+		// 네 발 짐승: 몸 들썩임은 절반, 팔 동작은 앞다리로
+		boolean quad = p("right_arm") == null && (p("front_right_leg") != null || p("leg4") != null);
+		if (quad) {
+			add(p("front_right_leg"), c[BossClips.RX] * 0.35F, 0, 0); add(p("front_left_leg"), c[BossClips.LX] * 0.35F, 0, 0);
+		}
+		float bxs = quad ? 0.5F : 1F;
+		if (body != null) { body.xRot += c[BossClips.BX] * bxs; body.yRot += c[BossClips.BY]; body.zRot += c[BossClips.BZ]; body.y += c[BossClips.Y]; body.z += c[BossClips.Z]; }
 		if (head != null) {
 			head.xRot += c[BossClips.HX]; head.yRot += c[BossClips.HY]; head.zRot += c[BossClips.HZ];
 			if (body == null) { head.y += c[BossClips.Y]; head.z += c[BossClips.Z]; head.xRot += c[BossClips.BX] * 0.5F; head.yRot += c[BossClips.BY]; }
