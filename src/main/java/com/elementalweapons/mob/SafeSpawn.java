@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class SafeSpawn {
 	private SafeSpawn() {}
-	private static final int[] DY = {0, 1, -1, 2, -2, 3, -3, 4};
+	private static final int[] DY = {0, 1, -1, 2, -2, 3, -3, 4}, DY_FLY = {0, 1, 2, 3, 4, -1, -2, -3};   // 나는 몹은 위쪽 먼저
 
 	private static boolean flying(Entity e) {
 		return e instanceof ElementalMob m && m.def() != null && m.def().kind() == MobDef.Kind.FLYING;
@@ -28,7 +28,7 @@ public final class SafeSpawn {
 				if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
 				double x = Mth.floor(want.x) + dx + 0.5, z = Mth.floor(want.z) + dz + 0.5;
 				if (d == 0) { x = want.x; z = want.z; }
-				for (int dy : DY) {
+				for (int dy : fly ? DY_FLY : DY) {
 					double y = d == 0 && dy == 0 ? want.y : by + dy;
 					e.setPos(x, y, z);
 					if (!l.noCollision(e)) continue;
