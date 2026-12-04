@@ -133,7 +133,7 @@ public final class BbAnimations {
 		Map<Integer, Anim> out = new HashMap<>();
 		// 모드 안 기본 (친구들과 같이 보이는 동작)
 		try (InputStream in = BbAnimations.class.getResourceAsStream("/assets/elementalweapons/animations/" + model + ".json")) {
-			if (in != null) parse(new InputStreamReader(in, StandardCharsets.UTF_8), out);
+			if (in != null) { parse(new InputStreamReader(in, StandardCharsets.UTF_8), out); ElementalWeaponsMod.LOGGER.info("[블록벤치] {} 기본 동작 {}개", model, out.size()); }
 		} catch (Exception e) { ElementalWeaponsMod.LOGGER.warn("[블록벤치] {} 읽기 실패: {}", model, e.toString()); }
 		// 내 설정 폴더 (덮어쓰기)
 		for (String ext : new String[]{".json", ".bbmodel"}) {
