@@ -139,6 +139,8 @@ public class Rift {
 		mod(m.getAttribute(Attributes.MAX_HEALTH), HP, hp);
 		mod(m.getAttribute(Attributes.ATTACK_DAMAGE), ATK, atk);
 		if (scale != 1.0) mod(m.getAttribute(Attributes.SCALE), SCALE, scale - 1);
+		m.refreshDimensions();
+		com.elementalweapons.mob.SafeSpawn.place(level, m, pos, 5);   // 벽·바닥에 끼지 않게
 		m.setHealth(m.getMaxHealth());
 		if (m instanceof Mob mob) mob.setPersistenceRequired();
 		level.addFreshEntity(m);

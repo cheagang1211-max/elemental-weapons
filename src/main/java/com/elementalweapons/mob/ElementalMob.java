@@ -124,9 +124,10 @@ public class ElementalMob extends Monster implements PosedEntity {
 					Vec3 behind = target.position().subtract((flat.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : flat.normalize()).scale(2.0));
 					// 대상 발 높이 근처의 안전한 땅에만 (허공·벽 속으로 순간이동하지 않음)
 					Vec3 g = BossFx.groundNear(level, behind.x, behind.z, target.getY(), 3);
+					if (g != null && !SafeSpawn.place(level, this, g, 1)) g = null;   // 몸이 들어갈 자리가 아니면 취소
 					if (g != null) {
 						Fx.burst(level, ElementFx.particle(element()), this.position().add(0, 1, 0), 20, 0.5, 0.05);
-						this.teleportTo(g.x, g.y, g.z);
+						this.teleportTo(getX(), getY(), getZ());
 						this.getNavigation().stop();
 						Fx.sound(level, g, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 0.8F);
 						cooldown = 100;
@@ -178,10 +179,18 @@ public class ElementalMob extends Monster implements PosedEntity {
 		this.setYBodyRot(yaw);
 	}
 
+	private int stuckTicks;
+
 	@Override
 	public void tick() {
 		super.tick();
-		if (!(this.level() instanceof ServerLevel level) || orbs.isEmpty()) return;
+		if (!(this.level() instanceof ServerLevel level)) return;
+		// 블록에 끼었으면 (소환 위치·순간이동·블록 설치 등) 가까운 빈 자리로 빼냄
+		if (this.tickCount % 5 == 0 && this.isAlive()) {
+			stuckTicks = SafeSpawn.stuck(level, this) ? stuckTicks + 5 : 0;
+			if (stuckTicks >= 10) { SafeSpawn.place(level, this, this.position(), 4); stuckTicks = 0; }
+		}
+		if (orbs.isEmpty()) return;
 		orbs.removeIf(o -> {
 			o.pos = o.pos.add(o.vel);
 			o.life--;

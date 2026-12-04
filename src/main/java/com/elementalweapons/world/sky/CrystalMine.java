@@ -225,6 +225,7 @@ public final class CrystalMine {
 			EntityType<?> type = ModMobs.MOBS.get(MOB[s]);
 			if (type == null || !(type.create(l, EntitySpawnReason.MOB_SUMMONED) instanceof Mob m)) return;
 			m.snapTo(x, bp.getY(), z, r.nextFloat() * 360, 0);
+			if (!com.elementalweapons.mob.SafeSpawn.place(l, m, m.position(), 3)) continue;   // 벽·천장에 끼지 않게
 			int lv = com.elementalweapons.growth.ModGrowth.get(p).level();
 			var hp = m.getAttribute(Attributes.MAX_HEALTH);
 			if (hp != null) hp.addOrUpdateTransientModifier(new AttributeModifier(ElementalWeaponsMod.id("mine_hp"), 0.04 * lv, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));

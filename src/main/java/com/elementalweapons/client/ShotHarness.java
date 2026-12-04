@@ -339,7 +339,7 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 일반 몹 점검 ----------------
-	private static final String[] MOB_IDS = {"spark_wisp", "spark_wisp", "tide_spirit", "shadow_stalker", "light_sentinel"};
+	private static final String[] MOB_IDS = {"spark_wisp", "magma_brute", "shadow_stalker", "gale_hawk"};
 	private static Entity mobCur;
 	private static float mobHp0;
 	private static void mobDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -360,10 +360,14 @@ public final class ShotHarness {
 		String id = MOB_IDS[idx];
 		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
 			if (mobCur != null) mobCur.discard();
+			for (int bx = -3; bx <= 4; bx++) for (int bz = 6; bz <= 12; bz++) for (int dy = 0; dy < 4; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + bx, (int) RY + dy, (int) Math.floor(RZ) + bz), Blocks.AIR.defaultBlockState(), 3);
 			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setHealth(p.getMaxHealth());
 			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(com.elementalweapons.ElementalWeaponsMod.id(id));
 			Entity e = type.create(lv, EntitySpawnReason.COMMAND);
 			e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+			// 일부러 돌덩이 속에 소환 → 스스로 빠져나오는지
+			for (int bx = -1; bx <= 2; bx++) for (int bz = 8; bz <= 10; bz++) for (int dy = 0; dy < 3; dy++)
+				lv.setBlock(new BlockPos((int) Math.floor(RX) + bx, (int) RY + dy, (int) Math.floor(RZ) + bz), dy == 2 ? Blocks.STONE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 3);
 			e.snapTo(RX + 1, RY, RZ + 9, 180, 0);
 			lv.addFreshEntity(e); mobCur = e; mobHp0 = p.getHealth();
 			log("[MOB] spawn " + id + " ok=" + (e != null));
@@ -371,7 +375,7 @@ public final class ShotHarness {
 		if (k == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
 		if (k > 2 && k < 200) look(mc, 0, 8);
 		if (k % 4 == 1 && k < 80) server.execute(() -> { Entity e = mobCur; if (e instanceof net.minecraft.world.entity.LivingEntity le)
-			log(String.format("[MOBD] %s t=%d hp=%.1f removed=%s reason=%s src=%s noGrav=%s vel=%s inWall=%s", id, k, le.getHealth(), le.isRemoved(), le.getRemovalReason(), le.getLastDamageSource() == null ? "-" : le.getLastDamageSource().getMsgId(), le.isNoGravity(), le.getDeltaMovement(), le.isInWall())); });
+			log(String.format("[MOBD] %s t=%d hp=%.1f removed=%s reason=%s src=%s noGrav=%s vel=%s inWall=%s", id, k, le.getHealth(), le.isRemoved(), le.getRemovalReason(), le.getLastDamageSource() == null ? "-" : le.getLastDamageSource().getMsgId(), le.isNoGravity(), le.getDeltaMovement(), !le.level().noCollision(le)) + String.format(" pos=%.1f,%.1f,%.1f", le.getX(), le.getY(), le.getZ())); });
 		if (k % 20 == 10 && k < 200) server.execute(() -> { ServerPlayer p = sp(server); Entity e = mobCur; if (e == null) return;
 			String t = e instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null ? m.getTarget().getName().getString() : "-";
 			log(String.format("[MOB] %s t=%d pos=%.1f,%.1f,%.1f dy=%.1f ground=%s alive=%s target=%s dist=%.1f pose=%d playerHurt=%s",
@@ -660,7 +664,7 @@ public final class ShotHarness {
 	private static final boolean JOINT_ONLY = false;
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
-	private static final boolean MOB_ONLY = false;
+	private static final boolean MOB_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

@@ -282,6 +282,7 @@ public class BossFight {
 				if (t.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof LivingEntity m) {
 					Vec3 p = ground(c.add(Math.cos(a) * 9, 0, Math.sin(a) * 9));
 					m.snapTo(p.x, p.y + 1, p.z, 0, 0);
+					if (!com.elementalweapons.mob.SafeSpawn.place(level, m, m.position(), 4)) continue;
 					if (m instanceof Mob mob && !ps.isEmpty()) mob.setTarget(ps.get(i % ps.size()));
 					level.addFreshEntity(m); adds.add(m);
 					Fx.burst(level, ElementFx.particle(el), p.add(0, 1, 0), 20, 0.5, 0.1);

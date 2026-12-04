@@ -552,6 +552,7 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 				if (m == null) continue;
 				Vec3 g = BossFx.ground(level, getX() + rnd(5), getZ() + rnd(5));
 				m.snapTo(g.x, g.y + 0.2, g.z);
+				if (!com.elementalweapons.mob.SafeSpawn.place(level, m, m.position(), 4)) continue;
 				if (m instanceof Mob mob) mob.setTarget(target);
 				level.addFreshEntity(m);
 				minions.add(m);
