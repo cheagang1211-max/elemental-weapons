@@ -338,11 +338,11 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 동작 64가지 (보스·플레이어) ----------------
-	private static final int[] BM = {0, 6, 8, 17, 20, 28, 32, 41, 45, 57, 62};
+	private static final int[] BM = {0, 8, 20, 32, 62};
 	private static final int[] PM = {4, 8, 13, 22, 301, 304, 62, 36, 51, 55};
 	private static final List<Entity> mBoss = new ArrayList<>();
 	private static void motionDemo(Minecraft mc, IntegratedServer server, int f) {
-		int per = 40;
+		int per = 46;
 		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
 			for (int dx = -14; dx <= 14; dx++) for (int dz = -8; dz <= 22; dz++) {
 				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
@@ -370,6 +370,7 @@ public final class ShotHarness {
 			int i = (f - 60) / per, k = (f - 60) % per;
 			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); var bs = p.level().getEntitiesOfClass(com.elementalweapons.boss.ElementalBoss.class, p.getBoundingBox().inflate(40)); if (i == 0) log("[MOTION] live bosses " + bs.size()); for (var b : bs) b.playMotion(BM[i]); });
 			int ticks = com.elementalweapons.client.anim.BossClips.ALL.get(BM[i]).ticks;
+			if ((BM[i] == 20 || BM[i] == 8) && k >= 2 && k % 2 == 0) shot(mc, "seq" + BM[i] + "_" + (k < 10 ? "0" : "") + k);
 			if (k == 2 + Math.round(ticks * 0.5F)) {
 				com.elementalweapons.client.anim.BossClips.DEBUG = true;
 				for (Entity ce : mc.level.entitiesForRendering()) if (ce instanceof com.elementalweapons.boss.ElementalBoss b) log("[MOTION] client " + b.getName().getString() + " action=" + b.getMotionAction() + " pose=" + b.getAttackPose());
