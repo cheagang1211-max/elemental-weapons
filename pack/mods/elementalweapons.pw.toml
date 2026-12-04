@@ -1,8 +1,8 @@
 name = "Elemental Weapons"
-filename = "elementalweapons-4.41.0.jar"
+filename = "elementalweapons-4.42.0.jar"
 side = "both"
 
 [download]
-url = "https://github.com/cheagang1211-max/elemental-weapons/releases/download/v4.41.0/elementalweapons-4.41.0.jar"
+url = "https://github.com/cheagang1211-max/elemental-weapons/releases/download/v4.42.0/elementalweapons-4.42.0.jar"
 hash-format = "sha512"
-hash = "306ce33ca8fd2fd22cc45a689b45360c53e01aec56b39513f798b7b88ae4f7dbafd1ec9a18febd21ac680a72d4fffe91cfd31a7a061cdfeebed8c23070e2d09d"
+hash = "4bfb4db80680d5c41d309fe589506b3074be8524b972afa71a0043003a36bcba660f5e18a9c858e7815cbd35bda4581ea3547ded0b0574e6a7582e51060792ef"
