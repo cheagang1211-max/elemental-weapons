@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (MOB_ONLY) { if (f >= 260) mobDemo(mc, server, f - 260); return; }
 		if (MOTION_ONLY) { if (f >= 260) motionDemo(mc, server, f - 260); return; }
 		if (GRAND_ONLY) { if (f >= 260) grandDemo(mc, server, f - 260); return; }
 		if (JOINT_ONLY) { if (f >= 140) jointDemo(mc, server, f - 140); return; }
@@ -335,6 +336,48 @@ public final class ShotHarness {
 		if (g == 62) shot(mc, "x10_cine");
 		if (g == 82) shot(mc, "x11_cine_impact");
 		if (g == 150) { log("DONE"); mc.stop(); }
+	}
+
+	// ---------------- 일반 몹 점검 ----------------
+	private static final String[] MOB_IDS = {"spark_wisp", "magma_brute", "tide_spirit", "thorn_beast", "gale_hawk", "shadow_stalker", "light_sentinel", "fluffle", "horned_deer"};
+	private static Entity mobCur;
+	private static float mobHp0;
+	private static void mobDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 240, idx = f / per, k = f % per;
+		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			for (int dx = -16; dx <= 16; dx++) for (int dz = -16; dz <= 16; dz++) {
+				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+				for (int dy = 0; dy < 12; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+			}
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode survival " + p.getScoreboardName());
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "effect give " + p.getScoreboardName() + " minecraft:resistance infinite 4 true");
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "effect give " + p.getScoreboardName() + " minecraft:regeneration infinite 4 true");
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set midnight");
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(10);
+		});
+		if (idx >= MOB_IDS.length) { if (k == 5) { log("DONE"); mc.stop(); } return; }
+		String id = MOB_IDS[idx];
+		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			if (mobCur != null) mobCur.discard();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setHealth(p.getMaxHealth());
+			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(com.elementalweapons.ElementalWeaponsMod.id(id));
+			Entity e = type.create(lv, EntitySpawnReason.COMMAND);
+			e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+			e.snapTo(RX + 1, RY, RZ + 9, 180, 0);
+			lv.addFreshEntity(e); mobCur = e; mobHp0 = p.getHealth();
+			log("[MOB] spawn " + id + " ok=" + (e != null));
+		});
+		if (k == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2 && k < 200) look(mc, 0, 8);
+		if (k % 20 == 10 && k < 200) server.execute(() -> { ServerPlayer p = sp(server); Entity e = mobCur; if (e == null) return;
+			String t = e instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null ? m.getTarget().getName().getString() : "-";
+			log(String.format("[MOB] %s t=%d pos=%.1f,%.1f,%.1f dy=%.1f ground=%s alive=%s target=%s dist=%.1f pose=%d playerHurt=%s",
+				id, k, e.getX(), e.getY(), e.getZ(), e.getY() - RY, e.onGround(), e.isAlive(), t, e.distanceTo(p),
+				e instanceof com.elementalweapons.boss.PosedEntity pe ? pe.getAttackPose() : -1, p.hurtTime > 0 || p.getHealth() < mobHp0)); });
+		if (k == 60 || k == 120 || k == 180) shot(mc, "m" + idx + "_" + id + "_" + k);
+		if (k == 200) server.execute(() -> { Entity e = mobCur; if (e instanceof net.minecraft.world.entity.LivingEntity le) { le.hurtServer((ServerLevel) le.level(), le.damageSources().magic(), 10000); } });
+		if (k == 206 || k == 214) shot(mc, "m" + idx + "_" + id + "_die" + k);
 	}
 
 	// ---------------- 동작 64가지 (보스·플레이어) ----------------
@@ -615,6 +658,7 @@ public final class ShotHarness {
 	private static final boolean JOINT_ONLY = false;
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
+	private static final boolean MOB_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
