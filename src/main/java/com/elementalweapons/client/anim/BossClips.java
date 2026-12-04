@@ -132,7 +132,7 @@ public final class BossClips {
 			if (e.tickCount < 40 && e instanceof com.elementalweapons.boss.ElementalBoss) play(st, model, 60 + (e.getId() & 1), now);
 		}
 		if (seq != st.lastSeq) { if (DEBUG) com.elementalweapons.ElementalWeaponsMod.LOGGER.info("[CLIP] {} seq {} -> clip {}", e.getName().getString(), seq, id); st.lastSeq = seq; if (id < ALL.size()) play(st, model, id, now); }
-		if (e.deathTime > 0 && !st.dying) { st.dying = true; play(st, model, 58 + (e.getId() & 1), now); }
+		if (e.deathTime > 0 && !st.dying) { st.dying = true; if (e instanceof com.elementalweapons.boss.ElementalBoss) play(st, model, 58 + (e.getId() & 1), now); else st.pb.stop(now); }
 		if (!st.dying && e.hurtTime >= 8 && now - st.lastHurt > 10 && (st.pb.done(now) || isIdle(st.pb.curId))) {
 			st.lastHurt = now;
 			play(st, model, 54 + st.rnd.nextInt(4), now);

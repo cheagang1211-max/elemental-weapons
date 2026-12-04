@@ -42,6 +42,25 @@ public final class BossFx {
 	public static double refY = Double.NaN;
 
 	/** (x, z) 지점의 지면 높이: 보스 높이 근처에서 아래로 바닥을 찾고, 없으면 하늘에서 보이는 가장 높은 땅 */
+	/**
+	 * 기준 높이(nearY) 근처 ±range 안에서 서 있을 수 있는 땅 (발 밑이 단단하고 몸 들어갈 2칸이 빔). 없으면 null.
+	 * 일반 몹용: 보스 전투 높이(refY)나 하늘섬 밖 허공(높이맵 바닥)에 영향받지 않음.
+	 */
+	public static Vec3 groundNear(ServerLevel level, double x, double z, double nearY, int range) {
+		int bx = (int) Math.floor(x), bz = (int) Math.floor(z), y0 = (int) Math.floor(nearY);
+		net.minecraft.core.BlockPos.MutableBlockPos bp = new net.minecraft.core.BlockPos.MutableBlockPos();
+		for (int d = 0; d <= range * 2; d++) {
+			int y = y0 + ((d & 1) == 0 ? d / 2 : -(d + 1) / 2);
+			bp.set(bx, y, bz);
+			if (!level.getBlockState(bp.below()).getCollisionShape(level, bp.below()).isEmpty()
+					&& level.getBlockState(bp).getCollisionShape(level, bp).isEmpty()
+					&& level.getBlockState(bp.above()).getCollisionShape(level, bp.above()).isEmpty()
+					&& level.getFluidState(bp).isEmpty())
+				return new Vec3(x, y, z);
+		}
+		return null;
+	}
+
 	public static Vec3 ground(ServerLevel level, double x, double z) {
 		int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
 		if (!Double.isNaN(refY)) {

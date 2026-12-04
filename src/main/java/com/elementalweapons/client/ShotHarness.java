@@ -339,7 +339,7 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 일반 몹 점검 ----------------
-	private static final String[] MOB_IDS = {"spark_wisp", "spark_wisp", "gale_hawk"};
+	private static final String[] MOB_IDS = {"spark_wisp", "spark_wisp", "tide_spirit", "shadow_stalker", "light_sentinel"};
 	private static Entity mobCur;
 	private static float mobHp0;
 	private static void mobDemo(Minecraft mc, IntegratedServer server, int f) {

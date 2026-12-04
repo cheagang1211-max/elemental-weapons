@@ -41,6 +41,7 @@ public class ElementalMob extends Monster implements PosedEntity {
 	public static final Map<EntityType<?>, MobDef> DEFS = new HashMap<>();
 
 	private MobDef def;
+	private Vec3 home;
 	private int cooldown = 40;
 	private static final class Orb { Vec3 pos, vel; int life; Orb(Vec3 p, Vec3 v) { pos = p; vel = v; life = 50; } }
 	private final List<Orb> orbs = new ArrayList<>();
@@ -78,7 +79,10 @@ public class ElementalMob extends Monster implements PosedEntity {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
-		if (def().kind() != MobDef.Kind.FLYING) {
+		if (def().kind() == MobDef.Kind.RANGED) {
+			this.goalSelector.addGoal(2, new KeepDistanceGoal(this));   // 원거리: 거리를 두고 쏨 (붙으면 물러남)
+			this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.9));
+		} else if (def().kind() != MobDef.Kind.FLYING) {
 			this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, false));
 			this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.9));
 		}
@@ -116,12 +120,17 @@ public class ElementalMob extends Monster implements PosedEntity {
 			case STALKER -> {
 				if (target != null && cooldown == 0 && this.distanceToSqr(target) > 5 * 5 && this.distanceToSqr(target) < 20 * 20) {
 					Vec3 look = target.getLookAngle();
-					Vec3 behind = target.position().subtract(new Vec3(look.x, 0, look.z).normalize().scale(2.0));
-					Vec3 g = BossFx.ground(level, behind.x, behind.z);
-					Fx.burst(level, ElementFx.particle(element()), this.position().add(0, 1, 0), 20, 0.5, 0.05);
-					this.teleportTo(g.x, g.y, g.z);
-					Fx.sound(level, g, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 0.8F);
-					cooldown = 100;
+					Vec3 flat = new Vec3(look.x, 0, look.z);
+					Vec3 behind = target.position().subtract((flat.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : flat.normalize()).scale(2.0));
+					// 대상 발 높이 근처의 안전한 땅에만 (허공·벽 속으로 순간이동하지 않음)
+					Vec3 g = BossFx.groundNear(level, behind.x, behind.z, target.getY(), 3);
+					if (g != null) {
+						Fx.burst(level, ElementFx.particle(element()), this.position().add(0, 1, 0), 20, 0.5, 0.05);
+						this.teleportTo(g.x, g.y, g.z);
+						this.getNavigation().stop();
+						Fx.sound(level, g, SoundEvents.ENDERMAN_TELEPORT, 1.0F, 0.8F);
+						cooldown = 100;
+					} else cooldown = 20;
 				}
 			}
 			default -> { }
@@ -133,10 +142,20 @@ public class ElementalMob extends Monster implements PosedEntity {
 		Vec3 want;
 		double speed = 0.3;
 		if (target == null) {
+			if (home == null) home = position();
 			if (this.tickCount % 60 == 0 || this.getDeltaMovement().lengthSqr() < 1.0E-3) {
-				Vec3 g = BossFx.ground(level, getX() + (getRandom().nextDouble() - 0.5) * 16, getZ() + (getRandom().nextDouble() - 0.5) * 16);
-				this.setDeltaMovement(g.add(0, 6, 0).subtract(position()).normalize().scale(0.15));
+				// 땅이 있는 곳 위로만 떠다님 (하늘섬 밖 허공으로 내려가 떨어지지 않게). 집에서 너무 멀면 돌아옴
+				Vec3 c = position().distanceToSqr(home) > 20 * 20 ? home : position();
+				Vec3 dest = null;
+				for (int i = 0; i < 6 && dest == null; i++) {
+					Vec3 g = BossFx.groundNear(level, c.x + (getRandom().nextDouble() - 0.5) * 16, c.z + (getRandom().nextDouble() - 0.5) * 16, getY() - 5, 8);
+					if (g != null) dest = g.add(0, 4 + getRandom().nextInt(4), 0);
+				}
+				if (dest == null) dest = home.add(0, 3, 0);
+				this.setDeltaMovement(dest.subtract(position()).normalize().scale(0.15));
 			}
+			Vec3 v = getDeltaMovement();
+			if (v.horizontalDistanceSqr() > 1.0E-4) { float yaw = (float) (Mth.atan2(v.z, v.x) * Mth.RAD_TO_DEG) - 90.0F; setYRot(yaw); setYBodyRot(yaw); }
 			return;
 		}
 		if (cooldown > 15) {
@@ -168,7 +187,8 @@ public class ElementalMob extends Monster implements PosedEntity {
 			o.life--;
 			ElementFx.orb(level, element(), o.pos, 0.25);
 			List<Player> hit = BossFx.players(level, o.pos, 1.0);
-			boolean ground = !level.getBlockState(BlockPos.containing(o.pos)).isAir();
+			BlockPos bp = BlockPos.containing(o.pos);
+			boolean ground = !level.getBlockState(bp).getCollisionShape(level, bp).isEmpty();   // 풀·꽃·물은 통과
 			if (!hit.isEmpty() || ground || o.life <= 0) {
 				for (Player p : hit) {
 					p.hurtServer(level, level.damageSources().mobAttack(this), (float) def().damage());
@@ -184,5 +204,29 @@ public class ElementalMob extends Monster implements PosedEntity {
 	@Override
 	public boolean causeFallDamage(double distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
 		return def().kind() != MobDef.Kind.FLYING && super.causeFallDamage(distance, multiplier, source);
+	}
+
+	/** 원거리 몹: 대상과 6~12칸 거리 유지 (가까우면 물러나고, 멀면 다가감) */
+	static final class KeepDistanceGoal extends net.minecraft.world.entity.ai.goal.Goal {
+		private final ElementalMob mob;
+		KeepDistanceGoal(ElementalMob mob) { this.mob = mob; this.setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+		@Override public boolean canUse() { return mob.getTarget() != null && mob.getTarget().isAlive(); }
+		@Override public boolean canContinueToUse() { return canUse(); }
+		@Override public boolean requiresUpdateEveryTick() { return true; }
+		@Override public void stop() { mob.getNavigation().stop(); }
+		@Override public void tick() {
+			LivingEntity t = mob.getTarget();
+			if (t == null) return;
+			mob.getLookControl().setLookAt(t, 30, 30);
+			double d = mob.distanceTo(t);
+			if (d < 6) {
+				Vec3 away = mob.position().subtract(t.position()).multiply(1, 0, 1);
+				away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
+				Vec3 dest = mob.position().add(away.scale(5));
+				if (mob.tickCount % 10 == 0) mob.getNavigation().moveTo(dest.x, dest.y, dest.z, 1.2);
+			} else if (d > 12 || !mob.getSensing().hasLineOfSight(t)) {
+				if (mob.tickCount % 10 == 0) mob.getNavigation().moveTo(t, 1.0);
+			} else mob.getNavigation().stop();
+		}
 	}
 }
