@@ -424,8 +424,10 @@ if __name__ == "__main__":
         check_unique(roots)
         from hd import hdify
         hdify(roots, HD)
+        from rounding import round_model
+        n0, n1 = round_model(roots)   # 모서리 둥글리기
         root = Part("root", children=roots, field=False)
-        for tw in (512, 1024):
+        for tw in (512, 1024, 2048):
             try: pack(root, tw, tw); break
             except SystemExit: continue
         tex, glow = paint(root, tw, tw, mats, seed=sum(map(ord, bid)))
@@ -434,7 +436,7 @@ if __name__ == "__main__":
         cls = camel(bid) + "Model"
         open(f"{jdir}/{cls}.java", "w").write(java_model(cls, roots, tw, tw).replace("tools/bossgen/bosses.py", "tools/bossgen/bosses2.py"))
         reg.append((bid, cls))
-        print(bid, tw)
+        print(bid, tw, f"boxes {n0}->{n1}")
     regs = "\n".join(f"""		layer = new ModelLayerLocation(ElementalWeaponsMod.id("{b}"), "main");
 		ModelLayerRegistry.registerModelLayer(layer, {c}::createBodyLayer);
 		{"registerVoltra(layer, " + c + "::new);" if b == "voltra" else f'register("{b}", layer, {c}::new);'}""" for b, c in reg)
