@@ -339,7 +339,7 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 일반 몹 점검 ----------------
-	private static final String[] MOB_IDS = {"spark_wisp", "magma_brute", "tide_spirit", "thorn_beast", "gale_hawk", "shadow_stalker", "light_sentinel", "fluffle", "horned_deer"};
+	private static final String[] MOB_IDS = {"spark_wisp", "spark_wisp", "gale_hawk"};
 	private static Entity mobCur;
 	private static float mobHp0;
 	private static void mobDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -370,6 +370,8 @@ public final class ShotHarness {
 		});
 		if (k == 2) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
 		if (k > 2 && k < 200) look(mc, 0, 8);
+		if (k % 4 == 1 && k < 80) server.execute(() -> { Entity e = mobCur; if (e instanceof net.minecraft.world.entity.LivingEntity le)
+			log(String.format("[MOBD] %s t=%d hp=%.1f removed=%s reason=%s src=%s noGrav=%s vel=%s inWall=%s", id, k, le.getHealth(), le.isRemoved(), le.getRemovalReason(), le.getLastDamageSource() == null ? "-" : le.getLastDamageSource().getMsgId(), le.isNoGravity(), le.getDeltaMovement(), le.isInWall())); });
 		if (k % 20 == 10 && k < 200) server.execute(() -> { ServerPlayer p = sp(server); Entity e = mobCur; if (e == null) return;
 			String t = e instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null ? m.getTarget().getName().getString() : "-";
 			log(String.format("[MOB] %s t=%d pos=%.1f,%.1f,%.1f dy=%.1f ground=%s alive=%s target=%s dist=%.1f pose=%d playerHurt=%s",
