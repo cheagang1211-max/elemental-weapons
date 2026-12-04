@@ -262,5 +262,19 @@ public final class Joints {
 		for (ModelPart p : lowers[1]) { p.xRot = lE; p.yRot = lTw; }
 		for (ModelPart p : lowers[2]) p.xRot = rK;
 		for (ModelPart p : lowers[3]) p.xRot = lK;
+		// 블록벤치로 만든 플레이어 동작 (있는 번호만)
+		if (c != null && player) {
+			int ci = (int) c[PlayerClips.INFO], pi = (int) c[PlayerClips.INFO + 2];
+			java.util.function.Function<String, ModelPart[]> parts = n -> switch (n) {
+				case "head" -> new ModelPart[]{head}; case "body" -> new ModelPart[]{body};
+				case "right_arm" -> new ModelPart[]{rA}; case "left_arm" -> new ModelPart[]{lA};
+				case "right_leg" -> new ModelPart[]{rL}; case "left_leg" -> new ModelPart[]{lL};
+				case "right_forearm" -> lowers[0]; case "left_forearm" -> lowers[1];
+				case "right_shin" -> lowers[2]; case "left_shin" -> lowers[3];
+				default -> null;
+			};
+			if (ci >= 0) { var a = BbAnimations.get("player", ci); if (a != null) a.apply(parts, c[PlayerClips.INFO + 1], 1); }
+			if (pi >= 0) { var a = BbAnimations.get("player", pi); if (a != null) a.apply(parts, c[PlayerClips.INFO + 3], c[PlayerClips.INFO + 4]); }
+		}
 	}
 }

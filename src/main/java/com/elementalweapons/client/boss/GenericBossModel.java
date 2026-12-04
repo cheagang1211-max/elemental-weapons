@@ -175,6 +175,10 @@ public class GenericBossModel extends EntityModel<BossRenderState> {
 			lg.zRot += Math.abs(Mth.sin(walk * 0.8F + ph)) * 0.25F * amt * (i % 2 == 0 ? 1 : -1);
 		}
 		applyClip(cl);
+		// 블록벤치로 만든 동작 (있는 번호만)
+		int ci = (int) cl[BossClips.INFO], pi = (int) cl[BossClips.INFO + 2];
+		if (ci >= 0) { var a = com.elementalweapons.client.anim.BbAnimations.get(modelId, ci); if (a != null) a.apply(this::bbParts, cl[BossClips.INFO + 1], 1); }
+		if (pi >= 0) { var a = com.elementalweapons.client.anim.BbAnimations.get(modelId, pi); if (a != null) a.apply(this::bbParts, cl[BossClips.INFO + 3], cl[BossClips.INFO + 4]); }
 	}
 
 	/** 동작 클립 64가지를 부위마다 더함 (없는 부위는 건너뜀) */
@@ -204,6 +208,10 @@ public class GenericBossModel extends EntityModel<BossRenderState> {
 		for (int i = 1; i <= 3; i++) { ModelPart h = p("head" + i); if (h != null) { h.xRot += c[BossClips.H3] + c[BossClips.HX] * 0.6F; h.yRot += c[BossClips.HY] * 0.6F; } }
 		for (int i = 1; i <= 2; i++) { ModelPart tw = p("twin" + i); if (tw != null) { tw.xRot += c[BossClips.BX] * 0.6F; tw.y += c[BossClips.Y]; } }
 	}
+
+	/** 블록벤치 동작용 모델 이름 (렌더러가 정함) */
+	public String modelId;
+	private ModelPart[] bbParts(String name) { ModelPart m = p(name); return m == null ? null : new ModelPart[]{m}; }
 
 	private static void add(ModelPart m, float x, float y, float z) { if (m != null) { m.xRot += x; m.yRot += y; m.zRot += z; } }
 

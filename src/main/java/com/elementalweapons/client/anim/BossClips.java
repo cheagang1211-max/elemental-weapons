@@ -109,29 +109,39 @@ public final class BossClips {
 	private static boolean isIdle(int id) { return id >= 44 && id <= 53; }
 
 	/** 매 프레임: 동작 고르기·재생. out[N] = 공격 동작 세기 */
-	public static void sample(LivingEntity e, float partial, int attackPose, int action, float walk, float[] out) {
+	public static final int INFO = N + 1;   // out[INFO..INFO+4] = 현재 번호, 경과 틱, 이전 번호, 경과 틱, 이전 세기 (블록벤치 동작용)
+	public static final int SIZE = N + 6;
+
+	private static void play(State st, String model, int id, float now) {
+		BbAnimations.Anim bb = BbAnimations.get(model, id);
+		st.pb.play(ALL.get(id), id, now, bb != null ? bb.ticks : ALL.get(id).ticks);
+	}
+
+	public static void sample(LivingEntity e, String model, float partial, int attackPose, int action, float walk, float[] out) {
 		State st = MAP.computeIfAbsent(e, k -> new State());
 		float now = e.tickCount + partial;
 		int seq = action >>> 8, id = action & 255;
 		if (!st.seen) {
 			st.seen = true; st.lastSeq = seq;
 			st.nextIdle = now + 60 + st.rnd.nextInt(120);
-			if (e.tickCount < 40 && e instanceof com.elementalweapons.boss.ElementalBoss) st.pb.play(ALL.get(60 + (e.getId() & 1)), 60, now);
+			if (e.tickCount < 40 && e instanceof com.elementalweapons.boss.ElementalBoss) play(st, model, 60 + (e.getId() & 1), now);
 		}
-		if (seq != st.lastSeq) { if (DEBUG) com.elementalweapons.ElementalWeaponsMod.LOGGER.info("[CLIP] {} seq {} -> clip {}", e.getName().getString(), seq, id); st.lastSeq = seq; if (id < ALL.size()) st.pb.play(ALL.get(id), id, now); }
-		if (e.deathTime > 0 && !st.dying) { st.dying = true; st.pb.play(ALL.get(58 + (e.getId() & 1)), 58, now); }
+		if (seq != st.lastSeq) { if (DEBUG) com.elementalweapons.ElementalWeaponsMod.LOGGER.info("[CLIP] {} seq {} -> clip {}", e.getName().getString(), seq, id); st.lastSeq = seq; if (id < ALL.size()) play(st, model, id, now); }
+		if (e.deathTime > 0 && !st.dying) { st.dying = true; play(st, model, 58 + (e.getId() & 1), now); }
 		if (!st.dying && e.hurtTime >= 8 && now - st.lastHurt > 10 && (st.pb.done(now) || isIdle(st.pb.curId))) {
 			st.lastHurt = now;
-			st.pb.play(ALL.get(54 + st.rnd.nextInt(4)), 54, now);
+			play(st, model, 54 + st.rnd.nextInt(4), now);
 		}
 		if (isIdle(st.pb.curId) && (attackPose > 0 || walk > 0.25F)) st.pb.stop(now);
 		if (!st.dying && st.pb.done(now) && attackPose == 0 && walk < 0.12F && now > st.nextIdle) {
 			int pick = 44 + st.rnd.nextInt(10);
-			st.pb.play(ALL.get(pick), pick, now);
-			st.nextIdle = now + ALL.get(pick).ticks + 80 + st.rnd.nextInt(160);
+			play(st, model, pick, now);
+			st.nextIdle = now + st.pb.curTicks + 80 + st.rnd.nextInt(160);
 		}
 		if (walk >= 0.12F || attackPose > 0) st.nextIdle = Math.max(st.nextIdle, now + 60);
-		float w = st.pb.sample(now, out);
+		float[] info = new float[5];
+		float w = st.pb.sample(now, out, i -> !BbAnimations.has(model, i), info);
+		System.arraycopy(info, 0, out, INFO, 5);
 		out[N] = isIdle(st.pb.curId) ? 0 : w;
 	}
 }

@@ -206,9 +206,11 @@ public final class CombatFx {
 		}
 		trackGhosts(mc);
 		SkillVfx.tick(mc);
+		com.elementalweapons.client.anim.BbAnimations.clientTick();
 	}
 
 	public static void initialize() {
+		com.elementalweapons.client.anim.BbAnimations.ensureDir();
 		loadConfig();
 		ClientTickEvents.END_CLIENT_TICK.register(CombatFx::tick);
 		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {

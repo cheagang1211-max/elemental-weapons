@@ -26,6 +26,7 @@ public class GenericBossRenderer<T extends Mob & PosedEntity> extends MobRendere
 	public GenericBossRenderer(EntityRendererProvider.Context ctx, ModelLayerLocation layer,
 			Function<ModelPart, GenericBossModel> factory, String id, float scale, float shadow) {
 		super(ctx, factory.apply(ctx.bakeLayer(layer)), shadow);
+		this.model.modelId = id;
 		this.texture = ElementalWeaponsMod.id("textures/entity/" + id + ".png");
 		this.glow = ElementalWeaponsMod.id("textures/entity/" + id + "_glow.png");
 		this.scale = scale;
@@ -53,7 +54,7 @@ public class GenericBossRenderer<T extends Mob & PosedEntity> extends MobRendere
 		sm.update(entity, partialTick, state.attackPose, state.walkAnimationSpeed, state.yRot, state.xRot);
 		System.arraycopy(sm.pose, 0, state.pose, 0, 4);
 		state.walkS = sm.walk; state.headYawS = sm.headYaw; state.headPitchS = sm.headPitch;
-		com.elementalweapons.client.anim.BossClips.sample(entity, partialTick, state.attackPose, entity.getMotionAction(), sm.walk, state.clip);
+		com.elementalweapons.client.anim.BossClips.sample(entity, this.model.modelId, partialTick, state.attackPose, entity.getMotionAction(), sm.walk, state.clip);
 		state.actAge = sm.actAge; state.turn = sm.turn; state.vy = sm.vy; state.flinch = sm.flinch;
 	}
 

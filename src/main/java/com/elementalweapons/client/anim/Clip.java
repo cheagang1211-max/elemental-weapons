@@ -141,34 +141,44 @@ public final class Clip {
 	public static final class Playback {
 		public Clip cur, prev;
 		public float start, prevStart, fadeStart;
-		public int curId = -1;
+		public int curId = -1, prevId = -1, curTicks = 1, prevTicks = 1;
 
-		public void play(Clip c, int id, float now) {
-			if (cur != null && !done(now)) { prev = cur; prevStart = start; fadeStart = now; }
-			cur = c; curId = id; start = now;
+		public void play(Clip c, int id, float now) { play(c, id, now, c.ticks); }
+		public void play(Clip c, int id, float now, int ticks) {
+			if (cur != null && !done(now)) { prev = cur; prevId = curId; prevTicks = curTicks; prevStart = start; fadeStart = now; }
+			cur = c; curId = id; start = now; curTicks = Math.max(1, ticks);
 		}
-		public void stop(float now) { if (cur != null) { prev = cur; prevStart = start; fadeStart = now; cur = null; curId = -1; } }
-		public boolean done(float now) { return cur == null || (!cur.hold && now - start >= cur.ticks); }
-		public float progress(float now) { return cur == null ? 1 : (now - start) / cur.ticks; }
+		public void stop(float now) { if (cur != null) { prev = cur; prevId = curId; prevTicks = curTicks; prevStart = start; fadeStart = now; cur = null; curId = -1; } }
+		public boolean done(float now) { return cur == null || (!cur.hold && now - start >= curTicks); }
 
-		/** out을 채움. 반환: 현재 동작의 세기 (0~1) */
-		public float sample(float now, float[] out) {
+		/**
+		 * out을 채움 (channel이 참인 동작만 채널 값으로 더함 — 블록벤치 동작이 있는 번호는 모델 쪽에서 따로 그림).
+		 * info: [현재 번호, 현재 경과 틱, 이전 번호, 이전 경과 틱, 이전 세기]. 반환: 현재 동작의 세기 (0~1)
+		 */
+		public float sample(float now, float[] out, java.util.function.IntPredicate channel, float[] info) {
 			java.util.Arrays.fill(out, 0);
 			float w = 0;
+			if (info != null) { info[0] = -1; info[2] = -1; info[4] = 0; }
 			if (cur != null) {
-				float u = (now - start) / cur.ticks;
+				float u = (now - start) / curTicks;
 				if (u >= 1 && !cur.hold) { cur = null; curId = -1; }
 				else {
-					cur.addTo(Math.min(u, 1), out, 1);
+					if (channel == null || channel.test(curId)) cur.addTo(Math.min(u, 1), out, 1);
+					if (info != null) { info[0] = curId; info[1] = Math.min(now - start, curTicks); }
 					w = cur.hold ? 1 : Math.min(1, Math.min(u / 0.1F, (1 - u) / 0.15F));
 				}
 			}
 			if (prev != null) {
 				float fw = 1 - (now - fadeStart) / 5F;
-				if (fw <= 0) prev = null;
-				else prev.addTo(Math.min(1, (now - prevStart) / prev.ticks), out, fw * fw * (3 - 2 * fw));
+				if (fw <= 0) { prev = null; prevId = -1; }
+				else {
+					float pw = fw * fw * (3 - 2 * fw);
+					if (channel == null || channel.test(prevId)) prev.addTo(Math.min(1, (now - prevStart) / prevTicks), out, pw);
+					if (info != null) { info[2] = prevId; info[3] = Math.min(now - prevStart, prevTicks); info[4] = pw; }
+				}
 			}
 			return Mth.clamp(w, 0, 1);
 		}
+		public float sample(float now, float[] out) { return sample(now, out, null, null); }
 	}
 }

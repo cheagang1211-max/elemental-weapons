@@ -109,6 +109,12 @@ public final class PlayerClips {
 		return server >= 0 && server < ALL.size() ? server : -1;
 	}
 
+	public static final int INFO = N + 1, SIZE = N + 6;
+	private static void play(State st, int id, float now) {
+		BbAnimations.Anim bb = BbAnimations.get("player", id);
+		st.pb.play(ALL.get(id), id, now, bb != null ? bb.ticks : ALL.get(id).ticks);
+	}
+
 	private static final class State {
 		final Clip.Playback pb = new Clip.Playback();
 		boolean ground = true; int air; float lastVy, still, nextIdle = 200, lastHurt = -99, time;
@@ -121,7 +127,7 @@ public final class PlayerClips {
 		int id = map(serverId);
 		if (id < 0) return;
 		State st = MAP.computeIfAbsent(p, k -> new State());
-		st.pb.play(ALL.get(id), id, p.tickCount + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		play(st, id, p.tickCount + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		st.still = 0;
 	}
 
@@ -139,15 +145,15 @@ public final class PlayerClips {
 		float vy = (float) p.getDeltaMovement().y;
 		boolean free = st.pb.done(now) || !skillClip(st.pb.curId);
 		if (!p.isPassenger() && !p.isSwimming() && !p.isFallFlying() && !p.getAbilities().flying) {
-			if (st.ground && !g && vy > 0.25F && free) st.pb.play(ALL.get(49), 49, now);
+			if (st.ground && !g && vy > 0.25F && free) play(st, 49, now);
 			if (!st.ground && g && free) {
-				if (st.lastVy < -0.75F) st.pb.play(ALL.get(51), 51, now);
-				else if (st.air > 6) st.pb.play(ALL.get(50), 50, now);
+				if (st.lastVy < -0.75F) play(st, 51, now);
+				else if (st.air > 6) play(st, 50, now);
 			}
 		}
 		st.air = g ? 0 : st.air + 1;
 		st.ground = g; st.lastVy = vy;
-		if (p.hurtTime >= 8 && now - st.lastHurt > 10 && free) { st.lastHurt = now; int k = 52 + st.rnd.nextInt(2); st.pb.play(ALL.get(k), k, now); }
+		if (p.hurtTime >= 8 && now - st.lastHurt > 10 && free) { st.lastHurt = now; int k = 52 + st.rnd.nextInt(2); play(st, k, now); }
 		// 대기 동작: 가만히 서 있고 휘두르지 않을 때
 		boolean idleOk = g && p.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && !p.isSwinging() && !p.isUsingItem() && !p.isShiftKeyDown();
 		st.still = idleOk ? st.still + dt : 0;
@@ -160,10 +166,12 @@ public final class PlayerClips {
 			boolean weapon = h.getItem() instanceof ElementalWeaponItem || h.getItem() instanceof TrainingWeaponItem;
 			if (!weapon && (k == 57 || k == 61 || k == 63)) k = 54;
 			if (weapon && h.getItem() instanceof ElementalWeaponItem w && w.type() == WeaponType.BOW && k == 63) k = 57;
-			st.pb.play(ALL.get(k), k, now);
+			play(st, k, now);
 			st.still = 0; st.nextIdle = 140 + st.rnd.nextInt(200);
 		}
-		float w = st.pb.sample(now, out);
+		float[] info = new float[5];
+		float w = st.pb.sample(now, out, i -> !BbAnimations.has("player", i), info);
+		System.arraycopy(info, 0, out, INFO, 5);
 		out[N] = skillClip(st.pb.curId) ? w : 0;
 	}
 }

@@ -22,7 +22,7 @@ public abstract class SwingStepStateMixin implements SwingStep {
 	@Override public float[] elementalweapons$bow() { return elementalweapons$bowValue; }
 	@Override public float[] elementalweapons$motion() { return elementalweapons$motionValue; }
 
-	@Unique private final float[] elementalweapons$clipValue = new float[com.elementalweapons.client.anim.PlayerClips.N + 1];
+	@Unique private final float[] elementalweapons$clipValue = new float[com.elementalweapons.client.anim.PlayerClips.SIZE];
 	@Override public float[] elementalweapons$clip() { return elementalweapons$clipValue; }
 	@Unique private boolean elementalweapons$localValue;
 	@Unique private int elementalweapons$idValue = -1;
