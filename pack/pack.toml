@@ -1,12 +1,12 @@
 name = "Elemental Weapons"
 author = "cheagang1211-max"
-version = "4.46.0"
+version = "4.47.0"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "06f581e07d63c32493c2b47c20845901e06e62e6c331b8f40a8283892b9ea9ae"
+hash = "86884c26747f3ab37e11ed12efb9a5f463232c709820c60edaa5b871fa0fac19"
 
 [versions]
 fabric = "0.20.1"
