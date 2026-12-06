@@ -554,8 +554,9 @@ public final class ShotHarness {
 			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
 			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
 		}
+		if (idx == 1 && (k == 10 || k == 24 || k == 38 || k == 52)) { var an = mc.player.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, an == null ? net.minecraft.world.item.component.SwingAnimation.DEFAULT : an, true); }
 		if (idx == 1 && (k == 10 || k == 24 || k == 38 || k == 52)) server.execute(() -> { ServerPlayer p = sp(server);
-			try { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); com.elementalweapons.skill.Combo.swing(p); }
+			try { com.elementalweapons.skill.Combo.swing(p); }
 			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 창 콤보", ex); } });
 		if (idx >= 3 && k == 5) server.execute(() -> { ServerPlayer p = sp(server);
 			p.setAttached(com.elementalweapons.growth.Jobs.DATA, new com.elementalweapons.growth.Jobs.Data(2, idx - 2, 0, 0, 0));
