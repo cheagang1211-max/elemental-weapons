@@ -23,7 +23,7 @@ import com.elementalweapons.item.Element;
 
 import static com.elementalweapons.mob.MobDef.Kind.*;
 
-/** 일반 몹 7종 + 동물 2종 + 원소족 상인 등록 */
+/** 일반 몹 21종 (속성별 3종) + 동물 2종 + 원소족 상인 등록 */
 public final class ModMobs {
 	private ModMobs() {}
 
@@ -34,7 +34,37 @@ public final class ModMobs {
 			new MobDef("thorn_beast", "가시 덩굴괴물", Element.GRASS, MELEE, 34, 5, 0.27, 1.0F, 1.6F, 1.0F, "blossom_forest"),
 			new MobDef("gale_hawk", "질풍 매", Element.WIND, FLYING, 20, 5, 0.32, 1.0F, 0.9F, 1.0F, "gale_highlands"),
 			new MobDef("shadow_stalker", "그림자 추적자", Element.DARK, STALKER, 30, 6, 0.30, 0.7F, 2.2F, 1.0F, "shadow_woods"),
-			new MobDef("light_sentinel", "빛의 파수꾼", Element.LIGHT, RANGED, 30, 5, 0.25, 0.8F, 2.0F, 1.0F, "radiant_plains"));
+			new MobDef("light_sentinel", "빛의 파수꾼", Element.LIGHT, RANGED, 30, 5, 0.25, 0.8F, 2.0F, 1.0F, "radiant_plains"),
+			// ---- 속성별 추가 몹 (속성마다 2종씩) ----
+			new MobDef("volt_hound", "번개 사냥개", Element.ELECTRIC, CHARGER, 26, 5, 0.33, 0.9F, 1.1F, 1.0F, "thunder_plateau"),
+			new MobDef("storm_caller", "폭풍 주술사", Element.ELECTRIC, CASTER, 24, 6, 0.25, 0.7F, 2.0F, 1.0F, "thunder_plateau"),
+			new MobDef("cinder_imp", "불씨 도깨비", Element.FIRE, MELEE, 16, 4, 0.36, 0.6F, 1.1F, 1.0F, "volcanic_plains"),
+			new MobDef("ember_bat", "잿불 박쥐", Element.FIRE, FLYING, 18, 4, 0.32, 0.9F, 0.8F, 1.0F, "volcanic_plains"),
+			new MobDef("reef_crab", "산호 집게", Element.WATER, SLAMMER, 44, 6, 0.22, 1.3F, 1.0F, 1.0F, "azure_forest"),
+			new MobDef("tide_knight", "해류 기사", Element.WATER, CHARGER, 34, 6, 0.28, 0.8F, 2.1F, 1.0F, "azure_forest"),
+			new MobDef("spore_shroom", "포자 버섯", Element.GRASS, CASTER, 22, 5, 0.24, 0.8F, 1.3F, 1.0F, "blossom_forest"),
+			new MobDef("elder_treant", "고목 수호자", Element.GRASS, SLAMMER, 60, 8, 0.2, 1.3F, 2.8F, 1.3F, "blossom_forest"),
+			new MobDef("storm_harpy", "바람 하피", Element.WIND, RANGED, 24, 5, 0.3, 0.8F, 1.9F, 1.0F, "gale_highlands"),
+			new MobDef("zephyr_wolf", "질풍 늑대", Element.WIND, CHARGER, 26, 5, 0.35, 0.9F, 1.1F, 1.0F, "gale_highlands"),
+			new MobDef("void_bat", "공허 박쥐", Element.DARK, FLYING, 20, 5, 0.32, 0.9F, 0.8F, 1.0F, "shadow_woods"),
+			new MobDef("bone_knight", "망령 기사", Element.DARK, SLAMMER, 42, 7, 0.24, 0.8F, 2.2F, 1.0F, "shadow_woods"),
+			new MobDef("prism_golem", "프리즘 골렘", Element.LIGHT, SLAMMER, 56, 7, 0.21, 1.3F, 2.7F, 1.3F, "radiant_plains"),
+			new MobDef("seraph_wisp", "천상 정령", Element.LIGHT, CASTER, 24, 6, 0.26, 0.8F, 1.8F, 1.0F, "radiant_plains"));
+
+	/** 속성별 몹 id 목록 */
+	public static java.util.List<String> idsFor(Element e) {
+		java.util.List<String> r = new java.util.ArrayList<>();
+		for (MobDef d : HOSTILE) if (d.element() == e) r.add(d.id());
+		return r;
+	}
+	/** 같은 속성의 몹 중 무작위 하나 (원래 몹이 가장 자주 나옴) */
+	public static EntityType<ElementalMob> sameElement(String id, net.minecraft.util.RandomSource r) {
+		Element e = null;
+		for (MobDef d : HOSTILE) if (d.id().equals(id)) e = d.element();
+		if (e == null || r.nextInt(5) < 2) return MOBS.get(id);
+		java.util.List<String> ids = idsFor(e);
+		return MOBS.get(ids.get(r.nextInt(ids.size())));
+	}
 
 	public static final Map<String, EntityType<ElementalMob>> MOBS = new LinkedHashMap<>();
 	public static EntityType<ElementalCreature> FLUFFLE;

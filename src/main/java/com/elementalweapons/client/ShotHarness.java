@@ -340,11 +340,11 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 일반 몹 점검 ----------------
-	private static final String[] MOB_IDS = {"spark_wisp", "magma_brute", "shadow_stalker", "gale_hawk"};
+	private static final String[] MOB_IDS = {"volt_hound", "storm_caller", "cinder_imp", "ember_bat", "reef_crab", "tide_knight", "spore_shroom", "elder_treant", "storm_harpy", "zephyr_wolf", "void_bat", "bone_knight", "prism_golem", "seraph_wisp"};
 	private static Entity mobCur;
 	private static float mobHp0;
 	private static void mobDemo(Minecraft mc, IntegratedServer server, int f) {
-		int per = 240, idx = f / per, k = f % per;
+		int per = 150, idx = f / per, k = f % per;
 		if (f == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
 			for (int dx = -16; dx <= 16; dx++) for (int dz = -16; dz <= 16; dz++) {
 				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
@@ -382,9 +382,9 @@ public final class ShotHarness {
 			log(String.format("[MOB] %s t=%d pos=%.1f,%.1f,%.1f dy=%.1f ground=%s alive=%s target=%s dist=%.1f pose=%d playerHurt=%s",
 				id, k, e.getX(), e.getY(), e.getZ(), e.getY() - RY, e.onGround(), e.isAlive(), t, e.distanceTo(p),
 				e instanceof com.elementalweapons.boss.PosedEntity pe ? pe.getAttackPose() : -1, p.hurtTime > 0 || p.getHealth() < mobHp0)); });
-		if (k == 60 || k == 120 || k == 180) shot(mc, "m" + idx + "_" + id + "_" + k);
-		if (k == 200) server.execute(() -> { Entity e = mobCur; if (e instanceof net.minecraft.world.entity.LivingEntity le) { le.hurtServer((ServerLevel) le.level(), le.damageSources().magic(), 10000); } });
-		if (k == 206 || k == 214) shot(mc, "m" + idx + "_" + id + "_die" + k);
+		if (k == 50 || k == 110) shot(mc, "m" + idx + "_" + id + "_" + k);
+		if (k == 140) server.execute(() -> { Entity e = mobCur; if (e instanceof net.minecraft.world.entity.LivingEntity le) { le.hurtServer((ServerLevel) le.level(), le.damageSources().magic(), 10000); } });
+		if (k == 146) shot(mc, "m" + idx + "_" + id + "_die" + k);
 	}
 
 	// ---------------- 동작 64가지 (보스·플레이어) ----------------
@@ -737,7 +737,7 @@ public final class ShotHarness {
 	private static final boolean JOINT_ONLY = false;
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
-	private static final boolean MOB_ONLY = false;
+	private static final boolean MOB_ONLY = true;
 	private static final boolean LANCER_ONLY = false;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};

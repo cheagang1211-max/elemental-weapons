@@ -222,7 +222,7 @@ public final class CrystalMine {
 			if (rr > R - 6) continue;
 			BlockPos bp = BlockPos.containing(x, C.getY() + 1, z);
 			if (!l.getBlockState(bp).isAir() || !l.getBlockState(bp.above()).isAir()) continue;
-			EntityType<?> type = ModMobs.MOBS.get(MOB[s]);
+			EntityType<?> type = ModMobs.sameElement(MOB[s], r);
 			if (type == null || !(type.create(l, EntitySpawnReason.MOB_SUMMONED) instanceof Mob m)) return;
 			m.snapTo(x, bp.getY(), z, r.nextFloat() * 360, 0);
 			if (!com.elementalweapons.mob.SafeSpawn.place(l, m, m.position(), 3)) continue;   // 벽·천장에 끼지 않게

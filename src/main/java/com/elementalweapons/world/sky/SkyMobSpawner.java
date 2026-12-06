@@ -66,7 +66,7 @@ public final class SkyMobSpawner {
 		}
 		// 지역 몹 위주, 가끔 다른 속성도
 		String id = r.nextInt(5) == 0 ? REGION_MOB[r.nextInt(7)] : REGION_MOB[region];
-		return ModMobs.MOBS.get(id);
+		return ModMobs.sameElement(id, r);
 	}
 
 	private static boolean trySpawn(ServerLevel level, ServerPlayer p, RandomSource r, EntityType<?> type) {

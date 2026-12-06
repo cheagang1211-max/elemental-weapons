@@ -293,6 +293,8 @@ public class BossFight {
 	}
 
 	public static String mobFor(Element e) {
+		java.util.List<String> ids = com.elementalweapons.mob.ModMobs.idsFor(e);
+		if (!ids.isEmpty() && java.util.concurrent.ThreadLocalRandom.current().nextInt(3) > 0) return ids.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(ids.size()));
 		return switch (e) {
 			case DARK -> "shadow_stalker"; case FIRE -> "magma_brute"; case ELECTRIC -> "spark_wisp"; case LIGHT -> "light_sentinel";
 			case WIND -> "gale_hawk"; case WATER -> "tide_spirit"; case GRASS -> "thorn_beast";

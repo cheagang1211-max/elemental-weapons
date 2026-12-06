@@ -45,6 +45,10 @@ public class ElementalMob extends Monster implements PosedEntity {
 	private int cooldown = 40;
 	private static final class Orb { Vec3 pos, vel; int life; Orb(Vec3 p, Vec3 v) { pos = p; vel = v; life = 50; } }
 	private final List<Orb> orbs = new ArrayList<>();
+	private static final class Strike { final Vec3 pos; int t; Strike(Vec3 p) { pos = p; t = 22; } }
+	private final List<Strike> strikes = new ArrayList<>();
+	private int dashTicks, windup;
+	private boolean dashHit;
 
 	public ElementalMob(EntityType<? extends ElementalMob> type, Level level) {
 		super(type, level);
@@ -79,7 +83,7 @@ public class ElementalMob extends Monster implements PosedEntity {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
-		if (def().kind() == MobDef.Kind.RANGED) {
+		if (def().kind() == MobDef.Kind.RANGED || def().kind() == MobDef.Kind.CASTER) {
 			this.goalSelector.addGoal(2, new KeepDistanceGoal(this));   // 원거리: 거리를 두고 쏨 (붙으면 물러남)
 			this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.9));
 		} else if (def().kind() != MobDef.Kind.FLYING) {
@@ -134,7 +138,72 @@ public class ElementalMob extends Monster implements PosedEntity {
 					} else cooldown = 20;
 				}
 			}
+			case CHARGER -> charge(level, target);
+			case SLAMMER -> slam(level, target);
+			case CASTER -> {
+				if (target != null && cooldown == 0 && this.distanceToSqr(target) < 18 * 18 && this.getSensing().hasLineOfSight(target)) {
+					Vec3 g = BossFx.groundNear(level, target.getX(), target.getZ(), target.getY(), 3);
+					strikes.add(new Strike(g != null ? g : target.position()));
+					Fx.sound(level, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 0.8F, 1.4F);
+					this.entityData.set(POSE, 1);
+					cooldown = 70;
+				}
+			}
 			default -> { }
+		}
+	}
+
+	/** 돌진 몹: 거리를 벌린 대상에게 빠르게 들이받음 */
+	private void charge(ServerLevel level, LivingEntity target) {
+		if (dashTicks > 0) {
+			dashTicks--;
+			this.entityData.set(POSE, 2);
+			Fx.burst(level, ElementFx.particle(element()), position().add(0, getBbHeight() * 0.5, 0), 3, 0.3, 0.02);
+			if (!dashHit && target != null && this.distanceToSqr(target) < 2.2 * 2.2) {
+				dashHit = true;
+				if (this.doHurtTarget(level, target)) {
+					Vec3 d = target.position().subtract(position()).multiply(1, 0, 1);
+					if (d.lengthSqr() > 1e-4) Fx.launch(target, d.normalize().x * 1.1, 0.35, d.normalize().z * 1.1);
+				}
+			}
+			return;
+		}
+		if (target == null || cooldown > 0 || !onGround()) return;
+		double d2 = this.distanceToSqr(target);
+		if (d2 < 4 * 4 || d2 > 14 * 14 || !this.getSensing().hasLineOfSight(target)) return;
+		Vec3 dir = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+		this.getNavigation().stop();
+		this.setDeltaMovement(dir.x * 1.25, 0.28, dir.z * 1.25);
+		float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0F;
+		setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
+		Fx.sound(level, position(), SoundEvents.RAVAGER_ROAR, 0.6F, 1.6F);
+		dashTicks = 12; dashHit = false; cooldown = 90;
+	}
+
+	/** 내려찍기 몹: 가까이 오면 힘을 모았다가 주변을 강타 */
+	private void slam(ServerLevel level, LivingEntity target) {
+		if (windup > 0) {
+			windup--;
+			this.entityData.set(POSE, 2);
+			this.getNavigation().stop();
+			if (windup % 2 == 0) BossFx.warnRing(level, position().add(0, 0.1, 0), 4.0, BossFx.WARN_RED, tickCount * 0.3);
+			if (windup == 0) {
+				Vec3 c = position();
+				ElementFx.impact(level, element(), c, 4);
+				ElementFx.radial(level, ElementFx.particle(element()), c.add(0, 0.2, 0), 24, 0.35, 0.05);
+				Fx.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.3F);
+				for (Player p : BossFx.players(level, c, 4.0)) {
+					p.hurtServer(level, level.damageSources().mobAttack(this), (float) (def().damage() * 1.3));
+					ElementFx.onHit(element(), p);
+					Fx.launch(p, 0, 0.55, 0);
+				}
+				cooldown = 80;
+			}
+			return;
+		}
+		if (target != null && cooldown == 0 && onGround() && this.distanceToSqr(target) < 3.5 * 3.5) {
+			windup = 16;
+			Fx.sound(level, position(), SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 0.6F);
 		}
 	}
 
@@ -190,6 +259,20 @@ public class ElementalMob extends Monster implements PosedEntity {
 			stuckTicks = SafeSpawn.stuck(level, this) ? stuckTicks + 5 : 0;
 			if (stuckTicks >= 10) { SafeSpawn.place(level, this, this.position(), 4); stuckTicks = 0; }
 		}
+		strikes.removeIf(st -> {
+			st.t--;
+			BossFx.warnRing(level, st.pos.add(0, 0.1, 0), 2.5, BossFx.WARN_YELLOW, st.t * 0.4);
+			if (st.t % 4 == 0) ElementFx.groundRing(level, ElementFx.color(element()), st.pos.add(0, 0.05, 0), 2.5, 0F, 6);
+			if (st.t > 0) return false;
+			ElementFx.impact(level, element(), st.pos, 2.5);
+			for (double y = 0; y < 6; y += 0.5) Fx.at(level, ElementFx.particle(element()), st.pos.add(0, y, 0));
+			Fx.sound(level, st.pos, SoundEvents.EVOKER_CAST_SPELL, 0.9F, 1.2F);
+			for (Player p : BossFx.players(level, st.pos, 2.5)) {
+				p.hurtServer(level, level.damageSources().mobAttack(this), (float) (def().damage() * 1.4));
+				ElementFx.onHit(element(), p);
+			}
+			return true;
+		});
 		if (orbs.isEmpty()) return;
 		orbs.removeIf(o -> {
 			o.pos = o.pos.add(o.vel);

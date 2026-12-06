@@ -239,5 +239,19 @@
 	"item.elementalweapons.wind_spear": "바람의 창",
 	"item.elementalweapons.dark_spear": "어둠의 창",
 	"item.elementalweapons.light_spear": "빛의 창",
-	"item.elementalweapons.wooden_spear": "나무 창"
+	"item.elementalweapons.wooden_spear": "나무 창",
+	"entity.elementalweapons.volt_hound": "번개 사냥개",
+	"entity.elementalweapons.storm_caller": "폭풍 주술사",
+	"entity.elementalweapons.cinder_imp": "불씨 도깨비",
+	"entity.elementalweapons.ember_bat": "잿불 박쥐",
+	"entity.elementalweapons.reef_crab": "산호 집게",
+	"entity.elementalweapons.tide_knight": "해류 기사",
+	"entity.elementalweapons.spore_shroom": "포자 버섯",
+	"entity.elementalweapons.elder_treant": "고목 수호자",
+	"entity.elementalweapons.storm_harpy": "바람 하피",
+	"entity.elementalweapons.zephyr_wolf": "질풍 늑대",
+	"entity.elementalweapons.void_bat": "공허 박쥐",
+	"entity.elementalweapons.bone_knight": "망령 기사",
+	"entity.elementalweapons.prism_golem": "프리즘 골렘",
+	"entity.elementalweapons.seraph_wisp": "천상 정령"
 }

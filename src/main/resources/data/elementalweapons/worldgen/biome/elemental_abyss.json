@@ -67,6 +67,132 @@
 								"max_inclusive": 3
 							},
 							"weight": 20
+						},
+						{
+							"type": "elementalweapons:volt_hound",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:storm_caller",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:cinder_imp",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:ember_bat",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:reef_crab",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:tide_knight",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:spore_shroom",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:elder_treant",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:storm_harpy",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:zephyr_wolf",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:void_bat",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:bone_knight",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:prism_golem",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
+						},
+						{
+							"type": "elementalweapons:seraph_wisp",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 25
 						}
 					],
 					"creature": [

@@ -239,5 +239,19 @@
 	"item.elementalweapons.wind_spear": "Wind Spear",
 	"item.elementalweapons.dark_spear": "Dark Spear",
 	"item.elementalweapons.light_spear": "Light Spear",
-	"item.elementalweapons.wooden_spear": "Wooden Spear"
+	"item.elementalweapons.wooden_spear": "Wooden Spear",
+	"entity.elementalweapons.volt_hound": "Volt Hound",
+	"entity.elementalweapons.storm_caller": "Storm Caller",
+	"entity.elementalweapons.cinder_imp": "Cinder Imp",
+	"entity.elementalweapons.ember_bat": "Ember Bat",
+	"entity.elementalweapons.reef_crab": "Reef Crab",
+	"entity.elementalweapons.tide_knight": "Tide Knight",
+	"entity.elementalweapons.spore_shroom": "Spore Shroom",
+	"entity.elementalweapons.elder_treant": "Elder Treant",
+	"entity.elementalweapons.storm_harpy": "Storm Harpy",
+	"entity.elementalweapons.zephyr_wolf": "Zephyr Wolf",
+	"entity.elementalweapons.void_bat": "Void Bat",
+	"entity.elementalweapons.bone_knight": "Bone Knight",
+	"entity.elementalweapons.prism_golem": "Prism Golem",
+	"entity.elementalweapons.seraph_wisp": "Seraph Wisp"
 }

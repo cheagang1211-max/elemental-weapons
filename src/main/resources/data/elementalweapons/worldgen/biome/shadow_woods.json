@@ -13,6 +13,24 @@
 								"min_inclusive": 1
 							},
 							"weight": 100
+						},
+						{
+							"type": "elementalweapons:void_bat",
+							"count": {
+								"type": "minecraft:uniform",
+								"max_inclusive": 3,
+								"min_inclusive": 1
+							},
+							"weight": 70
+						},
+						{
+							"type": "elementalweapons:bone_knight",
+							"count": {
+								"type": "minecraft:uniform",
+								"max_inclusive": 3,
+								"min_inclusive": 1
+							},
+							"weight": 70
 						}
 					],
 					"creature": [
