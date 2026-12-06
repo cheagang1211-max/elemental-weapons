@@ -129,8 +129,8 @@ public final class Joints {
 			float[] v = STANCE.get(st.elementalweapons$id());
 			if (v != null && v.length > 2 && Math.abs(v[2]) > 0.001F) {
 				ps.translate(0, 0.625F, 0);
-				ps.mulPose(com.mojang.math.Axis.XP.rotation(v[2]));
-				if (Math.abs(v[3]) > 0.001F) ps.mulPose(com.mojang.math.Axis.ZP.rotation(v[3] * (s.mainArm == HumanoidArm.LEFT ? -1 : 1)));
+				ps.rotateDegrees(com.mojang.math.Axis.XP, (float) Math.toDegrees(v[2]));
+				if (Math.abs(v[3]) > 0.001F) ps.rotateDegrees(com.mojang.math.Axis.ZP, (float) Math.toDegrees(v[3] * (s.mainArm == HumanoidArm.LEFT ? -1 : 1)));
 				ps.translate(0, -0.625F, 0);
 			}
 		}
