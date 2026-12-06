@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (LANCER_ONLY) { if (f >= 260) lancerDemo(mc, server, f - 260); return; }
 		if (MOB_ONLY) { if (f >= 260) mobDemo(mc, server, f - 260); return; }
 		if (MOTION_ONLY) { if (f >= 260) motionDemo(mc, server, f - 260); return; }
 		if (GRAND_ONLY) { if (f >= 260) grandDemo(mc, server, f - 260); return; }
@@ -493,6 +494,75 @@ public final class ShotHarness {
 			log("[GRAND] " + GW[idx].id + " 총 피해 " + Math.round(dmg)); });
 	}
 
+	// ---------------- 기동전사(창) ----------------
+	private static final String[] LN = {"z", "x", "c", "rc", "ult"};
+	private static final int[][] LS = {{6, 12, 20}, {8, 18, 30}, {10, 22, 34}, {6, 12, 18}, {20, 45, 64}};
+	private static void lancerDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 120, idx = f / per, k = f % per;
+		if (idx >= LN.length) {
+			int g = f - LN.length * per;
+			if (g == 1) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; for (Entity e : dummies) e.discard(); dummies.clear(); armorSet(server, "aether");
+				server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ); p.setYRot(180); ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.ELECTRIC).get(WeaponType.SPEAR));
+					com.elementalweapons.growth.Evolution.setTier(st, 4); p.setItemSlot(EquipmentSlot.MAINHAND, st); }); }
+			if (g == 3) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			if (g > 3 && g < 40) look(mc, 180, 5);
+			if (g == 30) shot(mc, "l5_outfit_front");
+			if (g == 32) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			if (g > 32 && g < 60) look(mc, 140, 10);
+			if (g == 50) shot(mc, "l6_outfit_back");
+			if (g == 60) { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.gui.setScreen(new com.elementalweapons.client.growth.ClassSelectScreen()); }
+			if (g == 75) shot(mc, "l7_class_screen");
+			if (g == 80) mc.gui.setScreen(null);
+			if (g == 90) { log("DONE"); mc.stop(); }
+			return;
+		}
+		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			if (idx == 0) {
+				for (int dx = -22; dx <= 22; dx++) for (int dz = -10; dz <= 34; dz++) {
+					lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+					for (int dy = 0; dy < 10; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+				}
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "attribute " + p.getScoreboardName() + " minecraft:camera_distance base set 7");
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set midnight");
+			}
+			for (Entity e : dummies) e.discard(); dummies.clear();
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0); p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			ModGrowth.set(p, ModGrowth.get(p).withClass(com.elementalweapons.item.PlayerClass.LANCER.ordinal()));
+			ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.ELECTRIC).get(WeaponType.SPEAR));
+			com.elementalweapons.growth.Evolution.setTier(st, 4);
+			p.setItemSlot(EquipmentSlot.MAINHAND, st);
+			com.elementalweapons.skill.Skills.forget(p.getUUID());
+			for (int i = 0; i < 5; i++) {
+				var e = net.minecraft.world.entity.EntityTypes.HUSK.create(lv, EntitySpawnReason.COMMAND);
+				if (e == null) continue;
+				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+				e.snapTo(RX + (i - 2) * 2.0, RY, RZ + 7 + Math.abs(i - 2) * 1.2, 180, 0);
+				e.setNoAi(true);
+				e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(BIG); e.setHealth((float) BIG);
+				lv.addFreshEntity(e); dummies.add(e);
+			} });
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2 && k < 110) {
+			look(mc, 0, 10);
+			double cx = RX + 9, cy = RY + 5, cz = RZ + 1, tx = RX, ty = RY + 2, tz = RZ + 8;
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+		}
+		if (k == 10) {
+			if (idx < 3) com.elementalweapons.client.skill.SkillClient.press(idx);
+			else server.execute(() -> { ServerPlayer p = sp(server); p.setXRot(10);
+				try {
+					if (idx == 3) com.elementalweapons.spell.ElementSkills.cast(WeaponType.SPEAR, Element.ELECTRIC, (ServerLevel) p.level(), p);
+					else com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.ELECTRIC, com.elementalweapons.spell.GrandSkill.LANCE);
+				} catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 창 " + LN[idx], ex); } });
+		}
+		for (int j = 0; j < 3; j++) if (k == 10 + LS[idx][j]) shot(mc, "l" + idx + "_" + LN[idx] + "_" + j);
+		if (k == 115) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
+			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
+	}
+
 	// ---------------- 관절 동작 ----------------
 	private static final WeaponType[] JT = {WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.HAMMER};
 	private static void jointDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -665,6 +735,7 @@ public final class ShotHarness {
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
+	private static final boolean LANCER_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
