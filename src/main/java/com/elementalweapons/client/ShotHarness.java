@@ -513,7 +513,10 @@ public final class ShotHarness {
 			if (g == 60) { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.gui.setScreen(new com.elementalweapons.client.growth.ClassSelectScreen()); }
 			if (g == 75) shot(mc, "l7_class_screen");
 			if (g == 80) mc.gui.setScreen(null);
-			if (g == 90) { log("DONE"); mc.stop(); }
+			if (g == 84) mc.gui.setScreen(new com.elementalweapons.client.skill.EvolveScreen());
+			if (g == 92) shot(mc, "l8_evolve_screen");
+			if (g == 94) mc.gui.setScreen(null);
+			if (g == 100) { log("DONE"); mc.stop(); }
 			return;
 		}
 		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
@@ -735,7 +738,7 @@ public final class ShotHarness {
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
-	private static final boolean LANCER_ONLY = false;
+	private static final boolean LANCER_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
