@@ -573,7 +573,7 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 무기별 대기 자세 ----------------
-	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.SPEAR, WeaponType.GREATSWORD, WeaponType.STAFF};
+	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.STAFF, WeaponType.SPEAR, WeaponType.SWORD, WeaponType.SHIELD, WeaponType.DAGGER, WeaponType.GREATSWORD, WeaponType.HAMMER, WeaponType.SCYTHE, WeaponType.BOOK, WeaponType.BOW};
 	private static void stanceDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
 		if (idx >= STW.length) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; if (k == 3) { log("DONE"); mc.stop(); } return; }
