@@ -184,8 +184,8 @@ public final class Combo {
 				Vec3 at = pts.get(a / 2);
 				Vec3 g = com.elementalweapons.boss.BossFx.groundNear(l, at.x, at.z, at.y, 4);
 				Vec3 hitAt = g != null ? g : at;
-				com.elementalweapons.spell.Vfx.beam(l, hitAt.add(0, 16, 0), hitAt, 0.7F, bolt, 8, com.elementalweapons.spell.Vfx.GROW | com.elementalweapons.spell.Vfx.TAPER);
-				com.elementalweapons.spell.Vfx.beam(l, hitAt.add(0, 16, 0), hitAt, 0.3F, rgb, 7, com.elementalweapons.spell.Vfx.TAPER);
+				com.elementalweapons.spell.Vfx.beam(l, hitAt.add(0, 16, 0), hitAt, 0.8F, bolt, 14, com.elementalweapons.spell.Vfx.GROW | com.elementalweapons.spell.Vfx.TAPER);
+				com.elementalweapons.spell.Vfx.beam(l, hitAt.add(0, 16, 0), hitAt, 0.35F, rgb, 12, com.elementalweapons.spell.Vfx.TAPER);
 				ElementFx.groundRing(l, rgb, hitAt, 1.8, 1.5F, 8);
 				Fx.burst(l, FxOptions.of(FxOptions.SHARD, bolt, 0.35F, 8), hitAt.add(0, 0.5, 0), 6, 0.6, 0.12);
 				for (LivingEntity e : Fx.enemies(l, hitAt.add(0, 1, 0), 2.4)) {

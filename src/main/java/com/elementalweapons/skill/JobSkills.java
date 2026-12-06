@@ -37,6 +37,9 @@ public final class JobSkills {
 
 	public static int cooldown(int stage) { return stage >= 3 ? 320 : 400; }
 
+	/** 대기시간 초기화 (테스트·현자 초기화용) */
+	public static void resetCooldown(UUID id) { READY.remove(id); }
+
 	public static void cast(ServerPlayer p) {
 		Jobs.Data d = Jobs.get(p);
 		int cls = ModGrowth.get(p).cls();

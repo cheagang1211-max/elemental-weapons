@@ -496,11 +496,12 @@ public final class ShotHarness {
 
 	// ---------------- 기동전사(창) ----------------
 	private static final String[] LN = {"warm", "combo", "zup", "v1", "v2"};
+	private static final int[] LORDER = {0, 1, 4};
 	private static final int[][] LS = {{}, {4, 18, 32, 46, 52}, {4, 8, 14}, {12, 22, 36}, {10, 24, 40}};
 	private static void lancerDemo(Minecraft mc, IntegratedServer server, int f) {
-		int per = 120, idx = f / per, k = f % per;
-		if (idx >= LN.length) {
-			int g = f - LN.length * per;
+		int per = 120, si = f / per, k = f % per;
+		if (si >= LORDER.length) {
+			int g = f - LORDER.length * per;
 			if (g == 2) { log("DONE"); mc.stop(); return; }
 			if (g == 1) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; for (Entity e : dummies) e.discard(); dummies.clear(); armorSet(server, "aether");
 				server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ); p.setYRot(180); ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.ELECTRIC).get(WeaponType.SPEAR));
@@ -520,6 +521,7 @@ public final class ShotHarness {
 			if (g == 100) { log("DONE"); mc.stop(); }
 			return;
 		}
+		final int idx = LORDER[si];
 		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
 			if (idx == 0) {
 				for (int dx = -22; dx <= 22; dx++) for (int dz = -10; dz <= 34; dz++) {
@@ -558,7 +560,7 @@ public final class ShotHarness {
 		if (idx == 1 && (k == 10 || k == 24 || k == 38 || k == 52)) server.execute(() -> { ServerPlayer p = sp(server);
 			try { com.elementalweapons.skill.Combo.swing(p); }
 			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 창 콤보", ex); } });
-		if (idx >= 3 && k == 5) server.execute(() -> { ServerPlayer p = sp(server);
+		if (idx >= 3 && k == 5) server.execute(() -> { ServerPlayer p = sp(server); com.elementalweapons.skill.JobSkills.resetCooldown(p.getUUID());
 			p.setAttached(com.elementalweapons.growth.Jobs.DATA, new com.elementalweapons.growth.Jobs.Data(2, idx - 2, 0, 0, 0));
 			p.setAttached(com.elementalweapons.growth.Evolution.ELEMENT, Element.ELECTRIC.ordinal()); });
 		if (k == 10 && idx == 2) com.elementalweapons.client.skill.SkillClient.press(0);
