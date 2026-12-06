@@ -92,6 +92,8 @@ public final class Skills {
 
 	// ---------------- 공통 도구 ----------------
 	public static void launchSelf(Player p, Vec3 v) { p.setDeltaMovement(v); p.syncVelocity = true; p.needsSync = true; p.resetFallDistance(); }
+	/** 공중 돌진 뒤 땅에 닿을 때까지 낙하 피해 없음 */
+	public static void noFall(ServerLevel l, Player p, int max) { run(l, p, a -> { p.resetFallDistance(); return a > 2 && p.onGround() || a >= max; }); }
 
 	private static int hit(ServerLevel l, Player p, Vec3 c, double r, float dmg, Set<LivingEntity> once) {
 		int n = 0;
@@ -427,18 +429,21 @@ public final class Skills {
 					Vec3 start = pos.add(0, 1.1, 0);
 					Set<LivingEntity> once = new HashSet<>();
 					p.setInvulnerableTime(10); p.damageCooldownTime = 10;
+					final Vec3 dir = look;   // 바라보는 방향 그대로 (위·아래 포함 → 공중으로도 돌진)
 					run(l, p, a -> {
-						if (a <= 5) launchSelf(p, new Vec3(f.x * 2.4, 0.04, f.z * 2.4));
+						if (a <= 5) launchSelf(p, dir.scale(2.4));
+						else p.resetFallDistance();
 						Vec3 c = p.position().add(0, 1.1, 0);
-						Fx.at(l, slash(c2, 1.4F, 4).facing(yaw + 90, 0, 0), c.add(f.scale(1.0)));
+						Fx.at(l, slash(c2, 1.4F, 4).facing(yaw + 90, 0, 0), c.add(dir.scale(1.0)));
 						Fx.burst(l, ElementFx.particle(el), c, 3, 0.3, 0.02);
-						for (LivingEntity e : Fx.enemies(l, c, 2.4)) if (once.add(e)) { Fx.hurt(l, p, e, 10 * m * sg); e.damageCooldownTime = 0; Fx.launch(e, f.x * 0.4, 0.35, f.z * 0.4); }
+						for (LivingEntity e : Fx.enemies(l, c, 2.4)) if (once.add(e)) { Fx.hurt(l, p, e, 10 * m * sg); e.damageCooldownTime = 0; Fx.launch(e, dir.x * 0.4, 0.35, dir.z * 0.4); }
 						if (a == 7) {
 							com.elementalweapons.spell.Vfx.beam(l, start, p.position().add(0, 1.1, 0), 0.9F, cc, 14, com.elementalweapons.spell.Vfx.DIAMOND);
 							com.elementalweapons.spell.Vfx.beam(l, start, p.position().add(0, 1.1, 0), 0.4F, c1, 12, com.elementalweapons.spell.Vfx.DIAMOND);
 						}
 						return a >= 8;
 					});
+					noFall(l, p, 60);
 					Fx.sound(l, pos, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1F, 1.4F);
 				} else if (s == 1) {   // 질풍 연격: 한 걸음씩 파고들며 여섯 번 빠르게 찌르고, 마지막은 크게 꿰뚫어 날림
 					run(l, p, a -> {

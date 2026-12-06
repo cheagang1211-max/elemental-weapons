@@ -495,12 +495,13 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 기동전사(창) ----------------
-	private static final String[] LN = {"z", "x", "c", "rc", "ult"};
-	private static final int[][] LS = {{6, 12, 20}, {8, 18, 30}, {10, 22, 34}, {6, 12, 18}, {20, 45, 64}};
+	private static final String[] LN = {"warm", "combo", "zup", "v1", "v2"};
+	private static final int[][] LS = {{}, {4, 18, 32, 46, 52}, {4, 8, 14}, {12, 22, 36}, {10, 24, 40}};
 	private static void lancerDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 120, idx = f / per, k = f % per;
 		if (idx >= LN.length) {
 			int g = f - LN.length * per;
+			if (g == 2) { log("DONE"); mc.stop(); return; }
 			if (g == 1) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; for (Entity e : dummies) e.discard(); dummies.clear(); armorSet(server, "aether");
 				server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ); p.setYRot(180); ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.ELECTRIC).get(WeaponType.SPEAR));
 					com.elementalweapons.growth.Evolution.setTier(st, 4); p.setItemSlot(EquipmentSlot.MAINHAND, st); }); }
@@ -547,21 +548,22 @@ public final class ShotHarness {
 			} });
 		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
 		if (k > 2 && k < 110) {
-			look(mc, 0, 10);
-			double cx = RX + 9, cy = RY + 5, cz = RZ + 1, tx = RX, ty = RY + 2, tz = RZ + 8;
+			look(mc, 0, idx == 2 ? -35 : 10);
+			double cx = RX + 12, cy = RY + 6, cz = RZ - 1, tx = RX, ty = RY + (idx == 2 ? 5 : 2), tz = RZ + 8;
 			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
 			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
 			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
 		}
-		if (k == 10) {
-			if (idx < 3) com.elementalweapons.client.skill.SkillClient.press(idx);
-			else server.execute(() -> { ServerPlayer p = sp(server); p.setXRot(10);
-				try {
-					if (idx == 3) com.elementalweapons.spell.ElementSkills.cast(WeaponType.SPEAR, Element.ELECTRIC, (ServerLevel) p.level(), p);
-					else com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.ELECTRIC, com.elementalweapons.spell.GrandSkill.LANCE);
-				} catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 창 " + LN[idx], ex); } });
-		}
-		for (int j = 0; j < 3; j++) if (k == 10 + LS[idx][j]) shot(mc, "l" + idx + "_" + LN[idx] + "_" + j);
+		if (idx == 1 && (k == 10 || k == 24 || k == 38 || k == 52)) server.execute(() -> { ServerPlayer p = sp(server);
+			try { p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); com.elementalweapons.skill.Combo.swing(p); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 창 콤보", ex); } });
+		if (idx >= 3 && k == 5) server.execute(() -> { ServerPlayer p = sp(server);
+			p.setAttached(com.elementalweapons.growth.Jobs.DATA, new com.elementalweapons.growth.Jobs.Data(2, idx - 2, 0, 0, 0));
+			p.setAttached(com.elementalweapons.growth.Evolution.ELEMENT, Element.ELECTRIC.ordinal()); });
+		if (k == 10 && idx == 2) com.elementalweapons.client.skill.SkillClient.press(0);
+		if (k == 10 && idx >= 3) com.elementalweapons.client.skill.SkillClient.press(3);
+		if (idx == 2 && k > 10 && k < 40 && k % 3 == 0) server.execute(() -> log(String.format("[ZUP] t=%d y=%.2f", k, sp(server).getY() - RY)));
+		for (int j = 0; j < LS[idx].length; j++) if (k == 10 + LS[idx][j]) shot(mc, "l" + idx + "_" + LN[idx] + "_" + j);
 		if (k == 115) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
 	}
@@ -738,7 +740,7 @@ public final class ShotHarness {
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
-	private static final boolean LANCER_ONLY = false;
+	private static final boolean LANCER_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

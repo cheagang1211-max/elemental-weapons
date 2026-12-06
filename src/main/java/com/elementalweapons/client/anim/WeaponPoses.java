@@ -45,6 +45,10 @@ public final class WeaponPoses {
 
 	private static Move move(WeaponType t, int step) {
 		if (step == 4) { Move sp = special(t); if (sp != null) return sp; step = 3; }
+		if (step == 5) {   // 창 4타: 높이 치켜들었다가 땅으로 내리치기 (낙뢰)
+			if (t == WeaponType.SPEAR) return new Move(P(-3.1F, -0.15F, 0.1F, -2.9F, 0.35F, -0.1F, -0.32F, 0.1F, -0.4F, 0.2F, -0.1F), P(-0.45F, -0.1F, 0, -0.4F, 0.3F, 0, 0.7F, -0.1F, 0.35F, -0.8F, 0.7F), false, false);
+			step = 3;
+		}
 		return switch (t) {
 			case SWORD -> switch (step) {
 				case 1 -> new Move(P(-2.6F, -0.5F, 0.6F, -0.3F, 0, 0, 0, 0.5F, 0, 0.2F, -0.2F), P(-0.4F, 0.6F, -0.4F, -0.2F, 0, 0, 0.12F, -0.5F, 0, -0.3F, 0.3F), false, false);   // 사선 내려베기
@@ -73,7 +77,7 @@ public final class WeaponPoses {
 			};
 			case SPEAR -> switch (step) {
 				case 1 -> new Move(P(-0.9F, 0.3F, 0, -0.9F, 0.6F, 0, 0, 0.4F, 0, 0.4F, -0.4F), P(-1.55F, -0.05F, 0, -1.45F, 0.35F, 0, 0.22F, -0.2F, 0.1F, -0.6F, 0.5F), false, true);   // 두 손으로 내지르기
-				case 2 -> new Move(P(-1.2F, 1.1F, 0, -1.0F, 1.4F, 0, 0.1F, 0.9F, 0, 0.2F, -0.2F), P(-1.2F, -1.2F, 0, -1.0F, -0.9F, 0, 0.15F, -0.9F, 0, -0.3F, 0.3F), false, false);   // 자루로 크게 휩쓸기
+				case 2 -> new Move(P(0.3F, 0.1F, 0, 0.1F, 0.4F, 0, 0.45F, 0.25F, 0.25F, 0.35F, -0.45F), P(-2.6F, -0.1F, 0.1F, -2.3F, 0.3F, -0.1F, -0.3F, -0.15F, -0.4F, -0.25F, 0.25F), false, false);   // 낮게 창끝을 박아 위로 퍼올리기
 				default -> new Move(P(-0.6F, 0.4F, 0, -0.8F, 0.7F, 0, -0.1F, 0.6F, 0, 0.6F, -0.6F), P(-1.6F, 0, 0, -1.5F, 0.3F, 0, 0.35F, -0.3F, 0.15F, -0.9F, 0.7F), false, true);   // 깊게 파고드는 돌격 찌르기
 			};
 			case STAFF -> switch (step) {
@@ -158,6 +162,10 @@ public final class WeaponPoses {
 	private record FMove(float x0, float y0, float z0, float x1, float y1, float z1, float tx, float ty, float tz, boolean spin) {}
 
 	private static FMove fmove(WeaponType t, int step) {
+		if (step == 5) {
+			if (t == WeaponType.SPEAR) return new FMove(-85, 0, 0, 75, 0, 0, 0, 0.4F, -0.3F, false);
+			step = 3;
+		}
 		if (step == 4) {
 			FMove sp = switch (t) {
 				case SWORD -> new FMove(-80, 0, 10, 40, 0, -20, 0, 0.35F, -0.2F, false);
@@ -195,7 +203,7 @@ public final class WeaponPoses {
 					: new FMove(0, 0, 0, -40, 0, 0, 0, 0.3F, -0.15F, false);
 			case BOW -> new FMove(0, 0, 0, -8, 0, 0, 0, 0, step == 3 ? 0.25F : 0.18F, false);
 			case SPEAR -> step == 1 ? new FMove(10, 0, 0, -5, 0, 0, 0, 0.05F, -0.75F, false)
-					: step == 2 ? new FMove(-15, 70, 10, -20, -75, -10, 0.25F, 0, -0.15F, false)
+					: step == 2 ? new FMove(60, 0, 0, -75, 0, 0, 0, 0.3F, -0.35F, false)
 					: new FMove(20, 0, 0, -10, 0, 0, 0, 0.05F, -0.95F, false);
 			default -> null;
 		};

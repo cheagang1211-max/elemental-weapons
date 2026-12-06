@@ -38,8 +38,8 @@ public class TrainingWeaponItem extends Item {
 		if (type == WeaponType.BOW) { user.startUsingItem(hand); return InteractionResult.CONSUME; }
 		ItemStack stack = user.getItemInHand(hand);
 		if (type == WeaponType.SPEAR) {   // 짧게 내달리며 찌르기 (이동은 양쪽에서)
-			Vec3 l = Fx.flatLook(user);
-			user.setDeltaMovement(l.x * 1.4, 0.08, l.z * 1.4);
+			Vec3 l = user.getLookAngle();   // 바라보는 방향(위·아래 포함)
+			user.setDeltaMovement(l.x * 1.4, l.y * 1.4 + 0.08, l.z * 1.4);
 			user.fallDistance = 0;
 		}
 		if (type == WeaponType.DAGGER) {   // 짧은 돌진 (이동은 양쪽에서)

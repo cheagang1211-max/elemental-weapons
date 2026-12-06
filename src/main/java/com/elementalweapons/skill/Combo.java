@@ -36,6 +36,8 @@ public final class Combo {
 
 	private static final Map<UUID, long[]> STATE = new HashMap<>();   // {마지막 휘두름 시각, 콤보 수}
 	private static final int WINDOW = 30;
+	/** 창 3타 돌진 경로 (4타 낙뢰가 이 경로를 따라 떨어짐) */
+	private static final Map<UUID, java.util.List<Vec3>> PATH = new HashMap<>();
 
 	private static int interval(WeaponType t) {
 		return switch (t) {
@@ -46,7 +48,7 @@ public final class Combo {
 	public static String finisherName(WeaponType t) {
 		return switch (t) {
 			case SWORD -> "회전 베기"; case DAGGER -> "난도질"; case GREATSWORD -> "대지 가르기"; case HAMMER -> "땅 울림";
-			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "관통 돌격";
+			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기";
 		};
 	}
 
@@ -66,7 +68,9 @@ public final class Combo {
 		if (now - s[0] < gap) return;          // 너무 빠른 연타는 무시
 		s[1] = now - s[0] > WINDOW ? 1 : s[1] + 1;
 		s[0] = now;
-		boolean fin = s[1] >= 3;
+		int len = type == WeaponType.SPEAR ? 4 : 3;
+		boolean fin = s[1] >= len;
+		final int stepNo = (int) s[1];
 		if (fin) s[1] = 0;
 		if (fin && el != null) com.elementalweapons.growth.Jobs.flourish(p, el, false);
 		if (fin && el != null) com.elementalweapons.growth.Achieve.grant(p, "journey/finisher");
@@ -78,6 +82,12 @@ public final class Combo {
 				case STAFF -> staff(l, p, fel, rgb, m, fin);
 				case BOOK -> book(l, p, fel, rgb, m, fin);
 				case BOW -> bow(l, p, m, fin);
+				case SPEAR -> {
+					if (fin) {
+						spearThunder(l, p, fel, rgb, m);
+						if (fel != null) ElementMotion.finisher(l, p, fel, p.position().add(Fx.flatLook(p).scale(2)));
+					} else spearStep(l, p, stepNo, rgb, m);
+				}
 				default -> {
 					if (ft == WeaponType.SCYTHE && !fin) crescent(l, p, rgb, m);
 					if (fin) {
@@ -93,12 +103,107 @@ public final class Combo {
 		int impact = Math.round(swingTicks(p, held) * 0.4F);
 		if (impact <= 0) act.run();
 		else Skills.run(l, p, a -> { if (a >= impact) { act.run(); return true; } return false; });
-		int shown = fin ? 3 : (int) s[1];
-		p.sendOverlayMessage(Component.literal(fin ? "✦ " + finisherName(type) + "!" : "⚔ 콤보 " + shown + " / 3")
+		int shown = fin ? len : (int) s[1];
+		p.sendOverlayMessage(Component.literal(fin ? "✦ " + finisherName(type) + "!" : "⚔ 콤보 " + shown + " / " + len)
 				.withStyle(fin ? ChatFormatting.GOLD : ChatFormatting.WHITE));
 	}
 
-	public static void forget(UUID id) { STATE.remove(id); }
+	public static void forget(UUID id) { STATE.remove(id); PATH.remove(id); }
+
+	// ---------------- 창 4단 콤보 ----------------
+	/** 시선(위아래 포함) 방향 일직선에 있는 적 */
+	private static java.util.List<LivingEntity> line(ServerLevel l, ServerPlayer p, Vec3 a, Vec3 b, double w) {
+		java.util.List<LivingEntity> out = new java.util.ArrayList<>();
+		Vec3 ab = b.subtract(a);
+		for (LivingEntity e : Fx.enemies(l, a.add(ab.scale(0.5)), ab.length() * 0.5 + 2)) {
+			Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
+			double k = Math.max(0, Math.min(1, c.subtract(a).dot(ab) / ab.lengthSqr()));
+			if (c.distanceTo(a.add(ab.scale(k))) < w + e.getBbWidth() * 0.5) out.add(e);
+		}
+		return out;
+	}
+
+	/** 1타 찌르기 · 2타 퍼올리기 · 3타 찌르며 돌진 */
+	private static void spearStep(ServerLevel l, ServerPlayer p, int step, int rgb, float m) {
+		Vec3 look = p.getLookAngle(), eye = p.getEyePosition().add(0, -0.3, 0), flat = Fx.flatLook(p);
+		switch (step) {
+			case 1 -> {   // 찌르기: 창끝이 닿는 일직선을 꿰뚫음
+				Vec3 b = eye.add(look.scale(4.5));
+				for (LivingEntity e : line(l, p, eye, b, 0.9)) hurt(l, p, e, 3.5F * m);
+				Fx.line(l, FxOptions.of(FxOptions.SHARD, rgb, 0.25F, 5), eye.add(look), b, 0.35);
+				Fx.sound(l, eye, SoundEvents.TRIDENT_THROW.value(), 0.7F, 1.6F);
+			}
+			case 2 -> {   // 퍼올리기: 앞의 적을 창으로 걷어 올려 공중에 띄움
+				Vec3 c = p.position().add(flat.scale(2.2)).add(0, 0.8, 0);
+				for (LivingEntity e : Fx.enemies(l, c, 2.6)) { hurt(l, p, e, 3.5F * m); Fx.launch(e, flat.x * 0.15, 0.85, flat.z * 0.15); }
+				Fx.at(l, FxOptions.of(FxOptions.SLASH, rgb, 2.0F, 7).facing(p.getYRot(), 90, 0), c);
+				Fx.burst(l, FxOptions.of(FxOptions.SWIRL, rgb, 0.4F, 10).spin(20F), c, 6, 0.4, 0.15);
+				Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1F, 1.3F);
+			}
+			default -> {   // 찌르며 돌진: 바라보는 방향(공중 포함)으로 내달리며 꿰뚫음 → 지나간 길을 기억
+				java.util.List<Vec3> path = new java.util.ArrayList<>();
+				java.util.Set<LivingEntity> once = new java.util.HashSet<>();
+				float sg = LancerArts.surge(p);
+				path.add(p.position());
+				PATH.put(p.getUUID(), path);
+				p.damageCooldownTime = 8;
+				Skills.run(l, p, a -> {
+					if (a <= 4) Skills.launchSelf(p, look.scale(1.7));
+					else p.resetFallDistance();
+					Vec3 c = p.position().add(0, 1.0, 0);
+					path.add(p.position());
+					Fx.burst(l, FxOptions.of(FxOptions.SHARD, rgb, 0.3F, 6), c, 3, 0.25, 0.02);
+					for (LivingEntity e : Fx.enemies(l, c.add(look), 2.2)) if (once.add(e)) { hurt(l, p, e, 5F * m * sg); Fx.launch(e, look.x * 0.5, 0.2, look.z * 0.5); }
+					if (a == 5) com.elementalweapons.spell.Vfx.beam(l, path.get(0).add(0, 1.0, 0), c, 0.5F, rgb, 10, com.elementalweapons.spell.Vfx.DIAMOND);
+					return a >= 5;
+				});
+				Skills.noFall(l, p, 40);
+				Fx.sound(l, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 1F, 1.3F);
+			}
+		}
+	}
+
+	/** 4타 낙뢰 내리치기: 3타로 지나온 경로를 따라 하늘에서 낙뢰가 차례로 내리꽂힘 */
+	private static void spearThunder(ServerLevel l, ServerPlayer p, Element el, int rgb, float m) {
+		java.util.List<Vec3> raw = PATH.remove(p.getUUID());
+		java.util.List<Vec3> pts = new java.util.ArrayList<>();
+		if (raw != null && raw.size() >= 2 && raw.get(raw.size() - 1).distanceTo(p.position()) < 6) {
+			Vec3 last = null;
+			for (Vec3 v : raw) if (last == null || v.distanceTo(last) >= 1.6) { pts.add(v); last = v; }
+			if (pts.size() < 3) pts.add(p.position().add(Fx.flatLook(p).scale(2)));
+		} else {
+			Vec3 f = Fx.flatLook(p);
+			for (int i = 1; i <= 5; i++) pts.add(p.position().add(f.scale(i * 1.6)));
+		}
+		float sg = LancerArts.surge(p);
+		int bolt = 0xBFF8FF;
+		java.util.Set<LivingEntity> hitAny = new java.util.HashSet<>();
+		Fx.sound(l, p.position(), SoundEvents.TRIDENT_THUNDER.value(), 0.9F, 1.2F);
+		Skills.run(l, p, a -> {
+			if (a % 2 == 0 && a / 2 < pts.size()) {
+				Vec3 at = pts.get(a / 2);
+				Vec3 g = com.elementalweapons.boss.BossFx.groundNear(l, at.x, at.z, at.y, 4);
+				Vec3 hitAt = g != null ? g : at;
+				com.elementalweapons.spell.Vfx.beam(l, hitAt.add(0, 16, 0), hitAt, 0.7F, bolt, 8, com.elementalweapons.spell.Vfx.GROW | com.elementalweapons.spell.Vfx.TAPER);
+				com.elementalweapons.spell.Vfx.beam(l, hitAt.add(0, 16, 0), hitAt, 0.3F, rgb, 7, com.elementalweapons.spell.Vfx.TAPER);
+				ElementFx.groundRing(l, rgb, hitAt, 1.8, 1.5F, 8);
+				Fx.burst(l, FxOptions.of(FxOptions.SHARD, bolt, 0.35F, 8), hitAt.add(0, 0.5, 0), 6, 0.6, 0.12);
+				for (LivingEntity e : Fx.enemies(l, hitAt.add(0, 1, 0), 2.4)) {
+					hurt(l, p, e, 6F * m * sg);
+					if (hitAny.add(e) && el != null) com.elementalweapons.spell.ElementEffects.strike(el, l, p, e.position());
+				}
+				Fx.sound(l, hitAt, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6F, 1.4F + (a % 6) * 0.05F);
+			}
+			if (a == pts.size() * 2 + 1) {   // 마지막: 창을 내리쳐 주변 강타
+				Vec3 at = p.position();
+				ElementFx.impact(l, el == null ? Element.ELECTRIC : el, at, 3);
+				for (LivingEntity e : Fx.enemies(l, at.add(0, 1, 0), 3.2)) { hurt(l, p, e, 5F * m * sg); Fx.launch(e, 0, 0.5, 0); }
+				Fx.sound(l, at, SoundEvents.MACE_SMASH_GROUND, 1F, 1.1F);
+				return true;
+			}
+			return false;
+		});
+	}
 
 	/** 공격 동작 길이(틱): 무기 기본 길이, 단 공격 속도가 빠르면 그만큼 짧게 (SwingSpeedMixin 과 같은 규칙) */
 	public static int swingTicks(net.minecraft.world.entity.player.Player p, ItemStack st) {

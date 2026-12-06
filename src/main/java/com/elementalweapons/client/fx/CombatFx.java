@@ -421,6 +421,10 @@ public final class CombatFx {
 	private record Arc(int mode, float a0, float a1, float roll, float r, float cy) {}
 
 	private static Arc arc(WeaponType t, int step) {
+		if (step == 5) {
+			if (t == WeaponType.SPEAR) return new Arc(1, 120, -45, 0, 2.8F, 1.3F);
+			step = 3;
+		}
 		if (step == 4) {
 			Arc sp = switch (t) {
 				case SWORD -> new Arc(1, 115, -35, 0, 1.9F, 1.3F);
@@ -439,7 +443,7 @@ public final class CombatFx {
 			case DAGGER -> step == 1 ? new Arc(2, 0.4F, 1.6F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 160, 15, -22, 1.25F, 1.25F) : new Arc(0, -90, 270, 0, 1.35F, 1.1F);
 			case SCYTHE -> step == 1 ? new Arc(0, -35, 215, 16, 2.7F, 0.85F) : step == 2 ? new Arc(0, 200, -20, -42, 2.5F, 1.2F) : new Arc(0, -90, 270, 5, 2.7F, 0.95F);
 			case STAFF -> step == 1 ? new Arc(2, 0.4F, 2.0F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 25, 155, 14, 1.7F, 1.2F) : new Arc(1, 115, -25, 0, 1.9F, 1.3F);
-			case SPEAR -> step == 1 ? new Arc(2, 0.5F, 2.8F, 0, 0, 1.3F) : step == 2 ? new Arc(0, -10, 190, 10, 2.4F, 1.15F) : new Arc(2, 0.4F, 3.2F, 0, 0, 1.3F);
+			case SPEAR -> step == 1 ? new Arc(2, 0.5F, 2.8F, 0, 0, 1.3F) : step == 2 ? new Arc(1, -60, 115, 0, 2.5F, 1.2F) : new Arc(2, 0.4F, 3.2F, 0, 0, 1.3F);
 			default -> null;
 		};
 	}

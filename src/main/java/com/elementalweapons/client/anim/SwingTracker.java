@@ -12,12 +12,18 @@ import net.minecraft.world.entity.LivingEntity;
 public final class SwingTracker {
 	private SwingTracker() {}
 
-	private static final class S { Object last; long start = -999; int step = 1; }
+	private static final class S { Object last; long start = -999; int step = 1, idx = 1; }
 	private static final Map<Integer, S> MAP = new HashMap<>();
 	/** 우클릭 특수 동작 예약: 엔티티 id → 받은 시각(ms) */
 	private static final Map<Integer, Long> SPECIAL = new HashMap<>();
 
 	public static void markSpecial(int id) { SPECIAL.put(id, System.currentTimeMillis()); }
+
+	private static boolean isSpear(LivingEntity e) {
+		var it = e.getMainHandItem().getItem();
+		return it instanceof com.elementalweapons.item.ElementalWeaponItem w && w.type() == com.elementalweapons.item.WeaponType.SPEAR
+				|| it instanceof com.elementalweapons.item.TrainingWeaponItem t && t.type() == com.elementalweapons.item.WeaponType.SPEAR;
+	}
 
 	public static int step(LivingEntity e) {
 		S s = MAP.computeIfAbsent(e.getId(), k -> new S());
@@ -26,7 +32,12 @@ public final class SwingTracker {
 		if (cur != null && cur != s.last) {
 			Long sp = SPECIAL.remove(e.getId());
 			if (sp != null && System.currentTimeMillis() - sp < 600) { s.step = 4; s.start = now - 99; }
-			else { s.step = now - s.start > 30 || s.step == 4 ? 1 : s.step % 3 + 1; s.start = now; }
+			else {
+				// 창은 4단 (찌르기 → 퍼올리기 → 돌진 찌르기 → 낙뢰 내리치기=5), 나머지는 3단
+				int len = isSpear(e) ? 4 : 3;
+				s.idx = now - s.start > 30 || s.step == 4 ? 1 : s.idx % len + 1;
+				s.step = s.idx == 4 ? 5 : s.idx; s.start = now;
+			}
 		}
 		s.last = cur;
 		if (MAP.size() > 400) MAP.clear();
