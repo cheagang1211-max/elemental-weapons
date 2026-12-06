@@ -737,7 +737,7 @@ public final class ShotHarness {
 	private static final boolean JOINT_ONLY = false;
 	private static final boolean GRAND_ONLY = false;
 	private static final boolean MOTION_ONLY = false;
-	private static final boolean MOB_ONLY = true;
+	private static final boolean MOB_ONLY = false;
 	private static final boolean LANCER_ONLY = false;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
