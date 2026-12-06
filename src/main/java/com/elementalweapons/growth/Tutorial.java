@@ -67,7 +67,7 @@ public final class Tutorial {
 	private static String weapon(PlayerClass c) {
 		return switch (c) {
 			case MAGE -> "나무 지팡이"; case WARRIOR -> "나무 대검"; case BREAKER -> "나무 망치"; case KNIGHT -> "나무 검"; case ASSASSIN -> "나무 단검";
-			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; default -> "무기";
+			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; default -> "무기";
 		};
 	}
 
@@ -99,6 +99,7 @@ public final class Tutorial {
 				case SUPPORT -> "우클릭: 주변 아군과 나를 치유";
 				case REAPER -> "우클릭: 주변을 한 바퀴 베기";
 				case RANGER -> "우클릭을 누르고 있다가 떼면 발사";
+				case LANCER -> "달리면 돌격 게이지가 차요 · 가득 찬 채로 찌르면 강한 일격";
 				default -> "아무 나무 무기나 들고 우클릭 · 10레벨 전까지 모든 무기를 써 볼 수 있어요";
 			};
 			case 2 -> "Z: 바라보는 쪽으로 구르며 잠깐 무적";

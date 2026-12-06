@@ -39,14 +39,14 @@ public final class Combo {
 
 	private static int interval(WeaponType t) {
 		return switch (t) {
-			case DAGGER -> 6; case SWORD, BOW -> 9; case STAFF, BOOK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
+			case DAGGER -> 6; case SWORD, BOW, SPEAR -> 9; case STAFF, BOOK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
 		};
 	}
 
 	public static String finisherName(WeaponType t) {
 		return switch (t) {
 			case SWORD -> "회전 베기"; case DAGGER -> "난도질"; case GREATSWORD -> "대지 가르기"; case HAMMER -> "땅 울림";
-			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사";
+			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "관통 돌격";
 		};
 	}
 
@@ -116,6 +116,18 @@ public final class Combo {
 	private static void melee(ServerLevel l, ServerPlayer p, WeaponType t, Element el, int rgb, float m) {
 		Vec3 look = Fx.flatLook(p), pos = p.position(), front = pos.add(look.scale(2.0));
 		switch (t) {
+			case SPEAR -> {   // 관통 돌격: 앞으로 짧게 내달리며 일직선의 적을 모두 꿰뚫음
+				Skills.launchSelf(p, new Vec3(look.x * 1.3, 0.05, look.z * 1.3));
+				Vec3 a = pos.add(0, 1.1, 0), b = a.add(look.scale(6.5));
+				for (LivingEntity e : Fx.enemies(l, pos.add(look.scale(3)), 4.5)) {
+					Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
+					Vec3 ab = b.subtract(a); double k = Math.max(0, Math.min(1, c.subtract(a).dot(ab) / ab.lengthSqr()));
+					if (c.distanceTo(a.add(ab.scale(k))) < 1.4) { hurt(l, p, e, 7.5F * m * LancerArts.surge(p)); Fx.launch(e, look.x * 0.6, 0.15, look.z * 0.6); }
+				}
+				Fx.line(l, FxOptions.of(FxOptions.SHARD, rgb, 0.3F, 6), a, b, 0.4);
+				Fx.at(l, FxOptions.of(FxOptions.SLASH, rgb, 2.0F, 6).facing(p.getYRot() + 90, 0, 0), a.add(look.scale(2.5)));
+				Fx.sound(l, pos, SoundEvents.TRIDENT_THROW.value(), 1.1F, 1.3F);
+			}
 			case SWORD -> {   // 회전 베기
 				for (LivingEntity e : Fx.enemies(l, pos.add(0, 1, 0), 3.8)) hurt(l, p, e, 6 * m);
 				for (int k = 0; k < 3; k++) Fx.ring(l, FxOptions.of(FxOptions.SLASH, rgb, 0.9F, 8).facing((float) (k * 120), 999, 0), pos.add(0, 1 + k * 0.2, 0), 2.6, 10, k);

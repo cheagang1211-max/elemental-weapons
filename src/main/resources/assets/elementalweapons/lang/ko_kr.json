@@ -231,5 +231,13 @@
 	"entity.elementalweapons.alchemist": "연금술사",
 	"entity.elementalweapons.sky_dragon": "천공룡",
 	"item.elementalweapons.enhance_stone": "강화석",
-	"item.elementalweapons.bless_stone": "천상의 가호석"
+	"item.elementalweapons.bless_stone": "천상의 가호석",
+	"item.elementalweapons.electric_spear": "전기의 창",
+	"item.elementalweapons.fire_spear": "불의 창",
+	"item.elementalweapons.water_spear": "물의 창",
+	"item.elementalweapons.grass_spear": "풀의 창",
+	"item.elementalweapons.wind_spear": "바람의 창",
+	"item.elementalweapons.dark_spear": "어둠의 창",
+	"item.elementalweapons.light_spear": "빛의 창",
+	"item.elementalweapons.wooden_spear": "나무 창"
 }

@@ -34,7 +34,7 @@ import com.elementalweapons.mob.ModMobs;
  *  서포터(마법서) 벚꽃 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
-	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22;
+	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
 	public static final int COOLDOWN = 600;
 
@@ -66,6 +66,7 @@ public class GrandSkill extends Spell {
 			case BOW -> BOW;
 			case SCYTHE -> REAPER;
 			case BOOK -> GODDESS;
+			case SPEAR -> LANCE;
 			case STAFF -> switch (e) {
 				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> ABYSS; case LIGHT -> -1;
 			};
@@ -74,7 +75,7 @@ public class GrandSkill extends Spell {
 	}
 	public static String name(int kind, Element e) {
 		return switch (kind) {
-			case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
+			case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
 			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
 		};
@@ -172,7 +173,7 @@ public class GrandSkill extends Spell {
 		if (!caster.isAlive() || caster.level() != level) { end(); return true; }
 		boolean done = switch (kind) {
 			case SWORD -> sword(); case AXE -> axe(); case DAGGER -> dagger(); case BOW -> bow(); case REAPER -> reaper(); case GODDESS -> goddess();
-			case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
+			case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
 		};
 		if (done) end();
 		return done;
@@ -192,6 +193,60 @@ public class GrandSkill extends Spell {
 	private void smoke(Vec3 p, int n, double r) {
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.5, p.z, n, r, r * 0.6, r, 0.04);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, p.x, p.y + 0.4, p.z, n, r * 0.8, r * 0.4, r * 0.8, 0.08);
+	}
+
+	// ---------------- 기동전사: 천공 질주 — 적 사이를 번개처럼 여덟 번 꿰뚫고 지나간 뒤, 하늘에서 거대한 빛의 창으로 내리꽂음 ----------------
+	private Vec3 lastDash;
+	private boolean lance() {
+		if (caster instanceof ServerPlayer sp) { sp.damageCooldownTime = 4; sp.resetFallDistance(); }
+		if (age == 0) {
+			lastDash = caster.position();
+			Vfx.circle(level, target, 7.5F, Vfx.CYAN, 90, false);
+			SpellManager.add(new MagicCircle(level, caster, el, target.add(0, 0.1, 0), 6, 85, false));
+			Fx.sound(level, caster.position(), SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.4F, 0.8F);
+		}
+		if (age >= 4 && age <= 50 && (age - 4) % 6 == 0 && caster instanceof ServerPlayer sp) {
+			int k = (age - 4) / 6;
+			List<LivingEntity> fs = foes(12);
+			Vec3 to;
+			LivingEntity tg = fs.isEmpty() ? null : fs.get(k % fs.size());
+			if (tg != null) {
+				Vec3 d = tg.position().subtract(lastDash).multiply(1, 0, 1);
+				d = d.lengthSqr() < 1e-3 ? fwd : d.normalize();
+				to = tg.position().add(d.scale(2.2));
+			} else { double a = k * 2.4; to = target.add(Math.cos(a) * 6, 0, Math.sin(a) * 6); }
+			Vec3 g = com.elementalweapons.boss.BossFx.groundNear(level, to.x, to.z, to.y, 6);
+			if (g != null) to = g;
+			Vec3 from = lastDash.add(0, 1.1, 0), dst = to.add(0, 1.1, 0);
+			Vfx.beam(level, from, dst, 1.1F, Vfx.CYAN, 18, Vfx.DIAMOND | Vfx.GROW);
+			Vfx.beam(level, from, dst, 0.45F, ElementFx.color(el), 16, Vfx.DIAMOND);
+			for (LivingEntity e : fs) {
+				Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
+				Vec3 ab = dst.subtract(from); double t = Math.max(0, Math.min(1, c.subtract(from).dot(ab) / Math.max(1e-6, ab.lengthSqr())));
+				if (c.distanceTo(from.add(ab.scale(t))) < 1.8 || e == tg) { Fx.hurt(level, caster, e, 9); e.damageCooldownTime = 0; Fx.launch(e, 0, 0.35, 0); ElementEffects.strike(el, level, caster, e.position()); }
+			}
+			sp.teleportTo(to.x, to.y, to.z);
+			lastDash = to;
+			Fx.burst(level, ElementFx.dust(el, 1.6F), dst, 16, 0.6, 0.1);
+			Fx.sound(level, to, SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.2F, 1.2F + k * 0.06F);
+		}
+		if (age == 58 && caster instanceof ServerPlayer sp) {
+			sp.teleportTo(target.x, target.y + 9, target.z);
+			Fx.sound(level, target, SoundEvents.BEACON_ACTIVATE, 1.8F, 1.4F);
+		}
+		if (age == 62) {
+			Vfx.beam(level, target.add(0, 45, 0), target.add(0, -0.5, 0), 3.4F, Vfx.CYAN, 20, Vfx.GROW | Vfx.TAPER);
+			Vfx.beam(level, target.add(0, 45, 0), target.add(0, -0.5, 0), 1.2F, ElementFx.color(el), 16, Vfx.GROW | Vfx.TAPER);
+		}
+		if (age == 66) {
+			boom(target, 7.5, 45);
+			Vfx.ring(level, target.add(0, 0.8, 0), 1, 16, 1F, 0, Vfx.CYAN, 16, false);
+			Vfx.ring(level, target, 1, 12, 0, 0.8F, ElementFx.color(el), 18, true);
+			Vfx.rocks(level, target, 5, 16, 40);
+			for (LivingEntity e : foes(8)) Fx.launch(e, 0, 0.9, 0);
+			if (caster instanceof ServerPlayer sp) sp.teleportTo(target.x, target.y, target.z);
+		}
+		return age >= 80;
 	}
 
 	// ---------------- 기사: 비전 분쇄 — 적을 조준한 뒤 거대한 빛의 검으로 내려쳐 수정 가시가 솟음 ----------------

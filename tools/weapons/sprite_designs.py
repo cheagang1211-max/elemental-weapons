@@ -383,6 +383,26 @@ def base_design(cv, el, wt, pull=-1):
         scythe(cv, el)
     elif wt == "bow":
         bow(cv, el, pull)
+    elif wt == "spear":
+        spear(cv, el)
+
+def spear(cv, el):
+    """창: 긴 자루 + 속성 모양 창날 + 목깃(보석) + 술 장식"""
+    p = P_(el); xc = 32
+    cv.rect(xc - 1.4, 19, xc + 1.4, 61, p["grip"])
+    cv.rect(xc - 1.4, 19, xc - 0.9, 61, tone(p["grip"], 0.15))
+    for y in range(40, 52, 2): cv.line([(xc - 1.4, y), (xc + 1.4, y + 1.0)], 0.5, tone(p["grip"], 0.25))
+    for y in (30, 39, 52): cv.rect(xc - 2.0, y, xc + 2.0, y + 1.0, p["metal2"])
+    cv.rect(xc - 2.0, 60, xc + 2.0, 62.5, p["metal"]); cv.poly([(xc - 1.4, 62.5), (xc + 1.4, 62.5), (xc, 63.6)], p["metal2"])
+    blade(cv, el, xc, 18.5, 1.0, 3.6, tip=0.38)
+    # 목깃: 날 밑의 쇠 고리 + 보석, 양옆 작은 날개
+    cv.poly([(xc - 3.6, 18), (xc + 3.6, 18), (xc + 2.4, 22), (xc - 2.4, 22)], p["metal"])
+    cv.rect(xc - 3.6, 17.2, xc + 3.6, 18.4, p["metal2"])
+    for sd in (-1, 1): cv.poly([(xc + sd * 3.4, 18), (xc + sd * 7.5, 15.5), (xc + sd * 6.0, 19), (xc + sd * 3.2, 20.5)], tone(p["metal"], 0.1))
+    cv.gem(xc, 19.8, 1.4, p["gem"])
+    # 술 장식 (빛나는 끈)
+    for k, sd in enumerate((-1, 1)):
+        cv.line([(xc + sd * 1.6, 22), (xc + sd * 3.2, 26), (xc + sd * 2.6, 30 + k)], 0.7, p["glow"], glow=True)
 
 def book(cv, el, tier=1):
     """마법서: 펼쳐진 책 (표지·페이지·책갈피·속성 문장)"""
@@ -421,6 +441,8 @@ def tier_decor(cv, el, wt, tier):
             cv.gem(xc, gy, 3.2, p["gem"]); cv.circ(xc - 6, gy + 2.5, 1.0, p["glow"], glow=True); cv.circ(xc + 6, gy + 2.5, 1.0, p["glow"], glow=True)
         elif wt in ("staff", "hammer", "scythe"):
             for y in (36, 52): cv.gem(xc + (6 if wt == "scythe" else 0), y, 1.8, p["gem"])
+        elif wt == "spear":
+            for y in (30.5, 52.5): cv.gem(xc, y, 1.4, p["gem"])
         elif wt == "bow":
             cv.gem(15, 32, 3.0, p["gem"])
         elif wt == "shield":
@@ -436,6 +458,8 @@ def tier_decor(cv, el, wt, tier):
             for sd in (-1, 1): cv.poly([(xc + sd * 14, 9), (xc + sd * 20, 3), (xc + sd * 17, 11)], p["metal2"])
         elif wt == "scythe":
             cv.line([(42, 22), (50, 30), (52, 38)], 1.2, p["glow"], glow=True)
+        elif wt == "spear":
+            for sd in (-1, 1): wing(cv, xc + sd * 4, 19, sd, 8, p["metal2"], tone(p["metal"], 0.1), n=3)
         elif wt == "bow":
             for sd in (-1, 1): wing(cv, 22, 32 + sd * 20, -1, 7, p["metal2"], tone(p["metal"], 0.1), n=3, up=(sd < 0))
         elif wt == "shield":
@@ -445,6 +469,8 @@ def tier_decor(cv, el, wt, tier):
             cv.arc(xc, 13, 16, 190, 350, 1.2, p["glow"], glow=True, steps=40)
         elif wt in blade_types:
             cv.arc(xc, 49, 9, 180, 360, 0.9, p["glow"], glow=True, steps=30)
+        elif wt == "spear":
+            cv.arc(xc, 12, 9, 200, 340, 1.0, p["glow"], glow=True, steps=30)
 
 def wood_design(wt, pull=-1):
     """나무 무기: 손으로 깎은 나무 + 노끈 감개, 보석·빛 없음"""
@@ -489,6 +515,10 @@ def wood_design(wt, pull=-1):
         cv.line([(38, 8), (39, 30), (38, 50), (37, 62)], 3.0, p["grip"]); wrap(30, 40, 1.6)
         cv.poly([(37, 10), (20, 8), (8, 16), (4, 26), (12, 18), (24, 14), (37, 16)], p["blade2"])
         cv.poly([(37, 10), (20, 8), (8, 16), (14, 13), (26, 11)], p["blade"])
+    elif wt == "spear":
+        cv.line([(xc + 0.5, 62), (xc - 0.5, 40), (xc + 0.5, 20)], 2.8, p["grip"]); wrap(42, 50, 1.5)
+        cv.poly([(xc - 3.2, 20), (xc, 4), (xc + 3.2, 20)], (150, 150, 158)); cv.poly([(xc, 4), (xc + 3.2, 20), (xc, 20)], (120, 120, 128))
+        wrap(20, 25, 1.8)
     elif wt == "bow":
         pts = [(46 + math.cos(math.radians(a)) * 30, 32 + math.sin(math.radians(a)) * 30) for a in range(140, 222, 4)]
         cv.line(pts, 3.2, p["grip"]); cv.line(pts, 1.0, tone(p["grip"], 0.2))

@@ -46,6 +46,7 @@ public final class ElementSkills {
 			case BOOK -> new String[]{"신속의 서", "투지의 서", "치유의 서", "재생의 정원", "비상의 서", "흡혈의 서", "가호의 서"};
 			case BOW -> new String[]{"뇌전 화살비", "유성 화살", "빙우", "덩굴 화살", "관통 돌풍", "그림자 추적", "빛의 화살비"};
 			case SHIELD -> new String[]{"방전 방벽", "화염 돌진", "물의 장막", "가시 갑옷", "반사 돌풍", "그림자 흡수", "성스러운 방패"};
+			case SPEAR -> new String[]{"뇌창 투척", "화염 투창", "해류 투창", "가시 투창", "폭풍 투창", "그림자 투창", "빛의 투창"};
 			default -> null;
 		};
 		return n == null ? "" : n[e.ordinal()];
@@ -65,6 +66,7 @@ public final class ElementSkills {
 			case BOOK -> book(c);
 			case BOW -> bow(c);
 			case SHIELD -> shield(c);
+			case SPEAR -> spear(c);
 			default -> { return false; }
 		}
 		if (p instanceof ServerPlayer sp)
@@ -591,6 +593,49 @@ public final class ElementSkills {
 	}
 
 	// ====================================================================== 낫 (회전 베기 계열)
+	/** 창: 원소 투창 — 창을 던져 길 위의 적을 꿰뚫고, 꽂힌 곳에서 원소가 터지면 그 자리로 순간 돌진 (속성마다 터지는 효과가 다름) */
+	private static void spear(Ctx c) {
+		Vec3 dir = c.p.getLookAngle();
+		Vec3 start = c.p.getEyePosition().add(dir.scale(0.6));
+		int col = ElementFx.color(c.el), col2 = ElementFx.color2(c.el);
+		Set<LivingEntity> once = new HashSet<>();
+		Fx.sound(c.l, c.pos(), SoundEvents.TRIDENT_THROW.value(), 1.2F, 1.1F);
+		SpellManager.add(new Spell(c.l, c.p) {
+			Vec3 at = start;
+			@Override protected boolean update() {
+				if (casterGone()) return true;
+				Vec3 next = at.add(dir.scale(1.8));
+				var hit = level.clip(new net.minecraft.world.level.ClipContext(at, next, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, caster));
+				boolean wall = hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS;
+				Vec3 to = wall ? hit.getLocation() : next;
+				Vfx.beam(level, at.subtract(dir.scale(1.6)), to, 0.35F, col, 5, Vfx.TAPER);
+				Fx.burst(level, ElementFx.particle(c.el), to, 2, 0.1, 0.01);
+				for (LivingEntity e : c.foes(to, 1.6)) if (once.add(e)) { c.hit(e, 9); Fx.burst(level, ElementFx.dust(c.el, 1.4F), e.position().add(0, 1, 0), 8, 0.3, 0.05); }
+				at = to;
+				if (wall || age >= 13) {
+					ElementFx.impact(level, c.el, at, 3);
+					ElementEffects.strike(c.el, level, caster, at);
+					c.area(at, 3.2, 8);
+					Vfx.ring(level, at, 0.6F, 4.5F, 0, 0.6F, col2, 12, true);
+					// 꽂힌 자리로 순간 돌진 (벽 앞까지)
+					if (caster instanceof ServerPlayer sp) {
+						Vec3 fl = new Vec3(at.x - sp.getX(), 0, at.z - sp.getZ());
+						double dist = fl.length();
+						if (dist > 1.5) {
+							Vec3 dest = Skills.safeBlink(level, sp, fl.normalize(), Math.min(dist - 1.0, 20));
+							Vfx.beam(level, sp.position().add(0, 1, 0), dest.add(0, 1, 0), 0.7F, 0x7FF0FF, 10, Vfx.DIAMOND);
+							sp.teleportTo(dest.x, dest.y, dest.z);
+							sp.resetFallDistance();
+						}
+					}
+					Fx.sound(level, at, SoundEvents.TRIDENT_HIT, 1.3F, 0.8F);
+					return true;
+				}
+				return false;
+			}
+		});
+	}
+
 	private static void scythe(Ctx c) {
 		Player p = c.p; ServerLevel l = c.l;
 		switch (c.el) {

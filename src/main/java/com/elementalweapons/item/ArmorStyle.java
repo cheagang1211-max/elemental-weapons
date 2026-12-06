@@ -40,6 +40,7 @@ public final class ArmorStyle {
 			{0, 1, 0, 0.03},       // 사신: 수의 망토
 			{-2, 0, 0, 0.05},      // 궁수: 사냥꾼 가죽
 			{6, 3, 0.3, -0.03},    // 파괴자: 육중한 판금 — 가장 안 밀림
+			{1, 1, 0, 0.09},       // 기동전사: 추진기 달린 경량 장갑 — 빠르고 적당히 단단
 	};
 	private static final net.minecraft.resources.Identifier DEF = ElementalWeaponsMod.id("class_armor"), TOUGH = ElementalWeaponsMod.id("class_armor_tough"),
 			KB = ElementalWeaponsMod.id("class_armor_kb"), SPEED = ElementalWeaponsMod.id("class_armor_speed");

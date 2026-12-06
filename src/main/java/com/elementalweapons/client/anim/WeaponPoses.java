@@ -38,6 +38,7 @@ public final class WeaponPoses {
 			case SCYTHE -> new Move(P(-1.4F, 0, -1.2F, -1.4F, 0, 0.8F, 0.25F, 0, 0, 0.3F, -0.3F), P(-1.4F, 0, -1.25F, -1.4F, 0, 0.85F, 0.3F, 0, 0, -0.3F, 0.3F), true, false);   // 낮게 두 바퀴
 			case BOOK -> new Move(P(-1.0F, -0.3F, 0, -1.0F, 0.3F, 0, 0.1F, 0, 0.1F, 0, 0), P(-3.0F, -0.2F, -0.25F, -3.0F, 0.2F, 0.25F, -0.3F, 0, -0.55F, 0, 0), false, false);   // 책을 높이 들어 올림
 			case STAFF -> new Move(P(-1.2F, 0, 0, -0.6F, 0, 0, 0.1F, 0, 0, 0, 0), P(-3.1F, 0, 0.1F, -2.6F, 0.4F, -0.3F, -0.3F, 0, -0.5F, 0.15F, -0.15F), false, false);   // 지팡이를 하늘로
+			case SPEAR -> new Move(P(-3.0F, 0.2F, 0.2F, -0.4F, 0, -0.3F, -0.25F, 0.4F, -0.3F, 0.3F, -0.3F), P(-1.0F, -0.3F, -0.1F, -0.6F, 0, 0.4F, 0.3F, -0.4F, 0.2F, -0.6F, 0.5F), false, false);   // 창을 머리 위로 들어 던지기
 			default -> null;
 		};
 	}
@@ -69,6 +70,11 @@ public final class WeaponPoses {
 				case 1 -> new Move(P(-1.0F, 1.4F, 0, -0.6F, 1.9F, 0, 0.28F, 1.05F, 0, 0.3F, -0.3F), P(-1.2F, -1.45F, 0, -0.9F, -0.8F, 0, 0.32F, -1.05F, 0, -0.4F, 0.35F), false, false);   // 낮게 크게 베어 가르기
 				case 2 -> new Move(P(-0.2F, -0.9F, 0, 0, -0.4F, 0, 0.38F, -0.8F, 0.2F, -0.2F, 0.3F), P(-2.7F, 0.8F, 0, -2.3F, 1.2F, 0, -0.22F, 0.7F, -0.3F, 0.3F, -0.2F), false, false);   // 올려 베기
 				default -> new Move(P(-1.3F, 0, -1.05F, -1.3F, 0, 0.65F, 0.15F, 0, 0, 0.2F, -0.2F), P(-1.3F, 0, -1.1F, -1.3F, 0, 0.7F, 0.2F, 0, 0, -0.2F, 0.2F), true, false);   // 한 바퀴 회전
+			};
+			case SPEAR -> switch (step) {
+				case 1 -> new Move(P(-0.9F, 0.3F, 0, -0.9F, 0.6F, 0, 0, 0.4F, 0, 0.4F, -0.4F), P(-1.55F, -0.05F, 0, -1.45F, 0.35F, 0, 0.22F, -0.2F, 0.1F, -0.6F, 0.5F), false, true);   // 두 손으로 내지르기
+				case 2 -> new Move(P(-1.2F, 1.1F, 0, -1.0F, 1.4F, 0, 0.1F, 0.9F, 0, 0.2F, -0.2F), P(-1.2F, -1.2F, 0, -1.0F, -0.9F, 0, 0.15F, -0.9F, 0, -0.3F, 0.3F), false, false);   // 자루로 크게 휩쓸기
+				default -> new Move(P(-0.6F, 0.4F, 0, -0.8F, 0.7F, 0, -0.1F, 0.6F, 0, 0.6F, -0.6F), P(-1.6F, 0, 0, -1.5F, 0.3F, 0, 0.35F, -0.3F, 0.15F, -0.9F, 0.7F), false, true);   // 깊게 파고드는 돌격 찌르기
 			};
 			case STAFF -> switch (step) {
 				case 1 -> new Move(P(-1.0F, 0, 0, -0.3F, 0, 0, 0, 0.2F, 0, 0.2F, -0.2F), P(-1.75F, -0.1F, 0, -0.5F, 0, 0.2F, 0.15F, -0.2F, 0.1F, -0.3F, 0.3F), false, true);   // 지팡이 내밀기
@@ -159,6 +165,7 @@ public final class WeaponPoses {
 				case HAMMER -> new FMove(-95, 0, 0, 85, 0, 0, 0, 0.45F, -0.3F, false);
 				case SCYTHE -> new FMove(0, 0, 25, 0, 720, 25, 0, 0, -0.2F, true);
 				case BOOK, STAFF -> new FMove(0, 0, 0, -70, 0, 0, 0, 0.45F, -0.1F, false);
+				case SPEAR -> new FMove(-80, 0, 0, 30, 0, 0, 0, 0.4F, -0.4F, false);
 				default -> null;
 			};
 			if (sp != null) return sp;
@@ -187,6 +194,9 @@ public final class WeaponPoses {
 					: step == 2 ? new FMove(-10, 30, 15, -10, -30, -15, 0, 0.05F, -0.1F, false)
 					: new FMove(0, 0, 0, -40, 0, 0, 0, 0.3F, -0.15F, false);
 			case BOW -> new FMove(0, 0, 0, -8, 0, 0, 0, 0, step == 3 ? 0.25F : 0.18F, false);
+			case SPEAR -> step == 1 ? new FMove(10, 0, 0, -5, 0, 0, 0, 0.05F, -0.75F, false)
+					: step == 2 ? new FMove(-15, 70, 10, -20, -75, -10, 0.25F, 0, -0.15F, false)
+					: new FMove(20, 0, 0, -10, 0, 0, 0, 0.05F, -0.95F, false);
 			default -> null;
 		};
 	}

@@ -98,11 +98,20 @@ public final class PlayerClips {
 		// ---- 62 회피, 63 무기 돌리기
 		"회피 구르기|Q|14|dip 0 4 1;bx 0 .9 .3;rk 0 1.6 .6;lk 0 1.6 .6;rl 0 -1.2 -.5;ll 0 -1.2 -.5;rx 0 -1.2 -.5;lx 0 -1.2 -.5;hx 0 .5 .2",
 		"무기 돌리기|P|50|ry .6 -.6 .3;re -.5 -.5 -.3;rx -.4 -.6 -.4",
+		// ---- 창(기동전사) 64~68: Z·X·C, 우클릭, 궁극기
+		"창 섬광 돌격|Q|14|bx -.15 .6 .45;dip 0 1.8 1.2;rx -.6 -1.55 -1.5;lx -.6 -1.45 -1.4;ly .3 .35 .3;rl 0 .7 .5;ll 0 -.9 -.6;lk 0 .6 .4;hx .2 -.3 -.2",
+		"창 질풍 연격|P|18|rx -1.0 -1.6 -1.3;lx -1.0 -1.5 -1.2;ly .4 .35 .3;by .3 -.25 .2;bx 0 .25 .15;dip .5 1 .7;rl 0 -.5 -.4;ll 0 .4 .3",
+		"창 유성 강하|H|30|dip 1.2 -1.5 2.2;rx .2 -3.1 -1.2;lx .2 -2.9 -1.1;bx .3 -.4 .7;hx .3 -.5 .4;rk 1 .3 1.2;lk 1 .3 1.2",
+		"창 원소 투창|S|18|rx -3.0 -1.0 -.8;rz .2 -.1 0;lx -.4 -.6 -.5;lz -.3 .4 .3;by .4 -.4 -.3;bx -.25 .3 .2;rl .3 -.6 -.4;ll -.3 .5 .3",
+		"창 천공 질주|R|34|rx -1 -1.6 -1.5;lx -1 -1.5 -1.4;bx .1 .45 .35;dip .5 1.4 1.2;rl 0 -.7 -.6;ll 0 .6 .5;lk .3 .8 .7;hx .1 -.3 -.25",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server >= 400) return 64 + Math.min(2, server - 400);   // 창 Z·X·C
+		if (server == 109) return 67;                                 // 창 우클릭
+		if (server == 309) return 68;                                 // 창 궁극기
 		if (server >= 300) return 40 + Math.min(8, server - 300);
 		if (server >= 200) return 36 + ((server - 200) & 3);
 		if (server >= 100) return 27 + Math.min(8, server - 100);
@@ -121,7 +130,7 @@ public final class PlayerClips {
 		final Random rnd = new Random();
 	}
 	private static final Map<Player, State> MAP = new WeakHashMap<>();
-	private static boolean skillClip(int id) { return id >= 0 && id <= 48 || id == 62; }
+	private static boolean skillClip(int id) { return id >= 0 && id <= 48 || id == 62 || id >= 64; }
 
 	public static void start(Player p, int serverId) {
 		int id = map(serverId);

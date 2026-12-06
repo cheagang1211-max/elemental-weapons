@@ -103,7 +103,7 @@ BOSS_CH = "bx by bz y z hx hy hz rx ry rz lx ly lz re le rl ll rk lk w wy ty tx 
 PLAYER_CH = "bx by bz hx hy rx ry rz lx ly lz re le rl ll rk lk dip".split()
 BOSS_CLIPS = clips(f"{JAVA}/client/anim/BossClips.java", BOSS_CH, {"by", "bz", "hy", "hz", "ry", "ly", "rz", "lz", "ty"})
 PLAYER_CLIPS = clips(f"{JAVA}/client/anim/PlayerClips.java", PLAYER_CH, {"by", "bz", "hy", "ry", "ly", "rz", "lz"})
-assert len(BOSS_CLIPS) == 64 and len(PLAYER_CLIPS) == 64
+assert len(BOSS_CLIPS) == 64 and len(PLAYER_CLIPS) >= 64
 
 # ------------------------------------------------------------------ 채널 → 뼈 (GenericBossModel.applyClip 그대로)
 def boss_pose(names, c):

@@ -315,6 +315,7 @@ public final class CombatFx {
 			case DAGGER -> new float[]{12, 24, 8};
 			case SCYTHE -> new float[]{24, 19, -2};
 			case STAFF -> new float[]{24, 30.5F, 8};
+			case SPEAR -> new float[]{22, 31.5F, 8};
 			default -> null;
 		};
 	}
@@ -438,6 +439,7 @@ public final class CombatFx {
 			case DAGGER -> step == 1 ? new Arc(2, 0.4F, 1.6F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 160, 15, -22, 1.25F, 1.25F) : new Arc(0, -90, 270, 0, 1.35F, 1.1F);
 			case SCYTHE -> step == 1 ? new Arc(0, -35, 215, 16, 2.7F, 0.85F) : step == 2 ? new Arc(0, 200, -20, -42, 2.5F, 1.2F) : new Arc(0, -90, 270, 5, 2.7F, 0.95F);
 			case STAFF -> step == 1 ? new Arc(2, 0.4F, 2.0F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 25, 155, 14, 1.7F, 1.2F) : new Arc(1, 115, -25, 0, 1.9F, 1.3F);
+			case SPEAR -> step == 1 ? new Arc(2, 0.5F, 2.8F, 0, 0, 1.3F) : step == 2 ? new Arc(0, -10, 190, 10, 2.4F, 1.15F) : new Arc(2, 0.4F, 3.2F, 0, 0, 1.3F);
 			default -> null;
 		};
 	}

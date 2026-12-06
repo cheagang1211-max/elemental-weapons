@@ -22,6 +22,7 @@ public final class SkillInfo {
 			case SCYTHE -> new Info[]{new Info("망자의 사슬", 160), new Info("망령 질주", 140), new Info("사신의 낫", 600)};
 			case BOW -> new Info[]{new Info("후퇴 사격", 120), new Info("폭렬 화살", 260), new Info("공중 난사", 500)};
 			case SHIELD -> new Info[]{new Info("방패 돌진", 120), new Info("도발의 함성", 300), new Info("철벽", 600)};
+			case SPEAR -> new Info[]{new Info("섬광 돌격", 100), new Info("질풍 연격", 160), new Info("유성 강하", 500)};
 		};
 	}
 

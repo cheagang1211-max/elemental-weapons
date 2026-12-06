@@ -37,6 +37,11 @@ public class TrainingWeaponItem extends Item {
 		if (type == WeaponType.SHIELD) return super.use(level, user, hand);
 		if (type == WeaponType.BOW) { user.startUsingItem(hand); return InteractionResult.CONSUME; }
 		ItemStack stack = user.getItemInHand(hand);
+		if (type == WeaponType.SPEAR) {   // 짧게 내달리며 찌르기 (이동은 양쪽에서)
+			Vec3 l = Fx.flatLook(user);
+			user.setDeltaMovement(l.x * 1.4, 0.08, l.z * 1.4);
+			user.fallDistance = 0;
+		}
 		if (type == WeaponType.DAGGER) {   // 짧은 돌진 (이동은 양쪽에서)
 			Vec3 l = user.getLookAngle();
 			user.setDeltaMovement(l.x * 1.1, Math.max(0.15, l.y * 0.6), l.z * 1.1);
@@ -48,6 +53,12 @@ public class TrainingWeaponItem extends Item {
 			case DAGGER -> {
 				Fx.burst(sl, FxOptions.of(FxOptions.SWIRL, WHITE, 0.4F, 10).spin(-20F), user.position().add(0, 0.6, 0), 4, 0.3, 0.02);
 				cooldown(user, stack, 40);
+			}
+			case SPEAR -> {   // 돌진 찌르기: 앞의 적들을 꿰뚫음
+				for (LivingEntity e : Fx.enemies(sl, user.position().add(flat.scale(2.5)), 3.0)) if (inFront(user, e, 0.3)) { Fx.hurt(sl, user, e, 5F); Fx.launch(e, flat.x * 0.6, 0.2, flat.z * 0.6); }
+				Fx.line(sl, FxOptions.of(FxOptions.SHARD, WHITE, 0.25F, 6), eye.add(look.scale(0.6)), eye.add(flat.scale(5)), 0.4);
+				Fx.sound(sl, user.position(), SoundEvents.TRIDENT_THROW.value(), 0.9F, 1.4F);
+				cooldown(user, stack, 35);
 			}
 			case SWORD -> {   // 찌르기: 앞의 적 하나
 				LivingEntity t = firstInFront(sl, user, 4.5);

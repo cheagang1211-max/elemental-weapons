@@ -231,5 +231,13 @@
 	"entity.elementalweapons.alchemist": "Alchemist",
 	"entity.elementalweapons.sky_dragon": "Sky Dragon",
 	"item.elementalweapons.enhance_stone": "Enhancement Stone",
-	"item.elementalweapons.bless_stone": "Celestial Ward Stone"
+	"item.elementalweapons.bless_stone": "Celestial Ward Stone",
+	"item.elementalweapons.electric_spear": "Electric Spear",
+	"item.elementalweapons.fire_spear": "Fire Spear",
+	"item.elementalweapons.water_spear": "Water Spear",
+	"item.elementalweapons.grass_spear": "Grass Spear",
+	"item.elementalweapons.wind_spear": "Wind Spear",
+	"item.elementalweapons.dark_spear": "Dark Spear",
+	"item.elementalweapons.light_spear": "Light Spear",
+	"item.elementalweapons.wooden_spear": "Wooden Spear"
 }

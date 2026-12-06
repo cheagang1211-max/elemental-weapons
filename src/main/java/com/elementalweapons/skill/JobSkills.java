@@ -152,6 +152,48 @@ public final class JobSkills {
 					return a >= waves * 6;
 				});
 			}
+			case 91 -> {   // 질풍 창기병: 돌격 질주 — 앞으로 길게 내달리며 부딪친 적을 창끝에 걸고 끌고 가다 끝에서 터뜨림
+				int dist = awake ? 10 : 7;
+				Set<LivingEntity> caught = new HashSet<>();
+				Vec3 start = chest;
+				p.damageCooldownTime = 14;
+				Skills.run(l, p, a -> {
+					if (a < dist) Skills.launchSelf(p, new Vec3(look.x * 1.9, 0.02, look.z * 1.9));
+					Vec3 tip = p.position().add(0, 1.1, 0).add(look.scale(1.4));
+					for (LivingEntity t : Fx.enemies(l, tip, 2.2)) if (caught.add(t)) hurt(l, p, t, 7 * m);
+					for (LivingEntity t : caught) if (t.isAlive() && a < dist) Fx.launch(t, look.x * 1.9, 0.05, look.z * 1.9);
+					Fx.burst(l, ElementFx.particle(e), tip, 3, 0.3, 0.02);
+					if (a == dist + 1) {
+						com.elementalweapons.spell.Vfx.beam(l, start, p.position().add(0, 1.1, 0), awake ? 1.4F : 1.0F, 0x7FF0FF, 16, com.elementalweapons.spell.Vfx.DIAMOND);
+						ElementFx.impact(l, e, tip, awake ? 4.5 : 3.2);
+						for (LivingEntity t : caught) if (t.isAlive()) { hurt(l, p, t, (awake ? 16 : 11) * m); Fx.launch(t, look.x * 1.2, 0.6, look.z * 1.2); com.elementalweapons.spell.ElementEffects.strike(e, l, p, t.position()); }
+						area(l, p, tip, awake ? 4.5 : 3, 6 * m);
+						Fx.sound(l, tip, SoundEvents.TRIDENT_HIT, 1.4F, 0.6F);
+						return true;
+					}
+					return false;
+				});
+				Fx.sound(l, pos, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.2F, 1F);
+			}
+			case 92 -> {   // 잔상 기동병: 잔상 난무 — 잔상이 사방에서 적을 꿰뚫고 지나감
+				int n = awake ? 10 : 6;
+				circle(l, p, e, pos, 4, 30, awake);
+				Skills.run(l, p, a -> {
+					if (a % 3 == 0 && a / 3 < n) {
+						int k = a / 3;
+						List<LivingEntity> fs = Fx.enemies(l, pos, 9);
+						Vec3 c = fs.isEmpty() ? pos.add(look.scale(4)) : fs.get(k % fs.size()).position();
+						double ang = k * 2.39996 + l.getRandom().nextDouble() * 0.4;
+						Vec3 d = new Vec3(Math.cos(ang), 0.15 * ((k % 3) - 1), Math.sin(ang)).normalize().scale(5);
+						Vec3 a0 = c.add(0, 1.1, 0).subtract(d), b0 = c.add(0, 1.1, 0).add(d);
+						com.elementalweapons.spell.Vfx.beam(l, a0, b0, 0.7F, 0x7FF0FF, 14, com.elementalweapons.spell.Vfx.DIAMOND | com.elementalweapons.spell.Vfx.GROW);
+						com.elementalweapons.spell.Vfx.beam(l, a0, b0, 0.3F, c1, 12, com.elementalweapons.spell.Vfx.DIAMOND);
+						for (LivingEntity t : Fx.enemies(l, c, 2.2)) { hurt(l, p, t, (awake ? 7 : 5.5F) * m); if (k % 3 == 2) com.elementalweapons.spell.ElementEffects.strike(e, l, p, t.position()); }
+						Fx.sound(l, c, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.9F, 1.4F + (k % 4) * 0.1F);
+					}
+					return a >= n * 3;
+				});
+			}
 			case 81 -> {   // 파쇄자: 지맥 파쇄 — 앞으로 땅이 갈라지며 적을 띄움
 				int lines = awake ? 3 : 1;
 				Set<LivingEntity> once = new HashSet<>();

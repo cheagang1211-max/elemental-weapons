@@ -128,7 +128,7 @@ public final class Joints {
 	private static float smooth(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
 	private static boolean twoHanded(WeaponType t) {
-		return t == WeaponType.GREATSWORD || t == WeaponType.HAMMER || t == WeaponType.SCYTHE || t == WeaponType.STAFF;
+		return t == WeaponType.GREATSWORD || t == WeaponType.HAMMER || t == WeaponType.SCYTHE || t == WeaponType.STAFF || t == WeaponType.SPEAR;
 	}
 
 	public static void animate(HumanoidRenderState s, ModelPart head, ModelPart body, ModelPart rA, ModelPart lA, ModelPart rL, ModelPart lL, ModelPart[][] lowers) {
