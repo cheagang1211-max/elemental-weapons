@@ -112,14 +112,60 @@ public final class Joints {
 		return out.toArray(new ModelPart[0]);
 	}
 
-	/** 손에 든 물건을 아래팔 끝으로 옮김 (팔꿈치 회전 적용) */
-	public static void toHand(ModelPart[][] lowers, HumanoidArm arm, PoseStack ps) {
+	/** 손에 든 물건을 아래팔 끝으로 옮김 (팔꿈치 회전 적용) + 무기별 대기 자세의 무기 기울기 */
+	public static void toHand(ModelPart[][] lowers, HumanoidArm arm, PoseStack ps) { toHand(lowers, arm, ps, null); }
+
+	public static void toHand(ModelPart[][] lowers, HumanoidArm arm, PoseStack ps, HumanoidRenderState s) {
 		ModelPart[] ls = lowers[arm == HumanoidArm.RIGHT ? 0 : 1];
-		if (ls.length == 0) return;
-		ModelPart l = ls[0];
-		if (l.xRot == 0 && l.yRot == 0 && l.zRot == 0) return;
-		l.translateAndRotate(ps);
-		ps.translate(-l.x / 16F, -l.y / 16F, -l.z / 16F);
+		if (ls.length > 0) {
+			ModelPart l = ls[0];
+			if (l.xRot != 0 || l.yRot != 0 || l.zRot != 0) {
+				l.translateAndRotate(ps);
+				ps.translate(-l.x / 16F, -l.y / 16F, -l.z / 16F);
+			}
+		}
+		// 주로 쓰는 손의 무기만 기울임 (손잡이를 중심으로)
+		if (s instanceof SwingStep st && (arm == HumanoidArm.LEFT) == (s.mainArm == HumanoidArm.LEFT)) {
+			float[] v = STANCE.get(st.elementalweapons$id());
+			if (v != null && v.length > 2 && Math.abs(v[2]) > 0.001F) {
+				ps.translate(0, 0.625F, 0);
+				ps.mulPose(com.mojang.math.Axis.XP.rotation(v[2]));
+				if (Math.abs(v[3]) > 0.001F) ps.mulPose(com.mojang.math.Axis.ZP.rotation(v[3] * (s.mainArm == HumanoidArm.LEFT ? -1 : 1)));
+				ps.translate(0, -0.625F, 0);
+			}
+		}
+	}
+
+	/**
+	 * 무기별 대기 자세 (값은 자세 100% 기준 라디안).
+	 * 주팔 x/y/z · 보조팔 x/y/z · 주팔꿈치 · 보조팔꿈치 · 상체 숙임 · 상체 비틀기 · 무릎 · 앞발 · 뒷발 · 고개 · 무기 기울기(+ 끝이 아래) · 무기 옆 기울기
+	 */
+	private record Stance(float mx, float my, float mz, float ox, float oy, float oz, float me, float oe,
+			float lean, float twist, float knee, float lead, float back, float head, float tilt, float roll) {}
+
+	private static Stance stanceOf(WeaponType t) {
+		return switch (t) {
+			// 검: 한 손 중단 자세, 칼끝을 살짝 세움
+			case SWORD -> new Stance(-0.25F, 0, 0.05F, -0.3F, 0.3F, -0.08F, -0.6F, -0.85F, 0.05F, 0.1F, 0.18F, -0.18F, 0.12F, 0, -0.25F, 0);
+			// 단검: 낮게 웅크리고 역수로 쥔 칼날을 아래로
+			case DAGGER -> new Stance(-0.55F, -0.2F, 0.15F, -0.75F, 0.35F, -0.2F, -1.1F, -1.2F, 0.22F, 0.2F, 0.45F, -0.35F, 0.25F, -0.2F, 2.3F, 0);
+			// 대검: 두 손으로 어깨에 걸쳐 멤
+			case GREATSWORD -> new Stance(-1.25F, -0.35F, 0.2F, -1.0F, 0.75F, 0, -1.6F, -1.5F, 0.02F, -0.15F, 0.15F, -0.2F, 0.15F, 0, -1.7F, 0.35F);
+			// 망치: 머리를 땅 쪽으로 늘어뜨려 끌듯이 듦
+			case HAMMER -> new Stance(-0.05F, 0, 0.1F, -0.35F, 0.6F, 0, -0.2F, -0.6F, 0.12F, 0.1F, 0.3F, -0.25F, 0.2F, -0.1F, 1.05F, 0);
+			// 낫: 날을 등 뒤로 비스듬히 높게 치켜듦
+			case SCYTHE -> new Stance(-0.9F, -0.3F, 0.25F, -0.55F, 0.6F, -0.1F, -0.9F, -1.0F, 0.06F, -0.25F, 0.22F, -0.25F, 0.15F, 0, -0.9F, 0.4F);
+			// 지팡이: 옆에 곧게 세워 짚음
+			case STAFF -> new Stance(-0.25F, 0, 0.12F, -0.15F, 0.2F, -0.05F, -1.0F, -0.3F, 0, 0, 0.08F, -0.1F, 0.05F, 0, -1.1F, 0);
+			// 마법서: 펼친 책을 가슴 앞에 받쳐 듦
+			case BOOK -> new Stance(-0.85F, 0.35F, 0, -0.85F, -0.35F, 0, -0.9F, -0.9F, 0.04F, 0, 0.08F, -0.1F, 0.05F, 0.12F, 0, 0);
+			// 활: 아래로 늘어뜨려 들고 반대 손은 화살통 쪽
+			case BOW -> new Stance(-0.15F, 0.1F, 0.08F, 0.25F, 0, -0.1F, -0.35F, -0.3F, 0, 0.12F, 0.1F, -0.12F, 0.08F, 0, 0.35F, 0);
+			// 방패(왼손): 방패를 앞에 세워 막는 자세
+			case SHIELD -> new Stance(-0.25F, 0, 0.05F, -0.9F, 0.6F, -0.1F, -0.6F, -1.0F, 0.06F, 0.1F, 0.2F, -0.2F, 0.12F, 0, -0.2F, 0);
+			// 창: 상체를 숙이고 두 손을 낮게, 창끝을 아래로 겨눔
+			case SPEAR -> new Stance(-0.5F, -0.15F, 0.08F, -0.85F, 0.55F, 0, -0.35F, -0.9F, 0.3F, 0.2F, 0.45F, -0.4F, 0.25F, -0.3F, 0.6F, 0);
+		};
 	}
 
 	// ------------------------------------------------------------------ 동작
@@ -164,36 +210,47 @@ public final class Joints {
 		boolean attacking = type != null && t0 > 0 && type != WeaponType.BOW;
 		float aw = !attacking ? 0 : t0 < 0.12F ? smooth(t0 / 0.12F) : t0 > 0.85F ? 1 - smooth((t0 - 0.85F) / 0.15F) : 1F;
 
-		// 전투 자세 (부드럽게 들어가고 빠짐)
+		// 무기별 대기 자세 (부드럽게 들어가고 빠짐)
 		float stance = 0;
+		WeaponType st0 = type;
+		ItemStack lh = s.leftHandItemStack;
+		if (type == WeaponType.SWORD && lh != null && lh.getItem() instanceof ElementalWeaponItem lw && lw.type() == WeaponType.SHIELD) st0 = WeaponType.SHIELD;   // 검+방패
+		Stance sd0 = st0 != null ? stanceOf(st0) : null;
+		float[] sv = null;
 		if (st != null) {
-			float target = melee && player && !swim && !ride && !s.isUsingItem ? 1F - 0.6F * amt : 0F;
-			float[] v = STANCE.computeIfAbsent(st.elementalweapons$id(), k -> new float[]{0, Float.NaN});
-			float dt = Float.isNaN(v[1]) ? 20F : Mth.clamp(s.ageInTicks - v[1], 0F, 20F);
-			v[1] = s.ageInTicks;
-			v[0] = Smooth.follow(v[0], target, 0.12F, dt);
-			stance = v[0] * (1F - aw);
+			float target = sd0 != null && player && !swim && !ride && !s.isUsingItem ? 1F - 0.6F * amt : 0F;
+			sv = STANCE.computeIfAbsent(st.elementalweapons$id(), k -> new float[]{0, Float.NaN, 0, 0});
+			float dt = Float.isNaN(sv[1]) ? 20F : Mth.clamp(s.ageInTicks - sv[1], 0F, 20F);
+			sv[1] = s.ageInTicks;
+			sv[0] = Smooth.follow(sv[0], target, 0.12F, dt);
+			stance = sv[0] * (1F - aw);
 			if (STANCE.size() > 1024) STANCE.clear();
 		}
 		boolean rightMain = s.mainArm != HumanoidArm.LEFT;
 		ModelPart main = rightMain ? rA : lA, off = rightMain ? lA : rA;
 		float side = rightMain ? 1F : -1F;
-		if (stance > 0.001F && !crouch) {
-			float br = Mth.sin(s.ageInTicks * 0.08F) * 0.04F;
-			if (twoHanded(type)) {
-				main.xRot += -0.35F * stance; off.xRot += -0.5F * stance; off.yRot += side * 0.45F * stance; main.yRot -= side * 0.1F * stance;
-				if (rightMain) { rE -= (0.55F + br) * stance; lE -= (0.75F + br) * stance; } else { lE -= (0.55F + br) * stance; rE -= (0.75F + br) * stance; }
-			} else {
-				main.xRot += -0.2F * stance; main.zRot += side * 0.05F * stance;
-				off.xRot += -0.3F * stance; off.yRot += side * 0.3F * stance; off.zRot -= side * 0.08F * stance;
-				if (rightMain) { rE -= (0.6F + br) * stance; lE -= (0.85F + br) * stance; rTw += 0.15F * stance; }
-				else { lE -= (0.6F + br) * stance; rE -= (0.85F + br) * stance; lTw -= 0.15F * stance; }
+		if (sv != null) { sv[2] = 0; sv[3] = 0; }
+		if (stance > 0.001F && !crouch && sd0 != null) {
+			Stance k = sd0;
+			float br = Mth.sin(s.ageInTicks * 0.08F) * 0.04F;   // 숨쉬기
+			main.xRot += (k.mx() + br * 0.5F) * stance; main.yRot += side * k.my() * stance; main.zRot += side * k.mz() * stance;
+			off.xRot += (k.ox() + br * 0.5F) * stance; off.yRot += side * k.oy() * stance; off.zRot += side * k.oz() * stance;
+			if (rightMain) { rE += (k.me() - br) * stance; lE += (k.oe() - br) * stance; } else { lE += (k.me() - br) * stance; rE += (k.oe() - br) * stance; }
+			// 상체 숙임: 어깨를 중심으로 숙이고 다리는 뒤로 빠짐, 무릎을 굽힌 만큼 몸이 낮아짐
+			float lean = k.lean() * stance, dip = k.knee() * stance * 1.6F;
+			body.xRot += lean; body.yRot += side * k.twist() * stance;
+			head.xRot += k.head() * stance;
+			rL.z += 11F * Mth.sin(lean); lL.z += 11F * Mth.sin(lean);
+			body.y += dip; head.y += dip; rA.y += dip; lA.y += dip; rL.y += dip * 0.6F; lL.y += dip * 0.6F;
+			if (Math.abs(k.twist()) > 0.001F) {
+				float b = body.yRot;
+				rA.x = -Mth.cos(b) * 5F; rA.z = Mth.sin(b) * 5F;
+				lA.x = Mth.cos(b) * 5F; lA.z = -Mth.sin(b) * 5F;
 			}
-			// 다리: 앞발(무기 반대쪽) 살짝 앞, 양 무릎 살짝 굽혀 낮춘 자세
 			ModelPart lead = rightMain ? lL : rL, back = rightMain ? rL : lL;
-			lead.xRot -= 0.18F * stance; back.xRot += 0.12F * stance;
-			rK += 0.18F * stance; lK += 0.18F * stance;
-			body.xRot += 0.05F * stance;
+			lead.xRot += k.lead() * stance; back.xRot += k.back() * stance;
+			rK += k.knee() * stance; lK += k.knee() * stance;
+			sv[2] = k.tilt() * stance; sv[3] = k.roll() * stance;
 		}
 
 		// 공격: 어깨 → 팔꿈치 → 손목 → 골반 → 무릎 이 시간차로 이어지는 채찍 동작

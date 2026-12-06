@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (STANCE_ONLY) { if (f >= 260) stanceDemo(mc, server, f - 260); return; }
 		if (LANCER_ONLY) { if (f >= 260) lancerDemo(mc, server, f - 260); return; }
 		if (MOB_ONLY) { if (f >= 260) mobDemo(mc, server, f - 260); return; }
 		if (MOTION_ONLY) { if (f >= 260) motionDemo(mc, server, f - 260); return; }
@@ -571,6 +572,36 @@ public final class ShotHarness {
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
 	}
 
+	// ---------------- 무기별 대기 자세 ----------------
+	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.SWORD, WeaponType.SHIELD, WeaponType.DAGGER, WeaponType.GREATSWORD, WeaponType.HAMMER, WeaponType.SCYTHE, WeaponType.STAFF, WeaponType.BOOK, WeaponType.BOW, WeaponType.SPEAR};
+	private static void stanceDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 70, idx = f / per, k = f % per;
+		if (idx >= STW.length) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; if (k == 3) { log("DONE"); mc.stop(); } return; }
+		WeaponType wt = STW[idx];
+		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			if (idx == 0) for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 3);
+				for (int dy = 0; dy < 5; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+			}
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+			WeaponType main = wt == WeaponType.SHIELD ? WeaponType.SWORD : wt;
+			ModGrowth.set(p, ModGrowth.get(p).withClass(main.playerClass().ordinal()));
+			p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(main)));
+			p.setItemSlot(EquipmentSlot.OFFHAND, wt == WeaponType.SHIELD ? new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(WeaponType.SHIELD)) : ItemStack.EMPTY); });
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2) {
+			look(mc, 0, 0); mc.player.yBodyRot = 0; mc.player.yBodyRotO = 0;
+			double px = mc.player.getX(), py = mc.player.getY() + 1.0, pz = mc.player.getZ();
+			boolean front = k > 36;
+			if (!front) { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 3.4, py, pz); com.elementalweapons.client.fx.CombatFx.debugCamYaw = -90; }
+			else { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 2.2, py + 0.3, pz + 2.6); com.elementalweapons.client.fx.CombatFx.debugCamYaw = 220; }
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 8 : 4;
+		}
+		if (k == 34) shot(mc, String.format("s%02d_%s_side", idx, wt.id));
+		if (k == 66) shot(mc, String.format("s%02d_%s_front", idx, wt.id));
+	}
+
 	// ---------------- 관절 동작 ----------------
 	private static final WeaponType[] JT = {WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.HAMMER};
 	private static void jointDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -744,6 +775,7 @@ public final class ShotHarness {
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
 	private static final boolean LANCER_ONLY = false;
+	private static final boolean STANCE_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

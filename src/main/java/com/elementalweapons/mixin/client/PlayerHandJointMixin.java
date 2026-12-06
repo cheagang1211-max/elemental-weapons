@@ -16,6 +16,6 @@ import com.elementalweapons.client.anim.Joints;
 public abstract class PlayerHandJointMixin {
 	@Inject(method = "translateToHand(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"), require = 0)
 	private void elementalweapons$handJoint(AvatarRenderState s, HumanoidArm arm, PoseStack ps, CallbackInfo ci) {
-		if ((Object) this instanceof Joints.Holder h) Joints.toHand(h.elementalweapons$lowers(), arm, ps);
+		if ((Object) this instanceof Joints.Holder h) Joints.toHand(h.elementalweapons$lowers(), arm, ps, s);
 	}
 }

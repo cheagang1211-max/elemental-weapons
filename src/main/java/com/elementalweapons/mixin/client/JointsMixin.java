@@ -46,6 +46,6 @@ public abstract class JointsMixin<T extends HumanoidRenderState> implements Join
 
 	@Inject(method = "translateToHand(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At("TAIL"), require = 0)
 	private void elementalweapons$handJoint(HumanoidRenderState s, HumanoidArm arm, PoseStack ps, CallbackInfo ci) {
-		Joints.toHand(elementalweapons$lowers(), arm, ps);
+		Joints.toHand(elementalweapons$lowers(), arm, ps, s);
 	}
 }
