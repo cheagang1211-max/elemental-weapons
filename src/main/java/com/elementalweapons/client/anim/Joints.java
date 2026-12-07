@@ -140,6 +140,13 @@ public final class Joints {
 	 * 무기별 대기 자세 (값은 자세 100% 기준 라디안).
 	 * 주팔 x/y/z · 보조팔 x/y/z · 주팔꿈치 · 보조팔꿈치 · 상체 숙임 · 상체 비틀기 · 무릎 · 앞발 · 뒷발 · 고개 · 무기 기울기(+ 끝이 아래) · 무기 옆 기울기
 	 */
+	/** 대기 자세가 얼마나 들어갔는지 (0~1) — 지팡이 공중 부유 판단용 */
+	public static float stanceAmount(HumanoidRenderState s) {
+		if (!(s instanceof SwingStep st)) return 0;
+		float[] v = STANCE.get(st.elementalweapons$id());
+		return v == null || v.length < 5 ? 0 : v[4];
+	}
+
 	private record Stance(float mx, float my, float mz, float ox, float oy, float oz, float me, float oe,
 			float lean, float twist, float knee, float lead, float back, float head, float tilt, float roll) {}
 
@@ -156,7 +163,7 @@ public final class Joints {
 			// 낫: 날을 등 뒤로 비스듬히 높게 치켜듦
 			case SCYTHE -> new Stance(-0.9F, -0.3F, 0.25F, -0.55F, 0.6F, -0.1F, -0.9F, -1.0F, 0.06F, -0.25F, 0.22F, -0.25F, 0.15F, 0, -0.9F, 0.4F);
 			// 지팡이: 옆에 곧게 세워 짚음
-			case STAFF -> new Stance(-0.25F, 0, 0.12F, -0.15F, 0.2F, -0.05F, -1.0F, -0.3F, 0, 0, 0.08F, -0.1F, 0.05F, 0, -0.3F, 0);
+			case STAFF -> new Stance(-0.12F, 0, 0.14F, -0.12F, 0, -0.14F, -0.35F, -0.35F, 0, 0, 0.05F, -0.06F, 0.04F, 0.05F, 0, 0);   // 지팡이는 손을 떠나 주변을 떠다님 → 빈손으로 편히 섬
 			// 마법서: 펼친 책을 가슴 앞에 받쳐 듦
 			case BOOK -> new Stance(-0.85F, 0.35F, 0, -0.85F, -0.35F, 0, -0.9F, -0.9F, 0.04F, 0, 0.08F, -0.1F, 0.05F, 0.12F, 0, 0);
 			// 활: 아래로 늘어뜨려 들고 반대 손은 화살통 쪽
@@ -219,11 +226,12 @@ public final class Joints {
 		float[] sv = null;
 		if (st != null) {
 			float target = sd0 != null && player && !swim && !ride && !s.isUsingItem ? 1F - 0.6F * amt : 0F;
-			sv = STANCE.computeIfAbsent(st.elementalweapons$id(), k -> new float[]{0, Float.NaN, 0, 0});
+			sv = STANCE.computeIfAbsent(st.elementalweapons$id(), k -> new float[]{0, Float.NaN, 0, 0, 0});
 			float dt = Float.isNaN(sv[1]) ? 20F : Mth.clamp(s.ageInTicks - sv[1], 0F, 20F);
 			sv[1] = s.ageInTicks;
 			sv[0] = Smooth.follow(sv[0], target, 0.12F, dt);
 			stance = sv[0] * (1F - aw);
+			sv[4] = stance;
 			if (STANCE.size() > 1024) STANCE.clear();
 		}
 		boolean rightMain = s.mainArm != HumanoidArm.LEFT;
