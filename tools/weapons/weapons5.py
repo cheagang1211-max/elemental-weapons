@@ -80,6 +80,70 @@ def extrude(img, glow, tex_id):
         el(x0, y0, x1, y1, t, True)
     return els
 
+
+# ---------------- v6: 진짜 입체 (부위별 단면: 자루·손잡이는 둥근 막대, 날은 가운데가 두꺼운 렌즈형, 망치머리·보석·구슬은 덩어리) ----------------
+CAP = {"sword": 7, "dagger": 6, "greatsword": 8, "spear": 7, "staff": 12, "hammer": 15, "scythe": 7, "bow": 5, "shield": 6, "book": 11}
+
+def local_max(d, N, r=4):
+    out = [[0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            if not d[y][x]: continue
+            m = 0
+            for yy in range(max(0, y - r), min(N, y + r + 1)):
+                row = d[yy]
+                for xx in range(max(0, x - r), min(N, x + r + 1)):
+                    if row[xx] > m: m = row[xx]
+            out[y][x] = m
+    return out
+
+def thickness_map(img, glow, wt):
+    N = img.width; px = img.load()
+    solid = [[px[x, y][3] > 0 for x in range(N)] for y in range(N)]
+    d = dist_map(solid); R = local_max(d, N)
+    cap = CAP.get(wt, 7)
+    T = [[0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            if not solid[y][x]: continue
+            r = max(1.0, R[y][x] - 0.5); dd = d[y][x] - 0.5
+            if wt == "book":
+                t = cap if d[y][x] > 1 else cap - 2
+            else:
+                prof = 2 * math.sqrt(max(0.0, r * r - (r - dd) ** 2))   # 원형 단면
+                flat = 1.0 if r <= 3 else (3 + (r - 3) * 0.38) / r       # 넓은 부위는 납작한 렌즈형
+                t = min(cap, prof * flat)
+            if glow[y][x]: t += 1.5
+            T[y][x] = max(1, int(round(t)))
+    return solid, T
+
+def extrude(img, glow, tex_id, wt="sword"):
+    N = img.width
+    solid, T = thickness_map(img, glow, wt)
+    s = 16 / N
+    els = []
+    def tv(x, y): return T[y][x] if 0 <= x < N and 0 <= y < N else 0
+    # 같은 두께끼리 직사각형으로 묶음 (겹치지 않는 기둥들)
+    levels = sorted({T[y][x] for y in range(N) for x in range(N) if T[y][x]})
+    for lv in levels:
+        mask = [[T[y][x] == lv for x in range(N)] for y in range(N)]
+        for x0, y0, x1, y1 in rects(mask):
+            emissive = all(glow[y][x] for y in range(y0, y1) for x in range(x0, x1))
+            t = lv * U
+            X0, X1 = 8 + (x0 - N / 2) * U, 8 + (x1 - N / 2) * U
+            Y0, Y1 = (N - y1) * U, (N - y0) * U
+            f = {"north": {"uv": [x0 * s, y0 * s, x1 * s, y1 * s], "texture": "#t"},
+                 "south": {"uv": [x1 * s, y0 * s, x0 * s, y1 * s], "texture": "#t"}}
+            # 옆면: 이웃이 이 기둥보다 얇은 곳이 있을 때만 (안 보이는 면은 뺌)
+            if any(tv(x1, y) < lv for y in range(y0, y1)): f["east"] = {"uv": [(x1 - 1) * s, y0 * s, x1 * s, y1 * s], "texture": "#t"}
+            if any(tv(x0 - 1, y) < lv for y in range(y0, y1)): f["west"] = {"uv": [x0 * s, y0 * s, (x0 + 1) * s, y1 * s], "texture": "#t"}
+            if any(tv(x, y0 - 1) < lv for x in range(x0, x1)): f["up"] = {"uv": [x0 * s, y0 * s, x1 * s, (y0 + 1) * s], "texture": "#t"}
+            if any(tv(x, y1) < lv for x in range(x0, x1)): f["down"] = {"uv": [x0 * s, (y1 - 1) * s, x1 * s, y1 * s], "texture": "#t"}
+            e = {"from": [round(X0, 3), round(Y0, 3), round(8 - t / 2, 3)], "to": [round(X1, 3), round(Y1, 3), round(8 + t / 2, 3)], "faces": f}
+            if emissive: e["light_emission"] = 15
+            els.append(e)
+    return els
+
 DISP = {
     "dagger":     {"thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 0, 1], "scale": [0.75, 0.75, 0.75]},
                    "firstperson_righthand": {"rotation": [0, 90, 20], "translation": [1, 2, 0], "scale": [0.45, 0.45, 0.45]}},
@@ -108,7 +172,7 @@ for v in DISP.values():
     v["head"] = {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}
 
 def build(name, img, glow, wt):
-    es = extrude(img, glow, name)
+    es = extrude(img, glow, name, wt)
     disp = json.loads(json.dumps(DISP[wt]))
     disp["gui"] = W3.gui_transform(es, "front" if wt in ("shield", "book") else "diag")
     fx = json.loads(json.dumps(disp["gui"])); fx["scale"] = [round(v * 2.3, 3) for v in fx["scale"]]; fx["translation"] = [round(v * 2.3, 3) for v in fx["translation"]]

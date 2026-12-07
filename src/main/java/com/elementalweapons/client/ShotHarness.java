@@ -573,7 +573,7 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 무기별 대기 자세 ----------------
-	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.STAFF, WeaponType.STAFF};
+	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.SPEAR, WeaponType.SWORD, WeaponType.SHIELD, WeaponType.DAGGER, WeaponType.GREATSWORD, WeaponType.HAMMER, WeaponType.SCYTHE, WeaponType.BOOK, WeaponType.BOW, WeaponType.STAFF};
 	private static void stanceDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
 		if (idx >= STW.length) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; if (k == 3) { log("DONE"); mc.stop(); } return; }
@@ -594,14 +594,12 @@ public final class ShotHarness {
 			look(mc, 0, 0); mc.player.yBodyRot = 0; mc.player.yBodyRotO = 0;
 			double px = mc.player.getX(), py = mc.player.getY() + 1.0, pz = mc.player.getZ();
 			boolean front = k > 36;
-			if (!front) { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 6.5, py + 1.5, pz); com.elementalweapons.client.fx.CombatFx.debugCamYaw = -90; }
-			else { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 4.4, py + 2.2, pz + 5.2); com.elementalweapons.client.fx.CombatFx.debugCamYaw = 220; }
-			com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 20 : 12;
+			if (!front) { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 2.6, py + 0.2, pz + 0.3); com.elementalweapons.client.fx.CombatFx.debugCamYaw = -90; }
+			else { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 1.8, py + 0.4, pz + 2.1); com.elementalweapons.client.fx.CombatFx.debugCamYaw = 220; }
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 10 : 5;
 		}
 		if (k == 34) shot(mc, String.format("s%02d_%s_side", idx, wt.id));
 		if (k == 66) shot(mc, String.format("s%02d_%s_front", idx, wt.id));
-		if (k == 50) shot(mc, String.format("s%02d_%s_front2", idx, wt.id));
-		if (k == 20) shot(mc, String.format("s%02d_%s_side0", idx, wt.id));
 	}
 
 	// ---------------- 관절 동작 ----------------
@@ -627,7 +625,7 @@ public final class ShotHarness {
 				double px = mc.player.getX(), py = mc.player.getY() + 1.0, pz = mc.player.getZ();
 				if (!front) { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 3.6, py, pz); com.elementalweapons.client.fx.CombatFx.debugCamYaw = -90; }
 				else { com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(px - 2.4, py + 0.3, pz + 2.8); com.elementalweapons.client.fx.CombatFx.debugCamYaw = 220; }
-				com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 20 : 12;
+				com.elementalweapons.client.fx.CombatFx.debugCamPitch = front ? 10 : 5;
 			}
 			String nm = "j" + idx + "_" + wt.id + (front ? "_front" : "_side");
 			if (k > 3 && k < 30) mc.player.walkAnimation.setSpeed(0);
@@ -777,7 +775,7 @@ public final class ShotHarness {
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
 	private static final boolean LANCER_ONLY = false;
-	private static final boolean STANCE_ONLY = false;
+	private static final boolean STANCE_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
