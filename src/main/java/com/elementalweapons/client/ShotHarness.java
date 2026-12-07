@@ -576,7 +576,19 @@ public final class ShotHarness {
 	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.SPEAR, WeaponType.SWORD, WeaponType.SHIELD, WeaponType.DAGGER, WeaponType.GREATSWORD, WeaponType.HAMMER, WeaponType.SCYTHE, WeaponType.BOOK, WeaponType.BOW, WeaponType.STAFF};
 	private static void stanceDemo(Minecraft mc, IntegratedServer server, int f) {
 		int per = 70, idx = f / per, k = f % per;
-		if (idx >= STW.length) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; if (k == 3) { log("DONE"); mc.stop(); } return; }
+		if (idx >= STW.length) {
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = null;
+			if (k == 1) server.execute(() -> { ServerPlayer p = sp(server);
+				WeaponType[] hw = {WeaponType.SWORD, WeaponType.GREATSWORD, WeaponType.DAGGER, WeaponType.SPEAR, WeaponType.HAMMER, WeaponType.SCYTHE, WeaponType.STAFF, WeaponType.BOW, WeaponType.SHIELD};
+				Element[] he = Element.values();
+				for (int i = 0; i < 9; i++) { ItemStack st = new ItemStack(ModItems.WEAPONS.get(he[i % he.length]).get(hw[i])); com.elementalweapons.growth.Evolution.setTier(st, 1 + i % 4); p.getInventory().setItem(i, st); }
+				p.getInventory().setSelectedSlot(0); });
+			if (k == 3) { mc.options.setCameraType(CameraType.FIRST_PERSON); if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+			if (k > 3) look(mc, 30, 20);
+			if (k == 30) shot(mc, "s99_hotbar_fp");
+			if (k == 40) { log("DONE"); mc.stop(); }
+			return;
+		}
 		WeaponType wt = STW[idx];
 		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
 			if (idx == 0) for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
@@ -775,7 +787,7 @@ public final class ShotHarness {
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
 	private static final boolean LANCER_ONLY = false;
-	private static final boolean STANCE_ONLY = false;
+	private static final boolean STANCE_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

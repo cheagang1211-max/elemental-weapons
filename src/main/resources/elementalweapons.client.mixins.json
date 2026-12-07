@@ -17,7 +17,8 @@
 		"LimbSplitMixin",
 		"JointsMixin",
 		"PlayerHandJointMixin",
-		"FirstPersonArmJointMixin"
+		"FirstPersonArmJointMixin",
+		"SpecialModelRenderersAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

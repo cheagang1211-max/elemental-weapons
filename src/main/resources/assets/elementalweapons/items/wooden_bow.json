@@ -3,8 +3,12 @@
 		"type": "minecraft:condition",
 		"property": "minecraft:using_item",
 		"on_false": {
-			"type": "minecraft:model",
-			"model": "elementalweapons:item/3d/wooden_bow"
+			"type": "minecraft:special",
+			"base": "elementalweapons:item/3d/wooden_bow",
+			"model": {
+				"type": "elementalweapons:mesh",
+				"mesh": "wooden_bow"
+			}
 		},
 		"on_true": {
 			"type": "minecraft:range_dispatch",
@@ -14,21 +18,33 @@
 				{
 					"threshold": 0.4,
 					"model": {
-						"type": "minecraft:model",
-						"model": "elementalweapons:item/3d/wooden_bow_pull1"
+						"type": "minecraft:special",
+						"base": "elementalweapons:item/3d/wooden_bow_pull1",
+						"model": {
+							"type": "elementalweapons:mesh",
+							"mesh": "wooden_bow_pull1"
+						}
 					}
 				},
 				{
 					"threshold": 0.85,
 					"model": {
-						"type": "minecraft:model",
-						"model": "elementalweapons:item/3d/wooden_bow_pull2"
+						"type": "minecraft:special",
+						"base": "elementalweapons:item/3d/wooden_bow_pull2",
+						"model": {
+							"type": "elementalweapons:mesh",
+							"mesh": "wooden_bow_pull2"
+						}
 					}
 				}
 			],
 			"fallback": {
-				"type": "minecraft:model",
-				"model": "elementalweapons:item/3d/wooden_bow_pull0"
+				"type": "minecraft:special",
+				"base": "elementalweapons:item/3d/wooden_bow_pull0",
+				"model": {
+					"type": "elementalweapons:mesh",
+					"mesh": "wooden_bow_pull0"
+				}
 			}
 		}
 	}

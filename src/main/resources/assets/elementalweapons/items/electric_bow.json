@@ -10,28 +10,44 @@
 				{
 					"threshold": 2,
 					"model": {
-						"type": "minecraft:model",
-						"model": "elementalweapons:item/3d/electric_bow_t2"
+						"type": "minecraft:special",
+						"base": "elementalweapons:item/3d/electric_bow_t2",
+						"model": {
+							"type": "elementalweapons:mesh",
+							"mesh": "electric_bow_t2"
+						}
 					}
 				},
 				{
 					"threshold": 3,
 					"model": {
-						"type": "minecraft:model",
-						"model": "elementalweapons:item/3d/electric_bow_t3"
+						"type": "minecraft:special",
+						"base": "elementalweapons:item/3d/electric_bow_t3",
+						"model": {
+							"type": "elementalweapons:mesh",
+							"mesh": "electric_bow_t3"
+						}
 					}
 				},
 				{
 					"threshold": 4,
 					"model": {
-						"type": "minecraft:model",
-						"model": "elementalweapons:item/3d/electric_bow_t4"
+						"type": "minecraft:special",
+						"base": "elementalweapons:item/3d/electric_bow_t4",
+						"model": {
+							"type": "elementalweapons:mesh",
+							"mesh": "electric_bow_t4"
+						}
 					}
 				}
 			],
 			"fallback": {
-				"type": "minecraft:model",
-				"model": "elementalweapons:item/3d/electric_bow_t1"
+				"type": "minecraft:special",
+				"base": "elementalweapons:item/3d/electric_bow_t1",
+				"model": {
+					"type": "elementalweapons:mesh",
+					"mesh": "electric_bow_t1"
+				}
 			}
 		},
 		"on_true": {
@@ -49,28 +65,44 @@
 							{
 								"threshold": 2,
 								"model": {
-									"type": "minecraft:model",
-									"model": "elementalweapons:item/3d/electric_bow_t2_pull1"
+									"type": "minecraft:special",
+									"base": "elementalweapons:item/3d/electric_bow_t2_pull1",
+									"model": {
+										"type": "elementalweapons:mesh",
+										"mesh": "electric_bow_t2_pull1"
+									}
 								}
 							},
 							{
 								"threshold": 3,
 								"model": {
-									"type": "minecraft:model",
-									"model": "elementalweapons:item/3d/electric_bow_t3_pull1"
+									"type": "minecraft:special",
+									"base": "elementalweapons:item/3d/electric_bow_t3_pull1",
+									"model": {
+										"type": "elementalweapons:mesh",
+										"mesh": "electric_bow_t3_pull1"
+									}
 								}
 							},
 							{
 								"threshold": 4,
 								"model": {
-									"type": "minecraft:model",
-									"model": "elementalweapons:item/3d/electric_bow_t4_pull1"
+									"type": "minecraft:special",
+									"base": "elementalweapons:item/3d/electric_bow_t4_pull1",
+									"model": {
+										"type": "elementalweapons:mesh",
+										"mesh": "electric_bow_t4_pull1"
+									}
 								}
 							}
 						],
 						"fallback": {
-							"type": "minecraft:model",
-							"model": "elementalweapons:item/3d/electric_bow_t1_pull1"
+							"type": "minecraft:special",
+							"base": "elementalweapons:item/3d/electric_bow_t1_pull1",
+							"model": {
+								"type": "elementalweapons:mesh",
+								"mesh": "electric_bow_t1_pull1"
+							}
 						}
 					}
 				},
@@ -84,28 +116,44 @@
 							{
 								"threshold": 2,
 								"model": {
-									"type": "minecraft:model",
-									"model": "elementalweapons:item/3d/electric_bow_t2_pull2"
+									"type": "minecraft:special",
+									"base": "elementalweapons:item/3d/electric_bow_t2_pull2",
+									"model": {
+										"type": "elementalweapons:mesh",
+										"mesh": "electric_bow_t2_pull2"
+									}
 								}
 							},
 							{
 								"threshold": 3,
 								"model": {
-									"type": "minecraft:model",
-									"model": "elementalweapons:item/3d/electric_bow_t3_pull2"
+									"type": "minecraft:special",
+									"base": "elementalweapons:item/3d/electric_bow_t3_pull2",
+									"model": {
+										"type": "elementalweapons:mesh",
+										"mesh": "electric_bow_t3_pull2"
+									}
 								}
 							},
 							{
 								"threshold": 4,
 								"model": {
-									"type": "minecraft:model",
-									"model": "elementalweapons:item/3d/electric_bow_t4_pull2"
+									"type": "minecraft:special",
+									"base": "elementalweapons:item/3d/electric_bow_t4_pull2",
+									"model": {
+										"type": "elementalweapons:mesh",
+										"mesh": "electric_bow_t4_pull2"
+									}
 								}
 							}
 						],
 						"fallback": {
-							"type": "minecraft:model",
-							"model": "elementalweapons:item/3d/electric_bow_t1_pull2"
+							"type": "minecraft:special",
+							"base": "elementalweapons:item/3d/electric_bow_t1_pull2",
+							"model": {
+								"type": "elementalweapons:mesh",
+								"mesh": "electric_bow_t1_pull2"
+							}
 						}
 					}
 				}
@@ -118,28 +166,44 @@
 					{
 						"threshold": 2,
 						"model": {
-							"type": "minecraft:model",
-							"model": "elementalweapons:item/3d/electric_bow_t2_pull0"
+							"type": "minecraft:special",
+							"base": "elementalweapons:item/3d/electric_bow_t2_pull0",
+							"model": {
+								"type": "elementalweapons:mesh",
+								"mesh": "electric_bow_t2_pull0"
+							}
 						}
 					},
 					{
 						"threshold": 3,
 						"model": {
-							"type": "minecraft:model",
-							"model": "elementalweapons:item/3d/electric_bow_t3_pull0"
+							"type": "minecraft:special",
+							"base": "elementalweapons:item/3d/electric_bow_t3_pull0",
+							"model": {
+								"type": "elementalweapons:mesh",
+								"mesh": "electric_bow_t3_pull0"
+							}
 						}
 					},
 					{
 						"threshold": 4,
 						"model": {
-							"type": "minecraft:model",
-							"model": "elementalweapons:item/3d/electric_bow_t4_pull0"
+							"type": "minecraft:special",
+							"base": "elementalweapons:item/3d/electric_bow_t4_pull0",
+							"model": {
+								"type": "elementalweapons:mesh",
+								"mesh": "electric_bow_t4_pull0"
+							}
 						}
 					}
 				],
 				"fallback": {
-					"type": "minecraft:model",
-					"model": "elementalweapons:item/3d/electric_bow_t1_pull0"
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/electric_bow_t1_pull0",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "electric_bow_t1_pull0"
+					}
 				}
 			}
 		}

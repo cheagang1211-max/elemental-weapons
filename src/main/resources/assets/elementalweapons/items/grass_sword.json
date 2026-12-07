@@ -7,28 +7,44 @@
 			{
 				"threshold": 2,
 				"model": {
-					"type": "minecraft:model",
-					"model": "elementalweapons:item/3d/grass_sword_t2"
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/grass_sword_t2",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "grass_sword_t2"
+					}
 				}
 			},
 			{
 				"threshold": 3,
 				"model": {
-					"type": "minecraft:model",
-					"model": "elementalweapons:item/3d/grass_sword_t3"
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/grass_sword_t3",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "grass_sword_t3"
+					}
 				}
 			},
 			{
 				"threshold": 4,
 				"model": {
-					"type": "minecraft:model",
-					"model": "elementalweapons:item/3d/grass_sword_t4"
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/grass_sword_t4",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "grass_sword_t4"
+					}
 				}
 			}
 		],
 		"fallback": {
-			"type": "minecraft:model",
-			"model": "elementalweapons:item/3d/grass_sword_t1"
+			"type": "minecraft:special",
+			"base": "elementalweapons:item/3d/grass_sword_t1",
+			"model": {
+				"type": "elementalweapons:mesh",
+				"mesh": "grass_sword_t1"
+			}
 		}
 	}
 }
