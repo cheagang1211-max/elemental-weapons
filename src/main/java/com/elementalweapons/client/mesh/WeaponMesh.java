@@ -12,7 +12,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 /**
  * 매끄러운 무기 메쉬 (tools/weapons/mesh 에서 생성한 .wmsh).
  * 꼭짓점마다 위치·법선(부드러운 음영)·색(재질과 금속 반사를 미리 구운 색)·발광 여부.
- * 좌표는 아이템 모델 단위(px, 0~16 기준) → 그릴 때 /16 하고 가운데(8,8,8)를 원점으로 옮김.
+ * 좌표는 아이템 모델 단위(px, 0~16 기준) → 그릴 때 /16.
  */
 public final class WeaponMesh {
 	final float[] pos, nrm;
@@ -41,7 +41,7 @@ public final class WeaponMesh {
 		int[] col = new int[nv];
 		boolean[] glow = new boolean[nv];
 		for (int i = 0; i < nv; i++) {
-			pos[i * 3] = bb.getShort() / 256F - 8F; pos[i * 3 + 1] = bb.getShort() / 256F - 8F; pos[i * 3 + 2] = bb.getShort() / 256F - 8F;
+			pos[i * 3] = bb.getShort() / 256F; pos[i * 3 + 1] = bb.getShort() / 256F; pos[i * 3 + 2] = bb.getShort() / 256F;   // 아이템 모델 기준(0~16) 그대로: 가운데 맞춤은 바닐라가 해 줌
 			nrm[i * 3] = bb.get() / 127F; nrm[i * 3 + 1] = bb.get() / 127F; nrm[i * 3 + 2] = bb.get() / 127F;
 			int fl = bb.get() & 0xFF;
 			int r = bb.get() & 0xFF, g = bb.get() & 0xFF, b = bb.get() & 0xFF; bb.get();
