@@ -1,5 +1,6 @@
 """무기 10종 × 속성 7 × 단계 4 (+ 나무 무기, 활 당김) 매끄러운 메쉬 생성
-사용법: python3 tools/weapons/mesh/weapons.py <프로젝트 루트> [종류]"""
+사용법: python3 tools/weapons/mesh/weapons.py <프로젝트 루트> [종류]
+순서: weapons5.py (기반 모델·텍스처) → mesh/weapons.py (메쉬) → mesh/items_json.py (아이템을 메쉬로 연결)"""
 import math, sys, os, json
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
@@ -75,8 +76,8 @@ def spear(m, pal, el, tier):
     # 술 장식 (끈 다발)
     for k in range(6):
         a = math.pi * 2 * k / 6
-        ox, oz = math.cos(a) * 0.9, math.sin(a) * 0.9
-        tube(m, [(xc + ox, 23.6, oz), (xc + ox * 1.8, 25.5, oz * 1.8), (xc + ox * 2.2, 28.5 + (k % 2), oz * 2.0)], lambda t: 0.32 * (1 - 0.5 * t), "cloth", seg=8)
+        ox, oz = math.cos(a) * 1.0, math.sin(a) * 1.0
+        tube(m, [(xc + ox, 23.4, oz), (xc + ox * 1.45, 25.5, oz * 1.45), (xc + ox * 1.6, 28.0 + (k % 2) * 0.8, oz * 1.6)], lambda t: 0.36 * (1 - 0.4 * t), "cloth", seg=8)
     if tier >= 4:
         sweep(m, [(xc, 17.6, 0), (xc, 6.0, 0)], circle_sec(0.18, 6), "inlay", fixedN=(1, 0, 0)) if False else None
 

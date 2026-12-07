@@ -39,7 +39,7 @@ def make_shader(pal):
         """광택 금속: 기본 음영 + 두 방향 하이라이트(경사면마다 밝기가 달라 날선이 보임) + 길이 방향 은은한 반사 띠"""
         d = 0.5 + 0.5 * n[1]
         g = 0.9 + 0.12 * math.sin(p[1] * 0.16 + 0.8)
-        c = base * (0.42 + 0.42 * d) * g
+        c = base * (0.52 + 0.45 * d) * g
         s1 = max(0.0, float(np.dot(n, H1))) ** (6 * gloss)
         s2 = max(0.0, float(np.dot(n, H2))) ** (5 * gloss)
         s3 = max(0.0, float(np.dot(n, H3))) ** 10
@@ -61,8 +61,8 @@ def make_shader(pal):
         if mat == "iron":
             return metal(np.array([0.45, 0.46, 0.5]), n, p, a, 0.7), False
         if mat == "leather":
-            v = 0.82 + 0.12 * n[1] + 0.22 * a
-            return np.clip(pal.grip * v + 0.02, 0, 1), False
+            v = 0.9 + 0.12 * n[1] + 0.22 * a
+            return np.clip(pal.grip * v + 0.05, 0, 1), False
         if mat == "rope":
             v = 0.8 + 0.1 * n[1] + 0.25 * a
             return np.clip(np.array([0.78, 0.68, 0.48]) * v, 0, 1), False
@@ -90,7 +90,7 @@ def make_shader(pal):
         if mat == "cover":
             return np.clip(pal.fit * (0.8 + 0.15 * n[1]) + 0.03 + a * 0.1, 0, 1), False
         if mat == "cloth":
-            return np.clip(pal.glowc * (0.7 + 0.2 * n[1]) * 0.9, 0, 1), False
+            return np.clip(mix(pal.glowc, pal.gemc, 0.3) * (0.85 + 0.15 * n[1]), 0, 1), False
         if mat == "string":
             return np.clip(np.array([0.92, 0.9, 0.84]) * (0.85 + 0.1 * n[1]), 0, 1), False
         if mat == "feather":
