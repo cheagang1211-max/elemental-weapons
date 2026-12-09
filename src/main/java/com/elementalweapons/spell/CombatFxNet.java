@@ -47,7 +47,15 @@ public final class CombatFxNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 하늘이 밤처럼 어두워짐 (길이 틱) — 엑스칼리버 등 */
+	public record Night(int ticks) implements CustomPacketPayload {
+		public static final Type<Night> TYPE = new Type<>(ElementalWeaponsMod.id("fx_night"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Night> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Night::ticks, Night::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public static void initialize() {
+		PayloadTypeRegistry.clientboundPlay().register(Night.TYPE, Night.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Shake.TYPE, Shake.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cine.TYPE, Cine.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Vfx.TYPE, Vfx.CODEC);
@@ -70,6 +78,12 @@ public final class CombatFxNet {
 			if (k < 0.05F || !ServerPlayNetworking.canSend(p, Shake.TYPE)) continue;
 			ServerPlayNetworking.send(p, new Shake(Math.min(1F, k), 6 + (int) (k * 10)));
 		}
+	}
+
+	/** 주변(반경 r) 플레이어 화면의 하늘을 잠시 밤처럼 */
+	public static void night(ServerLevel l, Vec3 at, double r, int ticks) {
+		for (ServerPlayer p : l.players())
+			if (p.position().distanceToSqr(at) < r * r && ServerPlayNetworking.canSend(p, Night.TYPE)) ServerPlayNetworking.send(p, new Night(ticks));
 	}
 
 	public static void cine(ServerPlayer p, int ticks, int color) {

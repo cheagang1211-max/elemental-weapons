@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** 대형 기술 도형 연출 보내기 (서버). 그리는 쪽은 client/fx/SkillVfx */
 public final class Vfx {
 	private Vfx() {}
-	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5;
+	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7;
 	/** 빛줄기 옵션 */
 	public static final int GROW = 1, TAPER = 2, DIAMOND = 4, DARK = 8, BILLBOARD = 16, FLAT = 32;
 
@@ -28,4 +28,8 @@ public final class Vfx {
 	public static void tree(ServerLevel l, Vec3 base, float height, int seed, int life) { send(l, TREE, base, new Vec3(seed, 0, 0), height, PINK, life, 0, 0); }
 	/** 땅에서 튀어 오르는 바위 조각 */
 	public static void rocks(ServerLevel l, Vec3 c, float spread, int count, int life) { send(l, ROCKS, c, new Vec3(count, l.getRandom().nextInt(10000), 0), spread, 0x6E6A70, life, 0, 0); }
+	/** 빛 리본: 중심 둘레를 나선으로 감아 돌며 솟아오르는 빛의 띠 (반지름, 높이, 띠 폭) */
+	public static void ribbon(ServerLevel l, Vec3 c, float radius, float height, float width, int color, int life, int seed) { send(l, RIBBON, c, new Vec3(radius, height, seed), width, color, life, 0, 0); }
+	/** 태양처럼 빛나는 구슬 + 십자 빛번짐 (화면을 봄) */
+	public static void sun(ServerLevel l, Vec3 c, float r, int color, int life) { send(l, SUN, c, Vec3.ZERO, r, color, life, BILLBOARD, 0); }
 }

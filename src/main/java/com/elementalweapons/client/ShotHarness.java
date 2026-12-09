@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (EXCAL_ONLY) { if (f >= 260) excalDemo(mc, server, f - 260); return; }
 		if (STANCE_ONLY) { if (f >= 260) stanceDemo(mc, server, f - 260); return; }
 		if (LANCER_ONLY) { if (f >= 260) lancerDemo(mc, server, f - 260); return; }
 		if (MOB_ONLY) { if (f >= 260) mobDemo(mc, server, f - 260); return; }
@@ -572,6 +573,54 @@ public final class ShotHarness {
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
 	}
 
+	// ---------------- 엑스칼리버 ----------------
+	private static final int[] XS = {14, 30, 46, 58, 76, 96, 104, 112, 118, 124, 134, 150, 170, 186, 210};
+	private static void excalDemo(Minecraft mc, IntegratedServer server, int f) {
+		int k = f - 140;   // 첫 장면 순간이동 문제를 피하려고 한 번 쉬고 시작
+		if (f == 0 || f == 120) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			if (f == 0) for (int dx = -24; dx <= 24; dx++) for (int dz = -12; dz <= 56; dz++) {
+				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+				for (int dy = 0; dy < 12; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+			}
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+			ModGrowth.set(p, ModGrowth.get(p).withClass(com.elementalweapons.item.PlayerClass.WARRIOR.ordinal()));
+			ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.LIGHT).get(WeaponType.SWORD)); com.elementalweapons.growth.Evolution.setTier(st, 4);
+			p.setItemSlot(EquipmentSlot.MAINHAND, st);
+			for (Entity e : dummies) e.discard(); dummies.clear();
+			for (int i = 0; i < 8; i++) {
+				var e = net.minecraft.world.entity.EntityTypes.HUSK.create(lv, EntitySpawnReason.COMMAND);
+				if (e == null) continue;
+				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+				e.snapTo(RX + (i % 2 == 0 ? -2 : 2), RY, RZ + 10 + i * 4, 180, 0);
+				e.setNoAi(true);
+				e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(BIG); e.setHealth((float) BIG);
+				lv.addFreshEntity(e); dummies.add(e);
+			} });
+		if (k < 0) return;
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2) look(mc, 0, 0);
+		if (k == 10) server.execute(() -> { ServerPlayer p = sp(server);
+			try { com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.LIGHT, com.elementalweapons.spell.GrandSkill.EXCALIBUR); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 엑스칼리버", ex); } });
+		int age = k - 10;
+		if (k > 3) {
+			double px = RX, py = RY, pz = RZ;
+			double cx, cy, cz, tx, ty, tz;
+			if (age < 44) { cx = px + 5.5; cy = py + 2.6; cz = pz - 6; tx = px; ty = py + 2.2; tz = pz; }
+			else if (age < 92) { cx = px + 12; cy = py + 4; cz = pz - 16; tx = px; ty = py + 14; tz = pz; }
+			else if (age < 128) { cx = px + 4; cy = py + 4.5; cz = pz - 9; tx = px; ty = py + 2; tz = pz + 18; }
+			else { cx = px + 16; cy = py + 9; cz = pz - 6; tx = px; ty = py + 6; tz = pz + 38; }
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+		}
+		for (int s : XS) if (age == s) shot(mc, String.format("x%03d", s));
+		if (age == 232) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth(); log("[EXCAL] 피해 " + Math.round(dmg)); });
+		if (age == 240) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; log("DONE"); mc.stop(); }
+	}
+
 	// ---------------- 무기별 대기 자세 ----------------
 	private static final WeaponType[] STW = {WeaponType.SPEAR, WeaponType.SPEAR, WeaponType.SWORD, WeaponType.SHIELD, WeaponType.DAGGER, WeaponType.GREATSWORD, WeaponType.HAMMER, WeaponType.SCYTHE, WeaponType.BOOK, WeaponType.BOW, WeaponType.STAFF};
 	private static void stanceDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -788,6 +837,7 @@ public final class ShotHarness {
 	private static final boolean MOB_ONLY = false;
 	private static final boolean LANCER_ONLY = false;
 	private static final boolean STANCE_ONLY = false;
+	private static final boolean EXCAL_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

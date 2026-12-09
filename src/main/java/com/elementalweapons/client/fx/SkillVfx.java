@@ -53,6 +53,8 @@ public final class SkillVfx {
 				case Vfx.SWING -> swing(s, a, s.b.subtract(cam), u, glow);
 				case Vfx.TREE -> tree(s, a, u, ticks, solid, glow);
 				case Vfx.ROCKS -> rocks(s, a, ticks, u, solid);
+				case Vfx.RIBBON -> ribbon(s, a, u, ticks, glow);
+				case Vfx.SUN -> sun(s, a, u, ticks, glow);
 				default -> {}
 			}
 		}
@@ -310,6 +312,78 @@ public final class SkillVfx {
 			float sz = 0.25F + r.nextFloat() * 0.45F;
 			int col = mix(s.color, r.nextBoolean() ? 0x8E8890 : 0x4A464C, r.nextFloat());
 			box(solid, p, sz, sz * 0.8F, sz, col, al);
+		}
+	}
+
+	// ---------------------------------------------------------------- 빛 리본 (나선으로 감아 도는 빛의 띠)
+	private static void ribbon(Shape s, Vec3 c, float u, float ticks, List<float[]> glow) {
+		RandomSource r = RandomSource.create((long) s.b.z);
+		float R0 = (float) s.b.x, H = (float) s.b.y, w = s.size;
+		double start = r.nextDouble() * Math.PI * 2, dir = r.nextBoolean() ? 1 : -1;
+		double tiltA = (r.nextDouble() - 0.5) * 0.9, tiltB = (r.nextDouble() - 0.5) * 0.9;
+		float env = u < 0.12F ? u / 0.12F : 1 - smooth((u - 0.6F) / 0.4F);
+		double head = start + dir * (u * Math.PI * 2.6);
+		double span = Math.PI * (0.9 + r.nextDouble() * 0.6);
+		float R = R0 * (1.15F - 0.45F * u);
+		float y0 = H * (0.1F + 0.75F * u);
+		int n = 26;
+		int core = mix(s.color, 0xFFFFFF, 0.75F);
+		Vec3 prevA = null, prevB = null, prevC = null, prevD = null; float prevAl = 0;
+		for (int i = 0; i <= n; i++) {
+			float t = i / (float) n;
+			double th = head - dir * span * t;
+			double x = Math.cos(th) * R, z = Math.sin(th) * R;
+			double y = y0 - t * H * 0.25 + Math.sin(th * 2) * 0.25;
+			// 기울기 (리본마다 다른 축)
+			double y2 = y + x * tiltA + z * tiltB;
+			Vec3 p = c.add(x, y2, z);
+			float ww = w * (1 - t * 0.7F);
+			Vec3 up = new Vec3(-tiltA * 0.3, 1, -tiltB * 0.3).normalize().scale(ww / 2);
+			Vec3 A = p.subtract(up), B = p.add(up);
+			Vec3 Cc = p.subtract(up.scale(0.3)), D = p.add(up.scale(0.3));
+			float al = env * (1 - t) * (1 - t);
+			if (prevA != null) {
+				quad(glow, prevA, prevB, B, A, s.color, prevAl * 0.55F, prevAl * 0.55F, al * 0.55F, al * 0.55F);
+				quad(glow, prevC, prevD, D, Cc, core, prevAl, prevAl, al, al);
+			}
+			prevA = A; prevB = B; prevC = Cc; prevD = D; prevAl = al;
+		}
+	}
+
+	// ---------------------------------------------------------------- 태양 구슬 (화면을 보는 빛 + 십자 빛번짐)
+	private static void gradRing(List<float[]> out, Vec3 c, Vec3 eu, Vec3 ev, float r0, float r1, int col, float a0, float a1, int seg) {
+		for (int i = 0; i < seg; i++) {
+			double t0 = i * Math.PI * 2 / seg, t1 = (i + 1) * Math.PI * 2 / seg;
+			Vec3 d0 = eu.scale(Math.cos(t0)).add(ev.scale(Math.sin(t0))), d1 = eu.scale(Math.cos(t1)).add(ev.scale(Math.sin(t1)));
+			quad(out, c.add(d0.scale(r0)), c.add(d1.scale(r0)), c.add(d1.scale(r1)), c.add(d0.scale(r1)), col, a0, a0, a1, a1);
+		}
+	}
+	private static void sun(Shape s, Vec3 c, float u, float ticks, List<float[]> glow) {
+		Vec3 toCam = c.scale(-1).normalize();
+		Vec3 eu = toCam.cross(new Vec3(0, 1, 0)); if (eu.lengthSqr() < 1e-6) eu = new Vec3(1, 0, 0); eu = eu.normalize();
+		Vec3 ev = eu.cross(toCam).normalize();
+		float env = u < 0.1F ? outCubic(u / 0.1F) : 1 - smooth((u - 0.55F) / 0.45F);
+		float R = s.size * (0.6F + 0.4F * env) * (1 + 0.04F * Mth.sin(ticks * 0.5F));
+		int core = mix(s.color, 0xFFFFFF, 0.85F);
+		gradRing(glow, c, eu, ev, 0.001F, R * 0.5F, core, env, env * 0.95F, 40);
+		gradRing(glow, c, eu, ev, R * 0.5F, R, s.color, env * 0.9F, env * 0.35F, 40);
+		gradRing(glow, c, eu, ev, R, R * 2.4F, s.color, env * 0.35F, 0, 40);
+		// 빛 고리 (번진 원)
+		gradRing(glow, c, eu, ev, R * 2.6F, R * 2.75F, s.color, env * 0.4F, env * 0.15F, 48);
+		// 십자 빛번짐 (가로 길게, 세로 짧게)
+		float L = R * 7, Lv = R * 4, wd = R * 0.16F;
+		Vec3 sx = ev.scale(wd / 2), sy = eu.scale(wd / 2);
+		quad(glow, c.subtract(sx), c.add(sx), c.add(eu.scale(L)).add(sx.scale(0.1)), c.add(eu.scale(L)).subtract(sx.scale(0.1)), core, env, env, 0, 0);
+		quad(glow, c.subtract(sx), c.add(sx), c.subtract(eu.scale(L)).add(sx.scale(0.1)), c.subtract(eu.scale(L)).subtract(sx.scale(0.1)), core, env, env, 0, 0);
+		quad(glow, c.subtract(sy), c.add(sy), c.add(ev.scale(Lv)).add(sy.scale(0.1)), c.add(ev.scale(Lv)).subtract(sy.scale(0.1)), core, env, env, 0, 0);
+		quad(glow, c.subtract(sy), c.add(sy), c.subtract(ev.scale(Lv)).add(sy.scale(0.1)), c.subtract(ev.scale(Lv)).subtract(sy.scale(0.1)), core, env, env, 0, 0);
+		// 천천히 도는 빛살
+		for (int i = 0; i < 10; i++) {
+			double a = ticks * 0.02 + i * Math.PI / 5;
+			Vec3 d = eu.scale(Math.cos(a)).add(ev.scale(Math.sin(a)));
+			Vec3 side = eu.scale(-Math.sin(a)).add(ev.scale(Math.cos(a))).scale(R * 0.12F);
+			float len = R * (1.8F + (i % 2) * 1.2F);
+			quad(glow, c.add(d.scale(R * 0.6F)).subtract(side), c.add(d.scale(R * 0.6F)).add(side), c.add(d.scale(len)), c.add(d.scale(len)), s.color, env * 0.55F, env * 0.55F, 0, 0);
 		}
 	}
 }

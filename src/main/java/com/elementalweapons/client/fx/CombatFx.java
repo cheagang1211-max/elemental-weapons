@@ -137,6 +137,18 @@ public final class CombatFx {
 		return 1F + fovPunch + c * 0.06F;
 	}
 
+	// ---------------------------------------------------------------- 밤처럼 어두워지는 하늘 (엑스칼리버)
+	private static int nightTicks, nightTotal, nightAfter;
+	/** 0~1: 하늘·안개·바깥빛을 얼마나 어둡게 할지 (천천히 들어가고 천천히 빠짐) */
+	public static float night(float partial) {
+		if (nightTicks <= 0 || nightTotal <= 0) return 0;
+		float age = nightTotal - nightTicks + partial, left = nightTicks - partial;
+		return smooth01(Math.min(1F, Math.min(age / 18F, left / 30F)));
+	}
+	/** 밤 연출이 끝난 직후 몇 틱은 빛 지도를 다시 계산하게 함 */
+	public static boolean nightDirty() { return nightTicks > 0 || nightAfter > 0; }
+	private static float smooth01(float x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+
 	// ---------------------------------------------------------------- ⑤ 궁극기 영화 연출
 	private static int cineTicks, cineTotal, cineColor;
 	private static CameraType cinePrev;
@@ -200,6 +212,8 @@ public final class CombatFx {
 		if (shakeTicks > 0) shakeTicks--;
 		fovPunch *= 0.8F;
 		if (fovPunch < 0.002F) fovPunch = 0;
+		if (nightTicks > 0) { nightTicks--; if (nightTicks == 0) nightAfter = 5; }
+		else if (nightAfter > 0) nightAfter--;
 		if (cineTicks > 0) {
 			cineTicks--;
 			if (cineTicks == 0 && cinePrev != null) { mc.options.setCameraType(cinePrev); cinePrev = null; }
@@ -230,6 +244,7 @@ public final class CombatFx {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Shake.TYPE, (p, ctx) -> shake(p.power(), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Cine.TYPE, (p, ctx) -> startCine(p.ticks(), p.color()));
+		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Night.TYPE, (p, ctx) -> { nightTicks = p.ticks(); nightTotal = p.ticks(); });
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Vfx.TYPE, (p, ctx) -> SkillVfx.receive(p));
 	}
 

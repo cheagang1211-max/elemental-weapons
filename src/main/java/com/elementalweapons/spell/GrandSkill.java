@@ -34,7 +34,7 @@ import com.elementalweapons.mob.ModMobs;
  *  서포터(마법서) 벚꽃 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
-	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23;
+	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
 	public static final int COOLDOWN = 600;
 
@@ -59,7 +59,7 @@ public class GrandSkill extends Spell {
 	/** 이 무기·속성의 대형 기술 종류 (-1: 없음) */
 	public static int kindFor(WeaponType t, Element e) {
 		return switch (t) {
-			case SWORD -> SWORD;
+			case SWORD -> e == Element.LIGHT ? EXCALIBUR : SWORD;
 			case GREATSWORD -> AXE;
 			case HAMMER -> GIANT_HAMMER;
 			case DAGGER -> DAGGER;
@@ -75,7 +75,7 @@ public class GrandSkill extends Spell {
 	}
 	public static String name(int kind, Element e) {
 		return switch (kind) {
-			case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
+			case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
 			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
 		};
@@ -173,7 +173,7 @@ public class GrandSkill extends Spell {
 		if (!caster.isAlive() || caster.level() != level) { end(); return true; }
 		boolean done = switch (kind) {
 			case SWORD -> sword(); case AXE -> axe(); case DAGGER -> dagger(); case BOW -> bow(); case REAPER -> reaper(); case GODDESS -> goddess();
-			case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
+			case EXCALIBUR -> excalibur(); case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
 		};
 		if (done) end();
 		return done;
@@ -193,6 +193,139 @@ public class GrandSkill extends Spell {
 	private void smoke(Vec3 p, int n, double r) {
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.5, p.z, n, r, r * 0.6, r, 0.04);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, p.x, p.y + 0.4, p.z, n, r * 0.8, r * 0.4, r * 0.8, 0.08);
+	}
+
+	// ---------------- 빛 검사: 엑스칼리버 — 황금 리본이 모여 하늘을 찌르는 빛기둥이 되고, 밤이 된 하늘 아래 거대한 빛의 검을 내리쳐 땅을 가르는 빛의 파도를 쏟아냄 ----------------
+	private static final int XG = 0xFFD45A, XW = 0xFFF6D8;
+	private Vec3 xEnd;
+	private boolean excalibur() {
+		Vec3 me = caster.position();
+		Vec3 tip = me.add(0, 3.2, 0);
+		if (age == 0) {
+			if (caster instanceof ServerPlayer sp) CombatFxNet.cine(sp, 205, XG);
+			CombatFxNet.night(level, me, 96, 240);
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 112, 6, false, false));
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+			Vec3 e = ground(level, me.add(fwd.scale(40)));
+			xEnd = Math.abs(e.y - me.y) > 12 ? new Vec3(e.x, me.y, e.z) : e;
+			Fx.sound(level, me, SoundEvents.BEACON_POWER_SELECT, 2F, 0.6F);
+		}
+		if (age < 110 && caster instanceof ServerPlayer sp) { Vec3 v = sp.getDeltaMovement(); if (v.horizontalDistanceSqr() > 1e-4) com.elementalweapons.skill.Skills.launchSelf(sp, new Vec3(0, v.y, 0)); }
+		// ① 모여드는 황금 리본 (0~44)
+		if (age < 44) {
+			if (age % 2 == 0) Vfx.ribbon(level, me.add(0, 0.1, 0), (float) rnd(2.2, 5.5), (float) rnd(2.2, 5.0), (float) rnd(0.35, 0.8), level.getRandom().nextInt(3) == 0 ? XW : XG, 24 + level.getRandom().nextInt(10), level.getRandom().nextInt(1 << 20));
+			if (age % 2 == 1) {
+				double a = rnd(0, Math.PI * 2), d = rnd(9, 15);
+				Vfx.beam(level, me.add(Math.cos(a) * d, rnd(0.5, 7), Math.sin(a) * d), tip, 0.22F, XW, 7, Vfx.GROW | Vfx.TAPER);
+			}
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, me.x, me.y + 1.5, me.z, 4, 2.5, 1.5, 2.5, 0.06);
+			Fx.burst(level, ElementFx.dust(el, 1.4F), me.add(0, 1.2, 0), 6, 3, 0.04);
+			if (age % 10 == 0) { Vfx.ring(level, me.add(0, 0.1, 0), 7, 1.2F, 0.6F, 0.7F, XG, 18, true); Fx.sound(level, me, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6F, 0.6F + age * 0.025F); }
+			if (age == 38) Vfx.sun(level, tip, 2.4F, XG, 12);
+			if (age % 8 == 0) hurt(me, 6, 2);
+		}
+		// ② 하늘을 찌르는 빛기둥 (44~92)
+		if (age == 44) {
+			Vfx.beam(level, me.add(0, 70, 0), me.add(0, 1, 0), 10F, XG, 48, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 70, 0), me.add(0, 1, 0), 4.5F, XW, 48, Vfx.TAPER);
+			Vfx.ring(level, me.add(0, 0.2, 0), 1, 14, 0.6F, 1.2F, XW, 22, true);
+			CombatFxNet.shake(level, me, 10, 0.9F);
+			Fx.sound(level, me, SoundEvents.BEACON_ACTIVATE, 2.5F, 0.5F);
+			Fx.sound(level, me, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.5F, 1.4F);
+			hurt(me, 6, 10);
+		}
+		if (age > 44 && age < 92) {
+			if (age % 3 == 0) {
+				double h = (age - 44) * 1.3 % 40;
+				Vfx.ring(level, me.add(0, h + 2, 0), 1.5F, (float) (3 + h * 0.13), 1.0F, 0.5F, XW, 10, false);
+			}
+			if (age % 4 == 0) Vfx.ribbon(level, me, (float) rnd(1.6, 3.2), (float) rnd(10, 22), (float) rnd(0.6, 1.2), XW, 18, level.getRandom().nextInt(1 << 20));
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, me.x, me.y + 8, me.z, 10, 5, 8, 5, 0.12);
+			if (age % 10 == 0) hurt(me, 6, 5);
+			if (age >= 70 && age % 4 == 0) bolt(me.add(rnd(-9, 9), 0, rnd(-9, 9)));
+		}
+		// ③ 거대한 빛의 검을 치켜들었다 내리침 (92~)
+		if (age == 92) {
+			Vfx.beam(level, me.add(0, 40, 0), tip, 1.2F, XW, 18, 0);
+			Vfx.swing(level, me.add(0, 1.4, 0), xEnd, 36, XG, 40);
+			Fx.sound(level, me, SoundEvents.BEACON_DEACTIVATE, 2F, 0.6F);
+		}
+		// ④ 빛의 파도: 땅을 가르며 앞으로 쏟아짐 (108~)
+		if (age == 108) {
+			Vec3 a = me.add(fwd.scale(2)).add(0, 1.3, 0), b = xEnd.add(0, 1.6, 0);
+			Vfx.beam(level, a, b, 14F, XG, 52, Vfx.GROW);
+			Vfx.beam(level, a, b, 7F, XG, 52, Vfx.GROW);
+			Vfx.beam(level, a, b, 3F, XW, 52, Vfx.GROW);
+			Vfx.beam(level, me.add(fwd.scale(1)).add(0, 0.2, 0), xEnd.add(0, 0.3, 0), 9F, XG, 56, Vfx.GROW);
+			CombatFxNet.shake(level, me, 18, 1.0F);
+			Fx.sound(level, me, SoundEvents.TRIDENT_THUNDER.value(), 2.5F, 0.6F);
+			Fx.sound(level, me, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.5F);
+		}
+		if (age >= 108 && age < 132) {
+			double k = Math.min(1, (age - 108) / 10.0);
+			Vec3 a = me.add(fwd.scale(2)), b = me.add(xEnd.subtract(me).scale(k));
+			for (LivingEntity e : Fx.enemies(level, a.add(b).scale(0.5), a.distanceTo(b) / 2 + 5)) {
+				if (e == caster || segDist(e.position(), a, b) > 5.0 || !allow(e, 1)) continue;
+				Fx.hurt(level, caster, e, 30); e.damageCooldownTime = 0; Fx.launch(e, fwd.x * 1.2, 0.6, fwd.z * 1.2); ElementEffects.strike(el, level, caster, e.position());
+			}
+			if (age % 2 == 0) {   // 빛의 파도를 따라 흐르는 빛살
+				Vec3 r = right();
+				for (int i = 0; i < 3; i++) {
+					double off = rnd(-5, 5), up = rnd(0.2, 4.5), st = rnd(0, 0.7);
+					Vec3 p0 = me.add(xEnd.subtract(me).scale(st)).add(r.scale(off)).add(0, up, 0);
+					Vfx.beam(level, p0, p0.add(fwd.scale(rnd(6, 12))), 0.3F, XW, 6, Vfx.GROW | Vfx.TAPER);
+				}
+				Vec3 q = me.add(xEnd.subtract(me).scale(k * rnd(0.2, 1)));
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, q.x, q.y + 1, q.z, 12, 3, 1.5, 3, 0.2);
+			}
+		}
+		// ⑤ 끝에서 대폭발 → 빛의 회오리 (118~160)
+		if (age == 118) {
+			for (int i = 0; i < 26; i++) {
+				double a = rnd(0, Math.PI * 2), up = rnd(-0.1, 1.2);
+				Vec3 d = new Vec3(Math.cos(a), up, Math.sin(a)).normalize();
+				Vfx.beam(level, xEnd.add(0, 1, 0), xEnd.add(0, 1, 0).add(d.scale(rnd(12, 24))), (float) rnd(0.6, 1.4), i % 3 == 0 ? XW : XG, 16, Vfx.DIAMOND | Vfx.GROW);
+			}
+			Vfx.sun(level, xEnd.add(0, 2, 0), 6, XG, 16);
+			Vfx.ring(level, xEnd.add(0, 0.2, 0), 1, 18, 0.6F, 1.6F, XG, 22, true);
+			Vfx.rocks(level, xEnd, 4, 18, 40);
+			boom(xEnd, 9, 30);
+			CombatFxNet.shake(level, xEnd, 16, 1.0F);
+			Fx.sound(level, xEnd, SoundEvents.LIGHTNING_BOLT_IMPACT, 2.5F, 0.6F);
+		}
+		if (age == 122) { Vfx.beam(level, xEnd.add(0, 1, 0), xEnd.add(0, 30, 0), 6F, XG, 40, Vfx.GROW); Vfx.beam(level, xEnd.add(0, 1, 0), xEnd.add(0, 30, 0), 2.6F, XW, 40, Vfx.GROW); }
+		if (age > 120 && age < 162) {
+			if (age % 2 == 0) Vfx.ribbon(level, xEnd, (float) rnd(3, 6), (float) rnd(8, 16), (float) rnd(0.6, 1.3), level.getRandom().nextBoolean() ? XG : XW, 22, level.getRandom().nextInt(1 << 20));
+			if (age % 6 == 0) Vfx.ring(level, xEnd.add(0, 17, 0), 2.5F, 9, 1.2F, 0.6F, XW, 14, false);
+			if (age % 10 == 0) hurt(xEnd, 7, 6);
+			if (age % 5 == 0) bolt(xEnd.add(rnd(-6, 6), 0, rnd(-6, 6)));
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, xEnd.x, xEnd.y + 5, xEnd.z, 8, 3, 5, 3, 0.1);
+		}
+		// ⑥ 태양 같은 빛 구슬 + 하늘로 번지는 고리 충격파 (166~)
+		if (age == 166) {
+			Vec3 c = xEnd.add(0, 5, 0);
+			Vfx.sun(level, c, 7, XG, 64);
+			Vfx.ring(level, c, 2, 32, 0.8F, 1.4F, XW, 34, true);
+			Vfx.ring(level, c, 1, 22, 0.8F, 1.0F, XG, 28, true);
+			Vfx.ring(level, xEnd.add(0, 0.2, 0), 2, 26, 0.6F, 1.8F, XG, 30, true);
+			boom(xEnd, 14, 14);
+			CombatFxNet.shake(level, xEnd, 20, 0.9F);
+			Fx.sound(level, c, SoundEvents.BEACON_ACTIVATE, 3F, 1.6F);
+			Fx.sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 2F, 0.8F);
+		}
+		if (age > 166 && age < 228 && age % 3 == 0)
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, xEnd.x, xEnd.y + 6, xEnd.z, 6, 7, 4, 7, 0.03);
+		return age >= 230;
+	}
+	/** 지그재그 번개 (하늘 → 땅) */
+	private void bolt(Vec3 at) {
+		Vec3 g = ground(level, at);
+		Vec3 p = g.add(rnd(-2, 2), 26, rnd(-2, 2));
+		for (int i = 0; i < 6; i++) {
+			Vec3 n = i == 5 ? g : p.add(rnd(-1.8, 1.8), -26 / 6.0, rnd(-1.8, 1.8));
+			Vfx.beam(level, p, n, 0.35F, 0xDDE8FF, 6, 0);
+			p = n;
+		}
 	}
 
 	// ---------------- 기동전사: 천공 질주 — 적 사이를 번개처럼 여덟 번 꿰뚫고 지나간 뒤, 하늘에서 거대한 빛의 창으로 내리꽂음 ----------------

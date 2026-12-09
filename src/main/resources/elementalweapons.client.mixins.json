@@ -18,7 +18,10 @@
 		"JointsMixin",
 		"PlayerHandJointMixin",
 		"FirstPersonArmJointMixin",
-		"SpecialModelRenderersAccessor"
+		"SpecialModelRenderersAccessor",
+		"NightSkyMixin",
+		"NightFogMixin",
+		"NightLightMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
