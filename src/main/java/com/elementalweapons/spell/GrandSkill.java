@@ -255,7 +255,6 @@ public class GrandSkill extends Spell {
 		if (age == 108) {
 			Vec3 a = me.add(fwd.scale(2)).add(0, 1.3, 0), b = xEnd.add(0, 1.6, 0);
 			Vfx.wave(level, me.add(fwd.scale(1.5)).add(0, 0.15, 0), xEnd.add(0, 0.15, 0), 11F, XG, 56);
-			Vfx.beam(level, a, b, 3.5F, XW, 46, Vfx.GROW);
 			CombatFxNet.shake(level, me, 18, 1.0F);
 			Fx.sound(level, me, SoundEvents.TRIDENT_THUNDER.value(), 2.5F, 0.6F);
 			Fx.sound(level, me, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.5F);
