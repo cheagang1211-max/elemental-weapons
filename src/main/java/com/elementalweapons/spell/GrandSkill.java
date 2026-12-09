@@ -226,7 +226,7 @@ public class GrandSkill extends Spell {
 		// ② 하늘을 찌르는 빛기둥 (44~92)
 		if (age == 40) CombatFxNet.night(level, me, 96, 205);
 		if (age == 44) {
-			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 26F, XG, 48, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 24F, 0xFFF0B0, 48, Vfx.TAPER);
 			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 15F, XG, 48, Vfx.TAPER);
 			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 6F, XW, 48, Vfx.TAPER);
 			Vfx.ring(level, me.add(0, 0.2, 0), 1, 14, 0.6F, 1.2F, XW, 22, true);
