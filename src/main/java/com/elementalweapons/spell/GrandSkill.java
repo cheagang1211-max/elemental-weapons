@@ -203,7 +203,6 @@ public class GrandSkill extends Spell {
 		Vec3 tip = me.add(0, 3.2, 0);
 		if (age == 0) {
 			if (caster instanceof ServerPlayer sp) CombatFxNet.cine(sp, 205, XG);
-			CombatFxNet.night(level, me, 96, 240);
 			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 112, 6, false, false));
 			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
 			Vec3 e = ground(level, me.add(fwd.scale(40)));
@@ -225,9 +224,11 @@ public class GrandSkill extends Spell {
 			if (age % 8 == 0) hurt(me, 6, 2);
 		}
 		// ② 하늘을 찌르는 빛기둥 (44~92)
+		if (age == 40) CombatFxNet.night(level, me, 96, 205);
 		if (age == 44) {
-			Vfx.beam(level, me.add(0, 70, 0), me.add(0, 1, 0), 10F, XG, 48, Vfx.TAPER);
-			Vfx.beam(level, me.add(0, 70, 0), me.add(0, 1, 0), 4.5F, XW, 48, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 26F, XG, 48, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 15F, XG, 48, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 45, 0), me.add(0, 1, 0), 6F, XW, 48, Vfx.TAPER);
 			Vfx.ring(level, me.add(0, 0.2, 0), 1, 14, 0.6F, 1.2F, XW, 22, true);
 			CombatFxNet.shake(level, me, 10, 0.9F);
 			Fx.sound(level, me, SoundEvents.BEACON_ACTIVATE, 2.5F, 0.5F);
@@ -253,10 +254,8 @@ public class GrandSkill extends Spell {
 		// ④ 빛의 파도: 땅을 가르며 앞으로 쏟아짐 (108~)
 		if (age == 108) {
 			Vec3 a = me.add(fwd.scale(2)).add(0, 1.3, 0), b = xEnd.add(0, 1.6, 0);
-			Vfx.beam(level, a, b, 14F, XG, 52, Vfx.GROW);
-			Vfx.beam(level, a, b, 7F, XG, 52, Vfx.GROW);
-			Vfx.beam(level, a, b, 3F, XW, 52, Vfx.GROW);
-			Vfx.beam(level, me.add(fwd.scale(1)).add(0, 0.2, 0), xEnd.add(0, 0.3, 0), 9F, XG, 56, Vfx.GROW);
+			Vfx.wave(level, me.add(fwd.scale(1.5)).add(0, 0.15, 0), xEnd.add(0, 0.15, 0), 11F, XG, 56);
+			Vfx.beam(level, a, b, 3.5F, XW, 46, Vfx.GROW);
 			CombatFxNet.shake(level, me, 18, 1.0F);
 			Fx.sound(level, me, SoundEvents.TRIDENT_THUNDER.value(), 2.5F, 0.6F);
 			Fx.sound(level, me, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.5F);

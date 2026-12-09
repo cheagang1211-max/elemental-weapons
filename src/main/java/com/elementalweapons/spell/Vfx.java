@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** 대형 기술 도형 연출 보내기 (서버). 그리는 쪽은 client/fx/SkillVfx */
 public final class Vfx {
 	private Vfx() {}
-	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7;
+	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7, WAVE = 8;
 	/** 빛줄기 옵션 */
 	public static final int GROW = 1, TAPER = 2, DIAMOND = 4, DARK = 8, BILLBOARD = 16, FLAT = 32;
 
@@ -32,4 +32,6 @@ public final class Vfx {
 	public static void ribbon(ServerLevel l, Vec3 c, float radius, float height, float width, int color, int life, int seed) { send(l, RIBBON, c, new Vec3(radius, height, seed), width, color, life, 0, 0); }
 	/** 태양처럼 빛나는 구슬 + 십자 빛번짐 (화면을 봄) */
 	public static void sun(ServerLevel l, Vec3 c, float r, int color, int life) { send(l, SUN, c, Vec3.ZERO, r, color, life, BILLBOARD, 0); }
+	/** 땅을 따라 a → b로 밀려가는 빛의 파도 (폭 w): 바닥 띠 + 세로 빛벽 + 기울어진 날개 + 앞머리 빛 */
+	public static void wave(ServerLevel l, Vec3 a, Vec3 b, float w, int color, int life) { send(l, WAVE, a, b, w, color, life, 0, 0); }
 }

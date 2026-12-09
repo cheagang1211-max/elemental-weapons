@@ -55,6 +55,7 @@ public final class SkillVfx {
 				case Vfx.ROCKS -> rocks(s, a, ticks, u, solid);
 				case Vfx.RIBBON -> ribbon(s, a, u, ticks, glow);
 				case Vfx.SUN -> sun(s, a, u, ticks, glow);
+				case Vfx.WAVE -> wave(s, a, s.b.subtract(cam), u, ticks, glow);
 				default -> {}
 			}
 		}
@@ -385,5 +386,52 @@ public final class SkillVfx {
 			float len = R * (1.8F + (i % 2) * 1.2F);
 			quad(glow, c.add(d.scale(R * 0.6F)).subtract(side), c.add(d.scale(R * 0.6F)).add(side), c.add(d.scale(len)), c.add(d.scale(len)), s.color, env * 0.55F, env * 0.55F, 0, 0);
 		}
+	}
+
+	// ---------------------------------------------------------------- 빛의 파도 (카메라 방향과 상관없이 입체로 보이게 여러 면)
+	private static void wave(Shape s, Vec3 a, Vec3 b, float u, float ticks, List<float[]> glow) {
+		Vec3 d = b.subtract(a);
+		double L = d.length();
+		if (L < 1e-3) return;
+		Vec3 f = d.scale(1 / L);
+		Vec3 side = f.cross(new Vec3(0, 1, 0));
+		if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
+		side = side.normalize();
+		Vec3 up = side.cross(f).normalize();
+		float grow = outCubic(ticks / Math.max(2F, s.life * 0.25F));
+		float env = u < 0.05F ? u / 0.05F : 1 - smooth((u - 0.5F) / 0.5F);
+		double cur = L * grow;
+		float W = s.size;
+		int core = mix(s.color, 0xFFFFFF, 0.85F);
+		int n = Math.max(8, (int) (L / 2));
+		for (int i = 0; i < n; i++) {
+			double t0 = cur * i / n, t1 = cur * (i + 1) / n;
+			float k0 = (float) (t0 / Math.max(1e-3, cur)), k1 = (float) (t1 / Math.max(1e-3, cur));
+			// 앞머리 쪽이 가장 밝고 굵음
+			float h0 = 0.55F + 0.45F * k0, h1 = 0.55F + 0.45F * k1;
+			float al0 = env * (0.45F + 0.55F * k0), al1 = env * (0.45F + 0.55F * k1);
+			Vec3 p0 = a.add(f.scale(t0)), p1 = a.add(f.scale(t1));
+			// 바닥 띠 (가운데 흰 심 → 바깥 색 → 투명)
+			for (int sd = -1; sd <= 1; sd += 2) {
+				Vec3 s0 = side.scale(sd * W * 0.5 * h0), s1 = side.scale(sd * W * 0.5 * h1);
+				quad(glow, p0, p1, p1.add(s1), p0.add(s0), s.color, al0 * 0.8F, al1 * 0.8F, 0, 0);
+				quad(glow, p0, p1, p1.add(s1.scale(0.3)), p0.add(s0.scale(0.3)), core, al0, al1, al1 * 0.4F, al0 * 0.4F);
+			}
+			// 세로 빛벽 + 비스듬한 날개 둘 (어느 쪽에서 봐도 두께가 보임)
+			Vec3[] dirs = {up, up.add(side.scale(0.9)).normalize(), up.subtract(side.scale(0.9)).normalize()};
+			for (int q = 0; q < 3; q++) {
+				float H = W * (q == 0 ? 0.55F : 0.4F);
+				Vec3 v0 = dirs[q].scale(H * h0), v1 = dirs[q].scale(H * h1);
+				quad(glow, p0, p1, p1.add(v1), p0.add(v0), s.color, al0 * 0.6F, al1 * 0.6F, 0, 0);
+				quad(glow, p0, p1, p1.add(v1.scale(0.35)), p0.add(v0.scale(0.35)), core, al0 * 0.8F, al1 * 0.8F, 0, 0);
+			}
+		}
+		// 앞머리 빛덩이 (화면을 봄)
+		Vec3 head = a.add(f.scale(cur)).add(up.scale(W * 0.15));
+		Vec3 toCam = head.scale(-1).normalize();
+		Vec3 eu = toCam.cross(new Vec3(0, 1, 0)); if (eu.lengthSqr() < 1e-6) eu = new Vec3(1, 0, 0); eu = eu.normalize();
+		Vec3 ev = eu.cross(toCam).normalize();
+		gradRing(glow, head, eu, ev, 0.001F, W * 0.45F, core, env, env * 0.6F, 28);
+		gradRing(glow, head, eu, ev, W * 0.45F, W * 1.1F, s.color, env * 0.6F, 0, 28);
 	}
 }
