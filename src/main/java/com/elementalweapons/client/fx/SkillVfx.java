@@ -215,8 +215,10 @@ public final class SkillVfx {
 		strip(glow, guard, tip, bw * 0.35F, 0.02F, core, al, al);
 		Vec3 cross = d.cross(h.cross(up)).normalize();
 		Vec3 g0 = guard.add(h.cross(up).normalize().scale(L * 0.14)), g1 = guard.subtract(h.cross(up).normalize().scale(L * 0.14));
-		strip(glow, g0, g1, L * 0.035F, L * 0.035F, core, al, al);
-		strip(glow, pivot.subtract(d.scale(L * 0.05)), hilt.add(d.scale(L * 0.08)), L * 0.03F, L * 0.03F, s.color, al * 0.8F, al * 0.8F);
+		if ((s.flags & Vfx.DIAMOND) == 0) {   // DIAMOND: 날밑·손잡이 없이 빛의 칼날만 (엑스칼리버)
+			strip(glow, g0, g1, L * 0.035F, L * 0.035F, core, al, al);
+			strip(glow, pivot.subtract(d.scale(L * 0.05)), hilt.add(d.scale(L * 0.08)), L * 0.03F, L * 0.03F, s.color, al * 0.8F, al * 0.8F);
+		}
 		// 휘두른 궤적 (부채꼴로 남는 빛)
 		if (u >= up0 && u < hit + 0.22F) {
 			float k = Math.min(1, (u - up0) / (hit - up0));

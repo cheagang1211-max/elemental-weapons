@@ -24,6 +24,7 @@ public final class Vfx {
 	public static void circle(ServerLevel l, Vec3 c, float r, int color, int life, boolean billboard) { send(l, CIRCLE, c, Vec3.ZERO, r, color, life, billboard ? BILLBOARD : FLAT, 0); }
 	/** 거대한 빛의 검이 pivot에서 target으로 내려침 (길이 len) */
 	public static void swing(ServerLevel l, Vec3 pivot, Vec3 target, float len, int color, int life) { send(l, SWING, pivot, target, len, color, life, 0, 0); }
+	public static void swing(ServerLevel l, Vec3 pivot, Vec3 target, float len, int color, int life, int flags) { send(l, SWING, pivot, target, len, color, life, flags, 0); }
 	/** 벚나무가 자라남 */
 	public static void tree(ServerLevel l, Vec3 base, float height, int seed, int life) { send(l, TREE, base, new Vec3(seed, 0, 0), height, PINK, life, 0, 0); }
 	/** 땅에서 튀어 오르는 바위 조각 */

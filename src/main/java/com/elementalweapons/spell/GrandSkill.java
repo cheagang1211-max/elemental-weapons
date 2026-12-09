@@ -248,7 +248,7 @@ public class GrandSkill extends Spell {
 		// ③ 거대한 빛의 검을 치켜들었다 내리침 (92~)
 		if (age == 92) {
 			Vfx.beam(level, me.add(0, 40, 0), tip, 1.2F, XW, 18, 0);
-			Vfx.swing(level, me.add(0, 1.4, 0), xEnd, 36, XG, 40);
+			Vfx.swing(level, me.add(0, 1.4, 0), xEnd, 36, XG, 40, Vfx.DIAMOND);
 			Fx.sound(level, me, SoundEvents.BEACON_DEACTIVATE, 2F, 0.6F);
 		}
 		// ④ 빛의 파도: 땅을 가르며 앞으로 쏟아짐 (108~)
