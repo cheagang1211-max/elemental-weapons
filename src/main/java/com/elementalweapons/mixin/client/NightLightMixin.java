@@ -28,7 +28,7 @@ public abstract class NightLightMixin {
 		float m = 1F - 0.82F * k;
 		st.skyFactor *= m;
 		if (st.skyLightColor != null) st.skyLightColor = new org.joml.Vector3f(st.skyLightColor.x() * m, st.skyLightColor.y() * m, st.skyLightColor.z() * (1F - 0.7F * k));
-		st.darknessEffectScale = Math.max(st.darknessEffectScale, 0.6F * k);
+		st.darknessEffectScale = Math.max(st.darknessEffectScale, 0.28F * k);
 		st.needsUpdate = true;
 		if (k > 0.9F && !elementalweapons$logged) { elementalweapons$logged = true; com.elementalweapons.ElementalWeaponsMod.LOGGER.info("[NIGHT] lightmap sky {} ", st.skyFactor); }
 	}

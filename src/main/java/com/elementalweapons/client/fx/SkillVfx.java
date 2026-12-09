@@ -409,7 +409,8 @@ public final class SkillVfx {
 			float k0 = (float) (t0 / Math.max(1e-3, cur)), k1 = (float) (t1 / Math.max(1e-3, cur));
 			// 앞머리 쪽이 가장 밝고 굵음
 			float h0 = 0.55F + 0.45F * k0, h1 = 0.55F + 0.45F * k1;
-			float al0 = env * (0.45F + 0.55F * k0), al1 = env * (0.45F + 0.55F * k1);
+			// 시작(시전자 쪽)은 흐리게 → 앞으로 갈수록 밝게 (카메라 바로 앞이 판처럼 보이지 않게)
+			float al0 = env * smooth(k0 / 0.3F) * (0.5F + 0.5F * k0), al1 = env * smooth(k1 / 0.3F) * (0.5F + 0.5F * k1);
 			Vec3 p0 = a.add(f.scale(t0)), p1 = a.add(f.scale(t1));
 			// 바닥 띠 (가운데 흰 심 → 바깥 색 → 투명)
 			for (int sd = -1; sd <= 1; sd += 2) {
