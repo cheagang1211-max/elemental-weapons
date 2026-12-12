@@ -252,7 +252,10 @@ public final class Combo {
 				if (a % 6 == 0) com.elementalweapons.spell.Vfx.ring(l, c.add(0, -0.9, 0), R * 0.6F, R * 1.15F, 0, 0.18F, cut, 8, true);
 				return false;
 			}
-			if (a == 18) {   // 마무리: 크게 한 바퀴 휘둘러 날려 보냄
+			if (a == 18) {   // 마무리: 크게 한 바퀴 휘둘러 날려 보낸 뒤, 앞으로 박차고 나가며 긴 칼빛을 남김
+				Vec3 fl = Fx.flatLook(p);
+				Skills.launchSelf(p, new Vec3(fl.x * 1.25, 0.32, fl.z * 1.25));
+				com.elementalweapons.spell.Vfx.slash(l, c.add(fl.scale(2.2)), p.getYRot(), 72, -150, 260, 2.6F, cut, 11, 2);
 				com.elementalweapons.spell.Vfx.slash(l, c, p.getYRot(), 0, 0, 360, R + 1.3F, cut, 10, 0);
 				com.elementalweapons.spell.Vfx.slash(l, c.add(0, 0.25, 0), p.getYRot() + 40, 8, 0, -360, R + 0.9F, 0xFFFFFF, 9, 1);
 				com.elementalweapons.spell.Vfx.ring(l, c, 0.6F, R + 3.5F, 0.4F, 0, cut, 12, false);
@@ -266,6 +269,7 @@ public final class Combo {
 				Fx.burst(l, FxOptions.of(FxOptions.STAR, cut, 0.4F, 10), c, 16, 1.2, 0.2);
 				Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3F, 0.8F);
 				Fx.sound(l, c, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.7F, 1.6F);
+				Skills.noFall(l, p, 40);
 				return true;
 			}
 			return true;

@@ -441,8 +441,8 @@ public class GrandSkill extends Spell {
 			Vec3 g = com.elementalweapons.boss.BossFx.groundNear(level, to.x, to.z, to.y, 6);
 			if (g != null) to = g;
 			Vec3 from = lastDash.add(0, 1.1, 0), dst = to.add(0, 1.1, 0);
-			Vfx.beam(level, from, dst, 0.2F, 0xFFFFFF, 40 - k * 3, Vfx.DIAMOND);
-			Vfx.beam(level, from, dst, 0.55F, cut, 30 - k * 2, Vfx.DIAMOND);
+			Vfx.beam(level, from, dst, 0.3F, 0xFFFFFF, 40 - k * 3, Vfx.DIAMOND);
+			Vfx.beam(level, from, dst, 0.85F, cut, 30 - k * 2, Vfx.DIAMOND);
 			float yaw = (float) Math.toDegrees(Math.atan2(-(dst.x - from.x), dst.z - from.z));
 			Vfx.slash(level, dst.subtract(from).normalize().scale(-1.2).add(dst), yaw, (k % 2 == 0 ? 40 : -40), -80, 160, 1.8F, cut, 8, 0);
 			sp.teleportTo(to.x, to.y, to.z);

@@ -499,18 +499,20 @@ public final class Skills {
 					run(l, p, a -> {
 						p.resetFallDistance();
 						if (a >= 6 && a < 14) { p.setDeltaMovement(0, 0.0, 0); p.needsSync = true; }
-						if (a == 6) com.elementalweapons.spell.Vfx.sun(l, p.position().subtract(f.scale(9)).add(0, 7, 0), 1.3F, 0xDDE8FF, 34);
+						if (a == 6) com.elementalweapons.spell.Vfx.sun(l, p.position().add(f.scale(14)).add(0, 9, 0), 1.6F, 0xDDE8FF, 34);
 						if (a == 12) {
 							Vec3 c = p.position().add(0, 1.0, 0);
 							com.elementalweapons.spell.Vfx.slash(l, c, yaw, 0, -100, 200, 3.4F, cut, 9, 0);
-							wave[0] = c.add(f.scale(1.5));
+							Vec3 g1 = com.elementalweapons.boss.BossFx.groundNear(l, c.x + f.x * 2, c.z + f.z * 2, c.y, 12);
+							wave[0] = g1 != null ? g1.add(0, 1.2, 0) : c.add(f.scale(1.5));
+							com.elementalweapons.spell.Vfx.beam(l, c, wave[0], 0.3F, cut, 10, com.elementalweapons.spell.Vfx.DIAMOND);
 							Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5F, 0.5F);
 							Fx.sound(l, c, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.0F, 1.5F);
 						}
 						if (a >= 12 && a <= 26 && wave[0] != null) {
 							Vec3 w0 = wave[0];
 							Vec3 g = com.elementalweapons.boss.BossFx.groundNear(l, w0.x, w0.z, w0.y, 6);
-							Vec3 at = g != null ? new Vec3(w0.x, Math.max(g.y + 1.0, w0.y - 0.6), w0.z) : w0;
+							Vec3 at = g != null ? new Vec3(w0.x, g.y + 1.2, w0.z) : w0;
 							wave[0] = at.add(f.scale(1.4));
 							if (a % 2 == 0) {
 								Vec3 back = at.subtract(f.scale(2.8));
