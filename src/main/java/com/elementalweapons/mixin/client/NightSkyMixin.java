@@ -21,7 +21,13 @@ public abstract class NightSkyMixin {
 		float k = CombatFx.night(partial);
 		if (k <= 0) return;
 		float m = 1F - 0.88F * k;
-		if (st.skyColor != null) st.skyColor = new Vector3f(st.skyColor.x() * m, st.skyColor.y() * m, st.skyColor.z() * (1F - 0.8F * k));
+		int tint = CombatFx.nightTint();
+		if (st.skyColor != null) {
+			if (tint != 0) {   // 보랏빛 하늘 등: 어둡게 한 뒤 색을 물들임
+				float r = ((tint >> 16) & 255) / 255F, g = ((tint >> 8) & 255) / 255F, b = (tint & 255) / 255F;
+				st.skyColor = new Vector3f(st.skyColor.x() * m + r * 0.55F * k, st.skyColor.y() * m + g * 0.55F * k, st.skyColor.z() * m + b * 0.55F * k);
+			} else st.skyColor = new Vector3f(st.skyColor.x() * m, st.skyColor.y() * m, st.skyColor.z() * (1F - 0.8F * k));
+		}
 		st.starBrightness = Math.max(st.starBrightness, 0.9F * k);
 		if (st.sunriseAndSunsetColor != null) st.sunriseAndSunsetColor = new Vector4f(st.sunriseAndSunsetColor.x(), st.sunriseAndSunsetColor.y(), st.sunriseAndSunsetColor.z(), st.sunriseAndSunsetColor.w() * (1F - k));
 	}

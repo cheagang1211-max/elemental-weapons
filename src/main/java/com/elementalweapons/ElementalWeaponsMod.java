@@ -20,6 +20,7 @@ public class ElementalWeaponsMod implements ModInitializer {
 		ModBlocks.initialize();
 		ModEntities.initialize();
 		ModMobs.initialize();
+		ModSounds.initialize();
 		ModItems.initialize();
 		com.elementalweapons.fx.ModParticles.initialize();
 		com.elementalweapons.rift.RiftItems.initialize();

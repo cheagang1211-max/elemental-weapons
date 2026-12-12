@@ -321,6 +321,21 @@ public final class Joints {
 				lA.x = Mth.cos(b) * 5F; lA.z = -Mth.sin(b) * 5F;
 			}
 		}
+		// 바이올린 연주 자세 (어둠 마법사 궁극기): 왼손은 목을 받치고 턱 밑에 끼움, 오른손은 활을 긋는 움직임
+		float vp = st != null ? com.elementalweapons.client.fx.ViolinFx.pose(st.elementalweapons$id(), 0F) : 0F;
+		if (vp > 0.001F) {
+			boolean rm = s.mainArm != HumanoidArm.LEFT;
+			ModelPart bowA = rm ? rA : lA, holdA = rm ? lA : rA;
+			float sd = rm ? 1F : -1F;
+			float ph = s.ageInTicks * 0.21F;
+			float stroke = Mth.sin(ph);   // 활을 밀고 당김
+			holdA.xRot = Mth.lerp(vp, holdA.xRot, -1.35F); holdA.yRot = Mth.lerp(vp, holdA.yRot, sd * 0.62F); holdA.zRot = Mth.lerp(vp, holdA.zRot, -sd * 0.05F);
+			bowA.xRot = Mth.lerp(vp, bowA.xRot, -0.95F + 0.08F * stroke); bowA.yRot = Mth.lerp(vp, bowA.yRot, -sd * (0.25F + 0.45F * stroke)); bowA.zRot = Mth.lerp(vp, bowA.zRot, sd * 0.25F);
+			float bowE = -0.95F + 0.55F * stroke, holdE = -1.05F;
+			if (rm) { rE = Mth.lerp(vp, rE, bowE); lE = Mth.lerp(vp, lE, holdE); } else { lE = Mth.lerp(vp, lE, bowE); rE = Mth.lerp(vp, rE, holdE); }
+			head.zRot = Mth.lerp(vp, head.zRot, sd * 0.32F); head.xRot = Mth.lerp(vp, head.xRot, 0.28F); head.yRot = Mth.lerp(vp, head.yRot, sd * 0.15F);
+			body.yRot = Mth.lerp(vp, body.yRot, sd * 0.12F * (1 + 0.3F * stroke));
+		}
 		rE = Mth.clamp(rE, -2.3F, 0.05F); lE = Mth.clamp(lE, -2.3F, 0.05F);
 		rK = Mth.clamp(rK, 0F, 2.1F); lK = Mth.clamp(lK, 0F, 2.1F);
 		for (ModelPart p : lowers[0]) { p.xRot = rE; p.yRot = rTw; }

@@ -19,6 +19,10 @@ public abstract class NightFogMixin {
 		float k = CombatFx.night(partial);
 		if (k <= 0) return;
 		float m = 1F - 0.85F * k;
-		out.set(out.x() * m, out.y() * m, out.z() * (1F - 0.75F * k), out.w());
+		int tint = CombatFx.nightTint();
+		if (tint != 0) {
+			float r = ((tint >> 16) & 255) / 255F, g = ((tint >> 8) & 255) / 255F, b = (tint & 255) / 255F;
+			out.set(out.x() * m + r * 0.5F * k, out.y() * m + g * 0.5F * k, out.z() * m + b * 0.5F * k, out.w());
+		} else out.set(out.x() * m, out.y() * m, out.z() * (1F - 0.75F * k), out.w());
 	}
 }

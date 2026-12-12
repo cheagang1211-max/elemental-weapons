@@ -1,0 +1,11 @@
+{
+	"dark_symphony": {
+		"sounds": [
+			{
+				"name": "elementalweapons:dark_symphony",
+				"stream": true
+			}
+		],
+		"subtitle": "subtitles.elementalweapons.dark_symphony"
+	}
+}

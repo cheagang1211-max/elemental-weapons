@@ -48,14 +48,22 @@ public final class CombatFxNet {
 	}
 
 	/** 하늘이 밤처럼 어두워짐 (길이 틱) — 엑스칼리버 등 */
-	public record Night(int ticks) implements CustomPacketPayload {
+	public record Night(int ticks, int tint) implements CustomPacketPayload {
 		public static final Type<Night> TYPE = new Type<>(ElementalWeaponsMod.id("fx_night"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Night> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Night::ticks, Night::new);
+		public static final StreamCodec<RegistryFriendlyByteBuf, Night> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Night::ticks, ByteBufCodecs.INT, Night::tint, Night::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** 지팡이 → 바이올린 변신 연출 (엔티티 번호, 길이 틱) */
+	public record Violin(int entity, int ticks) implements CustomPacketPayload {
+		public static final Type<Violin> TYPE = new Type<>(ElementalWeaponsMod.id("fx_violin"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Violin> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Violin::entity, ByteBufCodecs.VAR_INT, Violin::ticks, Violin::new);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
 	public static void initialize() {
 		PayloadTypeRegistry.clientboundPlay().register(Night.TYPE, Night.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Violin.TYPE, Violin.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Shake.TYPE, Shake.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cine.TYPE, Cine.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Vfx.TYPE, Vfx.CODEC);
@@ -81,9 +89,17 @@ public final class CombatFxNet {
 	}
 
 	/** 주변(반경 r) 플레이어 화면의 하늘을 잠시 밤처럼 */
-	public static void night(ServerLevel l, Vec3 at, double r, int ticks) {
+	public static void night(ServerLevel l, Vec3 at, double r, int ticks) { night(l, at, r, ticks, 0); }
+	/** tint: 하늘에 물들일 색 (0이면 그냥 밤) */
+	public static void night(ServerLevel l, Vec3 at, double r, int ticks, int tint) {
 		for (ServerPlayer p : l.players())
-			if (p.position().distanceToSqr(at) < r * r && ServerPlayNetworking.canSend(p, Night.TYPE)) ServerPlayNetworking.send(p, new Night(ticks));
+			if (p.position().distanceToSqr(at) < r * r && ServerPlayNetworking.canSend(p, Night.TYPE)) ServerPlayNetworking.send(p, new Night(ticks, tint));
+	}
+
+	/** 주변 플레이어에게: 이 엔티티의 지팡이가 바이올린으로 변함 */
+	public static void violin(ServerLevel l, net.minecraft.world.entity.Entity e, int ticks) {
+		for (ServerPlayer p : l.players())
+			if (p.distanceToSqr(e) < 128 * 128 && ServerPlayNetworking.canSend(p, Violin.TYPE)) ServerPlayNetworking.send(p, new Violin(e.getId(), ticks));
 	}
 
 	public static void cine(ServerPlayer p, int ticks, int color) {

@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (SYM_ONLY) { if (f >= 260) symDemo(mc, server, f - 260); return; }
 		if (EXCAL_ONLY) { if (f >= 260) excalDemo(mc, server, f - 260); return; }
 		if (STANCE_ONLY) { if (f >= 260) stanceDemo(mc, server, f - 260); return; }
 		if (LANCER_ONLY) { if (f >= 260) lancerDemo(mc, server, f - 260); return; }
@@ -573,6 +574,44 @@ public final class ShotHarness {
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
 	}
 
+	// ---------------- 심연의 협주곡 ----------------
+	private static final int[] SY = {6, 14, 22, 32, 44, 70, 110, 150, 190, 212, 220, 232, 250};
+	private static void symDemo(Minecraft mc, IntegratedServer server, int f) {
+		int k = f - 140;
+		if (f == 0 || f == 120) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			if (f == 0) for (int dx = -26; dx <= 26; dx++) for (int dz = -26; dz <= 26; dz++) {
+				lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+				for (int dy = 0; dy < 12; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+				if ((dx * 7 + dz * 13) % 37 == 0 && Math.abs(dx) > 4 && Math.abs(dz) > 4)
+					for (int dy = 0; dy < 6; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.BIRCH_LOG.defaultBlockState(), 3);
+			}
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+			ModGrowth.set(p, ModGrowth.get(p).withClass(com.elementalweapons.item.PlayerClass.MAGE.ordinal()));
+			ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.DARK).get(WeaponType.STAFF)); com.elementalweapons.growth.Evolution.setTier(st, 4);
+			p.setItemSlot(EquipmentSlot.MAINHAND, st); });
+		if (k < 0) return;
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2) look(mc, 0, 0);
+		if (k == 10) server.execute(() -> { ServerPlayer p = sp(server);
+			try { com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.DARK, com.elementalweapons.spell.GrandSkill.SYMPHONY); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 협주곡", ex); } });
+		int age = k - 10;
+		if (k > 3) {
+			double px = RX, py = RY, pz = RZ;
+			double cx, cy, cz, tx, ty, tz;
+			if (age < 60) { cx = px - 2.2; cy = py + 1.9; cz = pz - 2.6; tx = px; ty = py + 1.5; tz = pz; }
+			else if (age < 200) { cx = px + 9; cy = py + 6; cz = pz - 12; tx = px; ty = py + 1; tz = pz; }
+			else { cx = px + 16; cy = py + 9; cz = pz - 20; tx = px; ty = py + 8; tz = pz; }
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+		}
+		for (int s : SY) if (age == s) shot(mc, String.format("y%03d", s));
+		if (age == 270) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; log("DONE"); mc.stop(); }
+	}
+
 	// ---------------- 엑스칼리버 ----------------
 	private static final int[] XS = {14, 30, 46, 58, 76, 96, 104, 112, 118, 124, 134, 150, 170, 186, 210};
 	private static void excalDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -838,6 +877,7 @@ public final class ShotHarness {
 	private static final boolean LANCER_ONLY = false;
 	private static final boolean STANCE_ONLY = false;
 	private static final boolean EXCAL_ONLY = false;
+	private static final boolean SYM_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

@@ -34,7 +34,7 @@ import com.elementalweapons.mob.ModMobs;
  *  서포터(마법서) 벚꽃 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
-	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24;
+	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24, SYMPHONY = 25;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
 	public static final int COOLDOWN = 600;
 
@@ -68,14 +68,14 @@ public class GrandSkill extends Spell {
 			case BOOK -> GODDESS;
 			case SPEAR -> LANCE;
 			case STAFF -> switch (e) {
-				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> ABYSS; case LIGHT -> -1;
+				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> SYMPHONY; case LIGHT -> -1;
 			};
 			default -> -1;
 		};
 	}
 	public static String name(int kind, Element e) {
 		return switch (kind) {
-			case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
+			case SYMPHONY -> "심연의 협주곡"; case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
 			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
 		};
@@ -173,7 +173,7 @@ public class GrandSkill extends Spell {
 		if (!caster.isAlive() || caster.level() != level) { end(); return true; }
 		boolean done = switch (kind) {
 			case SWORD -> sword(); case AXE -> axe(); case DAGGER -> dagger(); case BOW -> bow(); case REAPER -> reaper(); case GODDESS -> goddess();
-			case EXCALIBUR -> excalibur(); case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
+			case SYMPHONY -> symphony(); case EXCALIBUR -> excalibur(); case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
 		};
 		if (done) end();
 		return done;
@@ -193,6 +193,87 @@ public class GrandSkill extends Spell {
 	private void smoke(Vec3 p, int n, double r) {
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p.x, p.y + 0.5, p.z, n, r, r * 0.6, r, 0.04);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, p.x, p.y + 0.4, p.z, n, r * 0.8, r * 0.4, r * 0.8, 0.08);
+	}
+
+	// ---------------- 어둠 마법사: 심연의 협주곡 — 지팡이가 바이올린으로 변하고, 연주가 퍼질수록 땅에서 보랏빛 불꽃이 번져 하늘까지 물들인 뒤 거대한 보라 기둥으로 터짐 ----------------
+	private static final int VP = 0xB45CFF, VL = 0xE6B8FF, VW = 0xFFF2FF;
+	private static final int SYM_CLIMAX = 217, SYM_END = 262;   // 배경음 절정(10.85초)에 맞춤
+	private boolean symphony() {
+		Vec3 me = caster.position();
+		if (age == 0) {
+			if (caster instanceof ServerPlayer sp) CombatFxNet.cine(sp, SYM_END - 10, VP);
+			CombatFxNet.violin(level, caster, SYM_END);
+			level.playSound(null, me.x, me.y, me.z, com.elementalweapons.ModSounds.DARK_SYMPHONY, net.minecraft.sounds.SoundSource.PLAYERS, 3.0F, 1.0F);
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, SYM_CLIMAX + 10, 3, false, false));
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, SYM_END, 3, false, false));
+		}
+		// ① 변신: 지팡이 주변에 어둠이 감겨 듦
+		if (age < 30) {
+			double a = age * 0.6;
+			for (int i = 0; i < 3; i++) {
+				double aa = a + i * 2.1, r = 1.6 - age * 0.04;
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, me.x + Math.cos(aa) * r, me.y + 1.0 + i * 0.3, me.z + Math.sin(aa) * r, 1, 0, 0, 0, 0);
+			}
+			if (age == 29) { Fx.burst(level, ElementFx.dust(el, 1.6F), me.add(0, 1.4, 0), 30, 0.6, 0.2); Fx.sound(level, me, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5F, 0.6F); }
+		}
+		if (age == 36) CombatFxNet.night(level, me, 96, SYM_END - 30, 0x7A2AB0);
+		double R = Math.min(24, 2 + Math.max(0, age - 30) * 22.0 / (SYM_CLIMAX - 30));
+		// ② 연주: 음표 · 퍼져 나가는 보랏빛 불꽃 · 마법진 · 떠도는 넋빛
+		if (age >= 30 && age < SYM_END - 20) {
+			if (age % 3 == 0) {
+				Vec3 v = me.add(rnd(-0.6, 0.6), 1.9 + rnd(0, 0.8), rnd(-0.6, 0.6));
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, v.x, v.y, v.z, 0, 0.75 + rnd(0, 0.15), 0, 0, 1);
+				Vec3 w = me.add(rnd(-R, R) * 0.7, rnd(1.5, 4), rnd(-R, R) * 0.7);
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, w.x, w.y, w.z, 0, 0.8 + rnd(0, 0.1), 0, 0, 1);
+			}
+			int flames = age < SYM_CLIMAX ? 6 : 3;
+			for (int i = 0; i < flames; i++) {
+				double a = rnd(0, Math.PI * 2), d = R * Math.sqrt(rnd(i < 3 ? 0.7 : 0.05, 1.0));
+				Vec3 g = ground(level, me.add(Math.cos(a) * d, 0, Math.sin(a) * d));
+				double h = rnd(0.8, 2.2);
+				Vfx.beam(level, g, g.add(rnd(-0.2, 0.2), h, rnd(-0.2, 0.2)), (float) rnd(0.35, 0.7), i % 3 == 0 ? VL : VP, 10 + level.getRandom().nextInt(8), Vfx.TAPER | Vfx.GROW);
+				if (i == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, g.x, g.y + 0.2, g.z, 2, 0.3, 0.1, 0.3, 0.01);
+			}
+			if (age == 30) Vfx.circle(level, me.add(0, 0.05, 0), 7, VP, SYM_CLIMAX - 30, false);
+			if (age == 110) Vfx.circle(level, me.add(0, 0.08, 0), 15, VL, SYM_CLIMAX - 110 + 20, false);
+			if (age % 30 == 0) {   // 연주의 파동: 퍼지는 고리 + 피해 + 둔화
+				Vfx.ring(level, me.add(0, 0.3, 0), 1.5F, (float) R, 0.4F, 0.8F, VL, 22, true);
+				for (LivingEntity e : Fx.enemies(level, me, R)) {
+					if (e == caster) continue;
+					Fx.hurt(level, caster, e, 7); e.damageCooldownTime = 0;
+					e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 2));
+					e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 1));
+					level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, e.getX(), e.getY() + e.getBbHeight() + 0.4, e.getZ(), 0, 0.8, 0, 0, 1);
+				}
+				Fx.sound(level, me, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.5F + age * 0.003F);
+			}
+			if (age % 12 == 0) {   // 넋빛 (하얀 구슬이 숲 사이를 떠돔)
+				Vec3 w = me.add(rnd(-R, R) * 0.8, rnd(1, 3), rnd(-R, R) * 0.8);
+				Vfx.sun(level, w, 0.45F, VW, 34);
+			}
+		}
+		// ③ 절정: 거대한 보라 기둥 + 섬광 + 사방으로 퍼지는 빛살
+		if (age == SYM_CLIMAX - 12) Vfx.beam(level, me.add(0, 50, 0), me.add(0, 2, 0), 1.5F, VW, 14, Vfx.GROW);
+		if (age == SYM_CLIMAX) {
+			Vfx.beam(level, me.add(0, 60, 0), me, 18F, VP, 44, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 60, 0), me, 8F, VL, 44, Vfx.TAPER);
+			Vfx.beam(level, me.add(0, 60, 0), me, 3F, VW, 44, 0);
+			Vfx.sun(level, me.add(0, 3, 0), 7, VP, 22);
+			for (int i = 0; i < 22; i++) {
+				double a = rnd(0, Math.PI * 2), up = rnd(-0.05, 0.6);
+				Vec3 d = new Vec3(Math.cos(a), up, Math.sin(a)).normalize();
+				Vfx.beam(level, me.add(0, 1.5, 0), me.add(0, 1.5, 0).add(d.scale(rnd(14, 26))), (float) rnd(0.5, 1.1), i % 2 == 0 ? VL : VW, 14, Vfx.DIAMOND | Vfx.GROW);
+			}
+			Vfx.ring(level, me.add(0, 0.3, 0), 2, 28, 0.6F, 1.6F, VP, 30, true);
+			Vfx.ring(level, me.add(0, 6, 0), 2, 18, 0.8F, 1.0F, VL, 24, true);
+			boom(me, 18, 26);
+			for (LivingEntity e : Fx.enemies(level, me, 18)) if (e != caster) ElementEffects.strike(el, level, caster, e.position());
+			CombatFxNet.shake(level, me, 22, 1.1F);
+			Fx.sound(level, me, SoundEvents.WITHER_SPAWN, 1.0F, 1.4F);
+		}
+		if (age > SYM_CLIMAX && age < SYM_END - 10 && age % 3 == 0)
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, me.x + rnd(-6, 6), me.y + rnd(2, 6), me.z + rnd(-6, 6), 0, 0.8, 0, 0, 1);
+		return age >= SYM_END;
 	}
 
 	// ---------------- 빛 검사: 엑스칼리버 — 황금 리본이 모여 하늘을 찌르는 빛기둥이 되고, 밤이 된 하늘 아래 거대한 빛의 검을 내리쳐 땅을 가르는 빛의 파도를 쏟아냄 ----------------

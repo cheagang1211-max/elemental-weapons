@@ -253,5 +253,6 @@
 	"entity.elementalweapons.void_bat": "Void Bat",
 	"entity.elementalweapons.bone_knight": "Bone Knight",
 	"entity.elementalweapons.prism_golem": "Prism Golem",
-	"entity.elementalweapons.seraph_wisp": "Seraph Wisp"
+	"entity.elementalweapons.seraph_wisp": "Seraph Wisp",
+	"subtitles.elementalweapons.dark_symphony": "Violin plays"
 }

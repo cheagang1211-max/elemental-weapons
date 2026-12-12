@@ -253,5 +253,6 @@
 	"entity.elementalweapons.void_bat": "공허 박쥐",
 	"entity.elementalweapons.bone_knight": "망령 기사",
 	"entity.elementalweapons.prism_golem": "프리즘 골렘",
-	"entity.elementalweapons.seraph_wisp": "천상 정령"
+	"entity.elementalweapons.seraph_wisp": "천상 정령",
+	"subtitles.elementalweapons.dark_symphony": "바이올린 연주"
 }

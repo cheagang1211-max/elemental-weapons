@@ -138,7 +138,9 @@ public final class CombatFx {
 	}
 
 	// ---------------------------------------------------------------- 밤처럼 어두워지는 하늘 (엑스칼리버)
-	private static int nightTicks, nightTotal, nightAfter;
+	private static int nightTicks, nightTotal, nightAfter, nightTint;
+	/** 밤하늘에 물들일 색 (0 = 없음) */
+	public static int nightTint() { return nightTint; }
 	/** 0~1: 하늘·안개·바깥빛을 얼마나 어둡게 할지 (천천히 들어가고 천천히 빠짐) */
 	public static float night(float partial) {
 		if (nightTicks <= 0 || nightTotal <= 0) return 0;
@@ -244,7 +246,8 @@ public final class CombatFx {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Shake.TYPE, (p, ctx) -> shake(p.power(), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Cine.TYPE, (p, ctx) -> startCine(p.ticks(), p.color()));
-		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Night.TYPE, (p, ctx) -> { nightTicks = p.ticks(); nightTotal = p.ticks(); });
+		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Night.TYPE, (p, ctx) -> { nightTicks = p.ticks(); nightTotal = p.ticks(); nightTint = p.tint(); });
+		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Violin.TYPE, (p, ctx) -> com.elementalweapons.client.fx.ViolinFx.start(p.entity(), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Vfx.TYPE, (p, ctx) -> SkillVfx.receive(p));
 	}
 
