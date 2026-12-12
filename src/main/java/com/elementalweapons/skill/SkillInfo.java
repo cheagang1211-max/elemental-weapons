@@ -23,6 +23,7 @@ public final class SkillInfo {
 			case BOW -> new Info[]{new Info("후퇴 사격", 120), new Info("폭렬 화살", 260), new Info("공중 난사", 500)};
 			case SHIELD -> new Info[]{new Info("방패 돌진", 120), new Info("도발의 함성", 300), new Info("철벽", 600)};
 			case SPEAR -> new Info[]{new Info("섬광 돌격", 100), new Info("질풍 연격", 160), new Info("유성 강하", 500)};
+			case KATANA -> new Info[]{new Info("섬광 발도", 100), new Info("천 개의 칼날", 200), new Info("월하 일섬", 480)};
 		};
 	}
 

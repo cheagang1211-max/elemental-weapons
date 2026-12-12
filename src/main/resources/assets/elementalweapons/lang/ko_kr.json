@@ -254,5 +254,13 @@
 	"entity.elementalweapons.bone_knight": "망령 기사",
 	"entity.elementalweapons.prism_golem": "프리즘 골렘",
 	"entity.elementalweapons.seraph_wisp": "천상 정령",
-	"subtitles.elementalweapons.dark_symphony": "바이올린 연주"
+	"subtitles.elementalweapons.dark_symphony": "바이올린 연주",
+	"item.elementalweapons.electric_katana": "전기의 카타나",
+	"item.elementalweapons.fire_katana": "불의 카타나",
+	"item.elementalweapons.water_katana": "물의 카타나",
+	"item.elementalweapons.grass_katana": "풀의 카타나",
+	"item.elementalweapons.wind_katana": "바람의 카타나",
+	"item.elementalweapons.dark_katana": "어둠의 카타나",
+	"item.elementalweapons.light_katana": "빛의 카타나",
+	"item.elementalweapons.wooden_katana": "목검"
 }

@@ -1,0 +1,50 @@
+{
+	"model": {
+		"type": "minecraft:range_dispatch",
+		"property": "minecraft:custom_model_data",
+		"index": 0,
+		"entries": [
+			{
+				"threshold": 2,
+				"model": {
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/light_katana_t2",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "light_katana_t2"
+					}
+				}
+			},
+			{
+				"threshold": 3,
+				"model": {
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/light_katana_t3",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "light_katana_t3"
+					}
+				}
+			},
+			{
+				"threshold": 4,
+				"model": {
+					"type": "minecraft:special",
+					"base": "elementalweapons:item/3d/light_katana_t4",
+					"model": {
+						"type": "elementalweapons:mesh",
+						"mesh": "light_katana_t4"
+					}
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:special",
+			"base": "elementalweapons:item/3d/light_katana_t1",
+			"model": {
+				"type": "elementalweapons:mesh",
+				"mesh": "light_katana_t1"
+			}
+		}
+	}
+}

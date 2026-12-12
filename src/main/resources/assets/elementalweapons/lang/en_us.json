@@ -254,5 +254,13 @@
 	"entity.elementalweapons.bone_knight": "Bone Knight",
 	"entity.elementalweapons.prism_golem": "Prism Golem",
 	"entity.elementalweapons.seraph_wisp": "Seraph Wisp",
-	"subtitles.elementalweapons.dark_symphony": "Violin plays"
+	"subtitles.elementalweapons.dark_symphony": "Violin plays",
+	"item.elementalweapons.electric_katana": "Electric Katana",
+	"item.elementalweapons.fire_katana": "Fire Katana",
+	"item.elementalweapons.water_katana": "Water Katana",
+	"item.elementalweapons.grass_katana": "Grass Katana",
+	"item.elementalweapons.wind_katana": "Wind Katana",
+	"item.elementalweapons.dark_katana": "Dark Katana",
+	"item.elementalweapons.light_katana": "Light Katana",
+	"item.elementalweapons.wooden_katana": "Wooden Katana"
 }

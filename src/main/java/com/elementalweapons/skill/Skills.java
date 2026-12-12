@@ -79,7 +79,7 @@ public final class Skills {
 			ok = false;
 		}
 		if (!ok) return;
-		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
+		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
 		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
 		ready[key] = now + cd;
 		SkillNet.sendCooldown(p, slot, cd);
@@ -420,6 +420,113 @@ public final class Skills {
 						return a >= 160;
 					});
 					Fx.sound(l, pos, SoundEvents.BEACON_POWER_SELECT, 1F, 1.5F);
+				}
+			}
+			case KATANA -> {
+				float iai = SamuraiArts.iai(p);
+				int cut = Combo.edge(c1);
+				if (s == 0) {   // 섬광 발도: 눈 깜짝할 새 앞으로 꿰뚫고 지나감 → 한 박자 뒤 지나온 길의 적이 모두 베임
+					Vec3 from = pos;
+					Vec3 to = safeBlink(l, p, f, 9);
+					Set<LivingEntity> marked = new java.util.LinkedHashSet<>();
+					Vec3 a0 = from.add(0, 1, 0), b0 = to.add(0, 1, 0), ab = b0.subtract(a0);
+					for (LivingEntity e : Fx.enemies(l, a0.add(ab.scale(0.5)), ab.length() * 0.5 + 2.5)) {
+						Vec3 cp = e.position().add(0, e.getBbHeight() * 0.5, 0);
+						double t2 = ab.lengthSqr() < 1e-4 ? 0 : Math.max(0, Math.min(1, cp.subtract(a0).dot(ab) / ab.lengthSqr()));
+						if (cp.distanceTo(a0.add(ab.scale(t2))) < 1.8 + e.getBbWidth() * 0.5) marked.add(e);
+					}
+					p.teleportTo(to.x, to.y, to.z);
+					p.resetFallDistance(); p.setInvulnerableTime(10);
+					com.elementalweapons.spell.Vfx.beam(l, a0, b0, 0.35F, cut, 12, com.elementalweapons.spell.Vfx.DIAMOND);
+					com.elementalweapons.spell.Vfx.beam(l, a0, b0, 0.9F, c1, 8, com.elementalweapons.spell.Vfx.DIAMOND);
+					Fx.burst(l, ElementFx.particle(el), a0, 10, 0.4, 0.05);
+					Fx.sound(l, from, SoundEvents.TRIDENT_RIPTIDE_1.value(), 1F, 1.8F);
+					run(l, p, a -> {
+						if (a == 7) {
+							for (LivingEntity e : marked) {
+								if (!e.isAlive()) continue;
+								Vec3 ec = e.position().add(0, e.getBbHeight() * 0.55, 0);
+								com.elementalweapons.spell.Vfx.slash(l, ec, yaw, 45, -80, 160, 1.6F, cut, 8, 0);
+								com.elementalweapons.spell.Vfx.slash(l, ec, yaw, -45, -80, 160, 1.6F, 0xFFFFFF, 8, 2);
+								Fx.hurt(l, p, e, 12 * m * iai); e.damageCooldownTime = 0;
+								Fx.launch(e, 0, 0.35, 0);
+								Fx.burst(l, ElementFx.particle(el), ec, 8, 0.3, 0.05);
+							}
+							Fx.sound(l, p.position(), SoundEvents.ARMOR_EQUIP_IRON, 1F, 1.8F);   // 칼집에 넣는 소리
+							Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.2F, 1.2F);
+							return true;
+						}
+						return false;
+					});
+				} else if (s == 1) {   // 천 개의 칼날: 넓은 베기 결계를 펼쳐 안의 적을 끌어당기며 1.5초 동안 끝없이 벰 → 마지막에 폭발하듯 흩어지는 참격
+					final float R = 4.6F;
+					p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 34, 1, false, false));
+					Fx.sound(l, pos, SoundEvents.BEACON_POWER_SELECT, 1F, 1.8F);
+					run(l, p, a -> {
+						Vec3 c = p.position().add(0, 1.0, 0);
+						if (a < 30) {
+							com.elementalweapons.spell.Vfx.slashCage(l, c, R, 3, 0, a % 2 == 0 ? cut : c1, 8);
+							if (a % 10 == 0) com.elementalweapons.spell.Vfx.ring(l, c.add(0, -0.95, 0), R * 0.4F, R * 1.1F, 0, 0.25F, c1, 10, true);
+							if (a % 3 == 0) {
+								for (LivingEntity e : Fx.enemies(l, c, R + 1.5)) {
+									Vec3 d = c.subtract(e.position().add(0, e.getBbHeight() * 0.5, 0));
+									if (d.lengthSqr() > 2) { Vec3 v = d.normalize().scale(0.22); e.setDeltaMovement(v.x, Math.max(0.03, v.y), v.z); }
+									Fx.hurt(l, p, e, 3.2F * m * iai); e.damageCooldownTime = 0;
+								}
+								Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7F, 1.3F + (a % 9) * 0.06F);
+							}
+							return false;
+						}
+						com.elementalweapons.spell.Vfx.slashCage(l, c, R + 1.5F, 14, 3, 0xFFFFFF, 10);
+						com.elementalweapons.spell.Vfx.ring(l, c, 0.8F, R + 5, 0.6F, 0, cut, 14, false);
+						ElementFx.impact(l, el, c, 3.5);
+						for (LivingEntity e : Fx.enemies(l, c, R + 2)) {
+							Fx.hurt(l, p, e, 10 * m * iai); e.damageCooldownTime = 0;
+							Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
+							d = d.lengthSqr() < 1e-3 ? f : d.normalize();
+							Fx.launch(e, d.x * 1.2, 0.5, d.z * 1.2);
+						}
+						com.elementalweapons.spell.CombatFxNet.shake(l, c, 12, 0.6F);
+						Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4F, 0.7F);
+						return true;
+					});
+				} else {   // 월하 일섬: 뛰어올라 달빛 아래 멈춘 뒤, 거대한 초승달 참격을 앞으로 날려 길 위의 모든 것을 가름
+					launchSelf(p, new Vec3(f.x * 0.2, 1.05, f.z * 0.2));
+					com.elementalweapons.spell.CombatFxNet.night(l, pos, 48, 60, 0x2A3A80);
+					Fx.sound(l, pos, SoundEvents.BEACON_POWER_SELECT, 1.2F, 0.6F);
+					Set<LivingEntity> once = new HashSet<>();
+					final Vec3[] wave = new Vec3[1];
+					run(l, p, a -> {
+						p.resetFallDistance();
+						if (a >= 6 && a < 14) { p.setDeltaMovement(0, 0.0, 0); p.needsSync = true; }
+						if (a == 6) com.elementalweapons.spell.Vfx.sun(l, p.position().add(0, 1.2, 0).subtract(f.scale(1.5)).add(0, 1.5, 0), 2.6F, 0xDDE8FF, 30);
+						if (a == 12) {
+							Vec3 c = p.position().add(0, 1.0, 0);
+							com.elementalweapons.spell.Vfx.slash(l, c, yaw, 0, -100, 200, 3.4F, cut, 9, 0);
+							wave[0] = c.add(f.scale(1.5));
+							Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5F, 0.5F);
+							Fx.sound(l, c, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.0F, 1.5F);
+						}
+						if (a >= 12 && a <= 26 && wave[0] != null) {
+							Vec3 w0 = wave[0];
+							Vec3 g = com.elementalweapons.boss.BossFx.groundNear(l, w0.x, w0.z, w0.y, 6);
+							Vec3 at = g != null ? new Vec3(w0.x, Math.max(g.y + 1.0, w0.y - 0.6), w0.z) : w0;
+							wave[0] = at.add(f.scale(1.4));
+							if (a % 2 == 0) {
+								Vec3 back = at.subtract(f.scale(2.8));
+								com.elementalweapons.spell.Vfx.slash(l, back, yaw, 6, -70, 140, 3.8F, a % 4 == 0 ? cut : 0xFFFFFF, 8, 0);
+								com.elementalweapons.spell.Vfx.slash(l, back.add(0, 0.4, 0), yaw, -10, -60, 120, 3.4F, c1, 7, 1);
+							}
+							Fx.burst(l, ElementFx.particle(el), at, 4, 1.2, 0.05);
+							for (LivingEntity e : Fx.enemies(l, at, 3.8)) if (once.add(e)) {
+								Fx.hurt(l, p, e, 18 * m * iai); e.damageCooldownTime = 0;
+								Fx.launch(e, f.x * 0.9, 0.55, f.z * 0.9);
+								com.elementalweapons.spell.ElementEffects.strike(el, l, p, e.position());
+							}
+						}
+						return a >= 27;
+					});
+					noFall(l, p, 80);
 				}
 			}
 			case SPEAR -> {

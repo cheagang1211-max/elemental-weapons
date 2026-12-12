@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (KATANA_ONLY) { if (f >= 260) katanaDemo(mc, server, f - 260); return; }
 		if (SYM_ONLY) { if (f >= 260) symDemo(mc, server, f - 260); return; }
 		if (EXCAL_ONLY) { if (f >= 260) excalDemo(mc, server, f - 260); return; }
 		if (STANCE_ONLY) { if (f >= 260) stanceDemo(mc, server, f - 260); return; }
@@ -574,6 +575,92 @@ public final class ShotHarness {
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
 	}
 
+	// ---------------- 카타나 (사무라이) ----------------
+	private static final String[] KN = {"combo", "z", "x", "c", "rclick", "ult", "v1", "v2"};
+	private static final int[][] KSH = {{2, 5, 15, 17, 20, 28, 31, 33, 38, 44, 52, 60}, {1, 3, 9, 12}, {4, 12, 24, 33}, {6, 12, 16, 20, 26}, {2, 6, 10, 16}, {8, 20, 30, 38, 46, 50, 56}, {8, 12, 18, 24}, {6, 20, 40, 44}};
+	private static void katanaDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 120, si = f / per - 1, k = f % per;
+		if (si < 0) {   // 한 번 쉬고 시작 (첫 장면 순간이동 문제)
+			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+				for (int dx = -22; dx <= 22; dx++) for (int dz = -10; dz <= 34; dz++) {
+					lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
+					for (int dy = 0; dy < 10; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+				}
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+				p.teleportTo(RX, RY, RZ); });
+			return;
+		}
+		if (si >= KN.length) {
+			int g = f - (KN.length + 1) * per;
+			if (g == 1) { com.elementalweapons.client.fx.CombatFx.debugCamPos = null; for (Entity e : dummies) e.discard(); dummies.clear(); armorSet(server, "aether");
+				server.execute(() -> { ServerPlayer p = sp(server); p.teleportTo(RX, RY, RZ); p.setYRot(180); ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.FIRE).get(WeaponType.KATANA));
+					com.elementalweapons.growth.Evolution.setTier(st, 4); p.setItemSlot(EquipmentSlot.MAINHAND, st);
+					p.setAttached(com.elementalweapons.growth.Evolution.ELEMENT, Element.FIRE.ordinal()); }); }
+			if (g == 3) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			if (g > 3 && g < 40) look(mc, 180, 5);
+			if (g == 30) shot(mc, "k9_outfit_front");
+			if (g == 32) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			if (g > 32 && g < 60) look(mc, 140, 10);
+			if (g == 50) shot(mc, "k9_outfit_back");
+			if (g == 52) mc.options.setCameraType(CameraType.FIRST_PERSON);
+			if (g == 58) shot(mc, "k9_first_person");
+			if (g == 60) { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); mc.gui.setScreen(new com.elementalweapons.client.growth.ClassSelectScreen()); }
+			if (g == 75) shot(mc, "k9_class_screen");
+			if (g == 80) mc.gui.setScreen(null);
+			if (g == 84) mc.gui.setScreen(new com.elementalweapons.client.skill.EvolveScreen());
+			if (g == 92) shot(mc, "k9_evolve_screen");
+			if (g == 94) mc.gui.setScreen(null);
+			if (g == 100) { log("DONE"); mc.stop(); }
+			return;
+		}
+		final int idx = si;
+		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			for (Entity e : dummies) e.discard(); dummies.clear();
+			p.getAbilities().flying = false; p.onUpdateAbilities();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0); p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			ModGrowth.set(p, ModGrowth.get(p).withClass(com.elementalweapons.item.PlayerClass.SAMURAI.ordinal()));
+			ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.ELECTRIC).get(WeaponType.KATANA));
+			com.elementalweapons.growth.Evolution.setTier(st, 4);
+			p.setItemSlot(EquipmentSlot.MAINHAND, st);
+			com.elementalweapons.skill.Skills.forget(p.getUUID());
+			com.elementalweapons.skill.JobSkills.resetCooldown(p.getUUID());
+			p.setAttached(com.elementalweapons.growth.Evolution.ELEMENT, Element.ELECTRIC.ordinal());
+			if (idx >= 6) p.setAttached(com.elementalweapons.growth.Jobs.DATA, new com.elementalweapons.growth.Jobs.Data(2, idx - 5, 0, 0, 0));
+			for (int i = 0; i < 5; i++) {
+				var e = net.minecraft.world.entity.EntityTypes.HUSK.create(lv, EntitySpawnReason.COMMAND);
+				if (e == null) continue;
+				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+				e.snapTo(RX + (i - 2) * 1.8, RY, RZ + (idx == 0 ? 3.2 : 6.5) + Math.abs(i - 2) * 1.0, 180, 0);
+				e.setNoAi(true);
+				e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(BIG); e.setHealth((float) BIG);
+				lv.addFreshEntity(e); dummies.add(e);
+			} });
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2 && k < 110) {
+			look(mc, 0, idx == 3 ? -5 : 5);
+			boolean wide = idx == 5 || idx == 7;
+			double cx = RX + (wide ? 15 : 9), cy = RY + (wide ? 8 : 4.5), cz = RZ + (wide ? 0 : 1), tx = RX, ty = RY + (idx == 3 ? 3 : 1.5), tz = RZ + (wide ? 8 : 5);
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+		}
+		if (idx == 0 && (k == 12 || k == 26 || k == 40)) { var an = mc.player.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, an == null ? net.minecraft.world.item.component.SwingAnimation.DEFAULT : an, true); }
+		if (idx == 0 && (k == 12 || k == 26 || k == 40)) server.execute(() -> { ServerPlayer p = sp(server);
+			try { com.elementalweapons.skill.Combo.swing(p); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 카타나 콤보", ex); } });
+		if (k == 10 && idx >= 1 && idx <= 3) com.elementalweapons.client.skill.SkillClient.press(idx - 1);
+		if (k == 10 && idx == 4) server.execute(() -> { ServerPlayer p = sp(server);
+			try { com.elementalweapons.spell.ElementSkills.cast(WeaponType.KATANA, Element.ELECTRIC, (ServerLevel) p.level(), p); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 카타나 우클릭", ex); } });
+		if (k == 10 && idx == 5) server.execute(() -> { ServerPlayer p = sp(server);
+			try { com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.ELECTRIC, com.elementalweapons.spell.GrandSkill.MUSOU); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 무쌍", ex); } });
+		if (k == 10 && idx >= 6) com.elementalweapons.client.skill.SkillClient.press(3);
+		for (int j = 0; j < KSH[idx].length; j++) if (k == 10 + KSH[idx][j]) shot(mc, "k" + idx + "_" + KN[idx] + "_" + String.format("%02d", KSH[idx][j]));
+		if (k == 115) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
+			log("[KATANA] " + KN[idx] + " 총 피해 " + Math.round(dmg)); });
+	}
+
 	// ---------------- 심연의 협주곡 ----------------
 	private static final int[] SY = {4, 10, 16, 22, 28, 36, 50, 70, 90, 110, 150, 190, 220, 232};
 	private static void symDemo(Minecraft mc, IntegratedServer server, int f) {
@@ -879,6 +966,7 @@ public final class ShotHarness {
 	private static final boolean STANCE_ONLY = false;
 	private static final boolean EXCAL_ONLY = false;
 	private static final boolean SYM_ONLY = false;
+	private static final boolean KATANA_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

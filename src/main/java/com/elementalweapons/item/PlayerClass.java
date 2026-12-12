@@ -11,7 +11,8 @@ public enum PlayerClass {
 	REAPER("사신", "Reaper", "낫", 0xFFC27AFF),
 	RANGER("궁수", "Ranger", "활", 0xFFB6F07A),
 	BREAKER("파괴자", "Breaker", "망치", 0xFFFFB347),
-	LANCER("기동전사", "Lancer", "창", 0xFF4FE3FF);
+	LANCER("기동전사", "Lancer", "창", 0xFF4FE3FF),
+	SAMURAI("사무라이", "Samurai", "카타나", 0xFFFF5A6E);
 
 	public final String koName, enName, weapons;
 	public final int color;

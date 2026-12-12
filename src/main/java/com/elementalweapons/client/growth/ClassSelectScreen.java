@@ -15,7 +15,7 @@ import com.elementalweapons.item.WeaponType;
 
 /** 직업 선택 화면 */
 public class ClassSelectScreen extends Screen {
-	private static final PlayerClass[] CLASSES = {PlayerClass.MAGE, PlayerClass.WARRIOR, PlayerClass.KNIGHT, PlayerClass.ASSASSIN, PlayerClass.SUPPORT, PlayerClass.REAPER, PlayerClass.RANGER, PlayerClass.BREAKER, PlayerClass.LANCER};
+	private static final PlayerClass[] CLASSES = {PlayerClass.MAGE, PlayerClass.WARRIOR, PlayerClass.KNIGHT, PlayerClass.ASSASSIN, PlayerClass.SUPPORT, PlayerClass.REAPER, PlayerClass.RANGER, PlayerClass.BREAKER, PlayerClass.LANCER, PlayerClass.SAMURAI};
 	private static final String[][] DESC = {
 			{"원소 마법으로 멀리서 공격", "지팡이 스킬: 속성 대마법"},
 			{"대검으로 넓게 베어 가르기", "대검: 주변 6방향 강타"},
@@ -25,8 +25,9 @@ public class ClassSelectScreen extends Screen {
 			{"낫으로 넓게 베어 가르기", "낫: 회전 베기", "적을 끌어당긴 뒤 폭발"},
 			{"멀리서 속성 화살 사격", "활: 당길수록 강해짐", "끝까지 당기면 5연발"},
 			{"망치로 땅을 부수는 육중한 전사", "망치: 땅 내리치기 충격파", "가장 단단한 몸"},
-			{"달리며 창으로 꿰뚫는 빠른 전사", "창: 원소 투창 → 꽂힌 곳으로 돌진", "달릴수록 강해지는 돌격 일격"}};
-	private static final WeaponType[][] WEAPONS = {{WeaponType.STAFF}, {WeaponType.GREATSWORD}, {WeaponType.SWORD, WeaponType.SHIELD}, {WeaponType.DAGGER}, {WeaponType.BOOK}, {WeaponType.SCYTHE}, {WeaponType.BOW}, {WeaponType.HAMMER}, {WeaponType.SPEAR}};
+			{"달리며 창으로 꿰뚫는 빠른 전사", "창: 원소 투창 → 꽂힌 곳으로 돌진", "달릴수록 강해지는 돌격 일격"},
+			{"카타나로 눈 깜짝할 새 베는 검객", "카타나: 3연격 · 베기 결계", "칼을 거뒀다 뽑는 발도 일섬"}};
+	private static final WeaponType[][] WEAPONS = {{WeaponType.STAFF}, {WeaponType.GREATSWORD}, {WeaponType.SWORD, WeaponType.SHIELD}, {WeaponType.DAGGER}, {WeaponType.BOOK}, {WeaponType.SCYTHE}, {WeaponType.BOW}, {WeaponType.HAMMER}, {WeaponType.SPEAR}, {WeaponType.KATANA}};
 	private int CW = 56; private static final int CH = 150, GAP = 3;
 	private int left, top;
 

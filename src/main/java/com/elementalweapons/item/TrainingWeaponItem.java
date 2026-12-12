@@ -60,6 +60,12 @@ public class TrainingWeaponItem extends Item {
 				Fx.sound(sl, user.position(), SoundEvents.TRIDENT_THROW.value(), 0.9F, 1.4F);
 				cooldown(user, stack, 35);
 			}
+			case KATANA -> {   // 발도 베기: 앞을 가로로 한 번에 벰
+				Fx.at(sl, FxOptions.of(FxOptions.SLASH, WHITE, 2.0F, 6).facing(user.getYRot(), 90, 0), user.position().add(0, 1.1, 0).add(flat.scale(1.4)));
+				for (LivingEntity e : Fx.enemies(sl, user.position().add(flat.scale(1.8)), 2.8)) if (inFront(user, e, 0.1)) { Fx.hurt(sl, user, e, 5F); Fx.launch(e, flat.x * 0.4, 0.15, flat.z * 0.4); }
+				Fx.sound(sl, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1F, 1.5F);
+				cooldown(user, stack, 30);
+			}
 			case SWORD -> {   // 찌르기: 앞의 적 하나
 				LivingEntity t = firstInFront(sl, user, 4.5);
 				Fx.at(sl, FxOptions.of(FxOptions.SLASH, WHITE, 1.4F, 6).facing(user.getYRot() + 90, 0, -90), eye.add(look.scale(2)).add(0, -0.3, 0));

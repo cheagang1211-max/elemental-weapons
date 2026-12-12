@@ -255,6 +255,84 @@ public final class JobSkills {
 				});
 				Skills.noFall(l, p, 10 + n * 2 + 60);
 			}
+			case 101 -> {   // 발도술사: 섬광 발도 — 칼을 거두고 잠깐 기를 모은 뒤, 바라보는 쪽으로 한 줄기 빛이 되어 꿰뚫고 지나감 → 지나온 길 전체가 한 박자 늦게 베임 (각성: 왕복)
+				int passes = awake ? 2 : 1;
+				int cut = Combo.edgeColor(c1);
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 10, 5, false, false));
+				com.elementalweapons.spell.Vfx.ring(l, chest.add(0, -0.9, 0), 3.0F, 0.4F, 0, 0.3F, cut, 10, true);
+				Fx.sound(l, pos, SoundEvents.ARMOR_EQUIP_IRON, 1.2F, 1.4F);
+				Set<LivingEntity> marked = new java.util.LinkedHashSet<>();
+				final Vec3 dir0 = look;
+				Skills.run(l, p, a -> {
+					if (a >= 10 && (a - 10) % 6 == 0 && (a - 10) / 6 < passes) {
+						int k = (a - 10) / 6;
+						Vec3 dir = k % 2 == 0 ? dir0 : dir0.scale(-1);
+						Vec3 from = p.position();
+						Vec3 to = Skills.safeBlink(l, p, dir, awake ? 18 : 14);
+						Vec3 a0 = from.add(0, 1, 0), b0 = to.add(0, 1, 0), ab = b0.subtract(a0);
+						for (LivingEntity t : Fx.enemies(l, a0.add(ab.scale(0.5)), ab.length() * 0.5 + 3)) {
+							Vec3 cp = t.position().add(0, t.getBbHeight() * 0.5, 0);
+							double tt = ab.lengthSqr() < 1e-4 ? 0 : Math.max(0, Math.min(1, cp.subtract(a0).dot(ab) / ab.lengthSqr()));
+							if (cp.distanceTo(a0.add(ab.scale(tt))) < 2.4 + t.getBbWidth() * 0.5) marked.add(t);
+						}
+						p.teleportTo(to.x, to.y, to.z); p.resetFallDistance(); p.setInvulnerableTime(12);
+						com.elementalweapons.spell.Vfx.beam(l, a0, b0, 0.45F, cut, 16, com.elementalweapons.spell.Vfx.DIAMOND);
+						com.elementalweapons.spell.Vfx.beam(l, a0, b0, 1.4F, c1, 10, com.elementalweapons.spell.Vfx.DIAMOND);
+						Fx.sound(l, from, SoundEvents.TRIDENT_RIPTIDE_2.value(), 1.2F, 1.6F);
+					}
+					int last = 10 + (passes - 1) * 6 + 8;
+					if (a == last) {
+						float yaw = p.getYRot();
+						for (LivingEntity t : marked) {
+							if (!t.isAlive()) continue;
+							Vec3 ec = t.position().add(0, t.getBbHeight() * 0.55, 0);
+							com.elementalweapons.spell.Vfx.slashCage(l, ec, 1.7F, 5, 4, cut, 8);
+							hurt(l, p, t, 22 * m); Fx.launch(t, 0, 0.5, 0);
+							com.elementalweapons.spell.ElementEffects.strike(e, l, p, t.position());
+						}
+						Fx.sound(l, p.position(), SoundEvents.ARMOR_EQUIP_IRON, 1.4F, 1.9F);
+						Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.4F, 0.9F);
+						return true;
+					}
+					return false;
+				});
+			}
+			case 102 -> {   // 이도류 검객: 천참 결계 — 바라본 곳에 거대한 베기 결계를 펼쳐 2초 동안 안의 모든 것을 끝없이 벰 (각성: 더 넓고 길게, 끝에 십자 대참격)
+				int cut = Combo.edgeColor(c1);
+				net.minecraft.world.phys.HitResult hr = p.pick(18, 1F, false);
+				Vec3 aim = hr.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? pos.add(look.scale(8)) : hr.getLocation();
+				Vec3 g0 = com.elementalweapons.boss.BossFx.groundNear(l, aim.x, aim.z, aim.y, 10);
+				final Vec3 cen = (g0 == null ? pos.add(look.scale(7)) : g0).add(0, 1.6, 0);
+				final float R = awake ? 6.5F : 5F;
+				int dur = awake ? 50 : 40;
+				com.elementalweapons.spell.Vfx.circle(l, cen.add(0, -1.5, 0), R + 0.5F, cut, dur + 10, false);
+				Fx.sound(l, cen, SoundEvents.BEACON_ACTIVATE, 1F, 1.8F);
+				Skills.run(l, p, a -> {
+					if (a < dur) {
+						com.elementalweapons.spell.Vfx.slashCage(l, cen, R, 3, 0, a % 2 == 0 ? cut : c1, 8);
+						if (a % 4 == 0) {
+							for (LivingEntity t : Fx.enemies(l, cen, R + 1)) {
+								Vec3 d = cen.subtract(t.position().add(0, t.getBbHeight() * 0.5, 0));
+								if (d.lengthSqr() > 2) { Vec3 v = d.normalize().scale(0.2); t.setDeltaMovement(v.x, Math.max(0.03, v.y), v.z); }
+								hurt(l, p, t, 4.5F * m);
+							}
+							Fx.sound(l, cen, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 1.2F + (a % 12) * 0.05F);
+						}
+						return false;
+					}
+					float yaw = p.getYRot();
+					com.elementalweapons.spell.Vfx.slash(l, cen, yaw, 90, -90, 180, R + 2.5F, 0xFFFFFF, 12, 0);
+					com.elementalweapons.spell.Vfx.slash(l, cen, yaw + 90, 90, -90, 180, R + 2.5F, cut, 12, 2);
+					for (LivingEntity t : Fx.enemies(l, cen, R + 2)) {
+						hurt(l, p, t, (awake ? 24 : 16) * m);
+						Fx.launch(t, 0, 0.7, 0);
+						com.elementalweapons.spell.ElementEffects.strike(e, l, p, t.position());
+					}
+					com.elementalweapons.spell.CombatFxNet.shake(l, cen, 18, 0.9F);
+					Fx.sound(l, cen, SoundEvents.PLAYER_ATTACK_CRIT, 1.6F, 0.6F);
+					return true;
+				});
+			}
 			case 81 -> {   // 파쇄자: 지맥 파쇄 — 앞으로 땅이 갈라지며 적을 띄움
 				int lines = awake ? 3 : 1;
 				Set<LivingEntity> once = new HashSet<>();

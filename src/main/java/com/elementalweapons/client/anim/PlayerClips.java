@@ -104,12 +104,21 @@ public final class PlayerClips {
 		"창 유성 강하|H|30|dip 1.2 -1.5 2.2;rx .2 -3.1 -1.2;lx .2 -2.9 -1.1;bx .3 -.4 .7;hx .3 -.5 .4;rk 1 .3 1.2;lk 1 .3 1.2",
 		"창 원소 투창|S|18|rx -3.0 -1.0 -.8;rz .2 -.1 0;lx -.4 -.6 -.5;lz -.3 .4 .3;by .4 -.4 -.3;bx -.25 .3 .2;rl .3 -.6 -.4;ll -.3 .5 .3",
 		"창 천공 질주|R|34|rx -1 -1.6 -1.5;lx -1 -1.5 -1.4;bx .1 .45 .35;dip .5 1.4 1.2;rl 0 -.7 -.6;ll 0 .6 .5;lk .3 .8 .7;hx .1 -.3 -.25",
+		// ---- 카타나(사무라이) 69~73: Z·X·C, 우클릭, 궁극기
+		"카타나 섬광 발도|Q|14|bx -.1 .5 .4;dip 0 1.6 1;rx -.2 -1.4 -1.2;ry .6 -.8 -.6;lx -.2 -1.2 -1;by .6 -.6 -.4;rl 0 .6 .4;ll 0 -.8 -.6;lk 0 .6 .4",
+		"카타나 천 개의 칼날|S|24|by! 12.566;rx -1.2 -1.5 -1.4;rz 0 1.1 .9;lx -1.2 -1.5 -1.4;lz 0 -.8 -.6;dip 0 1 .6",
+		"카타나 월하 일섬|H|26|dip -1 1.8 1.2;rx -3.0 -.6 -.7;lx -2.8 -.6 -.7;ry -.5 .6 .5;bx -.3 .5 .35;hx -.3 .3 .2;rk 0 .8 .6;lk 0 .5 .4",
+		"카타나 속성 발도|S|16|ry .7 -.9 -.7;rx -.4 -1.5 -1.3;lx -.3 -.6 -.5;by .6 -.7 -.5;dip 0 1.2 .8;rl 0 .5 .3;ll 0 -.6 -.4",
+		"카타나 무쌍 천참|R|34|rx -1 -1.5 -1.4;ry .6 -.9 -.7;lx -.8 -1.3 -1.2;by .7 -.8 -.6;dip .5 1.6 1.2;rl 0 -.7 -.6;ll 0 .6 .5;lk .3 .8 .7",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server >= 410) return 69 + Math.min(2, server - 410);   // 카타나 Z·X·C
 		if (server >= 400) return 64 + Math.min(2, server - 400);   // 창 Z·X·C
+		if (server == 110) return 72;                                 // 카타나 우클릭
+		if (server == 310) return 73;                                 // 카타나 궁극기
 		if (server == 109) return 67;                                 // 창 우클릭
 		if (server == 309) return 68;                                 // 창 궁극기
 		if (server >= 300) return 40 + Math.min(8, server - 300);

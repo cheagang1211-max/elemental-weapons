@@ -1,0 +1,10 @@
+{
+	"model": {
+		"type": "minecraft:special",
+		"base": "elementalweapons:item/3d/wooden_katana",
+		"model": {
+			"type": "elementalweapons:mesh",
+			"mesh": "wooden_katana"
+		}
+	}
+}

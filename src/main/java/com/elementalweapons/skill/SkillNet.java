@@ -59,6 +59,7 @@ public final class SkillNet {
 		ServerPlayNetworking.registerGlobalReceiver(ChooseElement.TYPE, (p, ctx) -> Evolution.choose(ctx.player(), p.cls(), p.element()));
 		DaggerArts.initialize();
 		LancerArts.initialize();
+		SamuraiArts.initialize();
 		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); });
 	}
 

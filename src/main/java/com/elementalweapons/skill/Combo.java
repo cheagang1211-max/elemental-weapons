@@ -41,14 +41,14 @@ public final class Combo {
 
 	private static int interval(WeaponType t) {
 		return switch (t) {
-			case DAGGER -> 6; case SWORD, BOW, SPEAR -> 9; case STAFF, BOOK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
+			case DAGGER -> 6; case KATANA -> 8; case SWORD, BOW, SPEAR -> 9; case STAFF, BOOK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
 		};
 	}
 
 	public static String finisherName(WeaponType t) {
 		return switch (t) {
 			case SWORD -> "회전 베기"; case DAGGER -> "난도질"; case GREATSWORD -> "대지 가르기"; case HAMMER -> "땅 울림";
-			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기";
+			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기"; case KATANA -> "천참 결계";
 		};
 	}
 
@@ -60,6 +60,7 @@ public final class Combo {
 		else if (held.getItem() instanceof TrainingWeaponItem t) type = t.type();
 		else return;
 		if (!ModGrowth.canUse(p, type)) return;
+		if (type == WeaponType.KATANA) SamuraiArts.swung(p);
 		ServerLevel l = (ServerLevel) p.level();
 		long now = l.getGameTime();
 		long[] s = STATE.computeIfAbsent(p.getUUID(), k -> new long[]{-999, 0});
@@ -82,6 +83,12 @@ public final class Combo {
 				case STAFF -> staff(l, p, fel, rgb, m, fin);
 				case BOOK -> book(l, p, fel, rgb, m, fin);
 				case BOW -> bow(l, p, m, fin);
+				case KATANA -> {
+					if (fin) {
+						katanaCage(l, p, fel, rgb, m);
+						if (fel != null) ElementMotion.finisher(l, p, fel, p.position().add(Fx.flatLook(p).scale(2)));
+					} else katanaStep(l, p, stepNo, fel, rgb, m);
+				}
 				case SPEAR -> {
 					if (fin) {
 						spearThunder(l, p, fel, rgb, m);
@@ -161,6 +168,107 @@ public final class Combo {
 				Fx.sound(l, p.position(), SoundEvents.TRIDENT_RIPTIDE_1.value(), 1F, 1.3F);
 			}
 		}
+	}
+
+	// ---------------- 카타나 3단 콤보 ----------------
+	/** 칼날 색: 속성 색을 하얗게 띄운 빛 */
+	public static int edgeColor(int rgb) { return edge(rgb); }
+	static int edge(int rgb) {
+		int r = (rgb >> 16 & 255), g = (rgb >> 8 & 255), b = (rgb & 255);
+		r = (int) (r + (255 - r) * 0.55F); g = (int) (g + (255 - g) * 0.55F); b = (int) (b + (255 - b) * 0.55F);
+		return r << 16 | g << 8 | b;
+	}
+
+	/** 1타 일섬: 반 걸음 내디디며 사선으로 한 번에 벰 · 2타 돌진 연참: 앞으로 내달리며 지나간 길의 적을 여러 번 벰 (지나간 뒤 한 박자 늦게 베임) */
+	private static void katanaStep(ServerLevel l, ServerPlayer p, int step, Element el, int rgb, float m) {
+		Vec3 f = Fx.flatLook(p), pos = p.position();
+		float yaw = p.getYRot();
+		int cut = edge(rgb);
+		if (step == 1) {
+			Skills.launchSelf(p, new Vec3(f.x * 0.55, 0.02, f.z * 0.55));
+			Vec3 c = pos.add(0, 1.15, 0).add(f.scale(0.6));
+			com.elementalweapons.spell.Vfx.slash(l, c, yaw, 58, -95, 205, 2.3F, cut, 8, 0);
+			Vec3 a = c.add(f.scale(1.2)).add(new Vec3(-f.z, 0, f.x).scale(1.8)).add(0, 1.4, 0), b = c.add(f.scale(1.4)).add(new Vec3(f.z, 0, -f.x).scale(1.8)).add(0, -1.1, 0);
+			com.elementalweapons.spell.Vfx.beam(l, a, b, 0.12F, cut, 7, com.elementalweapons.spell.Vfx.DIAMOND);
+			for (LivingEntity e : Fx.enemies(l, pos.add(0, 1, 0).add(f.scale(1.6)), 3.0)) {
+				Vec3 d = e.position().subtract(pos).multiply(1, 0, 1);
+				if (d.lengthSqr() > 0.01 && d.normalize().dot(f) < 0.1) continue;
+				hurt(l, p, e, 4.5F * m);
+				Fx.burst(l, FxOptions.of(FxOptions.SHARD, cut, 0.25F, 6), e.position().add(0, e.getBbHeight() * 0.6, 0), 4, 0.25, 0.08);
+			}
+			Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1F, 1.5F);
+			return;
+		}
+		// 2타: 돌진 연참
+		java.util.Set<LivingEntity> cut1 = new java.util.LinkedHashSet<>();
+		Vec3 start = pos.add(0, 1.1, 0);
+		p.damageCooldownTime = 10; p.setInvulnerableTime(10);
+		Fx.sound(l, pos, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.8F, 1.7F);
+		Skills.run(l, p, a -> {
+			if (a <= 3) Skills.launchSelf(p, new Vec3(f.x * 1.55, 0.04, f.z * 1.55));
+			Vec3 c = p.position().add(0, 1.1, 0);
+			if (a <= 4) {
+				var rnd = l.getRandom();
+				for (int k = 0; k < 2; k++)
+					com.elementalweapons.spell.Vfx.slash(l, c.add(f.scale(0.8)), yaw + (rnd.nextFloat() - 0.5F) * 50, (rnd.nextFloat() - 0.5F) * 140, -90 + rnd.nextFloat() * 40, (rnd.nextBoolean() ? 1 : -1) * 170, 1.6F + rnd.nextFloat() * 0.6F, k == 0 ? cut : 0xFFFFFF, 6, 0);
+				for (LivingEntity e : Fx.enemies(l, c.add(f), 2.4)) if (cut1.add(e)) { hurt(l, p, e, 3.5F * m); e.setDeltaMovement(e.getDeltaMovement().scale(0.2)); }
+			}
+			if (a == 5) com.elementalweapons.spell.Vfx.beam(l, start, c, 0.22F, cut, 10, com.elementalweapons.spell.Vfx.DIAMOND);
+			if (a == 8) {   // 한 박자 늦게: 지나온 길의 적이 X자로 베임
+				for (LivingEntity e : cut1) {
+					if (!e.isAlive()) continue;
+					Vec3 ec = e.position().add(0, e.getBbHeight() * 0.55, 0);
+					com.elementalweapons.spell.Vfx.slash(l, ec, yaw, 50, -70, 140, 1.3F, cut, 7, 0);
+					com.elementalweapons.spell.Vfx.slash(l, ec, yaw, -50, -70, 140, 1.3F, 0xFFFFFF, 7, 1);
+					hurt(l, p, e, 4.5F * m);
+					Fx.launch(e, 0, 0.25, 0);
+				}
+				if (!cut1.isEmpty()) Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1F, 1.4F);
+				return true;
+			}
+			return false;
+		});
+	}
+
+	/** 3타 천참 결계: 제자리에서 칼을 휘몰아 몸 둘레에 공 모양으로 참격을 겹겹이 그어 안의 적을 계속 벰 → 마지막에 크게 휘둘러 날려 보냄 */
+	private static void katanaCage(ServerLevel l, ServerPlayer p, Element el, int rgb, float m) {
+		int cut = edge(rgb);
+		final float R = 2.9F;
+		p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 24, 1, false, false));
+		Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
+		Skills.run(l, p, a -> {
+			Vec3 c = p.position().add(0, 1.0, 0);
+			if (a < 18) {
+				com.elementalweapons.spell.Vfx.slashCage(l, c, R, 2, 0, cut, 8);
+				if (a % 3 == 0) {
+					for (LivingEntity e : Fx.enemies(l, c, R + 0.8)) {
+						Vec3 d = c.subtract(e.position().add(0, e.getBbHeight() * 0.5, 0));
+						if (d.lengthSqr() > 1.4) { Vec3 v = d.normalize().scale(0.18); e.setDeltaMovement(v.x, Math.max(0.02, v.y), v.z); }
+						hurt(l, p, e, 2.2F * m);
+					}
+					Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.6F, 1.5F + a * 0.02F);
+				}
+				if (a % 6 == 0) com.elementalweapons.spell.Vfx.ring(l, c.add(0, -0.9, 0), R * 0.6F, R * 1.15F, 0, 0.18F, cut, 8, true);
+				return false;
+			}
+			if (a == 18) {   // 마무리: 크게 한 바퀴 휘둘러 날려 보냄
+				com.elementalweapons.spell.Vfx.slash(l, c, p.getYRot(), 0, 0, 360, R + 1.3F, cut, 10, 0);
+				com.elementalweapons.spell.Vfx.slash(l, c.add(0, 0.25, 0), p.getYRot() + 40, 8, 0, -360, R + 0.9F, 0xFFFFFF, 9, 1);
+				com.elementalweapons.spell.Vfx.ring(l, c, 0.6F, R + 3.5F, 0.4F, 0, cut, 12, false);
+				for (LivingEntity e : Fx.enemies(l, c, R + 1.6)) {
+					hurt(l, p, e, 7F * m);
+					Vec3 d = e.position().subtract(p.position()).multiply(1, 0, 1);
+					d = d.lengthSqr() < 1e-3 ? Fx.flatLook(p) : d.normalize();
+					Fx.launch(e, d.x * 1.1, 0.45, d.z * 1.1);
+					if (el != null) com.elementalweapons.spell.ElementEffects.strike(el, l, p, e.position());
+				}
+				Fx.burst(l, FxOptions.of(FxOptions.STAR, cut, 0.4F, 10), c, 16, 1.2, 0.2);
+				Fx.sound(l, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3F, 0.8F);
+				Fx.sound(l, c, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.7F, 1.6F);
+				return true;
+			}
+			return true;
+		});
 	}
 
 	/** 4타 낙뢰 내리치기: 3타로 지나온 경로를 따라 하늘에서 낙뢰가 차례로 내리꽂힘 */

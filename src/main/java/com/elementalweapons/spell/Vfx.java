@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** 대형 기술 도형 연출 보내기 (서버). 그리는 쪽은 client/fx/SkillVfx */
 public final class Vfx {
 	private Vfx() {}
-	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7, WAVE = 8;
+	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7, WAVE = 8, SLASH = 9;
 	/** 빛줄기 옵션 */
 	public static final int GROW = 1, TAPER = 2, DIAMOND = 4, DARK = 8, BILLBOARD = 16, FLAT = 32;
 
@@ -35,4 +35,21 @@ public final class Vfx {
 	public static void sun(ServerLevel l, Vec3 c, float r, int color, int life) { send(l, SUN, c, Vec3.ZERO, r, color, life, BILLBOARD, 0); }
 	/** 땅을 따라 a → b로 밀려가는 빛의 파도 (폭 w): 바닥 띠 + 세로 빛벽 + 기울어진 날개 + 앞머리 빛 */
 	public static void wave(ServerLevel l, Vec3 a, Vec3 b, float w, int color, int life) { send(l, WAVE, a, b, w, color, life, 0, 0); }
+	/**
+	 * 초승달 모양 칼날 궤적 (참격): 중심 c, 반지름 r. 원판은 yaw(도)로 앞을 향한 수평면을 앞축으로 roll(도)만큼 기울인 면,
+	 * start(도, 앞 = 0)에서 sweep(도)만큼 빠르게 그어지고 흐려짐
+	 */
+	public static void slash(ServerLevel l, Vec3 c, float yaw, float roll, float start, float sweep, float r, int color, int life, int delay) {
+		int sw = Math.max(-2000, Math.min(2000, Math.round(sweep))) + 2048;
+		send(l, SLASH, c, new Vec3(yaw, roll, start), r, color, life, sw << 8, delay);
+	}
+	/** 공 모양 베기 결계: 중심 c 둘레에 방향이 제각각인 참격 n개를 dur 틱에 걸쳐 */
+	public static void slashCage(ServerLevel l, Vec3 c, float r, int n, int dur, int color, int life) {
+		var rnd = l.getRandom();
+		for (int i = 0; i < n; i++) {
+			float rr = r * (0.75F + rnd.nextFloat() * 0.45F);
+			slash(l, c.add((rnd.nextDouble() - 0.5) * 0.6, (rnd.nextDouble() - 0.5) * 0.6, (rnd.nextDouble() - 0.5) * 0.6), rnd.nextFloat() * 360, rnd.nextFloat() * 180 - 90,
+					rnd.nextFloat() * 360, (rnd.nextBoolean() ? 1 : -1) * (150 + rnd.nextFloat() * 120), rr, i % 3 == 0 ? 0xFFFFFF : color, 7 + rnd.nextInt(4), dur <= 0 ? 0 : i * dur / n);
+		}
+	}
 }

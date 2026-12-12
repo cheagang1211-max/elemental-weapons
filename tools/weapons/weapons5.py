@@ -82,7 +82,7 @@ def extrude(img, glow, tex_id):
 
 
 # ---------------- v6: 진짜 입체 (부위별 단면: 자루·손잡이는 둥근 막대, 날은 가운데가 두꺼운 렌즈형, 망치머리·보석·구슬은 덩어리) ----------------
-CAP = {"sword": 7, "dagger": 6, "greatsword": 8, "spear": 7, "staff": 12, "hammer": 15, "scythe": 7, "bow": 5, "shield": 6, "book": 11}
+CAP = {"katana": 6, "sword": 7, "dagger": 6, "greatsword": 8, "spear": 7, "staff": 12, "hammer": 15, "scythe": 7, "bow": 5, "shield": 6, "book": 11}
 
 def local_max(d, N, r=4):
     out = [[0] * N for _ in range(N)]
@@ -163,6 +163,8 @@ DISP = {
                    "firstperson_righthand": {"rotation": [0, 90, 15], "translation": [2, 2, 0], "scale": [0.48, 0.48, 0.48]}},
     "spear":      {"thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 2.5, 1], "scale": [1.35, 1.35, 1.35]},
                    "firstperson_righthand": {"rotation": [0, 90, 15], "translation": [2, 1, 0], "scale": [0.42, 0.42, 0.42]}},
+    "katana":     {"thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 1.5, 1], "scale": [0.95, 0.95, 0.95]},
+                   "firstperson_righthand": {"rotation": [0, 90, 20], "translation": [1, 2, 0], "scale": [0.5, 0.5, 0.5]}},
     "bow":        {"thirdperson_righthand": {"rotation": [-80, 260, -80], "translation": [-1, -2, -3.5], "scale": [0.95, 0.95, 0.95]},
                    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]}},
 }

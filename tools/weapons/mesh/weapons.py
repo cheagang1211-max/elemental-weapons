@@ -81,6 +81,78 @@ def spear(m, pal, el, tier):
     if tier >= 4:
         sweep(m, [(xc, 17.6, 0), (xc, 6.0, 0)], circle_sec(0.18, 6), "inlay", fixedN=(1, 0, 0)) if False else None
 
+
+# ======================= 카타나 =======================
+def katana_blade(m, el, xc, y_bot, y_top, w, th=1.5, sori=3.6, n=80, mat="steel", glow_line=False):
+    """외날 곡도: 칼날(-x 쪽, 얇음) · 시노기 능선 · 칼등(+x, 평평) · 끝(키사키)은 날 쪽이 둥글게 올라가 칼등과 만남"""
+    rings = []; attrs = []
+    tip = 0.13
+    for i in range(n + 1):
+        t = i / n
+        c = sori * t * t
+        hw = w * (1 - 0.28 * t)
+        spine_x = c + hw
+        if t > 1 - tip:
+            k = (t - (1 - tip)) / tip
+            hw2 = hw * math.sqrt(max(0.0, 1 - k ** 1.5))
+            c = spine_x - hw2 * 1.0 - (hw - hw2) * 0.0 - hw2 * 0.0
+            hw = max(hw2, 0.04)
+            c = spine_x - hw
+        thh = th * (1 - 0.4 * t) / 2
+        if t > 1 - tip: thh *= max(0.2, 1 - ((t - (1 - tip)) / tip) ** 1.6 * 0.8)
+        y = y_bot + (y_top - y_bot) * t; x = xc + c
+        ridge = 0.38            # 시노기: 칼등 쪽 38% 지점
+        top = [(-hw, 0.0), (-hw, 0.0), (hw * ridge, thh), (hw * ridge, thh), (hw * 0.92, thh * 0.82), (hw, thh * 0.5)]
+        bottom = [(u, -v) for (u, v) in top[::-1]]
+        sec = top + bottom
+        rings.append([(x + u, y, v) for (u, v) in sec])
+        attrs.append([1.0 if abs(u + hw) < 1e-6 else (0.5 if abs(u - hw * ridge) < 1e-6 else 0.0) for (u, v) in sec])
+    m.grid(rings, mat, True, True, False, attr=lambda i, j: attrs[i][j])
+    if glow_line:   # 빛나는 하몬(물결 무늬) 선
+        pts = []
+        for i in range(4, int(n * 0.86)):
+            t = i / n
+            c = sori * t * t; hw = w * (1 - 0.28 * t)
+            u = -hw * (0.45 + 0.12 * math.sin(t * 38))
+            pts.append((xc + c + u, y_bot + (y_top - y_bot) * t, 0.0))
+        for zz in (1, -1):
+            q = [(a, b, zz * (th * (1 - 0.4 * ((b - y_bot) / (y_top - y_bot))) / 2) * 0.55) for a, b, _ in pts]
+            tube(m, q, 0.16, "glow", seg=6)
+
+def katana(m, pal, el, tier):
+    xc = 32
+    katana_blade(m, el, xc, 44.0, 2.5, 2.3, glow_line=tier >= 3 and el in GLOWY)
+    # 하바키 (칼날 밑동 금 고리)
+    superbox(m, (xc + 0.1, 45.0, 0), (5.0, 2.2, 2.2), "gold", e=0.35)
+    # 츠바 (둥근 날밑) — 속성마다 모양
+    R = {"electric": 4.6, "fire": 5.0, "water": 5.2, "grass": 4.8, "wind": 4.4, "dark": 5.0, "light": 5.4}[el]
+    def tsuba_r(th, y, rr):
+        if el == "fire": return rr * (1 + 0.08 * math.sin(th * 7))
+        if el == "grass": return rr * (0.88 + 0.12 * abs(math.cos(th * 2.5)))
+        if el == "electric": return rr * (0.92 + 0.08 * (1 if int(th / (math.pi / 4)) % 2 else -1))
+        if el == "wind": return rr * (0.9 + 0.1 * math.cos(th * 3))
+        return rr
+    lathe(m, [(46.4, 0.0), (46.4, R * 0.96), (46.6, R), (47.6, R), (47.8, R * 0.96), (47.8, 0.0)], "fit", 40, (xc, 0, 0), rfn=tsuba_r, ovalz=0.8)
+    torus(m, (xc, 47.1, 0), R * 0.62, 0.22, "gold", 30, 6, axis="y") if False else None
+    # 츠카 (손잡이): 상어가죽 위에 끈을 마름모로 감음
+    prof = [(48.2 + (60.0 - 48.2) * k / 60, 1.7 * (1 + 0.05 * math.sin(math.pi * k / 60))) for k in range(61)]
+    def diamond(th, y, rr):
+        a = (y / 1.3 + th / (2 * math.pi) * 2) % 1.0; b = (y / 1.3 - th / (2 * math.pi) * 2) % 1.0
+        g = min(abs(math.sin(math.pi * a)), abs(math.sin(math.pi * b)))
+        return rr * (0.86 + 0.14 * g ** 0.4)
+    lathe(m, prof, "cloth", 32, (xc, 0, 0), rfn=diamond, ovalz=0.74)
+    ring(m, xc, 48.1, 1.85, 0.7, "gold", oval=0.75)
+    lathe(m, [(60.0, 1.8), (61.0, 1.8), (61.6, 1.4), (61.9, 0.0)], "gold", 20, (xc, 0, 0), ovalz=0.75)   # 카시라
+    for sd in (-1, 1): superbox(m, (xc, 53.5 + sd * 0.0, sd * 1.25), (1.4, 2.4, 0.5), "gold", e=0.4)    # 메누키
+    if tier >= 2:
+        gem(m, (xc, 47.1, 0.9), 0.8, "gem", axis="z", depth=0.6); gem(m, (xc, 47.1, -0.9), 0.8, "gem", axis="-z", depth=0.6)
+        gem(m, (xc, 61.0, 1.35), 0.7, "gem", axis="z", depth=0.6)
+    if tier >= 3:   # 사게오 (매듭 끈)
+        tube(m, [(xc, 60.8, 0), (xc + 1.8, 62.6, 0.4), (xc + 3.2, 63.6, 0.2)], lambda t: 0.4 * (1 - 0.4 * t), "cloth", seg=8)
+        tube(m, [(xc, 60.8, 0), (xc - 1.0, 62.8, -0.3), (xc - 0.6, 63.8, -0.2)], lambda t: 0.4 * (1 - 0.4 * t), "cloth", seg=8)
+    if tier >= 4:   # 날밑 테두리에 빛나는 고리
+        torus(m, (xc, 47.1, 0), R * 1.02, 0.28, "glow", 40, 6, axis="y")
+
 # ======================= 망치 =======================
 def hammer(m, pal, el, tier):
     xc = 32
@@ -492,11 +564,15 @@ def wood(m, pal, wt, pull=-1):
         for i in range(len(m.M)):
             if m.M[i] == "steel": m.M[i] = "iron"
         wrap(20, 25, 1.7)
+    elif wt == "katana":   # 목검 (보쿠토)
+        katana_blade(m, "wood", xc, 46.5, 4.0, 2.4, th=2.0, sori=3.0, n=40, mat="wood_light")
+        lathe(m, [(46.2, 0.0), (46.2, 3.6), (47.6, 3.6), (47.6, 0.0)], "wood", 24, (xc, 0, 0), ovalz=0.8)
+        lathe(m, [(47.6, 1.6), (60, 1.6), (61, 1.3), (61.4, 0)], "wood", 16, (xc, 0, 0), ovalz=0.75); wrap(49, 59, 1.7)
     elif wt == "bow":
         bow(m, pal, "wood", 1, pull)
     return m
 
-BUILD = {"sword": sword, "dagger": dagger, "greatsword": greatsword, "spear": spear, "hammer": hammer, "staff": staff,
+BUILD = {"sword": sword, "dagger": dagger, "greatsword": greatsword, "spear": spear, "katana": katana, "hammer": hammer, "staff": staff,
          "scythe": scythe, "bow": bow, "shield": shield, "book": book}
 ELS = ["electric", "fire", "water", "grass", "wind", "dark", "light"]
 

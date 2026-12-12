@@ -14,7 +14,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 public final class ClassArmorMesh {
 	private ClassArmorMesh() {}
 
-	public static final String[] CLASSES = {"mage", "support", "assassin", "ranger", "reaper", "knight", "warrior", "breaker", "lancer"};
+	public static final String[] CLASSES = {"mage", "support", "assassin", "ranger", "reaper", "knight", "warrior", "breaker", "lancer", "samurai"};
 	/** 직업별 부위 목록: {뼈 이름, 부위 이름} */
 	public static final List<List<String[]>> PARTS = new ArrayList<>();
 	static { for (int i = 0; i < CLASSES.length; i++) PARTS.add(new ArrayList<>()); }
@@ -46,6 +46,7 @@ public final class ClassArmorMesh {
 			case 6 -> warrior(b, out);
 			case 7 -> breaker(b, out);
 			case 8 -> lancer(b, out);
+			case 9 -> samurai(b, out);
 		}
 		return LayerDefinition.create(mesh, 256, 256);
 	}
@@ -920,6 +921,115 @@ public final class ClassArmorMesh {
 		out.add(new String[]{"left_leg", "f|n|45"});
 		PartDefinition p46 = b[5].addOrReplaceChild("f|n|46", CubeListBuilder.create().texOffs(14, 21).addBox(-0.800F, 8.400F, 3.700F, 1.600F, 1.600F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
 		out.add(new String[]{"left_leg", "f|n|46"});
+	}
+
+	private static void samurai(PartDefinition[] b, List<String[]> out) {
+		PartDefinition p0 = b[0].addOrReplaceChild("h|n|0", CubeListBuilder.create().texOffs(28, 26).addBox(-0.350F, -5.200F, -0.350F, 0.700F, 5.200F, 0.700F), PartPose.offsetAndRotation(-0.900F, -7.600F, -4.900F, 0.200F, 0F, -0.550F));
+		out.add(new String[]{"head", "h|n|0"});
+		PartDefinition p1 = b[0].addOrReplaceChild("h|n|1", CubeListBuilder.create().texOffs(103, 26).addBox(-0.300F, -2.600F, -0.300F, 0.600F, 2.600F, 0.600F), PartPose.offsetAndRotation(-3.600F, -11.600F, -5.600F, 0.200F, 0F, -0.150F));
+		out.add(new String[]{"head", "h|n|1"});
+		PartDefinition p2 = b[0].addOrReplaceChild("h|n|2", CubeListBuilder.create().texOffs(32, 26).addBox(-0.350F, -5.200F, -0.350F, 0.700F, 5.200F, 0.700F), PartPose.offsetAndRotation(0.900F, -7.600F, -4.900F, 0.200F, 0F, 0.550F));
+		out.add(new String[]{"head", "h|n|2"});
+		PartDefinition p3 = b[0].addOrReplaceChild("h|n|3", CubeListBuilder.create().texOffs(107, 26).addBox(-0.300F, -2.600F, -0.300F, 0.600F, 2.600F, 0.600F), PartPose.offsetAndRotation(3.600F, -11.600F, -5.600F, 0.200F, 0F, 0.150F));
+		out.add(new String[]{"head", "h|n|3"});
+		PartDefinition p4 = b[0].addOrReplaceChild("h|n|4", CubeListBuilder.create().texOffs(111, 26).addBox(-1F, -1F, -0.500F, 2F, 2F, 1F), PartPose.offsetAndRotation(0F, -7.400F, -5.100F, 0F, 0F, 0.785F));
+		out.add(new String[]{"head", "h|n|4"});
+		PartDefinition p5 = b[0].addOrReplaceChild("h|n|5", CubeListBuilder.create().texOffs(30, 0).addBox(-4.800F, -0.600F, -4.800F, 9.600F, 1.200F, 9.600F), PartPose.offsetAndRotation(0F, -8.200F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"head", "h|n|5"});
+		PartDefinition p6 = b[0].addOrReplaceChild("h|n|6", CubeListBuilder.create().texOffs(0, 26).addBox(-0.300F, -1.600F, -1.800F, 0.600F, 3.200F, 3.600F), PartPose.offsetAndRotation(-4.900F, -6.400F, -3.400F, 0F, -0.600F, -0.250F));
+		out.add(new String[]{"head", "h|n|6"});
+		PartDefinition p7 = b[0].addOrReplaceChild("h|n|7", CubeListBuilder.create().texOffs(10, 26).addBox(-0.300F, -1.600F, -1.800F, 0.600F, 3.200F, 3.600F), PartPose.offsetAndRotation(4.900F, -6.400F, -3.400F, 0F, 0.600F, 0.250F));
+		out.add(new String[]{"head", "h|n|7"});
+		PartDefinition p8 = b[0].addOrReplaceChild("h|n|8", CubeListBuilder.create().texOffs(155, 26).addBox(-4.800F, 0F, -0.350F, 9.600F, 1.300F, 0.700F), PartPose.offsetAndRotation(0F, -6.600F, 4.600F, 0.350F, 0F, 0F));
+		out.add(new String[]{"head", "h|n|8"});
+		PartDefinition p9 = b[0].addOrReplaceChild("h|n|9", CubeListBuilder.create().texOffs(177, 26).addBox(-5.400F, 0F, -0.350F, 10.800F, 1.300F, 0.700F), PartPose.offsetAndRotation(0F, -5.300F, 5.050F, 0.350F, 0F, 0F));
+		out.add(new String[]{"head", "h|n|9"});
+		PartDefinition p10 = b[0].addOrReplaceChild("h|n|10", CubeListBuilder.create().texOffs(202, 26).addBox(-6F, 0F, -0.350F, 12F, 1.300F, 0.700F), PartPose.offsetAndRotation(0F, -4F, 5.500F, 0.350F, 0F, 0F));
+		out.add(new String[]{"head", "h|n|10"});
+		PartDefinition p11 = b[2].addOrReplaceChild("c|n|11", CubeListBuilder.create().texOffs(142, 16).addBox(-7.200F, -3.200F, -3.200F, 4.600F, 1.200F, 6.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|11"});
+		PartDefinition p12 = b[2].addOrReplaceChild("c|n|12", CubeListBuilder.create().texOffs(134, 0).addBox(-7.600F, -2.200F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|12"});
+		PartDefinition p13 = b[2].addOrReplaceChild("c|n|13", CubeListBuilder.create().texOffs(159, 0).addBox(-7.800F, -0.600F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|13"});
+		PartDefinition p14 = b[2].addOrReplaceChild("c|n|14", CubeListBuilder.create().texOffs(184, 0).addBox(-8F, 1F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|14"});
+		PartDefinition p15 = b[2].addOrReplaceChild("c|n|15", CubeListBuilder.create().texOffs(209, 0).addBox(-8.200F, 2.600F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|15"});
+		PartDefinition p16 = b[2].addOrReplaceChild("c|n|16", CubeListBuilder.create().texOffs(20, 26).addBox(-7.600F, -2F, -0.300F, 0.400F, 6F, 0.600F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|16"});
+		PartDefinition p17 = b[2].addOrReplaceChild("c|n|17", CubeListBuilder.create().texOffs(70, 0).addBox(-7F, 5.400F, -2.600F, 3.600F, 3.800F, 5.200F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|17"});
+		PartDefinition p18 = b[2].addOrReplaceChild("c|n|18", CubeListBuilder.create().texOffs(36, 26).addBox(-7F, 6.400F, -2.700F, 3.600F, 0.500F, 5.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_arm", "c|n|18"});
+		PartDefinition p19 = b[3].addOrReplaceChild("c|n|19", CubeListBuilder.create().texOffs(166, 16).addBox(2.600F, -3.200F, -3.200F, 4.600F, 1.200F, 6.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|19"});
+		PartDefinition p20 = b[3].addOrReplaceChild("c|n|20", CubeListBuilder.create().texOffs(0, 16).addBox(2.600F, -2.200F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|20"});
+		PartDefinition p21 = b[3].addOrReplaceChild("c|n|21", CubeListBuilder.create().texOffs(25, 16).addBox(2.800F, -0.600F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|21"});
+		PartDefinition p22 = b[3].addOrReplaceChild("c|n|22", CubeListBuilder.create().texOffs(50, 16).addBox(3F, 1F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|22"});
+		PartDefinition p23 = b[3].addOrReplaceChild("c|n|23", CubeListBuilder.create().texOffs(75, 16).addBox(3.200F, 2.600F, -3.400F, 5F, 1.500F, 6.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|23"});
+		PartDefinition p24 = b[3].addOrReplaceChild("c|n|24", CubeListBuilder.create().texOffs(24, 26).addBox(7.200F, -2F, -0.300F, 0.400F, 6F, 0.600F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|24"});
+		PartDefinition p25 = b[3].addOrReplaceChild("c|n|25", CubeListBuilder.create().texOffs(89, 0).addBox(3.200F, 5.400F, -2.600F, 3.600F, 3.800F, 5.200F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|25"});
+		PartDefinition p26 = b[3].addOrReplaceChild("c|n|26", CubeListBuilder.create().texOffs(56, 26).addBox(3.200F, 6.400F, -2.700F, 3.600F, 0.500F, 5.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_arm", "c|n|26"});
+		PartDefinition p27 = b[1].addOrReplaceChild("c|n|27", CubeListBuilder.create().texOffs(100, 16).addBox(-4.400F, 0.200F, -0.400F, 8.800F, 7.600F, 0.800F), PartPose.offsetAndRotation(0F, 0F, -3.800F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|27"});
+		PartDefinition p28 = b[1].addOrReplaceChild("c|n|28", CubeListBuilder.create().texOffs(44, 34).addBox(-4.500F, -0.150F, -0.250F, 9F, 0.300F, 0.500F), PartPose.offsetAndRotation(0F, 2.200F, -4.300F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|28"});
+		PartDefinition p29 = b[1].addOrReplaceChild("c|n|29", CubeListBuilder.create().texOffs(65, 34).addBox(-4.500F, -0.150F, -0.250F, 9F, 0.300F, 0.500F), PartPose.offsetAndRotation(0F, 3.800F, -4.300F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|29"});
+		PartDefinition p30 = b[1].addOrReplaceChild("c|n|30", CubeListBuilder.create().texOffs(86, 34).addBox(-4.500F, -0.150F, -0.250F, 9F, 0.300F, 0.500F), PartPose.offsetAndRotation(0F, 5.400F, -4.300F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|30"});
+		PartDefinition p31 = b[1].addOrReplaceChild("c|n|31", CubeListBuilder.create().texOffs(107, 34).addBox(-4.500F, -0.150F, -0.250F, 9F, 0.300F, 0.500F), PartPose.offsetAndRotation(0F, 7F, -4.300F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|31"});
+		PartDefinition p32 = b[1].addOrReplaceChild("c|n|32", CubeListBuilder.create().texOffs(0, 34).addBox(-4.500F, -0.300F, -0.300F, 9F, 0.600F, 0.600F), PartPose.offsetAndRotation(0F, 0.400F, -4.300F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|32"});
+		PartDefinition p33 = b[1].addOrReplaceChild("c|n|33", CubeListBuilder.create().texOffs(119, 26).addBox(-1.200F, -1.200F, -0.300F, 2.400F, 2.400F, 0.600F), PartPose.offsetAndRotation(0F, 3F, -4.500F, 0F, 0F, 0.785F));
+		out.add(new String[]{"body", "c|n|33"});
+		PartDefinition p34 = b[1].addOrReplaceChild("c|n|34", CubeListBuilder.create().texOffs(121, 16).addBox(-4.400F, 0.200F, -0.400F, 8.800F, 7.600F, 0.800F), PartPose.offsetAndRotation(0F, 0F, 3.800F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|34"});
+		PartDefinition p35 = b[1].addOrReplaceChild("c|n|35", CubeListBuilder.create().texOffs(190, 16).addBox(-4.700F, 8.200F, -2.700F, 9.400F, 1.800F, 5.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|35"});
+		PartDefinition p36 = b[1].addOrReplaceChild("c|n|36", CubeListBuilder.create().texOffs(229, 26).addBox(-0.800F, 8F, -3.100F, 1.600F, 2.200F, 0.600F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "c|n|36"});
+		PartDefinition p37 = b[1].addOrReplaceChild("c|n|37", CubeListBuilder.create().texOffs(0, 0).addBox(-0.550F, -0.550F, -0.500F, 1.100F, 1.100F, 13F), PartPose.offsetAndRotation(4.400F, 9.400F, -6F, -0.420F, 0.200F, 0F));
+		out.add(new String[]{"body", "c|n|37"});
+		PartDefinition p38 = p37.addOrReplaceChild("c38", CubeListBuilder.create().texOffs(235, 26).addBox(-0.700F, -0.700F, -0.200F, 1.400F, 1.400F, 0.600F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		PartDefinition p39 = p37.addOrReplaceChild("c39", CubeListBuilder.create().texOffs(21, 34).addBox(-0.600F, -0.600F, 12.600F, 1.200F, 1.200F, 0.600F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		PartDefinition p40 = b[1].addOrReplaceChild("l|f|40", CubeListBuilder.create().texOffs(76, 26).addBox(-2.600F, 0F, -0.350F, 5.200F, 4.800F, 0.700F), PartPose.offsetAndRotation(0F, 10.600F, -3.300F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "l|f|40"});
+		PartDefinition p41 = b[1].addOrReplaceChild("l|b|41", CubeListBuilder.create().texOffs(89, 26).addBox(-2.800F, 0F, -0.350F, 5.600F, 4.600F, 0.700F), PartPose.offsetAndRotation(0F, 10.600F, 3.200F, 0F, 0F, 0F));
+		out.add(new String[]{"body", "l|b|41"});
+		PartDefinition p42 = b[1].addOrReplaceChild("l|n|42", CubeListBuilder.create().texOffs(108, 0).addBox(-0.350F, 0F, -2.600F, 0.700F, 4.400F, 5.200F), PartPose.offsetAndRotation(-4.600F, 10.600F, 0F, 0F, 0F, -0.120F));
+		out.add(new String[]{"body", "l|n|42"});
+		PartDefinition p43 = b[1].addOrReplaceChild("l|n|43", CubeListBuilder.create().texOffs(121, 0).addBox(-0.350F, 0F, -2.600F, 0.700F, 4.400F, 5.200F), PartPose.offsetAndRotation(4.600F, 10.600F, 0F, 0F, 0F, 0.120F));
+		out.add(new String[]{"body", "l|n|43"});
+		PartDefinition p44 = b[4].addOrReplaceChild("f|n|44", CubeListBuilder.create().texOffs(221, 16).addBox(-2.400F, 4.600F, -2.900F, 4.800F, 6.400F, 0.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_leg", "f|n|44"});
+		PartDefinition p45 = b[4].addOrReplaceChild("f|n|45", CubeListBuilder.create().texOffs(26, 34).addBox(-0.200F, 5.200F, -3.400F, 0.400F, 1.400F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_leg", "f|n|45"});
+		PartDefinition p46 = b[4].addOrReplaceChild("f|n|46", CubeListBuilder.create().texOffs(29, 34).addBox(-0.200F, 7.200F, -3.400F, 0.400F, 1.400F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_leg", "f|n|46"});
+		PartDefinition p47 = b[4].addOrReplaceChild("f|n|47", CubeListBuilder.create().texOffs(32, 34).addBox(-0.200F, 9.200F, -3.400F, 0.400F, 1.400F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_leg", "f|n|47"});
+		PartDefinition p48 = b[4].addOrReplaceChild("l|n|48", CubeListBuilder.create().texOffs(127, 26).addBox(-2.500F, 2.600F, -3.100F, 5F, 2F, 1F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"right_leg", "l|n|48"});
+		PartDefinition p49 = b[5].addOrReplaceChild("f|n|49", CubeListBuilder.create().texOffs(234, 16).addBox(-2.400F, 4.600F, -2.900F, 4.800F, 6.400F, 0.800F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_leg", "f|n|49"});
+		PartDefinition p50 = b[5].addOrReplaceChild("f|n|50", CubeListBuilder.create().texOffs(35, 34).addBox(-0.200F, 5.200F, -3.400F, 0.400F, 1.400F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_leg", "f|n|50"});
+		PartDefinition p51 = b[5].addOrReplaceChild("f|n|51", CubeListBuilder.create().texOffs(38, 34).addBox(-0.200F, 7.200F, -3.400F, 0.400F, 1.400F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_leg", "f|n|51"});
+		PartDefinition p52 = b[5].addOrReplaceChild("f|n|52", CubeListBuilder.create().texOffs(41, 34).addBox(-0.200F, 9.200F, -3.400F, 0.400F, 1.400F, 0.400F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_leg", "f|n|52"});
+		PartDefinition p53 = b[5].addOrReplaceChild("l|n|53", CubeListBuilder.create().texOffs(141, 26).addBox(-2.500F, 2.600F, -3.100F, 5F, 2F, 1F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
+		out.add(new String[]{"left_leg", "l|n|53"});
 	}
 
 }

@@ -46,6 +46,7 @@ public final class ElementSkills {
 			case BOOK -> new String[]{"신속의 서", "투지의 서", "치유의 서", "재생의 정원", "비상의 서", "흡혈의 서", "가호의 서"};
 			case BOW -> new String[]{"뇌전 화살비", "유성 화살", "빙우", "덩굴 화살", "관통 돌풍", "그림자 추적", "빛의 화살비"};
 			case SHIELD -> new String[]{"방전 방벽", "화염 돌진", "물의 장막", "가시 갑옷", "반사 돌풍", "그림자 흡수", "성스러운 방패"};
+			case KATANA -> new String[]{"뇌광 발도", "염화 발도", "수월 발도", "낙엽 발도", "풍신 발도", "흑월 발도", "광명 발도"};
 			case SPEAR -> new String[]{"뇌창 투척", "화염 투창", "해류 투창", "가시 투창", "폭풍 투창", "그림자 투창", "빛의 투창"};
 			default -> null;
 		};
@@ -67,6 +68,7 @@ public final class ElementSkills {
 			case BOW -> bow(c);
 			case SHIELD -> shield(c);
 			case SPEAR -> spear(c);
+			case KATANA -> katana(c);
 			default -> { return false; }
 		}
 		if (p instanceof ServerPlayer sp)
@@ -633,6 +635,60 @@ public final class ElementSkills {
 				}
 				return false;
 			}
+		});
+	}
+
+	/**
+	 * 카타나 속성 발도: 칼을 뽑으며 앞으로 초승달 참격 세 줄을 날림 — 지나간 적에게 속성 효과,
+	 * 전기 연쇄 번개 · 불 불꽃 길 · 물 물보라 감속 · 풀 덩굴 묶기 · 바람 더 멀리·빠르게 · 어둠 지나간 뒤 한 번 더 베임 · 빛 끝에서 빛 폭발
+	 */
+	private static void katana(Ctx c) {
+		Player p = c.p; ServerLevel l = c.l;
+		Vec3 f = c.look();
+		float yaw = p.getYRot();
+		int col = ElementFx.color(c.el), cut = com.elementalweapons.skill.Combo.edgeColor(col);
+		float speed = c.el == Element.WIND ? 1.9F : 1.35F;
+		int len = c.el == Element.WIND ? 16 : 12;
+		Set<LivingEntity> once = new HashSet<>();
+		List<Vec3> trail = new java.util.ArrayList<>();
+		c.snd(c.pos(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.3F, 1.2F);
+		c.snd(c.pos(), SoundEvents.ARMOR_EQUIP_CHAIN, 1F, 1.5F);
+		Vfx.slash(l, c.chest(), yaw, 4, -100, 200, 2.6F, cut, 8, 0);
+		final Vec3[] at = {c.chest().add(f.scale(1.2))};
+		c.run(age -> {
+			if (age <= len) {
+				Vec3 w = at[0];
+				trail.add(w);
+				if (age % 2 == 0) for (int k = -1; k <= 1; k++)
+					Vfx.slash(l, w.subtract(f.scale(2.2)).add(0, k * 0.55, 0), yaw, k * 14, -55, 110, 2.6F - Math.abs(k) * 0.4F, k == 0 ? 0xFFFFFF : cut, 7, 0);
+				Fx.burst(l, c.part(), w, 3, 0.8, 0.03);
+				for (LivingEntity e : c.foes(w, 2.6)) if (once.add(e)) {
+					c.hit(e, 11);
+					switch (c.el) {
+						case ELECTRIC -> { for (LivingEntity o : c.foes(e.position(), 5)) if (o != e) { Vfx.beam(l, e.position().add(0, 1, 0), o.position().add(0, 1, 0), 0.2F, col, 6, Vfx.DIAMOND); c.hit(o, 5); } }
+						case FIRE -> e.igniteForSeconds(4);
+						case WATER -> c.eff(e, MobEffects.SLOWNESS, 60, 2);
+						case GRASS -> { c.eff(e, MobEffects.SLOWNESS, 50, 5); c.eff(e, MobEffects.POISON, 60, 0); }
+						case WIND -> Fx.launch(e, f.x * 0.9, 0.5, f.z * 0.9);
+						case DARK -> c.eff(e, MobEffects.WITHER, 60, 0);
+						case LIGHT -> c.eff(e, MobEffects.GLOWING, 100, 0);
+					}
+				}
+				if (c.el == Element.FIRE && age % 3 == 0) ElementFx.impact(l, c.el, c.ground(w), 1.0);
+				at[0] = w.add(f.scale(speed));
+				return false;
+			}
+			if (age == len + 6) {
+				if (c.el == Element.DARK) for (LivingEntity e : once) if (e.isAlive()) {   // 지나간 뒤 한 번 더
+					Vec3 ec = e.position().add(0, e.getBbHeight() * 0.5, 0);
+					Vfx.slash(l, ec, yaw, 50, -70, 140, 1.5F, col, 8, 0); Vfx.slash(l, ec, yaw, -50, -70, 140, 1.5F, 0xFFFFFF, 8, 1);
+					c.hit(e, 8);
+				}
+				if (c.el == Element.LIGHT) { Vec3 end = at[0]; Vfx.sun(l, end, 2.2F, col, 14); c.area(end, 4, 10); ElementFx.impact(l, c.el, end, 3); }
+				ElementEffects.strike(c.el, l, p, at[0]);
+				return true;
+			}
+			return false;
 		});
 	}
 

@@ -34,7 +34,7 @@ import com.elementalweapons.mob.ModMobs;
  *  서포터(마법서) 벚꽃 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
-	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24, SYMPHONY = 25;
+	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24, SYMPHONY = 25, MUSOU = 26;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
 	public static final int COOLDOWN = 600;
 
@@ -67,6 +67,7 @@ public class GrandSkill extends Spell {
 			case SCYTHE -> REAPER;
 			case BOOK -> GODDESS;
 			case SPEAR -> LANCE;
+			case KATANA -> MUSOU;
 			case STAFF -> switch (e) {
 				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> SYMPHONY; case LIGHT -> -1;
 			};
@@ -75,7 +76,7 @@ public class GrandSkill extends Spell {
 	}
 	public static String name(int kind, Element e) {
 		return switch (kind) {
-			case SYMPHONY -> "심연의 협주곡"; case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
+			case MUSOU -> "무쌍 천참"; case SYMPHONY -> "심연의 협주곡"; case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
 			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
 		};
@@ -173,7 +174,7 @@ public class GrandSkill extends Spell {
 		if (!caster.isAlive() || caster.level() != level) { end(); return true; }
 		boolean done = switch (kind) {
 			case SWORD -> sword(); case AXE -> axe(); case DAGGER -> dagger(); case BOW -> bow(); case REAPER -> reaper(); case GODDESS -> goddess();
-			case SYMPHONY -> symphony(); case EXCALIBUR -> excalibur(); case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
+			case MUSOU -> musou(); case SYMPHONY -> symphony(); case EXCALIBUR -> excalibur(); case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
 		};
 		if (done) end();
 		return done;
@@ -409,6 +410,71 @@ public class GrandSkill extends Spell {
 
 	// ---------------- 기동전사: 천공 질주 — 적 사이를 번개처럼 여덟 번 꿰뚫고 지나간 뒤, 하늘에서 거대한 빛의 창으로 내리꽂음 ----------------
 	private Vec3 lastDash;
+	// ---------------- 사무라이: 무쌍 천참 — 시간이 멈춘 듯 어두워진 세상에서 적 사이를 일곱 번 스쳐 지나간 뒤, 칼을 거두는 순간 모든 것이 한꺼번에 베임 ----------------
+	private final List<LivingEntity> marks = new ArrayList<>();
+	private Vec3 home;
+	private boolean musou() {
+		int col = ElementFx.color(el), cut = com.elementalweapons.skill.Combo.edgeColor(col);
+		float yaw0 = caster.getYRot();
+		if (caster instanceof ServerPlayer sp) { sp.damageCooldownTime = 4; sp.resetFallDistance(); }
+		if (age == 0) {
+			home = caster.position();
+			lastDash = home;
+			CombatFxNet.night(level, target, 64, 70, 0x1A2450);
+			Vfx.circle(level, target, 9F, cut, 80, false);
+			for (LivingEntity e : foes(16)) e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 60, 9, false, false));
+			Fx.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 1.5F, 0.5F);
+		}
+		if (age >= 6 && age <= 34 && (age - 6) % 4 == 0 && caster instanceof ServerPlayer sp) {
+			int k = (age - 6) / 4;
+			List<LivingEntity> fs = foes(16);
+			LivingEntity tg = null;
+			for (LivingEntity e : fs) if (!marks.contains(e)) { tg = e; break; }
+			if (tg == null && !fs.isEmpty()) tg = fs.get(k % fs.size());
+			Vec3 to;
+			if (tg != null) {
+				Vec3 d = tg.position().subtract(lastDash).multiply(1, 0, 1);
+				d = d.lengthSqr() < 1e-3 ? fwd : d.normalize();
+				to = tg.position().add(d.scale(2.0));
+				if (!marks.contains(tg)) marks.add(tg);
+			} else { double a = k * 2.2; to = target.add(Math.cos(a) * 6, 0, Math.sin(a) * 6); }
+			Vec3 g = com.elementalweapons.boss.BossFx.groundNear(level, to.x, to.z, to.y, 6);
+			if (g != null) to = g;
+			Vec3 from = lastDash.add(0, 1.1, 0), dst = to.add(0, 1.1, 0);
+			Vfx.beam(level, from, dst, 0.2F, 0xFFFFFF, 40 - k * 3, Vfx.DIAMOND);
+			Vfx.beam(level, from, dst, 0.55F, cut, 30 - k * 2, Vfx.DIAMOND);
+			float yaw = (float) Math.toDegrees(Math.atan2(-(dst.x - from.x), dst.z - from.z));
+			Vfx.slash(level, dst.subtract(from).normalize().scale(-1.2).add(dst), yaw, (k % 2 == 0 ? 40 : -40), -80, 160, 1.8F, cut, 8, 0);
+			sp.teleportTo(to.x, to.y, to.z);
+			lastDash = to;
+			Fx.burst(level, ElementFx.dust(el, 1.4F), dst, 10, 0.5, 0.08);
+			Fx.sound(level, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.6F + k * 0.04F);
+		}
+		if (age == 40 && caster instanceof ServerPlayer sp && home != null) {
+			sp.teleportTo(home.x, home.y, home.z);
+			sp.setYRot(yaw0);
+			Fx.sound(level, home, SoundEvents.ARMOR_EQUIP_IRON, 1.6F, 1.5F);   // 칼집에 넣는 '딸깍'
+		}
+		if (age == 46) {   // 한꺼번에 베임
+			Vfx.slashCage(level, target.add(0, 1.5, 0), 9F, 26, 6, cut, 10);
+			for (LivingEntity e : marks) if (e.isAlive()) Vfx.slashCage(level, e.position().add(0, e.getBbHeight() * 0.5, 0), 1.8F, 6, 3, cut, 8);
+			Set<LivingEntity> hit = new HashSet<>(marks);
+			hit.addAll(foes(11));
+			for (LivingEntity e : hit) {
+				if (!e.isAlive()) continue;
+				Fx.hurt(level, caster, e, 42); e.damageCooldownTime = 0;
+				Fx.launch(e, 0, 0.6, 0);
+				ElementEffects.strike(el, level, caster, e.position());
+			}
+			Vfx.ring(level, target.add(0, 0.6, 0), 1, 18, 1F, 0, cut, 16, false);
+			Vfx.ring(level, target, 1, 13, 0, 0.6F, col, 18, true);
+			CombatFxNet.shake(level, target, 24, 1.3F);
+			Fx.sound(level, target, SoundEvents.PLAYER_ATTACK_CRIT, 2F, 0.6F);
+			Fx.sound(level, target, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.3F);
+		}
+		return age >= 62;
+	}
+
 	private boolean lance() {
 		if (caster instanceof ServerPlayer sp) { sp.damageCooldownTime = 4; sp.resetFallDistance(); }
 		if (age == 0) {

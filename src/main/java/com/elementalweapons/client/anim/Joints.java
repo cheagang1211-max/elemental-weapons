@@ -172,6 +172,8 @@ public final class Joints {
 			case SHIELD -> new Stance(-0.25F, 0, 0.05F, -0.9F, 0.6F, -0.1F, -0.6F, -1.0F, 0.06F, 0.1F, 0.2F, -0.2F, 0.12F, 0, -0.2F, 0);
 			// 창: 상체를 숙이고 두 손을 낮게, 창끝을 아래로 겨눔
 			case SPEAR -> new Stance(-0.5F, -0.15F, 0.08F, -0.85F, 0.55F, 0, -0.35F, -0.9F, 0.36F, 0.2F, 0.45F, -0.4F, 0.25F, -0.35F, 1.5F, 0);
+			// 카타나: 두 손 중단 자세 (칼끝을 상대 눈높이로 세움), 무릎을 굽혀 낮게
+			case KATANA -> new Stance(-0.85F, 0.3F, 0, -0.95F, -0.45F, 0, -0.55F, -0.6F, 0.12F, 0.15F, 0.35F, -0.3F, 0.2F, 0, -0.75F, 0);
 		};
 	}
 
@@ -181,7 +183,7 @@ public final class Joints {
 	private static float smooth(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
 	private static boolean twoHanded(WeaponType t) {
-		return t == WeaponType.GREATSWORD || t == WeaponType.HAMMER || t == WeaponType.SCYTHE || t == WeaponType.STAFF || t == WeaponType.SPEAR;
+		return t == WeaponType.GREATSWORD || t == WeaponType.HAMMER || t == WeaponType.SCYTHE || t == WeaponType.STAFF || t == WeaponType.SPEAR || t == WeaponType.KATANA;
 	}
 
 	public static void animate(HumanoidRenderState s, ModelPart head, ModelPart body, ModelPart rA, ModelPart lA, ModelPart rL, ModelPart lL, ModelPart[][] lowers) {

@@ -56,6 +56,7 @@ public final class SkillVfx {
 				case Vfx.RIBBON -> ribbon(s, a, u, ticks, glow);
 				case Vfx.SUN -> sun(s, a, u, ticks, glow);
 				case Vfx.WAVE -> wave(s, a, s.b.subtract(cam), u, ticks, glow);
+				case Vfx.SLASH -> slash(s, a, u, glow);
 				default -> {}
 			}
 		}
@@ -232,6 +233,42 @@ public final class SkillVfx {
 				quad(glow, pivot.add(e0.scale(L * 0.45)), pivot.add(e1.scale(L * 0.45)), pivot.add(e1.scale(L)), pivot.add(e0.scale(L)), s.color, 0, 0, a1 * 0.55F * fade * al, a0 * 0.55F * fade * al);
 				quad(glow, pivot.add(e0.scale(L * 0.9)), pivot.add(e1.scale(L * 0.9)), pivot.add(e1.scale(L)), pivot.add(e0.scale(L)), core, a0 * 0.8F * fade * al, a1 * 0.8F * fade * al, a1 * 0.8F * fade * al, a0 * 0.8F * fade * al);
 			}
+		}
+	}
+
+	// ---------------------------------------------------------------- 참격 (초승달 칼날 궤적)
+	private static void slash(Shape s, Vec3 c, float u, List<float[]> glow) {
+		double yaw = Math.toRadians(s.b.x), roll = Math.toRadians(s.b.y), start = Math.toRadians(s.b.z);
+		double sweep = Math.toRadians(((s.flags >> 8) & 0xFFFF) - 2048);
+		float R = s.size;
+		Vec3 f = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+		Vec3 rt = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
+		Vec3 up = new Vec3(0, 1, 0);
+		Vec3 side = rt.scale(Math.cos(roll)).add(up.scale(Math.sin(roll)));
+		// 머리(칼끝)는 빠르게 지나가고 꼬리가 뒤따라 줄어듦
+		float hk = outCubic(u / 0.28F), tk = outCubic((u - 0.12F) / 0.6F);
+		double head = start + sweep * hk, tail = start + sweep * tk * 0.92;
+		float al = u < 0.06F ? u / 0.06F : 1 - smooth((u - 0.45F) / 0.55F);
+		if (al <= 0.01F || Math.abs(head - tail) < 1e-3) return;
+		int n = 26;
+		int core = mix(s.color, 0xFFFFFF, 0.85F);
+		float thick = R * 0.16F * (1 - 0.35F * u);
+		Vec3 p0 = null, q0 = null, c0 = null, d0 = null, g0 = null, h0 = null; float a0 = 0;
+		for (int i = 0; i <= n; i++) {
+			float k = i / (float) n;                 // 0 = 꼬리, 1 = 머리
+			double th = Mth.lerp(k, tail, head);
+			Vec3 dir = f.scale(Math.cos(th)).add(side.scale(Math.sin(th)));
+			float w = thick * (float) Math.pow(Math.sin(Math.PI * Mth.clamp(k * 0.92F + 0.04F, 0, 1)), 0.7) * (0.35F + 0.65F * k);
+			Vec3 outer = c.add(dir.scale(R + w * 0.25F)), inner = c.add(dir.scale(R - w));
+			Vec3 co = c.add(dir.scale(R + w * 0.08F)), ci = c.add(dir.scale(R - w * 0.38F));
+			Vec3 go = c.add(dir.scale(R + w * 0.9F)), gi = c.add(dir.scale(R - w * 1.8F));
+			float a = al * (0.25F + 0.75F * k);
+			if (p0 != null) {
+				quad(glow, g0, go, gi, h0, s.color, a0 * 0.16F, a * 0.16F, a * 0.16F, a0 * 0.16F);
+				quad(glow, p0, outer, inner, q0, s.color, a0 * 0.6F, a * 0.6F, a * 0.6F, a0 * 0.6F);
+				quad(glow, c0, co, ci, d0, core, a0, a, a, a0);
+			}
+			p0 = outer; q0 = inner; c0 = co; d0 = ci; g0 = go; h0 = gi; a0 = a;
 		}
 	}
 
