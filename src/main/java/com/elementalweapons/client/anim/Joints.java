@@ -327,8 +327,7 @@ public final class Joints {
 			boolean rm = s.mainArm != HumanoidArm.LEFT;
 			ModelPart bowA = rm ? rA : lA, holdA = rm ? lA : rA;
 			float sd = rm ? 1F : -1F;
-			float ph = s.ageInTicks * 0.21F;
-			float stroke = Mth.sin(ph);   // 활을 밀고 당김
+			float stroke = Mth.sin(s.ageInTicks * 0.21F);   // 활을 밀고 당김
 			holdA.xRot = Mth.lerp(vp, holdA.xRot, -1.35F); holdA.yRot = Mth.lerp(vp, holdA.yRot, sd * 0.62F); holdA.zRot = Mth.lerp(vp, holdA.zRot, -sd * 0.05F);
 			bowA.xRot = Mth.lerp(vp, bowA.xRot, -0.95F + 0.08F * stroke); bowA.yRot = Mth.lerp(vp, bowA.yRot, -sd * (0.25F + 0.45F * stroke)); bowA.zRot = Mth.lerp(vp, bowA.zRot, sd * 0.25F);
 			float bowE = -0.95F + 0.55F * stroke, holdE = -1.05F;
