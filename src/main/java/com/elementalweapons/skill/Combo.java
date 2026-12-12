@@ -174,8 +174,8 @@ public final class Combo {
 	/** 칼날 색: 속성 색을 하얗게 띄운 빛 */
 	public static int edgeColor(int rgb) { return edge(rgb); }
 	static int edge(int rgb) {
-		int r = (rgb >> 16 & 255), g = (rgb >> 8 & 255), b = (rgb & 255);
-		r = (int) (r + (255 - r) * 0.55F); g = (int) (g + (255 - g) * 0.55F); b = (int) (b + (255 - b) * 0.55F);
+		// 카타나 칼빛: 맑은 청록빛에 속성 색을 30% 섞음
+		int r = (int) (0x5A * 0.7F + (rgb >> 16 & 255) * 0.3F), g = (int) (0xE6 * 0.7F + (rgb >> 8 & 255) * 0.3F), b = (int) (0xFF * 0.7F + (rgb & 255) * 0.3F);
 		return r << 16 | g << 8 | b;
 	}
 
@@ -187,7 +187,8 @@ public final class Combo {
 		if (step == 1) {
 			Skills.launchSelf(p, new Vec3(f.x * 0.55, 0.02, f.z * 0.55));
 			Vec3 c = pos.add(0, 1.15, 0).add(f.scale(0.6));
-			com.elementalweapons.spell.Vfx.slash(l, c, yaw, 58, -95, 205, 2.3F, cut, 8, 0);
+			com.elementalweapons.spell.Vfx.slash(l, c, yaw, 58, -95, 205, 2.5F, cut, 9, 0);
+			com.elementalweapons.spell.Vfx.slash(l, c.add(0, 0.15, 0), yaw, 52, -85, 190, 2.1F, 0xFFFFFF, 7, 1);
 			Vec3 a = c.add(f.scale(1.2)).add(new Vec3(-f.z, 0, f.x).scale(1.8)).add(0, 1.4, 0), b = c.add(f.scale(1.4)).add(new Vec3(f.z, 0, -f.x).scale(1.8)).add(0, -1.1, 0);
 			com.elementalweapons.spell.Vfx.beam(l, a, b, 0.12F, cut, 7, com.elementalweapons.spell.Vfx.DIAMOND);
 			for (LivingEntity e : Fx.enemies(l, pos.add(0, 1, 0).add(f.scale(1.6)), 3.0)) {
@@ -239,7 +240,7 @@ public final class Combo {
 		Skills.run(l, p, a -> {
 			Vec3 c = p.position().add(0, 1.0, 0);
 			if (a < 18) {
-				com.elementalweapons.spell.Vfx.slashCage(l, c, R, 2, 0, cut, 8);
+				com.elementalweapons.spell.Vfx.slashCage(l, c, R, 4, 0, cut, 10);
 				if (a % 3 == 0) {
 					for (LivingEntity e : Fx.enemies(l, c, R + 0.8)) {
 						Vec3 d = c.subtract(e.position().add(0, e.getBbHeight() * 0.5, 0));

@@ -499,7 +499,7 @@ public final class Skills {
 					run(l, p, a -> {
 						p.resetFallDistance();
 						if (a >= 6 && a < 14) { p.setDeltaMovement(0, 0.0, 0); p.needsSync = true; }
-						if (a == 6) com.elementalweapons.spell.Vfx.sun(l, p.position().add(0, 1.2, 0).subtract(f.scale(1.5)).add(0, 1.5, 0), 2.6F, 0xDDE8FF, 30);
+						if (a == 6) com.elementalweapons.spell.Vfx.sun(l, p.position().subtract(f.scale(9)).add(0, 7, 0), 1.3F, 0xDDE8FF, 34);
 						if (a == 12) {
 							Vec3 c = p.position().add(0, 1.0, 0);
 							com.elementalweapons.spell.Vfx.slash(l, c, yaw, 0, -100, 200, 3.4F, cut, 9, 0);
@@ -514,8 +514,9 @@ public final class Skills {
 							wave[0] = at.add(f.scale(1.4));
 							if (a % 2 == 0) {
 								Vec3 back = at.subtract(f.scale(2.8));
-								com.elementalweapons.spell.Vfx.slash(l, back, yaw, 6, -70, 140, 3.8F, a % 4 == 0 ? cut : 0xFFFFFF, 8, 0);
-								com.elementalweapons.spell.Vfx.slash(l, back.add(0, 0.4, 0), yaw, -10, -60, 120, 3.4F, c1, 7, 1);
+								com.elementalweapons.spell.Vfx.slash(l, back, yaw, 6, -70, 140, 4.4F, cut, 9, 0);
+								com.elementalweapons.spell.Vfx.slash(l, back.add(0, 0.5, 0), yaw, -12, -60, 120, 3.9F, 0xFFFFFF, 8, 1);
+								com.elementalweapons.spell.Vfx.slash(l, back.add(0, -0.4, 0), yaw, 18, -65, 130, 4.0F, c1, 8, 1);
 							}
 							Fx.burst(l, ElementFx.particle(el), at, 4, 1.2, 0.05);
 							for (LivingEntity e : Fx.enemies(l, at, 3.8)) if (once.add(e)) {

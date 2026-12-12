@@ -639,7 +639,7 @@ public final class ShotHarness {
 		if (k > 2 && k < 110) {
 			look(mc, 0, idx == 3 ? -5 : 5);
 			boolean wide = idx == 5 || idx == 7;
-			double cx = RX + (wide ? 15 : 9), cy = RY + (wide ? 8 : 4.5), cz = RZ + (wide ? 0 : 1), tx = RX, ty = RY + (idx == 3 ? 3 : 1.5), tz = RZ + (wide ? 8 : 5);
+			double cx = RX + (wide ? 15 : idx == 0 ? 6 : 9), cy = RY + (wide ? 8 : idx == 0 ? 3 : 4.5), cz = RZ + (wide ? 0 : 1), tx = RX, ty = RY + (idx == 3 ? 3 : 1.2), tz = RZ + (wide ? 8 : idx == 0 ? 3 : 5);
 			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
 			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
 			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));

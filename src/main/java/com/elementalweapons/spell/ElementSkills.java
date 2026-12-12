@@ -660,7 +660,7 @@ public final class ElementSkills {
 				Vec3 w = at[0];
 				trail.add(w);
 				if (age % 2 == 0) for (int k = -1; k <= 1; k++)
-					Vfx.slash(l, w.subtract(f.scale(2.2)).add(0, k * 0.55, 0), yaw, k * 14, -55, 110, 2.6F - Math.abs(k) * 0.4F, k == 0 ? 0xFFFFFF : cut, 7, 0);
+					Vfx.slash(l, w.subtract(f.scale(3.0)).add(0, k * 0.6, 0), yaw, k * 14, -60, 120, 3.5F - Math.abs(k) * 0.5F, k == 0 ? 0xFFFFFF : (k > 0 ? cut : col), 8, 0);
 				Fx.burst(l, c.part(), w, 3, 0.8, 0.03);
 				for (LivingEntity e : c.foes(w, 2.6)) if (once.add(e)) {
 					c.hit(e, 11);

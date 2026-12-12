@@ -252,7 +252,7 @@ public final class SkillVfx {
 		if (al <= 0.01F || Math.abs(head - tail) < 1e-3) return;
 		int n = 26;
 		int core = mix(s.color, 0xFFFFFF, 0.85F);
-		float thick = R * 0.16F * (1 - 0.35F * u);
+		float thick = Math.max(0.12F, R * 0.2F) * (1 - 0.35F * u);
 		Vec3 p0 = null, q0 = null, c0 = null, d0 = null, g0 = null, h0 = null; float a0 = 0;
 		for (int i = 0; i <= n; i++) {
 			float k = i / (float) n;                 // 0 = 꼬리, 1 = 머리
@@ -264,8 +264,8 @@ public final class SkillVfx {
 			Vec3 go = c.add(dir.scale(R + w * 0.9F)), gi = c.add(dir.scale(R - w * 1.8F));
 			float a = al * (0.25F + 0.75F * k);
 			if (p0 != null) {
-				quad(glow, g0, go, gi, h0, s.color, a0 * 0.16F, a * 0.16F, a * 0.16F, a0 * 0.16F);
-				quad(glow, p0, outer, inner, q0, s.color, a0 * 0.6F, a * 0.6F, a * 0.6F, a0 * 0.6F);
+				quad(glow, g0, go, gi, h0, s.color, a0 * 0.28F, a * 0.28F, a * 0.28F, a0 * 0.28F);
+				quad(glow, p0, outer, inner, q0, s.color, a0 * 0.85F, a * 0.85F, a * 0.85F, a0 * 0.85F);
 				quad(glow, c0, co, ci, d0, core, a0, a, a, a0);
 			}
 			p0 = outer; q0 = inner; c0 = co; d0 = ci; g0 = go; h0 = gi; a0 = a;
