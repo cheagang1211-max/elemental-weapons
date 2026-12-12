@@ -35,6 +35,7 @@ public class TrainingWeaponItem extends Item {
 	public InteractionResult use(Level level, Player user, InteractionHand hand) {
 		if (!ModGrowth.canUse(user, type)) { ModGrowth.denyMessage(user, type); return InteractionResult.FAIL; }
 		if (type == WeaponType.SHIELD) return super.use(level, user, hand);
+		if (ShieldHand.passToShield(user, hand)) return InteractionResult.PASS;   // 왼손 방패로 막기
 		if (type == WeaponType.BOW) { user.startUsingItem(hand); return InteractionResult.CONSUME; }
 		ItemStack stack = user.getItemInHand(hand);
 		if (type == WeaponType.SPEAR) {   // 짧게 내달리며 찌르기 (이동은 양쪽에서)
@@ -143,6 +144,7 @@ public class TrainingWeaponItem extends Item {
 
 	@Override
 	public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+		if (type == WeaponType.SHIELD) { ShieldHand.released(stack, level, entity, getUseDuration(stack, entity) - timeLeft); return super.releaseUsing(stack, level, entity, timeLeft); }
 		if (type != WeaponType.BOW || !(entity instanceof Player p)) return super.releaseUsing(stack, level, entity, timeLeft);
 		float charge = Math.min(1F, (getUseDuration(stack, entity) - timeLeft) / 20F);
 		if (charge < 0.2F) return false;

@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (SHIELD_ONLY) { if (f >= 260) shieldDemo(mc, server, f - 260); return; }
 		if (KATANA_ONLY) { if (f >= 260) katanaDemo(mc, server, f - 260); return; }
 		if (SYM_ONLY) { if (f >= 260) symDemo(mc, server, f - 260); return; }
 		if (EXCAL_ONLY) { if (f >= 260) excalDemo(mc, server, f - 260); return; }
@@ -573,6 +574,28 @@ public final class ShotHarness {
 		for (int j = 0; j < LS[idx].length; j++) if (k == 10 + LS[idx][j]) shot(mc, "l" + idx + "_" + LN[idx] + "_" + j);
 		if (k == 115) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
+	}
+
+	// ---------------- 방패 왼손 ----------------
+	private static void shieldDemo(Minecraft mc, IntegratedServer server, int f) {
+		int k = f - 140;
+		if (f == 0 || f == 120) server.execute(() -> { ServerPlayer p = sp(server);
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0);
+			ModGrowth.set(p, ModGrowth.get(p).withClass(com.elementalweapons.item.PlayerClass.KNIGHT.ordinal()));
+			ItemStack sh = new ItemStack(ModItems.WEAPONS.get(Element.WATER).get(WeaponType.SHIELD)); com.elementalweapons.growth.Evolution.setTier(sh, 4);
+			ItemStack sw = new ItemStack(ModItems.WEAPONS.get(Element.WATER).get(WeaponType.SWORD)); com.elementalweapons.growth.Evolution.setTier(sw, 4);
+			p.setItemSlot(EquipmentSlot.MAINHAND, sh); p.setItemSlot(EquipmentSlot.OFFHAND, sw); });
+		if (k < 0) return;
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2) look(mc, 0, 5);
+		if (k == 5) server.execute(() -> { ServerPlayer p = sp(server); log("[SHIELD] 오른손=" + p.getMainHandItem().getItem() + " 왼손=" + p.getOffhandItem().getItem()); });
+		if (k == 10) { var r = mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); var r2 = mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.OFF_HAND); log("[SHIELD] 우클릭 오른손=" + r + " 왼손=" + r2); }
+		if (k == 22) { shot(mc, "sh_block"); server.execute(() -> log("[SHIELD] 막는 중=" + sp(server).isBlocking())); }
+		if (k == 24) mc.gameMode.releaseUsingItem(mc.player);
+		if (k == 40) { mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.OFF_HAND); }
+		if (k == 42) mc.gameMode.releaseUsingItem(mc.player);
+		if (k == 46) { shot(mc, "sh_tap"); server.execute(() -> log("[SHIELD] 톡 → 검 쿨타임=" + sp(server).getCooldowns().isOnCooldown(sp(server).getMainHandItem()))); }
+		if (k == 70) { log("DONE"); mc.stop(); }
 	}
 
 	// ---------------- 카타나 (사무라이) ----------------
@@ -967,6 +990,7 @@ public final class ShotHarness {
 	private static final boolean EXCAL_ONLY = false;
 	private static final boolean SYM_ONLY = false;
 	private static final boolean KATANA_ONLY = false;
+	private static final boolean SHIELD_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;

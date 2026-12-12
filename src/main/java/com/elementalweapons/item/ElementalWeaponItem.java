@@ -66,6 +66,8 @@ public class ElementalWeaponItem extends Item {
 			com.elementalweapons.growth.ModGrowth.denyMessage(user, type);
 			return InteractionResult.FAIL;
 		}
+		// 왼손에 방패: 우클릭은 방패 막기로 (짧게 톡 누르면 이 무기의 기술 — ShieldHand)
+		if (ShieldHand.passToShield(user, hand)) return InteractionResult.PASS;
 		// 대형 기술: Shift + 우클릭 (지팡이는 그냥 우클릭이 대형 기술)
 		if (hand == InteractionHand.MAIN_HAND && user.isShiftKeyDown() && type != WeaponType.STAFF && com.elementalweapons.spell.GrandSkill.kindFor(type, element) >= 0) {
 			if (level instanceof ServerLevel server && user instanceof net.minecraft.server.level.ServerPlayer sp) {
@@ -75,7 +77,7 @@ public class ElementalWeaponItem extends Item {
 			return InteractionResult.SUCCESS;
 		}
 		if (type == WeaponType.SHIELD) {
-			// 방패: Shift+우클릭 = 속성 기술, 그냥 우클릭 = 막기
+			// 방패: 왼손 전용 (오른손이면 ShieldHand가 옮김). Shift+우클릭(오른손이 비었을 때) = 속성 기술, 그냥 우클릭 = 막기, 막는 중 Shift = 속성 기술
 			if (user.isShiftKeyDown()) {
 				if (level instanceof ServerLevel server) {
 					com.elementalweapons.spell.ElementSkills.cast(type, element, server, user);
@@ -148,7 +150,14 @@ public class ElementalWeaponItem extends Item {
 	}
 
 	@Override
+	public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.item.ItemStack stack, int remaining) {
+		super.onUseTick(level, entity, stack, remaining);
+		if (type == WeaponType.SHIELD) ShieldHand.blockingTick(stack, level, entity, element);
+	}
+
+	@Override
 	public boolean releaseUsing(net.minecraft.world.item.ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity, int timeLeft) {
+		if (type == WeaponType.SHIELD) { ShieldHand.released(stack, level, entity, getUseDuration(stack, entity) - timeLeft); return super.releaseUsing(stack, level, entity, timeLeft); }
 		if (type != WeaponType.BOW || !(entity instanceof Player p)) return super.releaseUsing(stack, level, entity, timeLeft);
 		int used = getUseDuration(stack, entity) - timeLeft;
 		float charge = Math.min(1.0F, used / 20.0F);
