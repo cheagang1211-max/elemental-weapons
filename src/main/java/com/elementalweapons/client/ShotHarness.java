@@ -589,11 +589,13 @@ public final class ShotHarness {
 		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
 		if (k > 2) look(mc, 0, 5);
 		if (k == 5) server.execute(() -> { ServerPlayer p = sp(server); log("[SHIELD] 오른손=" + p.getMainHandItem().getItem() + " 왼손=" + p.getOffhandItem().getItem()); });
+		if (k >= 10 && k < 24) mc.options.keyUse.setDown(true);
+		if (k == 24) mc.options.keyUse.setDown(false);
 		if (k == 10) { var r = mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); var r2 = mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.OFF_HAND); log("[SHIELD] 우클릭 오른손=" + r + " 왼손=" + r2); }
 		if (k == 22) { shot(mc, "sh_block"); server.execute(() -> log("[SHIELD] 막는 중=" + sp(server).isBlocking())); }
-		if (k == 24) mc.gameMode.releaseUsingItem(mc.player);
-		if (k == 40) { mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.OFF_HAND); }
-		if (k == 42) mc.gameMode.releaseUsingItem(mc.player);
+		if (k == 30) server.execute(() -> { var p = sp(server); log("[SHIELD] 꾹 누른 뒤 검 쿨타임=" + p.getCooldowns().isOnCooldown(p.getMainHandItem())); p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(p.getMainHandItem())); });
+		if (k >= 40 && k < 42) mc.options.keyUse.setDown(true);
+		if (k == 42) mc.options.keyUse.setDown(false);
 		if (k == 46) { shot(mc, "sh_tap"); server.execute(() -> log("[SHIELD] 톡 → 검 쿨타임=" + sp(server).getCooldowns().isOnCooldown(sp(server).getMainHandItem()))); }
 		if (k == 70) { log("DONE"); mc.stop(); }
 	}
