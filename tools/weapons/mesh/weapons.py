@@ -583,6 +583,15 @@ def make(el, wt, tier, pull=-1):
     else: BUILD[wt](m, pal, el, tier)
     return m, make_shader(pal), (0.95 if el == "wood" else SCALE[tier])
 
+VOXEL = 1.0   # 블록 크기 (디자인 단위, 2 = 마크 픽셀 하나). 0이면 매끄러운 메쉬 그대로
+
+def _build(arg):
+    out, (name, el, wt, tier, pull) = arg
+    m, sh, S = make(el, wt, tier, pull)
+    if VOXEL: m, sh = blockify(m, sh, VOXEL)
+    save_wmsh(f"{out}/{name}.wmsh", m, sh, S)
+    return len(m.F)
+
 if __name__ == "__main__":
     root = sys.argv[1]; only = sys.argv[2] if len(sys.argv) > 2 else None
     out = f"{root}/src/main/resources/assets/elementalweapons/meshes"; os.makedirs(out, exist_ok=True)
@@ -598,8 +607,7 @@ if __name__ == "__main__":
         jobs.append((f"wooden_{wt}", "wood", wt, 1, -1))
         if wt == "bow":
             for k in (0, 1, 2): jobs.append((f"wooden_{wt}_pull{k}", "wood", wt, 1, k))
-    for name, el, wt, tier, pull in jobs:
-        m, sh, S = make(el, wt, tier, pull)
-        save_wmsh(f"{out}/{name}.wmsh", m, sh, S)
-        total += len(m.F)
+    from multiprocessing import Pool
+    with Pool(2) as pool:
+        for n in pool.imap_unordered(_build, [(out, j) for j in jobs], chunksize=4): total += n
     print("meshes", len(jobs), "tris", total)

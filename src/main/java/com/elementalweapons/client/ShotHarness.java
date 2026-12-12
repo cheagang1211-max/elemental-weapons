@@ -963,7 +963,7 @@ public final class ShotHarness {
 	private static final boolean MOTION_ONLY = false;
 	private static final boolean MOB_ONLY = false;
 	private static final boolean LANCER_ONLY = false;
-	private static final boolean STANCE_ONLY = false;
+	private static final boolean STANCE_ONLY = true;
 	private static final boolean EXCAL_ONLY = false;
 	private static final boolean SYM_ONLY = false;
 	private static final boolean KATANA_ONLY = false;

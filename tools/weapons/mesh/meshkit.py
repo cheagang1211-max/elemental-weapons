@@ -302,3 +302,49 @@ def torus(m, c, R, r, mat, seg=32, rseg=10, axis="z", arc=(0, 360)):
         pts.append({"z": (cx + x, cy + y, cz), "y": (cx + x, cy, cz + y), "x": (cx, cy + y, cz + x)}[axis])
     if full: pts[-1] = pts[0]
     sweep(m, pts, circle_sec(r, rseg), mat, cap0=not full, cap1=not full)
+
+
+# ---------------- 블록화 (마인크래프트 느낌): 매끄러운 메쉬 표면을 작은 정육면체로 다시 쌓음 ----------------
+# 색은 원래 메쉬의 재질 음영(금속 반사 등)을 그대로 구워 넣고, 빛나는 부분은 빛나는 블록으로
+def voxelize(m, sh, vs):
+    V = np.array(m.V); N = m.normals(); Nm = N.copy(); Nm[:, 1] *= -1
+    cols = []; glw = []
+    for i in range(len(V)):
+        c, g = sh(m.M[i], V[i], Nm[i], m.A[i]); cols.append(c); glw.append(g)
+    cols = np.array(cols); glw = np.array(glw)
+    acc = {}
+    F = np.array(m.F)
+    step = vs / 3.0
+    for (a, b, c) in F:
+        A, B, C = V[a], V[b], V[c]
+        n = int(max(np.linalg.norm(B - A), np.linalg.norm(C - A), np.linalg.norm(C - B)) / step) + 1
+        for i in range(n + 1):
+            for j in range(n + 1 - i):
+                u, v = i / n, j / n; w = 1 - u - v
+                p = A * w + B * u + C * v
+                k = tuple(np.floor(p / vs).astype(int))
+                col = cols[a] * w + cols[b] * u + cols[c] * v
+                e = acc.get(k)
+                g = glw[a] or glw[b] or glw[c]
+                if e is None: acc[k] = [col, 1, g]
+                else: e[0] = e[0] + col; e[1] += 1; e[2] = e[2] or g
+    return {k: (v[0] / v[1], v[2]) for k, v in acc.items()}, vs
+
+def cube_mesh(vox, vs):
+    m = Mesh(); store = {}
+    dirs = [((1,0,0),[(1,0,0),(1,1,0),(1,1,1),(1,0,1)]), ((-1,0,0),[(0,0,0),(0,0,1),(0,1,1),(0,1,0)]),
+            ((0,1,0),[(0,1,0),(0,1,1),(1,1,1),(1,1,0)]), ((0,-1,0),[(0,0,0),(1,0,0),(1,0,1),(0,0,1)]),
+            ((0,0,1),[(0,0,1),(1,0,1),(1,1,1),(0,1,1)]), ((0,0,-1),[(0,0,0),(0,1,0),(1,1,0),(1,0,0)])]
+    for idx, (k, (col, g)) in enumerate(vox.items()):
+        key = f"v{idx}"; store[key] = (col, g)
+        for d, quad in dirs:
+            if (k[0]+d[0], k[1]+d[1], k[2]+d[2]) in vox: continue
+            ids = [m.vert(((k[0]+q[0])*vs, (k[1]+q[1])*vs, (k[2]+q[2])*vs), key) for q in quad]
+            m.quad(*ids)
+    def shade(mat, p, n, a): c, g = store[mat]; return c, g
+    return m, shade
+
+
+def blockify(m, sh, vs=1.0):
+    vox, _ = voxelize(m, sh, vs)
+    return cube_mesh(vox, vs)
