@@ -94,27 +94,26 @@ public abstract class ItemInHandTrailMixin {
 			ps.popPose();
 			return;
 		}
-		if (main) {
+		if (!main) return;
+		float sd = arm == HumanoidArm.LEFT ? -1F : 1F;
+		if (bow != null) {
 			// 연주 중: 오른손에 활
-			if (bow == null) return;
 			ps.pushPose();
 			model.translateToHand(h, arm, ps);
 			ps.translate(0F, 0.6F, -0.05F);
-			float sd = arm == HumanoidArm.LEFT ? -1F : 1F;
 			elementalweapons$orient(ps, new org.joml.Vector3f(sd * 0.96F, 0.05F, -0.28F), new org.joml.Vector3f(0F, 1F, 0F));
-			ps.scale(0.4F, 0.4F, 0.4F);
+			ps.scale(0.5F, 0.5F, 0.5F);
 			ps.translate(-0.531F, -0.234F, -0.5F);
 			c.submitCustomGeometry(ps, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(com.elementalweapons.client.mesh.WeaponMeshRenderer.WHITE),
 					(pose, vc) -> bow.render(pose, vc, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY));
 			ps.popPose();
-		} else {
-			// 연주 중: 바이올린은 턱 밑 (몸 기준 고정), 왼쪽 앞으로 뻗음
-			if (violin == null) return;
-			float sd = h.mainArm == HumanoidArm.LEFT ? -1F : 1F;
+		}
+		if (violin != null) {
+			// 바이올린은 턱 밑 (몸 기준 고정), 반대쪽 앞으로 뻗음 — 왼손이 비어도 그려지도록 주 손 호출에서 그림
 			ps.pushPose();
-			ps.translate(sd * 0.16F, 0.06F, -0.12F);
-			elementalweapons$orient(ps, new org.joml.Vector3f(sd * 0.55F, -0.16F, -0.82F), new org.joml.Vector3f(-sd * 0.25F, -1F, -0.05F));
-			ps.scale(0.4F, 0.4F, 0.4F);
+			ps.translate(-sd * 0.2F, 0.02F, -0.34F);
+			elementalweapons$orient(ps, new org.joml.Vector3f(-sd * 0.55F, -0.16F, -0.82F), new org.joml.Vector3f(sd * 0.25F, -1F, -0.05F));
+			ps.scale(0.55F, 0.55F, 0.55F);
 			ps.translate(-0.609F, -0.194F, -0.575F);
 			c.submitCustomGeometry(ps, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(com.elementalweapons.client.mesh.WeaponMeshRenderer.WHITE),
 					(pose, vc) -> violin.render(pose, vc, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY));

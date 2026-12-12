@@ -79,7 +79,7 @@ def bow(m):
 if __name__ == "__main__":
     root = sys.argv[1]; out = f"{root}/src/main/resources/assets/elementalweapons/meshes"
     pal = Palette("dark", 4); base = make_shader(pal)
-    var = rgb(0x5A2050); eb = rgb(0x120A16)
+    var = rgb(0xB0501E); eb = rgb(0x120A16)
     def shade(mat, p, n, a):
         if mat == "varnish":
             d = 0.5 + 0.5 * n[1]
