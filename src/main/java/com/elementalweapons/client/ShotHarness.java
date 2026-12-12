@@ -575,7 +575,7 @@ public final class ShotHarness {
 	}
 
 	// ---------------- 심연의 협주곡 ----------------
-	private static final int[] SY = {6, 14, 22, 32, 44, 70, 110, 150, 190, 212, 220, 232, 250};
+	private static final int[] SY = {4, 10, 16, 22, 28, 36, 50, 70, 90, 110, 150, 190, 220, 232};
 	private static void symDemo(Minecraft mc, IntegratedServer server, int f) {
 		int k = f - 140;
 		if (f == 0 || f == 120) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
@@ -601,8 +601,9 @@ public final class ShotHarness {
 		if (k > 3) {
 			double px = RX, py = RY, pz = RZ;
 			double cx, cy, cz, tx, ty, tz;
-			if (age < 60) { cx = px - 2.2; cy = py + 1.9; cz = pz - 2.6; tx = px; ty = py + 1.5; tz = pz; }
-			else if (age < 200) { cx = px + 9; cy = py + 6; cz = pz - 12; tx = px; ty = py + 1; tz = pz; }
+			if (age < 60) { cx = px + 1.4; cy = py + 1.8; cz = pz + 3.0; tx = px; ty = py + 1.5; tz = pz; }
+			else if (age < 120) { cx = px - 2.0; cy = py + 2.0; cz = pz + 2.6; tx = px; ty = py + 1.5; tz = pz; }
+			else if (age < 200) { cx = px + 9; cy = py + 6; cz = pz + 12; tx = px; ty = py + 1; tz = pz; }
 			else { cx = px + 16; cy = py + 9; cz = pz - 20; tx = px; ty = py + 8; tz = pz; }
 			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
 			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
