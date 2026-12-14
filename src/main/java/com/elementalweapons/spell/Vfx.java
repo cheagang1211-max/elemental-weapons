@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 /** 대형 기술 도형 연출 보내기 (서버). 그리는 쪽은 client/fx/SkillVfx */
 public final class Vfx {
 	private Vfx() {}
-	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7, WAVE = 8, SLASH = 9;
+	public static final int BEAM = 0, RING = 1, CIRCLE = 2, SWING = 3, TREE = 4, ROCKS = 5, RIBBON = 6, SUN = 7, WAVE = 8, SLASH = 9, FLAKE = 10, FLOWER = 11, ICESPEAR = 12;
 	/** 빛줄기 옵션 */
 	public static final int GROW = 1, TAPER = 2, DIAMOND = 4, DARK = 8, BILLBOARD = 16, FLAT = 32;
 
@@ -43,6 +43,12 @@ public final class Vfx {
 		int sw = Math.max(-2000, Math.min(2000, Math.round(sweep))) + 2048;
 		send(l, SLASH, c, new Vec3(yaw, roll, start), r, color, life, sw << 8, delay);
 	}
+	/** 땅에 펼쳐지는 거대한 눈꽃 결정 (중심 c, 반지름 r) */
+	public static void flake(ServerLevel l, Vec3 c, float r, int color, int life) { send(l, FLAKE, c, Vec3.ZERO, r, color, life, 0, 0); }
+	/** 피어나는 얼음 꽃 (꽃받침 c, 꽃잎 길이 r): 꽃잎 3겹이 오므린 채 솟아 활짝 벌어짐 */
+	public static void flower(ServerLevel l, Vec3 c, float r, int color, int life, int delay) { send(l, FLOWER, c, Vec3.ZERO, r, color, life, 0, delay); }
+	/** 하늘에서 떨어져 꽂히는 거대한 얼음 창: from → to, 길이 len (수명 앞 35% 동안 떨어짐) */
+	public static void iceSpear(ServerLevel l, Vec3 from, Vec3 to, float len, int color, int life) { send(l, ICESPEAR, from, to, len, color, life, 0, 0); }
 	/** 공 모양 베기 결계: 중심 c 둘레에 방향이 제각각인 참격 n개를 dur 틱에 걸쳐 */
 	public static void slashCage(ServerLevel l, Vec3 c, float r, int n, int dur, int color, int life) {
 		var rnd = l.getRandom();

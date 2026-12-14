@@ -34,7 +34,7 @@ import com.elementalweapons.mob.ModMobs;
  *  서포터(마법서) 벚꽃 성역 / 마법사(지팡이) 불 염제 · 전기 뇌신 · 물 리바이어던 · 풀 세계수 · 바람 폭풍의 대붕 · 어둠 심연의 문 · 빛 천국의 문
  */
 public class GrandSkill extends Spell {
-	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24, SYMPHONY = 25, MUSOU = 26;
+	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24, SYMPHONY = 25, MUSOU = 26, FROST_BLOOM = 27, GLACIER = 28, FROST_LANCE = 29;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
 	public static final int COOLDOWN = 600;
 
@@ -60,22 +60,23 @@ public class GrandSkill extends Spell {
 	public static int kindFor(WeaponType t, Element e) {
 		return switch (t) {
 			case SWORD -> e == Element.LIGHT ? EXCALIBUR : SWORD;
-			case GREATSWORD -> AXE;
+			case GREATSWORD -> e == Element.WATER ? GLACIER : AXE;
 			case HAMMER -> GIANT_HAMMER;
 			case DAGGER -> DAGGER;
 			case BOW -> BOW;
 			case SCYTHE -> REAPER;
 			case BOOK -> GODDESS;
-			case SPEAR -> LANCE;
+			case SPEAR -> e == Element.WATER ? FROST_LANCE : LANCE;
 			case KATANA -> MUSOU;
 			case STAFF -> switch (e) {
-				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> LEVIATHAN; case GRASS -> TREE; case WIND -> ROC; case DARK -> SYMPHONY; case LIGHT -> -1;
+				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> FROST_BLOOM; case GRASS -> TREE; case WIND -> ROC; case DARK -> SYMPHONY; case LIGHT -> -1;
 			};
 			default -> -1;
 		};
 	}
 	public static String name(int kind, Element e) {
 		return switch (kind) {
+			case FROST_BLOOM -> "빙화 만개"; case GLACIER -> "빙하 절단"; case FROST_LANCE -> "빙창 낙하";
 			case MUSOU -> "무쌍 천참"; case SYMPHONY -> "심연의 협주곡"; case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
 			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
@@ -174,6 +175,7 @@ public class GrandSkill extends Spell {
 		if (!caster.isAlive() || caster.level() != level) { end(); return true; }
 		boolean done = switch (kind) {
 			case SWORD -> sword(); case AXE -> axe(); case DAGGER -> dagger(); case BOW -> bow(); case REAPER -> reaper(); case GODDESS -> goddess();
+			case FROST_BLOOM -> frostBloom(); case GLACIER -> glacier(); case FROST_LANCE -> frostLance();
 			case MUSOU -> musou(); case SYMPHONY -> symphony(); case EXCALIBUR -> excalibur(); case LANCE -> lance(); case TITAN -> titan(); case GIANT_HAMMER -> hammer(); case THUNDER -> thunder(); case LEVIATHAN -> leviathan(); case TREE -> tree(); case ROC -> roc(); default -> abyss();
 		};
 		if (done) end();
@@ -410,6 +412,221 @@ public class GrandSkill extends Spell {
 
 	// ---------------- 기동전사: 천공 질주 — 적 사이를 번개처럼 여덟 번 꿰뚫고 지나간 뒤, 하늘에서 거대한 빛의 창으로 내리꽂음 ----------------
 	private Vec3 lastDash;
+	// ================= 물 속성 궁극기 3종 (얼음) =================
+	private static final int ICE = 0x7FD8FF, ICE2 = 0xBFF0FF, DEEP = 0x2A6AE0;
+	private Vec3 ice0;
+	private List<LivingEntity> around(Vec3 c, double r) { List<LivingEntity> l = new ArrayList<>(Fx.enemies(level, c, r)); l.remove(caster); return l; }
+	private void freeze(LivingEntity e, int ticks) {
+		e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 6, false, true));
+		e.setTicksFrozen(Math.max(e.getTicksFrozen(), 200));
+	}
+
+	/** 물 마법사: 빙화 만개 — 하늘로 떠올라 밤하늘 아래 거대한 눈꽃 결정을 펼치고, 솟구친 물기둥 끝에 얼음 꽃을 피워 모든 것을 얼림 */
+	private boolean frostBloom() {
+		final int END = 200;
+		if (age == 0) {
+			ice0 = ground(level, caster.position());
+			if (caster instanceof ServerPlayer sp) CombatFxNet.cine(sp, END - 20, ICE);
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, END, 3, false, false));
+			Fx.sound(level, ice0, SoundEvents.AMETHYST_BLOCK_RESONATE, 2F, 0.6F);
+		}
+		Vec3 c = ice0;
+		// 떠오름: 6블록 위에 떠 있음
+		if (age <= END - 20) {
+			double hy = c.y + Math.min(6.0, age * 0.25);
+			caster.setDeltaMovement(0, (hy - caster.getY()) * 0.3, 0);
+			caster.resetFallDistance();
+			if (caster instanceof ServerPlayer sp) sp.hurtMarked = true;
+		}
+		// ① 땅에서 몸으로 빨려 드는 빛줄기
+		if (age < 34 && age % 2 == 0) {
+			for (int i = 0; i < 3; i++) {
+				double a = rnd(0, Math.PI * 2), d = rnd(4, 12);
+				Vec3 g = ground(level, c.add(Math.cos(a) * d, 0, Math.sin(a) * d)).add(0, 0.1, 0);
+				Vfx.beam(level, g, caster.position().add(0, 1, 0), 0.08F, ICE2, 10, Vfx.DIAMOND);
+			}
+		}
+		if (age == 18) CombatFxNet.night(level, c, 96, END - 30, 0x1A4AA0);
+		// ② 갈라지는 빛 → 눈꽃 결정
+		if (age == 34) {
+			for (int i = 0; i < 14; i++) {
+				double a = i * Math.PI * 2 / 14 + rnd(-0.1, 0.1), d = rnd(6, 14);
+				Vfx.beam(level, c.add(0, 0.1, 0), ground(level, c.add(Math.cos(a) * d, 0, Math.sin(a) * d)).add(0, 0.1, 0), 0.12F, ICE2, 14, Vfx.DIAMOND);
+			}
+			Vfx.sun(level, c.add(0, 1, 0), 3F, 0xFFFFFF, 10);
+			Fx.sound(level, c, SoundEvents.GLASS_BREAK, 2F, 0.5F);
+		}
+		if (age == 40) {
+			Vfx.flake(level, c, 17F, ICE, 120);
+			Vfx.ring(level, c.add(0, 0.2, 0), 1F, 18F, 0, 0.8F, ICE2, 18, true);
+			Fx.sound(level, c, SoundEvents.AMETHYST_CLUSTER_BREAK, 2F, 0.7F);
+		}
+		if (age >= 40 && age < 160 && age % 3 == 0) {
+			Vec3 v = c.add(rnd(-16, 16), rnd(0.5, 6), rnd(-16, 16));
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, v.x, v.y, v.z, 3, 0.5, 0.5, 0.5, 0.02);
+		}
+		if (age >= 40 && age < 130 && age % 20 == 0) for (LivingEntity e : around(c, 17)) { Fx.hurt(level, caster, e, 5); e.damageCooldownTime = 0; freeze(e, 30); }
+		// ③ 물기둥이 솟구침 (성운 같은 물안개)
+		final double H = 13;
+		if (age == 84) {
+			Vfx.beam(level, c, c.add(0, H, 0), 1.6F, ICE, 100, Vfx.TAPER | Vfx.GROW);
+			Vfx.beam(level, c, c.add(0, H, 0), 0.6F, 0xFFFFFF, 100, Vfx.TAPER | Vfx.GROW);
+			Fx.sound(level, c, SoundEvents.TRIDENT_RIPTIDE_3.value(), 2F, 0.6F);
+		}
+		if (age >= 84 && age < 124) {
+			Vec3 top = c.add(0, Math.min(H, (age - 84) * 0.5), 0);
+			Fx.burst(level, ElementFx.dust(el, 2.2F), top, 6, 1.6, 0.04);
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, top.x, top.y, top.z, 8, 0.6, 0.3, 0.6, 0.2);
+		}
+		// ④ 번쩍 → 얼음 꽃 만개
+		if (age == 124) { Vfx.sun(level, c.add(0, H, 0), 6F, 0xFFFFFF, 12); CombatFxNet.shake(level, c, 40, 0.8F); Fx.sound(level, c, SoundEvents.BEACON_ACTIVATE, 2F, 1.6F); }
+		if (age == 128) {
+			Vfx.flower(level, c.add(0, H, 0), 9F, ICE, 70, 0);
+			for (int i = 0; i < 5; i++) {
+				double a = i * Math.PI * 2 / 5 + 0.3;
+				Vec3 g = ground(level, c.add(Math.cos(a) * 9, 0, Math.sin(a) * 9));
+				Vfx.beam(level, g, g.add(0, 3.2, 0), 0.35F, ICE, 70, Vfx.TAPER | Vfx.GROW);
+				Vfx.flower(level, g.add(0, 3.2, 0), 3.4F, ICE2, 66, 4 + i * 2);
+			}
+			// 얼음 가시가 사방으로 솟음
+			for (int i = 0; i < 26; i++) {
+				double a = rnd(0, Math.PI * 2), d = rnd(3, 17);
+				Vec3 g = ground(level, c.add(Math.cos(a) * d, 0, Math.sin(a) * d));
+				Vfx.beam(level, g, g.add(Math.cos(a) * rnd(0.3, 1.2), rnd(1.5, 4.5), Math.sin(a) * rnd(0.3, 1.2)), (float) rnd(0.3, 0.7), i % 3 == 0 ? ICE2 : ICE, 60 + level.getRandom().nextInt(20), Vfx.TAPER | Vfx.GROW | Vfx.DIAMOND);
+			}
+			for (LivingEntity e : around(c, 19)) {
+				Fx.hurt(level, caster, e, 32); e.damageCooldownTime = 0;
+				freeze(e, 100);
+				ElementEffects.strike(el, level, caster, e.position());
+			}
+			CombatFxNet.shake(level, c, 30, 1.0F);
+			Fx.sound(level, c, SoundEvents.GLASS_BREAK, 2F, 0.4F);
+			Fx.sound(level, c, SoundEvents.AMETHYST_BLOCK_CHIME, 2F, 0.5F);
+		}
+		if (age == END - 20) com.elementalweapons.skill.Skills.noFall(level, caster, 120);
+		return age >= END;
+	}
+
+	/** 물 전사: 빙하 절단 — 발밑에 빛의 눈꽃과 얼음 오라를 두르고 힘을 모은 뒤, 앞을 가로로 크게 베어 지평선까지 얼음 가시 벽을 세움 */
+	private boolean glacier() {
+		Vec3 me = caster.position();
+		final int SLASH = 34;
+		float yaw = caster.getYRot();
+		Vec3 side = new Vec3(-fwd.z, 0, fwd.x);
+		if (age == 0) {
+			ice0 = me;
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, SLASH, 6, false, false));
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 80, 3, false, false));
+			Vfx.flake(level, ground(level, me), 6F, ICE, SLASH + 20);
+			Vfx.ring(level, me.add(0, 0.1, 0), 0.5F, 7F, 0, 0.3F, ICE2, 14, true);
+			Fx.sound(level, me, SoundEvents.BEACON_POWER_SELECT, 1.5F, 1.4F);
+		}
+		// 오라: 몸을 감싸는 빛 리본 · 맴도는 얼음 조각 · 눈송이
+		if (age < SLASH) {
+			if (age % 6 == 0) Vfx.ribbon(level, me.add(0, 0.1, 0), 1.3F, 3.2F, 0.5F, ICE2, 14, age);
+			for (int i = 0; i < 4; i++) {
+				double a = age * 0.25 + i * Math.PI / 2, r = 2.0 + 0.3 * Math.sin(age * 0.3 + i);
+				Vec3 p = me.add(Math.cos(a) * r, 1.2 + 0.6 * Math.sin(age * 0.2 + i * 1.7), Math.sin(a) * r);
+				Vfx.beam(level, p, p.add(Math.cos(a + 1.2) * 0.5, 0.35, Math.sin(a + 1.2) * 0.5), 0.22F, ICE, 3, Vfx.DIAMOND);
+			}
+			if (age % 2 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, me.x, me.y + 1.5, me.z, 4, 1.4, 1.0, 1.4, 0.02);
+			if (age == SLASH - 6) Fx.sound(level, me, SoundEvents.TRIDENT_RIPTIDE_2.value(), 1.5F, 0.8F);
+		}
+		if (age == SLASH) {
+			Vec3 c = me.add(0, 1.2, 0);
+			Vfx.slash(level, c, yaw, 0, -80, 160, 9F, ICE, 12, 0);
+			Vfx.slash(level, c.add(0, 0.3, 0), yaw, 4, -75, 150, 8.2F, 0xFFFFFF, 10, 1);
+			Vec3 m = c.add(fwd.scale(12)).add(0, 0.6, 0);
+			Vfx.beam(level, m.add(side.scale(-22)), m.add(side.scale(22)), 0.35F, 0xFFFFFF, 26, Vfx.DIAMOND);
+			Vfx.beam(level, m.add(side.scale(-24)), m.add(side.scale(24)), 1.1F, ICE, 22, Vfx.DIAMOND);
+			CombatFxNet.shake(level, me, 30, 1.2F);
+			Fx.sound(level, me, SoundEvents.PLAYER_ATTACK_SWEEP, 2F, 0.5F);
+			Fx.sound(level, me, SoundEvents.GLASS_BREAK, 2F, 0.6F);
+			for (LivingEntity e : around(me, 20)) {
+				Vec3 d = e.position().subtract(me);
+				double fd = d.dot(fwd);
+				if (fd < -1 || Math.abs(d.dot(side)) > 22) continue;
+				Fx.hurt(level, caster, e, 34); e.damageCooldownTime = 0;
+				freeze(e, 80);
+				Fx.launch(e, fwd.x * 0.8, 0.45, fwd.z * 0.8);
+				ElementEffects.strike(el, level, caster, e.position());
+			}
+		}
+		// 얼음 가시 벽: 가운데에서 양옆으로 번져 나감
+		if (age > SLASH && age <= SLASH + 12) {
+			int k = age - SLASH;
+			for (int sd = -1; sd <= 1; sd += 2) for (int j = 0; j < 3; j++) {
+				double sx = sd * (k * 1.8 + rnd(0, 1.8)), fx = rnd(7, 16);
+				Vec3 g = ground(level, ice0.add(fwd.scale(fx)).add(side.scale(sx)));
+				double h = rnd(2.0, 5.5) * (1 - k / 20.0);
+				Vfx.beam(level, g, g.add(fwd.scale(rnd(-0.6, 0.9))).add(side.scale(rnd(-0.6, 0.6))).add(0, h, 0), (float) rnd(0.5, 1.1), j == 0 ? ICE2 : ICE, 50 + level.getRandom().nextInt(16), Vfx.TAPER | Vfx.GROW | Vfx.DIAMOND);
+			}
+			if (k % 3 == 0) Fx.sound(level, ice0.add(fwd.scale(10)), SoundEvents.GLASS_BREAK, 1.4F, 0.7F + k * 0.03F);
+			Vec3 mist = ground(level, ice0.add(fwd.scale(11))).add(side.scale(rnd(-k * 2, k * 2)));
+			Fx.burst(level, ElementFx.dust(el, 2F), mist.add(0, 1, 0), 6, 1.5, 0.03);
+		}
+		return age >= SLASH + 46;
+	}
+
+	/** 물 창기병: 빙창 낙하 — 하늘의 마법진에서 거대한 얼음 창을 떨어뜨려 꽂고, 얼음 폭발과 푸른 안개로 모든 것을 얼림 */
+	private boolean frostLance() {
+		Vec3 t = ground(level, target);
+		final int FALL = 20, LIFE = 50, HIT = FALL + (int) (LIFE * 0.35F);
+		Vec3 sky = t.add(0, 26, 0);
+		if (age == 0) {
+			ice0 = t;
+			Vfx.circle(level, sky.add(0, -1, 0), 7F, ICE, HIT + 6, false);
+			Vfx.circle(level, sky.add(0, -2, 0), 4F, ICE2, HIT + 6, false);
+			Vfx.circle(level, t.add(0, 0.1, 0), 6F, ICE, HIT + 4, false);
+			Fx.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 1.6F, 1.2F);
+			caster.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 70, 2, false, false));
+		}
+		t = ice0;
+		if (age < FALL && age % 2 == 0) {   // 마법진에서 얼음 빛 부스러기
+			Vec3 a = t.add(rnd(-6, 6), 25, rnd(-6, 6));
+			Vfx.beam(level, a, a.add(0, -3, 0), 0.08F, ICE2, 8, Vfx.DIAMOND);
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, t.x, t.y + 22, t.z, 6, 4, 1, 4, 0.03);
+		}
+		if (age == FALL) {
+			Vfx.iceSpear(level, sky, t.add(0, 0.5, 0), 14F, ICE, LIFE);
+			Vfx.beam(level, sky, t, 0.2F, 0xFFFFFF, HIT - FALL + 4, Vfx.DIAMOND);
+			Fx.sound(level, t, SoundEvents.TRIDENT_THUNDER.value(), 2F, 1.4F);
+		}
+		if (age == HIT) {
+			Vfx.sun(level, t.add(0, 2, 0), 7F, 0xFFFFFF, 10);
+			Vfx.ring(level, t.add(0, 0.3, 0), 1F, 16F, 0, 1F, ICE2, 16, true);
+			Vfx.ring(level, t.add(0, 1.5, 0), 1F, 11F, 1.2F, 0, ICE, 14, false);
+			Vfx.flake(level, t, 11F, ICE, 60);
+			for (int i = 0; i < 22; i++) {   // 사방으로 터져 솟는 얼음 결정
+				double a = rnd(0, Math.PI * 2), d = rnd(1.5, 8);
+				Vec3 g = ground(level, t.add(Math.cos(a) * d, 0, Math.sin(a) * d));
+				Vfx.beam(level, g, g.add(Math.cos(a) * rnd(0.8, 2.2), rnd(1.5, 4.5) * (1 - d / 12), Math.sin(a) * rnd(0.8, 2.2)), (float) rnd(0.4, 0.9), i % 3 == 0 ? ICE2 : ICE, 40 + level.getRandom().nextInt(20), Vfx.TAPER | Vfx.GROW | Vfx.DIAMOND);
+			}
+			for (LivingEntity e : around(t, 12)) {
+				double d = e.position().distanceTo(t);
+				Fx.hurt(level, caster, e, d < 6 ? 44 : 22); e.damageCooldownTime = 0;
+				freeze(e, 90);
+				Vec3 dir = e.position().subtract(t).multiply(1, 0, 1);
+				dir = dir.lengthSqr() < 1e-3 ? fwd : dir.normalize();
+				Fx.launch(e, dir.x * 0.9, 0.7, dir.z * 0.9);
+				ElementEffects.strike(el, level, caster, e.position());
+			}
+			CombatFxNet.shake(level, t, 40, 1.6F);
+			Fx.sound(level, t, SoundEvents.GENERIC_EXPLODE.value(), 2F, 1.1F);
+			Fx.sound(level, t, SoundEvents.GLASS_BREAK, 2F, 0.5F);
+		}
+		if (age > HIT && age < HIT + 30 && age % 2 == 0) {   // 푸른 안개가 퍼짐
+			double r = (age - HIT) * 0.45;
+			for (int i = 0; i < 4; i++) {
+				double a = rnd(0, Math.PI * 2);
+				Vec3 p = t.add(Math.cos(a) * r, rnd(0.3, 2.5), Math.sin(a) * r);
+				Fx.burst(level, ElementFx.dust(el, 2.5F), p, 3, 0.8, 0.02);
+			}
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, t.x, t.y + 1.5, t.z, 10, r * 0.6, 1, r * 0.6, 0.05);
+		}
+		return age >= HIT + 34;
+	}
+
 	// ---------------- 사무라이: 무쌍 천참 — 시간이 멈춘 듯 어두워진 세상에서 적 사이를 일곱 번 스쳐 지나간 뒤, 칼을 거두는 순간 모든 것이 한꺼번에 베임 ----------------
 	private final List<LivingEntity> marks = new ArrayList<>();
 	private Vec3 home;

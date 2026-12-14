@@ -57,6 +57,9 @@ public final class SkillVfx {
 				case Vfx.SUN -> sun(s, a, u, ticks, glow);
 				case Vfx.WAVE -> wave(s, a, s.b.subtract(cam), u, ticks, glow);
 				case Vfx.SLASH -> slash(s, a, u, glow);
+				case Vfx.FLAKE -> flake(s, a, u, ticks, glow);
+				case Vfx.FLOWER -> flower(s, a, u, ticks, glow);
+				case Vfx.ICESPEAR -> iceSpear(s, a, s.b.subtract(cam), u, glow);
 				default -> {}
 			}
 		}
@@ -232,6 +235,136 @@ public final class SkillVfx {
 				Vec3 e0 = up.scale(Math.cos(t0)).add(h.scale(Math.sin(t0))), e1 = up.scale(Math.cos(t1)).add(h.scale(Math.sin(t1)));
 				quad(glow, pivot.add(e0.scale(L * 0.45)), pivot.add(e1.scale(L * 0.45)), pivot.add(e1.scale(L)), pivot.add(e0.scale(L)), s.color, 0, 0, a1 * 0.55F * fade * al, a0 * 0.55F * fade * al);
 				quad(glow, pivot.add(e0.scale(L * 0.9)), pivot.add(e1.scale(L * 0.9)), pivot.add(e1.scale(L)), pivot.add(e0.scale(L)), core, a0 * 0.8F * fade * al, a1 * 0.8F * fade * al, a1 * 0.8F * fade * al, a0 * 0.8F * fade * al);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- 얼음: 눈꽃 결정 · 얼음 꽃 · 떨어지는 얼음 창
+	private static final Vec3 UP = new Vec3(0, 1, 0);
+	/** 수평면 위의 굵기 w 선 */
+	private static void flatLine(List<float[]> out, Vec3 p, Vec3 q, float w, int rgb, float al) {
+		Vec3 d = q.subtract(p); if (d.lengthSqr() < 1e-6) return;
+		Vec3 n = new Vec3(-d.z, 0, d.x).normalize().scale(w * 0.5);
+		quad(out, p.add(n), q.add(n.scale(0.25)), q.subtract(n.scale(0.25)), p.subtract(n), rgb, al);
+	}
+	private static void flake(Shape s, Vec3 c, float u, float ticks, List<float[]> glow) {
+		float R = s.size, g = outCubic(u / 0.4F), al = u < 0.05F ? u / 0.05F : 1 - smooth((u - 0.7F) / 0.3F);
+		if (al <= 0.01F) return;
+		int core = mix(s.color, 0xFFFFFF, 0.8F);
+		Vec3 o = c.add(0, 0.06, 0);
+		float spin = ticks * 0.004F;
+		// 바닥에 깔리는 얼음 빛 (안쪽이 밝음)
+		int segs = 36; float rr = R * g;
+		for (int i = 0; i < segs; i++) {
+			double a0 = i * Math.PI * 2 / segs, a1 = (i + 1) * Math.PI * 2 / segs;
+			float wob0 = 1 + 0.08F * Mth.sin(i * 2.7F), wob1 = 1 + 0.08F * Mth.sin((i + 1) * 2.7F);
+			Vec3 p0 = o.add(Math.cos(a0) * rr * wob0, 0, Math.sin(a0) * rr * wob0), p1 = o.add(Math.cos(a1) * rr * wob1, 0, Math.sin(a1) * rr * wob1);
+			quad(glow, o, o, p1, p0, s.color, al * 0.35F, al * 0.35F, al * 0.05F, al * 0.05F);
+		}
+		for (int k = 0; k < 6; k++) {
+			double th = spin + k * Math.PI / 3;
+			Vec3 dir = new Vec3(Math.cos(th), 0, Math.sin(th));
+			float L = R * 0.95F * g;
+			flatLine(glow, o, o.add(dir.scale(L)), R * 0.05F, s.color, al * 0.6F);
+			flatLine(glow, o, o.add(dir.scale(L)), R * 0.018F, core, al);
+			// 화살촉 끝
+			Vec3 tip = o.add(dir.scale(L));
+			for (int sd = -1; sd <= 1; sd += 2) {
+				double tb = th + sd * 2.5;
+				flatLine(glow, tip, tip.add(new Vec3(Math.cos(tb), 0, Math.sin(tb)).scale(R * 0.08F * g)), R * 0.015F, core, al);
+			}
+			// 가지 (V자)
+			for (int b = 1; b <= 4; b++) {
+				float t = 0.18F + b * 0.17F;
+				if (t > g) break;
+				Vec3 base = o.add(dir.scale(R * t));
+				float bl = R * (0.26F - b * 0.04F) * Mth.clamp((g - t) * 4, 0, 1);
+				for (int sd = -1; sd <= 1; sd += 2) {
+					double tb = th + sd * 0.75;
+					Vec3 e = base.add(new Vec3(Math.cos(tb), 0, Math.sin(tb)).scale(bl));
+					flatLine(glow, base, e, R * 0.03F, s.color, al * 0.5F);
+					flatLine(glow, base, e, R * 0.012F, core, al * 0.9F);
+				}
+			}
+			// 안쪽 마름모 고리
+			double th2 = th + Math.PI / 6;
+			Vec3 m1 = o.add(dir.scale(R * 0.32F * g)), m2 = o.add(new Vec3(Math.cos(th2), 0, Math.sin(th2)).scale(R * 0.22F * g)), m3 = o.add(new Vec3(Math.cos(th + Math.PI / 3), 0, Math.sin(th + Math.PI / 3)).scale(R * 0.32F * g));
+			flatLine(glow, m1, m2, R * 0.012F, core, al * 0.8F); flatLine(glow, m2, m3, R * 0.012F, core, al * 0.8F);
+		}
+	}
+
+	private static void flower(Shape s, Vec3 c, float u, float ticks, List<float[]> glow) {
+		float R = s.size, al = u < 0.06F ? u / 0.06F : 1 - smooth((u - 0.75F) / 0.25F);
+		if (al <= 0.01F) return;
+		float open = smooth((u - 0.05F) / 0.45F);
+		int edge = mix(s.color, 0xFFFFFF, 0.75F);
+		float spin = ticks * 0.006F;
+		for (int layer = 2; layer >= 0; layer--) {
+			int n = 6;
+			float L = R * (1 - layer * 0.2F) * (0.35F + 0.65F * smooth(u / 0.3F));
+			float elev = Mth.lerp(open, 0.12F, 1.25F - layer * 0.32F);   // 세로(0)에서 벌어짐
+			for (int k = 0; k < n; k++) {
+				double th = spin + k * Math.PI * 2 / n + layer * Math.PI / n;
+				Vec3 out = new Vec3(Math.cos(th), 0, Math.sin(th)), side = new Vec3(-Math.sin(th), 0, Math.cos(th));
+				int S = 9;
+				Vec3 pc = c, pl = c, pr = c;
+				for (int i = 1; i <= S; i++) {
+					float t = i / (float) S;
+					float e = elev + t * t * 0.9F * open;                 // 끝이 바깥으로 말림
+					Vec3 cen = c.add(out.scale(Math.sin(e) * L * t)).add(UP.scale(Math.cos(e) * L * t));
+					float w = L * 0.3F * Mth.sin((float) Math.PI * (float) Math.pow(t, 0.75)) ;
+					Vec3 l = cen.add(side.scale(w)), r = cen.subtract(side.scale(w));
+					float a0 = al * (0.42F - 0.12F * t), a1 = al * 0.9F;
+					quad(glow, pl, l, cen, pc, s.color, a0, a0, a0, a0);
+					quad(glow, pc, cen, r, pr, s.color, a0, a0, a0, a0);
+					// 테두리 · 잎맥
+					flatEdge(glow, pl, l, L * 0.02F, edge, a1);
+					flatEdge(glow, pr, r, L * 0.02F, edge, a1);
+					flatEdge(glow, pc, cen, L * 0.012F, edge, a1 * 0.7F);
+					pc = cen; pl = l; pr = r;
+				}
+			}
+		}
+		// 꽃술 빛
+		quad(glow, c.add(-R * 0.15, R * 0.1, 0), c.add(R * 0.15, R * 0.1, 0), c.add(R * 0.15, R * 0.4, 0), c.add(-R * 0.15, R * 0.4, 0), 0xFFFFFF, al * 0.6F);
+	}
+	/** 아무 방향 선 (카메라와 상관없이 위쪽 기준 굵기) */
+	private static void flatEdge(List<float[]> out, Vec3 p, Vec3 q, float w, int rgb, float al) {
+		Vec3 d = q.subtract(p); if (d.lengthSqr() < 1e-8) return;
+		Vec3 n = d.cross(UP); if (n.lengthSqr() < 1e-8) n = d.cross(new Vec3(1, 0, 0));
+		n = n.normalize().scale(w * 0.5);
+		quad(out, p.add(n), q.add(n), q.subtract(n), p.subtract(n), rgb, al);
+		Vec3 m = d.cross(n).normalize().scale(w * 0.5);
+		quad(out, p.add(m), q.add(m), q.subtract(m), p.subtract(m), rgb, al);
+	}
+
+	private static void iceSpear(Shape s, Vec3 from, Vec3 to, float u, List<float[]> glow) {
+		float L = s.size, fall = Mth.clamp(u / 0.35F, 0, 1);
+		float k = fall * fall;
+		Vec3 axis = to.subtract(from); if (axis.lengthSqr() < 1e-6) return;
+		Vec3 dn = axis.normalize();
+		Vec3 tip = from.add(axis.scale(k));
+		float al = u > 0.35F ? 1 - smooth((u - 0.55F) / 0.45F) : 1;
+		if (al <= 0.01F) return;
+		Vec3 a = dn.cross(UP); if (a.lengthSqr() < 1e-6) a = new Vec3(1, 0, 0); a = a.normalize();
+		Vec3 b = dn.cross(a).normalize();
+		float W = L * 0.075F;
+		Vec3 wide = tip.subtract(dn.scale(L * 0.22F)), tail = tip.subtract(dn.scale(L));
+		int core = mix(s.color, 0xFFFFFF, 0.75F);
+		for (int i = 0; i < 6; i++) {
+			double t0 = i * Math.PI / 3, t1 = (i + 1) * Math.PI / 3;
+			Vec3 r0 = a.scale(Math.cos(t0) * W).add(b.scale(Math.sin(t0) * W)), r1 = a.scale(Math.cos(t1) * W).add(b.scale(Math.sin(t1) * W));
+			float shade = 0.55F + 0.45F * (float) Math.abs(Math.cos(t0 + 0.5));
+			quad(glow, tip, tip, wide.add(r1), wide.add(r0), core, al * shade);
+			quad(glow, wide.add(r0), wide.add(r1), tail.add(r1.scale(0.25)), tail.add(r0.scale(0.25)), s.color, al * 0.75F * shade, al * 0.75F * shade, al * 0.2F, al * 0.2F);
+			// 바깥 빛
+			quad(glow, tip, tip, wide.add(r1.scale(2.6)), wide.add(r0.scale(2.6)), s.color, al * 0.18F);
+		}
+		if (fall < 1) {   // 떨어지는 빛줄기
+			Vec3 tr = tail.subtract(dn.scale(L * 1.5F));
+			for (int i = 0; i < 2; i++) {
+				Vec3 r = i == 0 ? a.scale(W * 0.5) : b.scale(W * 0.5);
+				quad(glow, tail.add(r), tail.subtract(r), tr.subtract(r.scale(0.1)), tr.add(r.scale(0.1)), core, al * 0.5F, al * 0.5F, 0, 0);
 			}
 		}
 	}

@@ -242,6 +242,7 @@ public final class ShotHarness {
 		if (f < 100) { charTest(mc, server, f); return; }
 		f -= 100;
 		if (FX_ONLY) { if (f >= 70) fxDemo(mc, server, f - 70); return; }
+		if (ICE_ONLY) { if (f >= 260) iceDemo(mc, server, f - 260); return; }
 		if (SHIELD_ONLY) { if (f >= 260) shieldDemo(mc, server, f - 260); return; }
 		if (KATANA_ONLY) { if (f >= 260) katanaDemo(mc, server, f - 260); return; }
 		if (SYM_ONLY) { if (f >= 260) symDemo(mc, server, f - 260); return; }
@@ -574,6 +575,60 @@ public final class ShotHarness {
 		for (int j = 0; j < LS[idx].length; j++) if (k == 10 + LS[idx][j]) shot(mc, "l" + idx + "_" + LN[idx] + "_" + j);
 		if (k == 115) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
 			log("[LANCER] " + LN[idx] + " 총 피해 " + Math.round(dmg)); });
+	}
+
+	// ---------------- 물 궁극기 3종 ----------------
+	private static final String[] IN = {"bloom", "glacier", "lance"};
+	private static final int[][] ISH = {{10, 30, 38, 46, 70, 100, 126, 132, 150, 175}, {6, 20, 33, 36, 40, 50, 70}, {10, 24, 32, 37, 40, 48, 60}};
+	private static void iceDemo(Minecraft mc, IntegratedServer server, int f) {
+		int per = 240, si = f / per - 1, k = f % per;
+		if (si < 0) {
+			if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+				for (int dx = -26; dx <= 26; dx++) for (int dz = -12; dz <= 40; dz++) {
+					lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY - 1, (int) Math.floor(RZ) + dz), Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+					for (int dy = 0; dy < 12; dy++) lv.setBlock(new BlockPos((int) Math.floor(RX) + dx, (int) RY + dy, (int) Math.floor(RZ) + dz), Blocks.AIR.defaultBlockState(), 3);
+				}
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+				p.teleportTo(RX, RY, RZ); });
+			return;
+		}
+		if (si >= IN.length) { if (k == 5) { log("DONE"); mc.stop(); } return; }
+		final int idx = si;
+		if (k == 0) server.execute(() -> { ServerPlayer p = sp(server); ServerLevel lv = (ServerLevel) p.level();
+			for (Entity e : dummies) e.discard(); dummies.clear();
+			p.teleportTo(RX, RY, RZ); p.setYRot(0); p.setXRot(0); p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			var cls = idx == 0 ? com.elementalweapons.item.PlayerClass.MAGE : idx == 1 ? com.elementalweapons.item.PlayerClass.WARRIOR : com.elementalweapons.item.PlayerClass.LANCER;
+			var wt = idx == 0 ? WeaponType.STAFF : idx == 1 ? WeaponType.GREATSWORD : WeaponType.SPEAR;
+			ModGrowth.set(p, ModGrowth.get(p).withClass(cls.ordinal()));
+			ItemStack st = new ItemStack(ModItems.WEAPONS.get(Element.WATER).get(wt)); com.elementalweapons.growth.Evolution.setTier(st, 4);
+			p.setItemSlot(EquipmentSlot.MAINHAND, st);
+			for (int i = 0; i < 6; i++) {
+				var e = net.minecraft.world.entity.EntityTypes.HUSK.create(lv, EntitySpawnReason.COMMAND);
+				if (e == null) continue;
+				e.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED);
+				e.snapTo(RX + (i - 2.5) * 2.4, RY, RZ + 9 + (i % 2) * 2, 180, 0);
+				e.setNoAi(true);
+				e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(BIG); e.setHealth((float) BIG);
+				lv.addFreshEntity(e); dummies.add(e);
+			} });
+		if (k == 2) { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); }
+		if (k > 2 && k < 235) {
+			look(mc, 0, 5);
+			double cx, cy, cz, tx = RX, ty, tz;
+			if (idx == 0) { boolean top = k >= 50 && k < 80; cx = RX + (top ? 0.5 : 18); cy = RY + (top ? 30 : 9); cz = RZ + (top ? 0 : -14); ty = RY + (k > 90 ? 9 : 3); tz = RZ; }
+			else if (idx == 1) { boolean front = k < 30; cx = RX + (front ? 0.5 : 4); cy = RY + (front ? 2.5 : 4); cz = RZ + (front ? 5 : -7); ty = RY + 1.5; tz = RZ + (front ? 0 : 9); }
+			else { cx = RX + 6; cy = RY + 3; cz = RZ - 9; ty = RY + (k < 38 ? 14 : 3); tz = RZ + 12; }
+			com.elementalweapons.client.fx.CombatFx.debugCamPos = new net.minecraft.world.phys.Vec3(cx, cy, cz);
+			com.elementalweapons.client.fx.CombatFx.debugCamYaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+			com.elementalweapons.client.fx.CombatFx.debugCamPitch = (float) -Math.toDegrees(Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+		}
+		if (k == 10) server.execute(() -> { ServerPlayer p = sp(server);
+			int kind = idx == 0 ? com.elementalweapons.spell.GrandSkill.FROST_BLOOM : idx == 1 ? com.elementalweapons.spell.GrandSkill.GLACIER : com.elementalweapons.spell.GrandSkill.FROST_LANCE;
+			try { com.elementalweapons.spell.GrandSkill.cast((ServerLevel) p.level(), p, Element.WATER, kind); }
+			catch (Throwable ex) { ElementalWeaponsMod.LOGGER.error("[SHOTS] 물 궁극기", ex); } });
+		for (int j = 0; j < ISH[idx].length; j++) if (k == 10 + ISH[idx][j]) shot(mc, "w" + idx + "_" + IN[idx] + "_" + String.format("%03d", ISH[idx][j]));
+		if (k == 230) server.execute(() -> { double dmg = 0; for (Entity e : dummies) if (e instanceof net.minecraft.world.entity.LivingEntity le) dmg += BIG - le.getHealth();
+			log("[ICE] " + IN[idx] + " 피해 " + Math.round(dmg)); });
 	}
 
 	// ---------------- 방패 왼손 ----------------
@@ -993,6 +1048,7 @@ public final class ShotHarness {
 	private static final boolean SYM_ONLY = false;
 	private static final boolean KATANA_ONLY = false;
 	private static final boolean SHIELD_ONLY = false;
+	private static final boolean ICE_ONLY = true;
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
