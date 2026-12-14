@@ -302,7 +302,7 @@ public final class SkillVfx {
 		for (int layer = 2; layer >= 0; layer--) {
 			int n = 6;
 			float L = R * (1 - layer * 0.2F) * (0.35F + 0.65F * smooth(u / 0.3F));
-			float elev = Mth.lerp(open, 0.12F, 1.25F - layer * 0.32F);   // 세로(0)에서 벌어짐
+			float elev = Mth.lerp(open, 0.12F, 1.0F - layer * 0.28F);   // 세로(0)에서 벌어짐
 			for (int k = 0; k < n; k++) {
 				double th = spin + k * Math.PI * 2 / n + layer * Math.PI / n;
 				Vec3 out = new Vec3(Math.cos(th), 0, Math.sin(th)), side = new Vec3(-Math.sin(th), 0, Math.cos(th));
@@ -310,7 +310,7 @@ public final class SkillVfx {
 				Vec3 pc = c, pl = c, pr = c;
 				for (int i = 1; i <= S; i++) {
 					float t = i / (float) S;
-					float e = elev + t * t * 0.9F * open;                 // 끝이 바깥으로 말림
+					float e = elev + t * t * 0.45F * open;                 // 끝이 바깥으로 말림
 					Vec3 cen = c.add(out.scale(Math.sin(e) * L * t)).add(UP.scale(Math.cos(e) * L * t));
 					float w = L * 0.3F * Mth.sin((float) Math.PI * (float) Math.pow(t, 0.75)) ;
 					Vec3 l = cen.add(side.scale(w)), r = cen.subtract(side.scale(w));
@@ -348,7 +348,7 @@ public final class SkillVfx {
 		if (al <= 0.01F) return;
 		Vec3 a = dn.cross(UP); if (a.lengthSqr() < 1e-6) a = new Vec3(1, 0, 0); a = a.normalize();
 		Vec3 b = dn.cross(a).normalize();
-		float W = L * 0.075F;
+		float W = L * 0.11F;
 		Vec3 wide = tip.subtract(dn.scale(L * 0.22F)), tail = tip.subtract(dn.scale(L));
 		int core = mix(s.color, 0xFFFFFF, 0.75F);
 		for (int i = 0; i < 6; i++) {

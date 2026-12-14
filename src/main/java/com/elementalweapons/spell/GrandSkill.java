@@ -434,9 +434,9 @@ public class GrandSkill extends Spell {
 		// 떠오름: 6블록 위에 떠 있음
 		if (age <= END - 20) {
 			double hy = c.y + Math.min(6.0, age * 0.25);
-			caster.setDeltaMovement(0, (hy - caster.getY()) * 0.3, 0);
 			caster.resetFallDistance();
-			if (caster instanceof ServerPlayer sp) sp.needsSync = true;
+			Vec3 v = new Vec3((c.x - caster.getX()) * 0.2, (hy - caster.getY()) * 0.3 + 0.04, (c.z - caster.getZ()) * 0.2);
+			if (caster instanceof ServerPlayer sp) com.elementalweapons.skill.Skills.launchSelf(sp, v); else caster.setDeltaMovement(v);
 		}
 		// ① 땅에서 몸으로 빨려 드는 빛줄기
 		if (age < 34 && age % 2 == 0) {
@@ -534,8 +534,9 @@ public class GrandSkill extends Spell {
 		}
 		if (age == SLASH) {
 			Vec3 c = me.add(0, 1.2, 0);
-			Vfx.slash(level, c, yaw, 0, -80, 160, 9F, ICE, 12, 0);
-			Vfx.slash(level, c.add(0, 0.3, 0), yaw, 4, -75, 150, 8.2F, 0xFFFFFF, 10, 1);
+			Vfx.slash(level, c, yaw, -16, -85, 170, 9F, ICE, 14, 0);
+			Vfx.slash(level, c.add(0, 0.4, 0), yaw, -8, -80, 160, 8.2F, 0xFFFFFF, 12, 1);
+			Vfx.slash(level, c.add(0, -0.3, 0), yaw, 10, -75, 150, 10.5F, DEEP, 12, 2);
 			Vec3 m = c.add(fwd.scale(12)).add(0, 0.6, 0);
 			Vfx.beam(level, m.add(side.scale(-22)), m.add(side.scale(22)), 0.35F, 0xFFFFFF, 26, Vfx.DIAMOND);
 			Vfx.beam(level, m.add(side.scale(-24)), m.add(side.scale(24)), 1.1F, ICE, 22, Vfx.DIAMOND);
@@ -558,8 +559,8 @@ public class GrandSkill extends Spell {
 			for (int sd = -1; sd <= 1; sd += 2) for (int j = 0; j < 3; j++) {
 				double sx = sd * (k * 1.8 + rnd(0, 1.8)), fx = rnd(7, 16);
 				Vec3 g = ground(level, ice0.add(fwd.scale(fx)).add(side.scale(sx)));
-				double h = rnd(2.0, 5.5) * (1 - k / 20.0);
-				Vfx.beam(level, g, g.add(fwd.scale(rnd(-0.6, 0.9))).add(side.scale(rnd(-0.6, 0.6))).add(0, h, 0), (float) rnd(0.5, 1.1), j == 0 ? ICE2 : ICE, 50 + level.getRandom().nextInt(16), Vfx.TAPER | Vfx.GROW | Vfx.DIAMOND);
+				double h = rnd(3.0, 7.0) * (1 - k / 22.0);
+				Vfx.beam(level, g, g.add(fwd.scale(rnd(-0.8, 1.2))).add(side.scale(rnd(-0.8, 0.8))).add(0, h, 0), (float) rnd(0.9, 1.6), j == 0 ? ICE2 : ICE, 50 + level.getRandom().nextInt(16), Vfx.TAPER | Vfx.GROW | Vfx.DIAMOND);
 			}
 			if (k % 3 == 0) Fx.sound(level, ice0.add(fwd.scale(10)), SoundEvents.GLASS_BREAK, 1.4F, 0.7F + k * 0.03F);
 			Vec3 mist = ground(level, ice0.add(fwd.scale(11))).add(side.scale(rnd(-k * 2, k * 2)));
