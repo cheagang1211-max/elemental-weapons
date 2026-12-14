@@ -436,7 +436,7 @@ public class GrandSkill extends Spell {
 			double hy = c.y + Math.min(6.0, age * 0.25);
 			caster.setDeltaMovement(0, (hy - caster.getY()) * 0.3, 0);
 			caster.resetFallDistance();
-			if (caster instanceof ServerPlayer sp) sp.hurtMarked = true;
+			if (caster instanceof ServerPlayer sp) sp.needsSync = true;
 		}
 		// ① 땅에서 몸으로 빨려 드는 빛줄기
 		if (age < 34 && age % 2 == 0) {
