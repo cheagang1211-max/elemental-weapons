@@ -60,14 +60,14 @@ public class GrandSkill extends Spell {
 	public static int kindFor(WeaponType t, Element e) {
 		return switch (t) {
 			case SWORD -> e == Element.LIGHT ? EXCALIBUR : SWORD;
-			case GREATSWORD -> e == Element.WATER ? GLACIER : AXE;
+			case GREATSWORD -> AXE;
 			case HAMMER -> GIANT_HAMMER;
 			case DAGGER -> DAGGER;
 			case BOW -> BOW;
 			case SCYTHE -> REAPER;
 			case BOOK -> GODDESS;
 			case SPEAR -> e == Element.WATER ? FROST_LANCE : LANCE;
-			case KATANA -> MUSOU;
+			case KATANA -> e == Element.WATER ? GLACIER : MUSOU;
 			case STAFF -> switch (e) {
 				case FIRE -> TITAN; case ELECTRIC -> THUNDER; case WATER -> FROST_BLOOM; case GRASS -> TREE; case WIND -> ROC; case DARK -> SYMPHONY; case LIGHT -> -1;
 			};
@@ -507,7 +507,7 @@ public class GrandSkill extends Spell {
 		return age >= END;
 	}
 
-	/** 물 전사: 빙하 절단 — 발밑에 빛의 눈꽃과 얼음 오라를 두르고 힘을 모은 뒤, 앞을 가로로 크게 베어 지평선까지 얼음 가시 벽을 세움 */
+	/** 물 카타나(사무라이): 빙하 절단 — 발밑에 빛의 눈꽃과 얼음 오라를 두르고 힘을 모은 뒤, 앞을 가로로 크게 베어 지평선까지 얼음 가시 벽을 세움 */
 	private boolean glacier() {
 		Vec3 me = caster.position();
 		final int SLASH = 34;
