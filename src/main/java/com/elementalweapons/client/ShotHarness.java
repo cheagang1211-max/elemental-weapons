@@ -1109,7 +1109,7 @@ public final class ShotHarness {
 	private static final boolean KATANA_ONLY = false;
 	private static final boolean SHIELD_ONLY = false;
 	private static final boolean ICE_ONLY = false;
-	private static final int ULT_PART = 1;   // -1: 끔, 0/1: 속성 궁극기 앞/뒤 절반 촬영
+	private static final int ULT_PART = -1;   // -1: 끔, 0/1: 속성 궁극기 앞/뒤 절반 촬영
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
 			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
