@@ -58,6 +58,8 @@ public class GrandSkill extends Spell {
 
 	/** 이 무기·속성의 대형 기술 종류 (-1: 없음) */
 	public static int kindFor(WeaponType t, Element e) {
+		int u = ElementUlt.kindFor(t, e);   // 무기×속성마다 다른 궁극기
+		if (u > 0) return u;
 		return switch (t) {
 			case SWORD -> e == Element.LIGHT ? EXCALIBUR : SWORD;
 			case GREATSWORD -> AXE;
@@ -75,6 +77,7 @@ public class GrandSkill extends Spell {
 		};
 	}
 	public static String name(int kind, Element e) {
+		if (kind >= ElementUlt.BASE) return ElementUlt.name(kind);
 		return switch (kind) {
 			case FROST_BLOOM -> "빙화 만개"; case GLACIER -> "빙하 절단"; case FROST_LANCE -> "빙창 낙하";
 			case MUSOU -> "무쌍 천참"; case SYMPHONY -> "심연의 협주곡"; case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
@@ -101,7 +104,7 @@ public class GrandSkill extends Spell {
 	}
 
 	public static void cast(ServerLevel level, Player p, Element el, int kind) {
-		SpellManager.add(new GrandSkill(level, p, el, kind));
+		SpellManager.add(kind >= ElementUlt.BASE ? new ElementUlt(level, p, el, kind) : new GrandSkill(level, p, el, kind));
 		if (p.getMainHandItem().getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w) WeaponVisual.announce(p, 300 + w.type().ordinal());
 		if (p instanceof ServerPlayer sp) {
 			CombatFxNet.cine(sp, 70, ElementFx.color(el));

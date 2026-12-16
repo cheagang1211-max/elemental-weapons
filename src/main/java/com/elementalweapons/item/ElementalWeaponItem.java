@@ -69,7 +69,7 @@ public class ElementalWeaponItem extends Item {
 		// 왼손에 방패: 우클릭은 방패 막기로 (짧게 톡 누르면 이 무기의 기술 — ShieldHand)
 		if (ShieldHand.passToShield(user, hand)) return InteractionResult.PASS;
 		// 대형 기술: Shift + 우클릭 (지팡이는 그냥 우클릭이 대형 기술)
-		if (hand == InteractionHand.MAIN_HAND && user.isShiftKeyDown() && type != WeaponType.STAFF && com.elementalweapons.spell.GrandSkill.kindFor(type, element) >= 0) {
+		if ((hand == InteractionHand.MAIN_HAND || type == WeaponType.SHIELD) && user.isShiftKeyDown() && type != WeaponType.STAFF && com.elementalweapons.spell.GrandSkill.kindFor(type, element) >= 0) {
 			if (level instanceof ServerLevel server && user instanceof net.minecraft.server.level.ServerPlayer sp) {
 				com.elementalweapons.spell.GrandSkill.tryCast(server, sp, element, type);
 				com.elementalweapons.growth.Jobs.flourish(sp, element, true);
