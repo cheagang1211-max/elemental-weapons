@@ -21,6 +21,7 @@ import com.elementalweapons.ElementalWeaponsMod;
 import com.elementalweapons.boss.ElementFx;
 import com.elementalweapons.item.Element;
 import com.elementalweapons.item.ElementalWeaponItem;
+import com.elementalweapons.item.Enhancement;
 import com.elementalweapons.item.ModItems;
 import com.elementalweapons.item.PlayerClass;
 import com.elementalweapons.item.TrainingWeaponItem;
@@ -72,17 +73,36 @@ public final class Evolution {
 		p.setAttached(ELEMENT, el);
 		// 나무 무기는 사라지고 속성 무기 지급
 		var inv = p.getInventory();
-		int taken = 0;
+		int taken = 0, carried = 0;
+		// 같은 직업의 예전 속성 무기도 회수: 종류마다 가장 많이 강화한 것의 자리·강화·마법부여를 새 무기가 물려받음
+		java.util.Map<WeaponType, ItemStack> old = new java.util.EnumMap<>(WeaponType.class);
+		java.util.Map<WeaponType, Integer> slot = new java.util.EnumMap<>(WeaponType.class);
 		for (int i = 0; i < inv.getContainerSize(); i++) {
-			var it = inv.getItem(i).getItem();
+			ItemStack st = inv.getItem(i);
+			var it = st.getItem();
 			if (it instanceof TrainingWeaponItem) inv.setItem(i, ItemStack.EMPTY);
 			else if (it instanceof ElementalWeaponItem w && w.type().playerClass() != c) { inv.setItem(i, ItemStack.EMPTY); taken++; }   // 예전 직업 무기 회수
+			else if (it instanceof ElementalWeaponItem w) {
+				ItemStack best = old.get(w.type());
+				int d = best == null ? 1 : Enhancement.level(st) - Enhancement.level(best);
+				if (d > 0 || d == 0 && Enhancement.fails(st) > Enhancement.fails(best)) { old.put(w.type(), st); slot.put(w.type(), i); }
+				inv.setItem(i, ItemStack.EMPTY); taken++;
+			}
 		}
-		if (taken > 0) p.sendSystemMessage(Component.literal("✦ 예전 직업의 무기 " + taken + "개를 회수했습니다.").withStyle(ChatFormatting.GRAY));
+		for (ItemStack st : old.values()) if (Enhancement.level(st) > 0) carried++;
+		if (taken > 0) p.sendSystemMessage(Component.literal("✦ 예전 무기 " + taken + "개를 회수했습니다." + (carried > 0 ? " (강화 단계는 새 무기로 옮겼습니다)" : "")).withStyle(ChatFormatting.GRAY));
 		for (WeaponType t : WeaponType.values()) if (t.playerClass() == c) {
 			ItemStack s = new ItemStack(ModItems.get(e, t));
 			setTier(s, SkillInfo.tier(ModGrowth.get(p).level()));
-			if (!inv.add(s)) p.spawnAtLocation((ServerLevel) p.level(), s);
+			ItemStack from = old.get(t);
+			if (from != null) {
+				if (Enhancement.level(from) > 0 || Enhancement.fails(from) > 0) Enhancement.apply(s, Enhancement.level(from), Enhancement.fails(from));
+				var ench = from.get(DataComponents.ENCHANTMENTS);
+				if (ench != null && !ench.isEmpty()) s.set(DataComponents.ENCHANTMENTS, ench);
+				var name = from.get(DataComponents.CUSTOM_NAME);
+				if (name != null) s.set(DataComponents.CUSTOM_NAME, name);
+				inv.setItem(slot.get(t), s);
+			} else if (!inv.add(s)) p.spawnAtLocation((ServerLevel) p.level(), s);
 		}
 		ServerLevel l = (ServerLevel) p.level();
 		ElementFx.impact(l, e, p.position(), 5);

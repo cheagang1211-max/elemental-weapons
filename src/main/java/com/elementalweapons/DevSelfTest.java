@@ -57,6 +57,7 @@ public final class DevSelfTest {
 			if (tick == 15) checkWorld(level);
 			if (tick == 16) checkMobs(level);
 			if (tick == 17) checkGear();
+			if (tick == 18) checkReclaim(level);
 			int idx = (tick - 20) / PER_BOSS;
 			int k = (tick - 20) % PER_BOSS;
 			if (tick >= 20 && idx >= TYPES.size()) {
@@ -101,6 +102,41 @@ public final class DevSelfTest {
 		boolean ok = before == 1.0 && Math.abs(after - 2.2) < 1e-6 && gear == 18;
 		if (!ok) failures++;
 		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} GEAR 장비 {}종, 강화 배율 {} -> {}", ok ? "OK  " : "FAIL", gear, before, after);
+	}
+
+	/** 다시 전직할 때: 예전 무기는 남지 않고, 같은 직업이면 강화가 새 무기로 옮겨지는지 */
+	private static void checkReclaim(ServerLevel level) {
+		var el = com.elementalweapons.item.Element.values();
+		var p = net.fabricmc.fabric.api.entity.FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-reclaim".getBytes()), "ew_reclaim"));
+		int bad = 0;
+		StringBuilder out = new StringBuilder();
+		for (var t : com.elementalweapons.item.WeaponType.values()) {
+			var inv = p.getInventory();
+			inv.clearContent();
+			int cls = t.playerClass().ordinal();
+			var other = t == com.elementalweapons.item.WeaponType.STAFF ? com.elementalweapons.item.WeaponType.BOW : com.elementalweapons.item.WeaponType.STAFF;
+			com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(20, 0, 0, 0, 0, 0, 0, 0));
+			com.elementalweapons.growth.Evolution.reset(p);
+			var strong = new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[1], t));
+			com.elementalweapons.item.Enhancement.apply(strong, 7, 2);
+			inv.setItem(3, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[0], t)));
+			inv.setItem(5, strong);
+			inv.setItem(12, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[1], other)));
+			inv.setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 9));
+			com.elementalweapons.growth.Evolution.choose(p, cls, 2);
+			int same = 0, wrong = 0, lv = -1;
+			for (int i = 0; i < inv.getContainerSize(); i++) {
+				var s = inv.getItem(i);
+				if (!(s.getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w)) continue;
+				if (w.element() != el[2] || w.type().playerClass() != t.playerClass()) wrong++;
+				else if (w.type() == t) { same++; lv = com.elementalweapons.item.Enhancement.level(s); }
+			}
+			boolean ok = same == 1 && wrong == 0 && lv == 7 && inv.countItem(net.minecraft.world.item.Items.DIAMOND) == 9;
+			if (!ok) { bad++; out.append(' ').append(t.id).append("(새 무기 ").append(same).append(", 남은 옛 무기 ").append(wrong).append(", 강화 ").append(lv).append(')'); }
+		}
+		p.getInventory().clearContent();
+		if (bad > 0) failures++;
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} RECLAIM 무기 {}종 다시 전직, 문제 {}종{}", bad == 0 ? "OK  " : "FAIL", com.elementalweapons.item.WeaponType.values().length, bad, out);
 	}
 
 	private static void checkMobs(ServerLevel level) {
