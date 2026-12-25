@@ -34,6 +34,7 @@ public final class ModSky {
 		CrystalMine.initialize();
 		Regrow.initialize();
 		Annex.initialize();
+		TownRebuild.initialize();
 		ArenaDuel.initialize();
 		ShrineBlessing.initialize();
 		Summit.initialize();

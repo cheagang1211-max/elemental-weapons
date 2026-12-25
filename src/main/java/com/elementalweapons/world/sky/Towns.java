@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import static com.elementalweapons.world.sky.Outposts.st;
 
 /**
- * 원소 지역 중심 도시 (지역 본섬마다 하나, 손으로 설계한 배치).
+ * 심연의 전초기지 (예전 원소 도시 배치). 일곱 원소 지역의 마을은 TownDesigns 에서 따로 설계함.
  * 광장 + 원소 상징물 · 둥근 길 · 큰길 4개 · 성벽과 성문 · 지역풍 집 6채 · 상인과 대장장이 가게.
  */
 final class Towns {

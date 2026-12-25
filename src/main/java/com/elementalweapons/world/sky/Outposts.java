@@ -35,7 +35,12 @@ public final class Outposts {
 	public static final List<BlockPos> PADS = new ArrayList<>();
 	private static final List<int[]> ROOSTS = new ArrayList<>();
 	/** 지역 도시의 가게 주인 자리 */
-	public static final List<Capital.Npc> NPCS = new ArrayList<>();   // {x, y, z, ux*1000, uz*1000, region}
+	public static final List<Capital.Npc> NPCS = new java.util.concurrent.CopyOnWriteArrayList<>();   // {x, y, z, ux*1000, uz*1000, region}
+
+	/** 지역 본섬 일곱 곳의 배치 (0번 시설이 마을) */
+	private static final Plan[] VILLAGES = new Plan[7];
+	private static final java.lang.ref.SoftReference<?>[] MODELS = new java.lang.ref.SoftReference<?>[7];
+	private static final boolean[] HAS_NPC = new boolean[7];
 
 	private static final String[] REGION_KO = {"꽃의 숲", "푸른 숲", "뇌운 고원", "질풍 고원", "화산 평원", "광휘 평원", "그림자 숲", "원소의 심연"};
 	// 나무, 판자, 돌, 지붕 계단, 양털 색
@@ -67,7 +72,9 @@ public final class Outposts {
 		for (SkyLayout.Island is : SkyLayout.ISLANDS) {
 			if (is.kind != 1 && is.kind != 5) continue;
 			Plan p = plan(is);
-			if (!p.pois.isEmpty() && p.pois.get(0).type == VILLAGE) Towns.npcs(p.pois.get(0), NPCS);
+			if (p.pois.isEmpty() || p.pois.get(0).type != VILLAGE) continue;
+			if (is.kind == 5) Towns.npcs(p.pois.get(0), NPCS);   // 심연의 전초기지는 예전 모습 그대로
+			else VILLAGES[p.pois.get(0).region] = p;
 		}
 	}
 
@@ -97,17 +104,18 @@ public final class Outposts {
 		}
 		if (main && !out.isEmpty() && out.get(0).type == VILLAGE) {
 			Poi v = out.get(0);
+			int TR = is.kind == 5 ? Towns.R : TownModel.RO - 2;   // 길이 닿는 마을 둘레
 			for (SkyLayout.Bridge b : SkyLayout.BRIDGES) {
 				for (int e = 0; e < 2; e++) {
 					double ex = e == 0 ? b.ax : b.bx, ez = e == 0 ? b.az : b.bz;
 					if (Math.hypot(ex - is.x, ez - is.z) > is.r * 0.85 || b.style == 2 && e == 0) continue;
 					double dx = ex - v.x, dz = ez - v.z, L = Math.hypot(dx, dz);
-					if (L > Towns.R + 4) roads.add(new Road((int) ex, (int) ez, (int) (v.x + dx / L * (Towns.R + 1)), (int) (v.z + dz / L * (Towns.R + 1))));
+					if (L > TR + 4) roads.add(new Road((int) ex, (int) ez, (int) (v.x + dx / L * (TR + 1)), (int) (v.z + dz / L * (TR + 1))));
 				}
 			}
 			for (Arenas.Arena ar : Arenas.all()) if (Math.hypot(ar.x() - is.x, ar.z() - is.z) < is.r) {
 				double dx = v.x - ar.x(), dz = v.z - ar.z(), L = Math.hypot(dx, dz);
-				roads.add(new Road((int) (ar.x() + dx / L * (Arenas.R + 4)), (int) (ar.z() + dz / L * (Arenas.R + 4)), (int) (v.x - dx / L * (Towns.R + 1)), (int) (v.z - dz / L * (Towns.R + 1))));
+				roads.add(new Road((int) (ar.x() + dx / L * (Arenas.R + 4)), (int) (ar.z() + dz / L * (Arenas.R + 4)), (int) (v.x - dx / L * (TR + 1)), (int) (v.z - dz / L * (TR + 1))));
 			}
 		}
 		return new Plan(out, roads);
@@ -131,7 +139,7 @@ public final class Outposts {
 		List<int[]> out = new ArrayList<>();
 		for (SkyLayout.Island is : SkyLayout.ISLANDS) {
 			if (is.kind != 1 || SkyLayout.regionAt(is.x, is.z) != region) continue;
-			for (Poi p : plan(is).pois) out.add(new int[]{p.type, p.x, p.y, p.z});
+			for (Poi p : plan(is).pois) if (!swallowed(plan(is), p)) out.add(new int[]{p.type, p.x, p.y, p.z});
 		}
 		return out;
 	}
@@ -141,9 +149,16 @@ public final class Outposts {
 	// ---------------- 그리기 ----------------
 	static final class W {
 		final WorldGenLevel lv; final int minX, minZ, maxX, maxZ;
+		/** 이미 사람들이 놀고 있는 땅을 고칠 때: 물건이 든 상자는 건드리지 않음 */
+		boolean live; int kept;
 		W(WorldGenLevel lv, int minX, int minZ) { this.lv = lv; this.minX = minX; this.minZ = minZ; this.maxX = minX + 15; this.maxZ = minZ + 15; }
 		boolean in(int x, int z) { return x >= minX && x <= maxX && z >= minZ && z <= maxZ; }
-		void set(int x, int y, int z, BlockState s) { if (in(x, z) && y > -60 && y < 318) lv.setBlock(new BlockPos(x, y, z), s, 2); }
+		void set(int x, int y, int z, BlockState s) {
+			if (!in(x, z) || y <= -60 || y >= 318) return;
+			BlockPos p = new BlockPos(x, y, z);
+			if (live && lv.getBlockEntity(p) instanceof net.minecraft.world.Container c && !c.isEmpty()) { kept++; return; }
+			lv.setBlock(p, s, live ? net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE : 2);
+		}
 		BlockState get(int x, int y, int z) { return in(x, z) ? lv.getBlockState(new BlockPos(x, y, z)) : Blocks.AIR.defaultBlockState(); }
 		boolean air(int x, int y, int z) { return get(x, y, z).isAir(); }
 		void clear(int x, int y, int z, int n) { for (int k = 1; k <= n; k++) if (!air(x, y + k, z)) set(x, y + k, z, st("air")); }
@@ -177,6 +192,8 @@ public final class Outposts {
 		nature(w, is, p);
 		for (Road r : p.roads) road(w, r);
 		for (Poi o : p.pois) {
+			if (is.kind == 1 && o.type == VILLAGE) { if (town(o.region).touches(minX, minZ)) town(o.region).stamp(w); continue; }
+			if (is.kind == 1 && swallowed(p, o)) continue;
 			int R = o.type == VILLAGE ? Towns.R + 2 : 13;
 			if (o.x + R < minX || o.x - R > w.maxX || o.z + R < minZ || o.z - R > w.maxZ) continue;
 			String[] pal = PAL[Math.min(7, o.region)];
@@ -193,6 +210,50 @@ public final class Outposts {
 			}
 		}
 	}
+
+	// ---------------- 원소 지역 마을 (일곱 곳, 설계도에서 찍어 냄) ----------------
+	/** 넓어진 마을에 자리를 내준 옛 시설 */
+	private static boolean swallowed(Plan p, Poi o) {
+		Poi v = p.pois.get(0);
+		return o != v && v.type == VILLAGE && v.region < 7 && Math.hypot(o.x - v.x, o.z - v.z) < TownModel.RO + 4;
+	}
+
+	/** 지역 마을 설계도 (메모리가 모자라면 버렸다가 다시 그림: 늘 똑같이 나옴) */
+	static TownModel town(int rg) {
+		synchronized (LOCKS[rg]) {
+			if (MODELS[rg] != null && MODELS[rg].get() instanceof TownModel m) return m;
+			Plan p = VILLAGES[rg];
+			Poi v = p.pois.get(0);
+			List<Double> gates = new ArrayList<>();
+			for (Road r : p.roads) {
+				double a = Math.hypot(r.ax - v.x, r.az - v.z) < Math.hypot(r.bx - v.x, r.bz - v.z) ? Math.atan2(r.az - v.z, r.ax - v.x) : Math.atan2(r.bz - v.z, r.bx - v.x);
+				boolean close = false;
+				for (double g : gates) if (Math.abs(Math.IEEEremainder(g - a, Math.PI * 2)) < 0.12) close = true;
+				if (!close) gates.add(a);
+			}
+			List<int[]> keep = new ArrayList<>(), gone = new ArrayList<>();
+			for (Poi o : p.pois) if (o != v && Math.hypot(o.x - v.x, o.z - v.z) < TownModel.RO + 14) (swallowed(p, o) ? gone : keep).add(new int[]{o.x - v.x, o.z - v.z});
+			TownModel m = TownDesigns.build(v.x, v.y, v.z, rg, gates.stream().mapToDouble(Double::doubleValue).toArray(), keep, gone);
+			MODELS[rg] = new java.lang.ref.SoftReference<>(m);
+			if (!HAS_NPC[rg]) {
+				HAS_NPC[rg] = true;
+				if (m.merchant != null) NPCS.add(new Capital.Npc("merchant", m.merchant.offset(v.x, v.y, v.z)));
+				if (m.smith != null) NPCS.add(new Capital.Npc("blacksmith", m.smith.offset(v.x, v.y, v.z)));
+			}
+			return m;
+		}
+	}
+	private static final Object[] LOCKS = {new Object(), new Object(), new Object(), new Object(), new Object(), new Object(), new Object()};
+
+	private static boolean near(int rg, int minX, int minZ) {
+		if (VILLAGES[rg] == null) return false;
+		Poi v = VILLAGES[rg].pois.get(0);
+		return minX + 15 >= v.x - TownModel.S && minX <= v.x + TownModel.S && minZ + 15 >= v.z - TownModel.S && minZ <= v.z + TownModel.S;
+	}
+	static boolean townChunk(int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ)) return true; return false; }
+	static boolean townsReady(int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ) && !HAS_NPC[k]) return false; return true; }
+	static void tidyTowns(net.minecraft.server.level.ServerLevel l, int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ)) town(k).tidy(l, minX, minZ); }
+	static void stampTowns(W w) { for (int k = 0; k < 7; k++) if (near(k, w.minX, w.minZ)) town(k).stamp(w); }
 
 	// ---------------- 가로등 길 ----------------
 	private static void road(W w, Road r) {

@@ -153,6 +153,18 @@ public final class Regrow {
 		}
 	}
 
+	/** 이 청크에서 되살아나길 기다리던 것들을 잊음 (땅을 새로 지을 때) */
+	static void forget(ServerLevel l, int minX, int minZ) {
+		load(l);
+		boolean any = pending.removeIf(p -> {
+			BlockPos b = BlockPos.of(p.pos().get(0));
+			if (b.getX() < minX || b.getX() > minX + 15 || b.getZ() < minZ || b.getZ() > minZ + 15) return false;
+			queued.removeAll(p.pos());
+			return true;
+		});
+		if (any) save(l);
+	}
+
 	private static void add(ServerLevel l, Pending p) {
 		if (p.pos().isEmpty()) return;
 		pending.add(p);
