@@ -11,7 +11,8 @@ import com.elementalweapons.ElementalWeaponsMod;
 /** 입체 갑옷 장식: 휴머노이드와 같은 뼈대라 착용자 동작을 그대로 따라가고, 착용한 부위만 보입니다. */
 public class ArmorDecoModel extends HumanoidModel<HumanoidRenderState> {
 	private final String tier;
-	private final ModelPart helm, chest, rpaul, lpaul, tassets, rknee, lknee, rboot, lboot;
+	private final ModelPart helm, chest, tassets;
+	private final ModelPart[] rpaul, lpaul, rknee, lknee, rboot, lboot;   // 관절 위·아래 조각
 	private final ModelPart[] elHelm = new ModelPart[7], elBack = new ModelPart[7];
 	private final ModelPart hornR, hornL;
 
@@ -21,12 +22,12 @@ public class ArmorDecoModel extends HumanoidModel<HumanoidRenderState> {
 		helm = head.getChild("deco_helm");
 		chest = body.getChild("deco_chest");
 		tassets = body.getChild("deco_tassets");
-		rpaul = rightArm.getChild("deco_rpaul");
-		lpaul = leftArm.getChild("deco_lpaul");
-		rknee = rightLeg.getChild("deco_rknee");
-		lknee = leftLeg.getChild("deco_lknee");
-		rboot = rightLeg.getChild("deco_rboot");
-		lboot = leftLeg.getChild("deco_lboot");
+		rpaul = com.elementalweapons.client.anim.Joints.pieces(rightArm, "deco_rpaul");
+		lpaul = com.elementalweapons.client.anim.Joints.pieces(leftArm, "deco_lpaul");
+		rknee = com.elementalweapons.client.anim.Joints.pieces(rightLeg, "deco_rknee");
+		lknee = com.elementalweapons.client.anim.Joints.pieces(leftLeg, "deco_lknee");
+		rboot = com.elementalweapons.client.anim.Joints.pieces(rightLeg, "deco_rboot");
+		lboot = com.elementalweapons.client.anim.Joints.pieces(leftLeg, "deco_lboot");
 		for (int i = 0; i < 7; i++) {
 			elHelm[i] = head.getChild("el_" + ElementArmorParts.IDS[i] + "_helm");
 			elBack[i] = body.getChild("el_" + ElementArmorParts.IDS[i] + "_back");
@@ -64,22 +65,24 @@ public class ArmorDecoModel extends HumanoidModel<HumanoidRenderState> {
 				|| tier.equals(tierOf(s.legsEquipment)) || tier.equals(tierOf(s.feetEquipment));
 	}
 
+	private static void show(ModelPart[] ps, boolean on) { for (ModelPart p : ps) p.visible = on; }
+
 	@Override
 	public void setupAnim(HumanoidRenderState s) {
 		super.setupAnim(s);
 		boolean h = tier.equals(tierOf(s.headEquipment)), c = tier.equals(tierOf(s.chestEquipment));
 		boolean l = tier.equals(tierOf(s.legsEquipment)), f = tier.equals(tierOf(s.feetEquipment));
 		helm.visible = h;
-		chest.visible = c; rpaul.visible = c; lpaul.visible = c;
-		tassets.visible = l; rknee.visible = l; lknee.visible = l;
-		rboot.visible = f; lboot.visible = f;
+		chest.visible = c; show(rpaul, c); show(lpaul, c);
+		tassets.visible = l; show(rknee, l); show(lknee, l);
+		show(rboot, f); show(lboot, f);
 		int el = elementOf(s);
 		int cls = ClassDecoModel.classOf(s);
 		for (int i = 0; i < 7; i++) { elHelm[i].visible = h && el == i; elBack[i].visible = c && el == i && cls != 3; }   // 기사는 망토가 등을 덮음
 		hornR.visible = el < 0 || el == 5 || cls == 8; hornL.visible = hornR.visible;   // 굽은 뿔: 어둠(기본)·전사
 		if (cls != 0 && cls != 2 && cls != 3 && cls != 8) {   // 천·가죽 복장 직업은 판금 장식 없음
-			helm.visible = chest.visible = rpaul.visible = lpaul.visible = tassets.visible = false;
-			rknee.visible = lknee.visible = rboot.visible = lboot.visible = false;
+			helm.visible = chest.visible = tassets.visible = false;
+			for (ModelPart[] p : new ModelPart[][]{rpaul, lpaul, rknee, lknee, rboot, lboot}) show(p, false);
 			for (int i = 0; i < 7; i++) { elHelm[i].visible = false; elBack[i].visible = false; }
 		}
 		hat.visible = false;

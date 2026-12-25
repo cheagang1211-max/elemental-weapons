@@ -24,7 +24,7 @@ public class ClassDecoModel extends HumanoidModel<HumanoidRenderState> {
 				case "right_leg" -> rightLeg; default -> leftLeg;
 			};
 			String[] k = e[1].split("\\|");
-			parts.add(new P(bone.getChild(e[1]), k[0].charAt(0), k[1].charAt(0), Integer.parseInt(k[2])));
+			for (ModelPart piece : com.elementalweapons.client.anim.Joints.pieces(bone, e[1])) parts.add(new P(piece, k[0].charAt(0), k[1].charAt(0), Integer.parseInt(k[2])));
 		}
 	}
 

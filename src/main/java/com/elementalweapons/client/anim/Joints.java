@@ -99,7 +99,57 @@ public final class Joints {
 				p = np;
 			}
 		}
+		if (recurse && cubes.isEmpty()) hollow(p, name, oldKids);
 		if (recurse) for (String k : oldKids.keySet()) if (SUB.contains(k)) splitPart(p, k, false);
+	}
+
+	/**
+	 * 팔·다리 상자가 없는 모형(투구·망토·입체 장식·직업 복장)에도 빈 아래 마디를 넣어 몸과 똑같이 움직이게 하고,
+	 * 팔꿈치·무릎 아래쪽 장식은 아래 마디로 옮겨 함께 굽혀지게 함. 어른 뼈대일 때만.
+	 */
+	private static void hollow(PartDefinition limb, String name, Map<String, PartDefinition> kids) {
+		boolean arm = name.endsWith("arm");
+		if (Math.abs(acc(limb).elementalweapons$pose().y() - (arm ? 2F : 12F)) > 0.6F) return;
+		float pivot = arm ? 4F : 6F;
+		PartDefinition low = PartDefinitionAccessor.elementalweapons$create(new ArrayList<>(), PartPose.offset(0, pivot, 0));
+		for (var e : kids.entrySet()) {
+			String n = e.getKey();
+			if (!n.startsWith("deco_") && n.indexOf('|') < 0) continue;
+			PartDefinition[] h = halve(e.getValue(), pivot);
+			// 위쪽은 비어도 자리를 남겨 둠 (모형이 이름으로 찾음)
+			acc(limb).elementalweapons$children().put(n, h[0]);   // addOrReplaceChild 은 옛 자식을 다시 복사해 넣음
+			if (h[1] != null) {
+				PartPose q = acc(h[1]).elementalweapons$pose();
+				low.addOrReplaceChild(n, PartDefinitionAccessor.elementalweapons$create(acc(h[1]).elementalweapons$cubes(),
+						PartPose.offsetAndRotation(q.x(), q.y() - pivot, q.z(), q.xRot(), q.yRot(), q.zRot())));
+				for (var k : acc(h[1]).elementalweapons$children().entrySet()) low.getChild(n).addOrReplaceChild(k.getKey(), k.getValue());
+			}
+		}
+		limb.addOrReplaceChild(LOWER, low);
+	}
+
+	/** 장식 하나를 관절 높이에서 [위, 아래]로 나눔 (상자마다 가운데 높이로 판단, 기울어진 장식은 통째로) */
+	private static PartDefinition[] halve(PartDefinition p, float pivot) {
+		PartPose q = acc(p).elementalweapons$pose();
+		Map<String, PartDefinition> kids = acc(p).elementalweapons$children();
+		if (q.xRot() != 0 || q.yRot() != 0 || q.zRot() != 0)
+			return q.y() > pivot ? new PartDefinition[]{PartDefinitionAccessor.elementalweapons$create(new ArrayList<>(), q), p} : new PartDefinition[]{p, null};
+		List<CubeDefinition> up = new ArrayList<>(), dn = new ArrayList<>();
+		for (CubeDefinition c : acc(p).elementalweapons$cubes()) {
+			CubeDefinitionAccessor a = (CubeDefinitionAccessor) (Object) c;
+			(q.y() + a.elementalweapons$origin().y() + a.elementalweapons$dimensions().y() / 2F > pivot ? dn : up).add(c);
+		}
+		PartDefinition u = PartDefinitionAccessor.elementalweapons$create(up, q), d = PartDefinitionAccessor.elementalweapons$create(dn, q);
+		for (var e : kids.entrySet()) (q.y() + acc(e.getValue()).elementalweapons$pose().y() > pivot ? d : u).addOrReplaceChild(e.getKey(), e.getValue());
+		boolean none = dn.isEmpty() && acc(d).elementalweapons$children().isEmpty();
+		return new PartDefinition[]{u, none ? null : d};
+	}
+
+	/** 이름이 같은 장식의 위·아래 조각 모두 */
+	public static ModelPart[] pieces(ModelPart limb, String name) {
+		ModelPart up = limb.getChild(name);
+		if (limb.hasChild(LOWER) && limb.getChild(LOWER).hasChild(name)) return new ModelPart[]{up, limb.getChild(LOWER).getChild(name)};
+		return new ModelPart[]{up};
 	}
 
 	/** 구워진 모형에서 아래 마디 찾기 (팔/다리 자신 + 소매·바지 겉옷) */
