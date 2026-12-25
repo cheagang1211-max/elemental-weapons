@@ -32,6 +32,8 @@ public class CharacterSelectScreen extends Screen {
 	private int cw, ch, gx, gy, gap = 6;
 	private long lastClick;
 	private int lastSlot = -1;
+	/** 첫 화면에서 한꺼번에 그리느라 멈추지 않게 아바타를 한 장면에 하나씩 나타냄 */
+	private int shown;
 
 	public CharacterSelectScreen(Characters.Open data) {
 		super(Component.literal("캐릭터 선택"));
@@ -115,6 +117,7 @@ public class CharacterSelectScreen extends Screen {
 		super.extractRenderState(g, mx, my, pt);
 		g.centeredText(font, "✦ 캐릭터 선택 ✦", width / 2, 10, 0xFFFFD34D);
 		g.centeredText(font, "캐릭터를 고르고 '게임 시작' (두 번 누르면 바로 시작) · 다시 접속하면 바꿀 수 있어요", width / 2, 21, 0xFF9A93B8);
+		if (shown < avatars.size()) shown++;
 		for (int i = 0; i < data.infos().size(); i++) {
 			Characters.Info f = data.infos().get(i);
 			int[] c = cell(i);
@@ -132,7 +135,7 @@ public class CharacterSelectScreen extends Screen {
 			// 아바타
 			RemotePlayer a = avatars.get(i);
 			int size = Math.max(14, (int) (ch * 0.3F));
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 2, y + 4, x + cw - 2, foot + 2, size, 0.0625F, on ? mx : px, on ? my : y + ch / 2, a);
+			if (i < shown) InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 2, y + 4, x + cw - 2, foot + 2, size, 0.0625F, on ? mx : px, on ? my : y + ch / 2, a);
 			// 글자
 			int ty = foot + 7;
 			if (!f.used()) {

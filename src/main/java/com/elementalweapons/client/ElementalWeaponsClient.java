@@ -14,6 +14,9 @@ public class ElementalWeaponsClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(CastCamera::tick);
 		ModModelLayers.initialize();
 		com.elementalweapons.client.mesh.WeaponMeshRenderer.initialize();
+		com.elementalweapons.client.mesh.MeshLibrary.initialize();
+		TexturePreload.initialize();
+		DriverWarmup.initialize();
 		com.elementalweapons.client.growth.GrowthClient.initialize();
 		ShotHarness.initialize();
 		WeaponAura.initialize();
