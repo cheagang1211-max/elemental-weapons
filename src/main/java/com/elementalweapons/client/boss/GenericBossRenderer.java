@@ -66,7 +66,7 @@ public class GenericBossRenderer<T extends Mob & PosedEntity> extends MobRendere
 		else if (e instanceof com.elementalweapons.mob.Shopkeepers.Blacksmith) { t = "⚒ 대장장이"; c = 0xFFA040; }
 		else if (e instanceof com.elementalweapons.mob.Shopkeepers.Enchanter) { t = "✦ 마법부여사"; c = 0xC890FF; }
 		else if (e instanceof com.elementalweapons.mob.Shopkeepers.Alchemist) { t = "⚗ 연금술사"; c = 0x70F090; }
-		else if (e instanceof com.elementalweapons.mob.ElementalMerchant) { t = "◆ 상인"; c = 0xFFDC40; }
+		else if (e instanceof com.elementalweapons.mob.ElementalMerchant) { t = e.hasCustomName() ? "❖ 특산품 장인" : "◆ 상인"; c = e.hasCustomName() ? 0x7FF0C8 : 0xFFDC40; }
 		else if (e instanceof com.elementalweapons.mob.FateSage) { t = "✧ 운명의 현자"; c = 0x90E8FF; }
 		else return null;
 		return net.minecraft.network.chat.Component.literal(t).withStyle(st -> st.withColor(c).withBold(true));

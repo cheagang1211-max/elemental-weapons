@@ -26,6 +26,12 @@ public final class SpellManager {
 		ACTIVE.add(spell);
 	}
 
+	/** 이 사람이 지금 기술을 쓰는 중인지 (오래 남는 장판·소환은 처음 4초만 셈) */
+	public static boolean acting(net.minecraft.world.entity.player.Player p) {
+		for (Spell s : ACTIVE) if (s.caster == p && s.age < 80) return true;
+		return false;
+	}
+
 	private static void tickAll() {
 		if (ACTIVE.isEmpty()) return;
 		// 마법이 진행 중에 새 마법을 추가할 수도 있으니 복사본으로 순회

@@ -192,7 +192,7 @@ public final class Outposts {
 		nature(w, is, p);
 		for (Road r : p.roads) road(w, r);
 		for (Poi o : p.pois) {
-			if (is.kind == 1 && o.type == VILLAGE) { if (town(o.region).touches(minX, minZ)) town(o.region).stamp(w); continue; }
+			if (is.kind == 1 && o.type == VILLAGE) { if (town(o.region).touches(minX, minZ)) town(o.region).stamp(w, false); continue; }
 			if (is.kind == 1 && swallowed(p, o)) continue;
 			int R = o.type == VILLAGE ? Towns.R + 2 : 13;
 			if (o.x + R < minX || o.x - R > w.maxX || o.z + R < minZ || o.z - R > w.maxZ) continue;
@@ -235,9 +235,11 @@ public final class Outposts {
 			for (Poi o : p.pois) if (o != v && Math.hypot(o.x - v.x, o.z - v.z) < TownModel.RO + 14) (swallowed(p, o) ? gone : keep).add(new int[]{o.x - v.x, o.z - v.z});
 			TownModel m = TownDesigns.build(v.x, v.y, v.z, rg, gates.stream().mapToDouble(Double::doubleValue).toArray(), keep, gone);
 			MODELS[rg] = new java.lang.ref.SoftReference<>(m);
+			TownMines.ready(m);
 			if (!HAS_NPC[rg]) {
 				HAS_NPC[rg] = true;
 				if (m.merchant != null) NPCS.add(new Capital.Npc("merchant", m.merchant.offset(v.x, v.y, v.z)));
+				if (m.artisan != null) NPCS.add(new Capital.Npc("artisan", m.artisan.offset(v.x, v.y, v.z)));
 				if (m.smith != null) NPCS.add(new Capital.Npc("blacksmith", m.smith.offset(v.x, v.y, v.z)));
 			}
 			return m;
@@ -253,7 +255,7 @@ public final class Outposts {
 	static boolean townChunk(int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ)) return true; return false; }
 	static boolean townsReady(int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ) && !HAS_NPC[k]) return false; return true; }
 	static void tidyTowns(net.minecraft.server.level.ServerLevel l, int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ)) town(k).tidy(l, minX, minZ); }
-	static void stampTowns(W w) { for (int k = 0; k < 7; k++) if (near(k, w.minX, w.minZ)) town(k).stamp(w); }
+	static void stampTowns(W w, boolean part) { for (int k = 0; k < 7; k++) if (near(k, w.minX, w.minZ)) town(k).stamp(w, part); }
 
 	// ---------------- 가로등 길 ----------------
 	private static void road(W w, Road r) {

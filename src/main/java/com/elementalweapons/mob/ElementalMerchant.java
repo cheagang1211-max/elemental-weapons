@@ -33,6 +33,8 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 	@Override
 	protected void updateTrades(ServerLevel level) {
 		MerchantOffers offers = this.getOffers();
+		int town = this.getClass() == ElementalMerchant.class ? com.elementalweapons.world.sky.TownMines.artisanAt(post) : -1;
+		if (town >= 0) { artisan(offers, town); return; }
 		Item aether = ModBlocks.item("aether_ingot");
 		Item ori = ModBlocks.item("orichalcum_ingot");
 		Item dust = ModBlocks.item("element_dust");
@@ -59,6 +61,18 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		// 강화 재료
 		sell(offers, dust, 12, com.elementalweapons.item.ModItems.ENHANCE_STONE, 1);
 		sell(offers, ori, 5, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
+	}
+
+	/** 마을 특산품 장인: 그 마을 광산의 특산 광물을 받아 음식·강화 재료로 바꿔 줌 */
+	private void artisan(MerchantOffers offers, int rg) {
+		Item stone = com.elementalweapons.item.TownGoods.mineral(rg), food = com.elementalweapons.item.TownGoods.food(rg);
+		this.setCustomName(net.minecraft.network.chat.Component.literal("특산품 장인"));
+		sell(offers, stone, 2, food, 2);
+		sell(offers, ModBlocks.item("aether_ingot"), 3, food, 1);
+		sell(offers, stone, 4, com.elementalweapons.item.ModItems.ENHANCE_STONE, 2);
+		sell(offers, stone, 8, com.elementalweapons.item.ModItems.ELEMENT_ESSENCE, 1);
+		sell(offers, stone, 16, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
+		sell(offers, stone, 1, Items.EXPERIENCE_BOTTLE, 4);
 	}
 
 	protected static void sellTwo(MerchantOffers offers, Item cost, int n, Item cost2, int n2, Item result) {

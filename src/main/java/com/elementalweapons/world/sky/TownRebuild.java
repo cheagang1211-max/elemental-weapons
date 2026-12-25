@@ -23,7 +23,7 @@ import com.elementalweapons.ElementalWeaponsMod;
 public final class TownRebuild {
 	private TownRebuild() {}
 
-	private static final int VERSION = 1;
+	private static final int VERSION = 2;
 	public static final AttachmentType<Integer> BUILT = AttachmentRegistry.<Integer>builder()
 			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("town_built"));
 
@@ -75,9 +75,13 @@ public final class TownRebuild {
 		QUEUE.remove(best);
 		Outposts.W w = new Outposts.W(ow, minX, minZ);
 		w.live = true;
-		Regrow.forget(ow, minX, minZ);
-		Outposts.stampTowns(w);
-		Outposts.tidyTowns(ow, minX, minZ);
+		Integer had = c.getAttached(BUILT);
+		if (had != null && had == 1) Outposts.stampTowns(w, true);   // 새 마을은 이미 있음: 광산과 장치만 더함
+		else {
+			Regrow.forget(ow, minX, minZ);
+			Outposts.stampTowns(w, false);
+			Outposts.tidyTowns(ow, minX, minZ);
+		}
 		c.setAttached(BUILT, VERSION);
 		c.markUnsaved();
 		rebuilt++; kept += w.kept;

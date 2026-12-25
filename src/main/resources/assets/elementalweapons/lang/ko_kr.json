@@ -262,5 +262,19 @@
 	"item.elementalweapons.wind_katana": "바람의 카타나",
 	"item.elementalweapons.dark_katana": "어둠의 카타나",
 	"item.elementalweapons.light_katana": "빛의 카타나",
-	"item.elementalweapons.wooden_katana": "목검"
+	"item.elementalweapons.wooden_katana": "목검",
+	"item.elementalweapons.worldtree_amber": "세계수 호박",
+	"item.elementalweapons.abyssal_pearl": "심해 진주",
+	"item.elementalweapons.fulgurite": "낙뢰석",
+	"item.elementalweapons.windstone": "바람 깃돌",
+	"item.elementalweapons.flamestone": "화염석",
+	"item.elementalweapons.sunstone": "태양석",
+	"item.elementalweapons.soulstone": "영혼석",
+	"item.elementalweapons.worldtree_honey": "세계수 꿀",
+	"item.elementalweapons.mermaid_tea": "인어의 진주차",
+	"item.elementalweapons.thunder_candy": "번개 사탕",
+	"item.elementalweapons.cloud_candy": "구름 솜사탕",
+	"item.elementalweapons.lava_skewer": "용암 꼬치",
+	"item.elementalweapons.sun_bread": "태양빵",
+	"item.elementalweapons.soul_wine": "망자의 포도주"
 }

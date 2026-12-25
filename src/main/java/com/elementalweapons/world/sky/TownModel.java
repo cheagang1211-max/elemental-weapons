@@ -32,7 +32,8 @@ import net.minecraft.world.level.block.state.properties.WallSide;
 final class TownModel {
 	/** 마을 안쪽 / 자연 지형과 이어지는 바깥 테두리 / 모형 한 변의 절반 */
 	static final int RI = 66, RO = 78, S = 90;
-	private static final int N = 2 * S + 1, BOT = -20, TOP = 90, H = TOP - BOT;
+	static final int BOT = -46, TOP = 90;
+	private static final int N = 2 * S + 1, H = TOP - BOT;
 
 	final int cx, Y, cz, rg;
 	/** 길이 들어오는 방향들 (라디안) */
@@ -48,6 +49,16 @@ final class TownModel {
 	record Sign(int x, int y, int z, int rot, String[] text) {}
 	final List<Sign> signs = new ArrayList<>();
 	BlockPos merchant, smith;   // 모형 좌표
+	/** 집터 {x, z, 문 방향, 반지름} */
+	final List<int[]> lots = new ArrayList<>();
+	/** 광산: 판 자리, 광맥(칸 → 원석), 기술 장치·장인 자리, 상승기류 {x, z, 아래, 위} */
+	final java.util.BitSet dug = new java.util.BitSet();
+	final Map<Integer, BlockState> ores = new HashMap<>();
+	final List<Sign> signs2 = new ArrayList<>();
+	BlockPos device, artisan;
+	int[] lift;
+	/** 광산과 장치를 더하며 바뀐 칸: 이미 마을이 들어선 땅에는 이것만 찍음 (사람들이 고쳐 지은 곳을 지키려고) */
+	private java.util.BitSet fresh = new java.util.BitSet();
 
 	TownModel(int cx, int Y, int cz, int rg, double[] gates) {
 		this.cx = cx; this.Y = Y; this.cz = cz; this.rg = rg; this.gates = gates;
@@ -62,7 +73,12 @@ final class TownModel {
 	// ---------------- 칸 ----------------
 	static boolean inside(int x, int z) { return x >= -S && x <= S && z >= -S && z <= S; }
 	static int col(int x, int z) { return (x + S) * N + z + S; }
-	private static int cell(int x, int y, int z) { return ((x + S) * N + z + S) * H + y - BOT; }
+	static int cell(int x, int y, int z) { return ((x + S) * N + z + S) * H + y - BOT; }
+	static int cellX(int c) { return c / H / N - S; }
+	static int cellY(int c) { return c % H + BOT; }
+	static int cellZ(int c) { return c / H % N - S; }
+	short[] copy() { return cells.clone(); }
+	void fresh(short[] before) { for (int i = 0; i < cells.length; i++) if (cells[i] != before[i]) fresh.set(i); }
 	private static boolean ok(int x, int y, int z) { return inside(x, z) && y >= BOT && y < TOP; }
 
 	BlockState get(int x, int y, int z) { return ok(x, y, z) ? palette.get(cells[cell(x, y, z)]) : null; }
@@ -130,7 +146,7 @@ final class TownModel {
 	/** 허공에 뜬 등불을 천장까지 사슬로 이음 */
 	private void hang() {
 		BlockState chain = st("iron_chain");
-		for (int x = -S + 1; x < S; x++) for (int z = -S + 1; z < S; z++) for (int y = 1; y < TOP - 16; y++) {
+		for (int x = -S + 1; x < S; x++) for (int z = -S + 1; z < S; z++) for (int y = BOT + 1; y < TOP - 16; y++) {
 			BlockState s = get(x, y, z);
 			if (s == null || !(s.getBlock() instanceof net.minecraft.world.level.block.LanternBlock && s.getValue(BlockStateProperties.HANGING) || s.is(Blocks.BELL) && !empty(x, y + 1, z) && empty(x, y - 1, z) || s.is(Blocks.OCHRE_FROGLIGHT) && alone(x, y, z) && empty(x, y - 1, z))) continue;
 			int a = y + 1;
@@ -243,17 +259,23 @@ final class TownModel {
 		for (BlockPos k : part) l.setBlock(k, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 	}
 
-	void stamp(Outposts.W w) {
+	void stamp(Outposts.W w, boolean part) {
 		BlockState air = Blocks.AIR.defaultBlockState();
 		for (int wx = Math.max(w.minX, cx - S); wx <= Math.min(w.maxX, cx + S); wx++) for (int wz = Math.max(w.minZ, cz - S); wz <= Math.min(w.maxZ, cz + S); wz++) {
 			int x = wx - cx, z = wz - cz, c = col(x, z), g = ground[c];
 			if (g == Integer.MIN_VALUE) continue;
+			if (part) {
+				int k = cell(x, BOT, z);
+				for (int i = fresh.nextSetBit(k); i >= 0 && i < k + H; i = fresh.nextSetBit(i + 1)) { BlockState s = palette.get(cells[i]); if (s != null && w.get(wx, Y + cellY(i), wz) != s) w.set(wx, Y + cellY(i), wz, s); }
+				continue;
+			}
 			for (int y = BOT; y <= clear[c]; y++) {
 				BlockState s = y < TOP ? palette.get(cells[cell(x, y, z)]) : null;
 				if (s == null) { if (y <= g) continue; s = air; }
 				if (w.get(wx, Y + y, wz) != s) w.set(wx, Y + y, wz, s);
 			}
 		}
-		for (Sign s : signs) w.sign(cx + s.x, Y + s.y, cz + s.z, s.rot, s.text);
+		if (!part) for (Sign s : signs) w.sign(cx + s.x, Y + s.y, cz + s.z, s.rot, s.text);
+		for (Sign s : signs2) w.sign(cx + s.x, Y + s.y, cz + s.z, s.rot, s.text);
 	}
 }

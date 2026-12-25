@@ -58,6 +58,9 @@ public final class DevSelfTest {
 			if (tick == 16) checkMobs(level);
 			if (tick == 17) checkGear();
 			if (tick == 18) checkReclaim(level);
+			if (tick == 21) for (int rg = 0; rg < 7; rg++) com.elementalweapons.world.sky.TownMines.trialAt(level, rg);
+			if (tick == 450) checkMines(level);
+			if (tick >= 20 && tick <= 420) checkKatana(level, tick - 20);
 			int idx = (tick - 20) / PER_BOSS;
 			int k = (tick - 20) % PER_BOSS;
 			if (tick >= 20 && idx >= TYPES.size()) {
@@ -137,6 +140,58 @@ public final class DevSelfTest {
 		p.getInventory().clearContent();
 		if (bad > 0) failures++;
 		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} RECLAIM 무기 {}종 다시 전직, 문제 {}종{}", bad == 0 ? "OK  " : "FAIL", com.elementalweapons.item.WeaponType.values().length, bad, out);
+	}
+
+	/** 마을 광산: 걸어서 오갈 수 있는지, 장치·특산 광물·장인 거래가 되는지 */
+	private static void checkMines(ServerLevel level) {
+		var p = net.fabricmc.fabric.api.entity.FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-mine".getBytes()), "ew_mine"));
+		int bad = 0;
+		StringBuilder out = new StringBuilder();
+		for (int rg = 0; rg < 7; rg++) {
+			int[] c = com.elementalweapons.world.sky.TownMines.check(rg);
+			String t = com.elementalweapons.world.sky.TownMines.trial(level, p, rg);
+			boolean ok = c[1] * 2 > c[0] && c[2] == 1 && c[4] <= -30 && c[5] == 0 && t.startsWith("ok");
+			if (!ok) bad++;
+			out.append("\n   ").append(com.elementalweapons.world.sky.TownMines.NAME[rg]).append(ok ? " ok" : " FAIL").append(" 광맥 ").append(c[1]).append('/').append(c[0]).append(", 깊이 ").append(c[4]).append(", ").append(t);
+		}
+		p.removeAllEffects();
+		if (bad > 0) failures++;
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} MINES 문제 {}곳{}", bad == 0 ? "OK  " : "FAIL", bad, out);
+	}
+
+	/** 카타나 납도: 정해진 때에 거두고 뽑는지 (칸마다 한 틱) */
+	private static final StringBuilder KATANA = new StringBuilder();
+	private static void want(String what, boolean ok) { if (!ok) KATANA.append(' ').append(what); }
+	private static void checkKatana(ServerLevel level, int t) {
+		var p = net.fabricmc.fabric.api.entity.FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-katana".getBytes()), "ew_katana"));
+		var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+		var katana = new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(com.elementalweapons.item.Element.WATER, com.elementalweapons.item.WeaponType.KATANA));
+		if (t == 0) { p.setPos(20, 200, 20); p.setItemInHand(hand, katana); }
+		p.tickCount = 5000 + t;
+		if (t == 60 || t == 90 || t == 100 || t == 110) com.elementalweapons.skill.SamuraiArts.swung(p);   // 빗나감, 그리고 이어서 휘두름
+		if (t == 170 || t == 230) {   // 170: 한 방에 쓰러뜨림, 230: 버티는 적을 때림
+			var m = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND);
+			m.snapTo(20.5, 200, 21.5); level.addFreshEntity(m);
+			if (t == 170) m.setHealth(1);
+			float before = m.getHealth();
+			com.elementalweapons.skill.SamuraiArts.swung(p);
+			m.hurtServer(level, level.damageSources().playerAttack(p), 10);
+			if (t == 170) want("한방처치안됨", !m.isAlive()); else want("발도피해" + (before - m.getHealth()), Math.abs(before - m.getHealth() - 20) < 0.6);
+			m.discard();
+		}
+		if (t == 290) { want("첫스킬배율", com.elementalweapons.skill.SamuraiArts.iai(p) == 1.5F); want("둘째스킬배율", com.elementalweapons.skill.SamuraiArts.iai(p) == 1F);
+			com.elementalweapons.spell.SpellManager.add(new com.elementalweapons.spell.Spell(level, p) { @Override protected boolean update() { return age >= 60; } }); }
+		if (t == 395) p.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
+		if (t == 397) p.setItemInHand(hand, katana);
+		boolean s = com.elementalweapons.skill.SamuraiArts.update(p);
+		Boolean e = t < 38 ? Boolean.FALSE : t > 42 && t < 66 ? Boolean.TRUE : t > 70 && t < 148 ? Boolean.FALSE : t > 152 && t < 170 ? Boolean.TRUE
+				: t >= 170 && t < 208 ? Boolean.FALSE : t > 212 && t < 230 ? Boolean.TRUE : t >= 230 && t < 268 ? Boolean.FALSE : t > 272 && t < 290 ? Boolean.TRUE
+				: t >= 290 && t < 385 ? Boolean.FALSE : t > 392 && t < 395 ? Boolean.TRUE : t >= 395 ? Boolean.FALSE : null;
+		if (e != null && e != s) KATANA.append(' ').append(t).append(s ? "틱에 거둠" : "틱에 뽑힘");
+		if (t < 400) return;
+		p.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
+		if (KATANA.length() > 0) failures++;
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} KATANA 납도·발도{}", KATANA.length() == 0 ? "OK  " : "FAIL", KATANA.length() > 400 ? KATANA.substring(0, 400) : KATANA);
 	}
 
 	private static void checkMobs(ServerLevel level) {

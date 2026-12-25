@@ -22,6 +22,7 @@ public class ElementalWeaponsMod implements ModInitializer {
 		ModMobs.initialize();
 		ModSounds.initialize();
 		ModItems.initialize();
+		com.elementalweapons.item.TownGoods.initialize();
 		com.elementalweapons.item.ShieldHand.initialize();
 		com.elementalweapons.fx.ModParticles.initialize();
 		com.elementalweapons.rift.RiftItems.initialize();
@@ -33,6 +34,7 @@ public class ElementalWeaponsMod implements ModInitializer {
 		com.elementalweapons.skill.SkillNet.initialize();
 		com.elementalweapons.world.town.ModTowns.initialize();
 		com.elementalweapons.world.sky.ModSky.initialize();
+		com.elementalweapons.world.sky.TownMines.initialize();
 		SpellManager.initialize();
 		com.elementalweapons.world.VanillaPurge.initialize();
 		com.elementalweapons.boss.BossFight.initialize();

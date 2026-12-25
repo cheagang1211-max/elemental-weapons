@@ -14,6 +14,10 @@ final class TownDesigns {
 		};
 		k.design(keep, gone);
 		m.finish();
+		short[] before = m.copy();
+		TownMineDesigns.of(m).mine();
+		m.finish();
+		m.fresh(before);
 		return m;
 	}
 

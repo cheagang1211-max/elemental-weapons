@@ -97,6 +97,7 @@ abstract class TownKit {
 		int f = Math.abs(x) > Math.abs(z) ? (x > 0 ? 1 : 3) : (z > 0 ? 2 : 0);   // 문은 광장 쪽
 		int lv = plan[TownModel.col(x, z)];
 		for (int a = -half; a <= half; a++) for (int b = -half; b <= half; b++) plan[TownModel.col(x + a, z + b)] = lv;
+		m.lots.add(new int[]{x, z, f, half});
 		return new Lot(x, z, f, half);
 	}
 	/** 집 문 앞에서 가장 가까운 길까지 작은 길 */
