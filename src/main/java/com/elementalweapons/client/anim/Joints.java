@@ -216,7 +216,9 @@ public final class Joints {
 		float t0 = s.swingAnimation;
 		if (st != null && st.elementalweapons$local())
 			t0 = com.elementalweapons.client.fx.CombatFx.adjust(net.minecraft.client.Minecraft.getInstance().player, t0);
-		boolean attacking = type != null && t0 > 0 && type != WeaponType.BOW;
+		float[] mv = st != null ? st.elementalweapons$move() : null;
+		float mw = mv == null ? 0 : mv[Motion.W];
+		boolean attacking = type != null && t0 > 0 && type != WeaponType.BOW && (mv == null || mv[Motion.SIZE] < 0.5F);   // 플레이어는 Motion
 		float aw = !attacking ? 0 : t0 < 0.12F ? smooth(t0 / 0.12F) : t0 > 0.85F ? 1 - smooth((t0 - 0.85F) / 0.15F) : 1F;
 
 		// 무기별 대기 자세 (부드럽게 들어가고 빠짐)
@@ -233,6 +235,7 @@ public final class Joints {
 			sv[1] = s.ageInTicks;
 			sv[0] = Smooth.follow(sv[0], target, 0.12F, dt);
 			stance = sv[0] * (1F - aw);
+			stance *= 1F - mw;
 			sv[4] = stance;
 			if (STANCE.size() > 1024) STANCE.clear();
 		}
@@ -337,6 +340,12 @@ public final class Joints {
 			head.zRot = Mth.lerp(vp, head.zRot, sd * 0.32F); head.xRot = Mth.lerp(vp, head.xRot, 0.28F); head.yRot = Mth.lerp(vp, head.yRot, sd * 0.15F);
 			body.yRot = Mth.lerp(vp, body.yRot, sd * 0.12F * (1 + 0.3F * stroke));
 		}
+		if (mw > 0.001F) {
+			float[] low = {rE, lE, rK, lK, rTw, lTw};
+			MotionRig.apply(mv, amt, head.xRot, swim || ride, head, body, rA, lA, rL, lL, low);
+			rE = low[0]; lE = low[1]; rK = low[2]; lK = low[3]; rTw = low[4]; lTw = low[5];
+			if (sv != null) { sv[2] += mv[Motion.WX] * mw; sv[3] += mv[Motion.WZ] * mw; }
+		}
 		rE = Mth.clamp(rE, -2.3F, 0.05F); lE = Mth.clamp(lE, -2.3F, 0.05F);
 		rK = Mth.clamp(rK, 0F, 2.1F); lK = Mth.clamp(lK, 0F, 2.1F);
 		for (ModelPart p : lowers[0]) { p.xRot = rE; p.yRot = rTw; }
@@ -344,7 +353,7 @@ public final class Joints {
 		for (ModelPart p : lowers[2]) p.xRot = rK;
 		for (ModelPart p : lowers[3]) p.xRot = lK;
 		// 블록벤치로 만든 플레이어 동작 (있는 번호만)
-		if (player && st != null) Secondary.player(st.elementalweapons$id(), s.ageInTicks, s.bodyRot, amt, body, head, rA, lA, lowers[0], lowers[1]);
+		if (player && st != null) Secondary.player(st.elementalweapons$id(), s.ageInTicks, s.bodyRot, amt, 1F - mw, body, head, rA, lA, lowers[0], lowers[1]);
 		if (c != null && player) {
 			int ci = (int) c[PlayerClips.INFO], pi = (int) c[PlayerClips.INFO + 2];
 			java.util.function.Function<String, ModelPart[]> parts = n -> switch (n) {

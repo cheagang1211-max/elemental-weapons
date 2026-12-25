@@ -16,6 +16,8 @@
 		"CubeDefinitionAccessor",
 		"LimbSplitMixin",
 		"JointsMixin",
+		"BodyMotionMixin",
+		"HandDipMixin",
 		"PlayerHandJointMixin",
 		"FirstPersonArmJointMixin",
 		"SpecialModelRenderersAccessor",

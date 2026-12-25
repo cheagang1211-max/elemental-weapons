@@ -14,4 +14,6 @@ public interface SwingStep {
 	int elementalweapons$id();
 	/** 플레이어 동작 클립 값 (PlayerClips 채널) + 마지막 칸 = 스킬 동작 세기 */
 	float[] elementalweapons$clip();
+	/** 전투 동작 값 (Motion 채널 + 세기·조준·두손 간격), 마지막 칸 = 플레이어면 1 */
+	float[] elementalweapons$move();
 }

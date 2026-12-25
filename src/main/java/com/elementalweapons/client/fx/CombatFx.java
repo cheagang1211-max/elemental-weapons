@@ -94,6 +94,9 @@ public final class CombatFx {
 	private static float frozenT;
 	private static int hitPower;              // 1 가벼움 ~ 3 무거움
 
+	/** 지금 히트스톱으로 멈춰 있는지 */
+	public static boolean frozen() { return System.nanoTime() < freezeUntil; }
+
 	/** 내 캐릭터의 휘두르기 진행도에 히트스톱을 반영 */
 	public static float adjust(LivingEntity e, float t) {
 		Minecraft mc = Minecraft.getInstance();
@@ -123,12 +126,23 @@ public final class CombatFx {
 
 	/** Camera.update 끝에서 (mixin): 흔들림 각도 [yaw, pitch] */
 	public static float[] cameraShake(float partial) {
-		if (shakeTicks <= 0 || shakeTotal <= 0) return null;
+		float[] kick = swingKick(partial);
+		if (shakeTicks <= 0 || shakeTotal <= 0) return kick;
 		float left = (shakeTicks - partial) / shakeTotal;
-		if (left <= 0) return null;
+		if (left <= 0) return kick;
 		float a = shakePower * left * left * 2.4F;
 		double t = (System.nanoTime() / 1.0E9) * 38.0;
-		return new float[]{(float) (Math.sin(t) * 0.7 + Math.sin(t * 2.3 + 1) * 0.3) * a, (float) (Math.sin(t * 1.7 + 2) * 0.7 + Math.sin(t * 3.1) * 0.3) * a};
+		return new float[]{(float) (Math.sin(t) * 0.7 + Math.sin(t * 2.3 + 1) * 0.3) * a + (kick == null ? 0 : kick[0]), (float) (Math.sin(t * 1.7 + 2) * 0.7 + Math.sin(t * 3.1) * 0.3) * a + (kick == null ? 0 : kick[1])};
+	}
+
+	/** 1인칭: 휘두르는 방향으로 화면이 살짝 따라감 [yaw, pitch] — 조준은 그대로 */
+	private static float[] swingKick(float partial) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!SHAKE || mc.player == null || !mc.options.getCameraType().isFirstPerson()) return null;
+		Held h = held(mc.player);
+		float t = h == null ? 0 : mc.player.getSwingAnimation(partial);
+		if (t <= 0) return null;
+		return WeaponPoses.cameraKick(h.type(), h.el(), SwingTracker.step(mc.player), adjust(mc.player, t));
 	}
 
 	/** Camera.calculateFov 결과에 곱함 (mixin) */
@@ -365,7 +379,7 @@ public final class CombatFx {
 		if (!(e instanceof LivingEntity le)) return;
 		var cam = mc.gameRenderer.mainCamera();
 		float partial = cam.getCameraEntityPartialTicks(mc.getDeltaTracker());
-		float sw = le.getSwingAnimation(partial);
+		float sw = le instanceof net.minecraft.world.entity.player.Player pl ? com.elementalweapons.client.anim.Motion.trail(pl) : le.getSwingAnimation(partial);
 		java.util.ArrayDeque<Sample> q = SAMPLES.computeIfAbsent(id, k -> new java.util.ArrayDeque<>());
 		long now = System.nanoTime();
 		if (!q.isEmpty() && now - q.peekLast().nano < 2_000_000L) return;

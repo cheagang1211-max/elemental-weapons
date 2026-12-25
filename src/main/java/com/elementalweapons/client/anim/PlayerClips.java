@@ -145,7 +145,8 @@ public final class PlayerClips {
 		int id = map(serverId);
 		if (id < 0) return;
 		State st = MAP.computeIfAbsent(p, k -> new State());
-		play(st, id, p.tickCount + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		float now = p.tickCount + net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		if (!BbAnimations.has("player", id) && Motion.skill(p, id, now)) st.pb.stop(now); else play(st, id, now);
 		st.still = 0;
 	}
 
@@ -161,7 +162,7 @@ public final class PlayerClips {
 		float dt = Math.max(0, now - st.time); st.time = now;
 		boolean g = p.onGround();
 		float vy = (float) p.getDeltaMovement().y;
-		boolean free = st.pb.done(now) || !skillClip(st.pb.curId);
+		boolean free = (st.pb.done(now) || !skillClip(st.pb.curId)) && !Motion.busy(p);
 		if (!p.isPassenger() && !p.isSwimming() && !p.isFallFlying() && !p.getAbilities().flying) {
 			if (st.ground && !g && vy > 0.25F && free) play(st, 49, now);
 			if (!st.ground && g && free) {
@@ -173,7 +174,7 @@ public final class PlayerClips {
 		st.ground = g; st.lastVy = vy;
 		if (p.hurtTime >= 8 && now - st.lastHurt > 10 && free) { st.lastHurt = now; int k = 52 + st.rnd.nextInt(2); play(st, k, now); }
 		// 대기 동작: 가만히 서 있고 휘두르지 않을 때
-		boolean idleOk = g && p.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && !p.isSwinging() && !p.isUsingItem() && !p.isShiftKeyDown();
+		boolean idleOk = g && p.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && !p.isSwinging() && !Motion.busy(p) && !p.isUsingItem() && !p.isShiftKeyDown();
 		st.still = idleOk ? st.still + dt : 0;
 		int cur = st.pb.curId;
 		if (!idleOk && (cur >= 54 && cur <= 61 || cur == 63)) st.pb.stop(now);

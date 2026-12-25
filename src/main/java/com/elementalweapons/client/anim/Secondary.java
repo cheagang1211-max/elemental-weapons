@@ -87,7 +87,7 @@ public final class Secondary {
 	private static final Int2ObjectOpenHashMap<Ply> PLY = new Int2ObjectOpenHashMap<>();
 
 	/** 팔꿈치 채찍(위팔이 빨리 돌면 아래팔이 늦게 따라옴), 방향 틀 때 몸 기울기, 몸이 내려앉을 때 출렁임 */
-	public static void player(int id, float age, float bodyYawDeg, float moving, ModelPart body, ModelPart head, ModelPart rA, ModelPart lA, ModelPart[] rLow, ModelPart[] lLow) {
+	public static void player(int id, float age, float bodyYawDeg, float moving, float amount, ModelPart body, ModelPart head, ModelPart rA, ModelPart lA, ModelPart[] rLow, ModelPart[] lLow) {
 		Ply q = PLY.computeIfAbsent(id, k -> new Ply());
 		if (PLY.size() > 512) PLY.clear();
 		float yaw = bodyYawDeg * Mth.DEG_TO_RAD + body.yRot, ra = rA.xRot, la = lA.xRot, by = body.y;
@@ -102,13 +102,14 @@ public final class Secondary {
 			q.head.step(Mth.clamp(-yawV * 0.5F, -0.25F, 0.25F), 0.6F, 0.45F, dt);
 		}
 		q.last = age; q.yaw = yaw; q.ra = ra; q.la = la; q.by = by;
-		for (ModelPart p : rLow) p.xRot += Math.min(0.15F, q.re.x);
-		for (ModelPart p : lLow) p.xRot += Math.min(0.15F, q.le.x);
-		body.zRot += q.lean.x;
-		head.zRot += q.lean.x * 0.4F;
-		head.yRot += q.head.x;
-		rA.zRot += q.lean.x * 0.5F; lA.zRot += q.lean.x * 0.5F;
-		head.y += q.bob.x * 0.4F;
-		rA.y += q.bob.x * 0.25F; lA.y += q.bob.x * 0.25F;
+		for (ModelPart p : rLow) p.xRot += Math.min(0.15F, q.re.x) * amount;
+		for (ModelPart p : lLow) p.xRot += Math.min(0.15F, q.le.x) * amount;
+		float ln = q.lean.x * amount, bb = q.bob.x * amount;
+		body.zRot += ln;
+		head.zRot += ln * 0.4F;
+		head.yRot += q.head.x * amount;
+		rA.zRot += ln * 0.5F; lA.zRot += ln * 0.5F;
+		head.y += bb * 0.4F;
+		rA.y += bb * 0.25F; lA.y += bb * 0.25F;
 	}
 }

@@ -204,7 +204,7 @@ public final class WeaponPoses {
 					: new FMove(0, 0, 20, 0, 360, 20, 0, 0, -0.2F, true);
 			case STAFF -> step == 1 ? new FMove(10, 0, 0, -25, 0, 0, 0, 0.05F, -0.4F, false)
 					: step == 2 ? new FMove(-15, 50, 20, -15, -50, -20, 0, 0.05F, -0.15F, false)
-					: new FMove(70, 0, 0, -45, 0, 0, 0, 0.3F, -0.25F, false);
+					: new FMove(40, 0, 0, -32, 0, 0, 0, 0.28F, -0.2F, false);
 			case BOOK -> step == 1 ? new FMove(0, 0, 0, -20, 0, 0, 0, 0.1F, -0.25F, false)
 					: step == 2 ? new FMove(-10, 30, 15, -10, -30, -15, 0, 0.05F, -0.1F, false)
 					: new FMove(0, 0, 0, -40, 0, 0, 0, 0.3F, -0.15F, false);
@@ -219,18 +219,38 @@ public final class WeaponPoses {
 		};
 	}
 
+	private static float swing(float t) {
+		if (t < 0.24F) return -0.14F * smooth(t / 0.24F);
+		if (t < 0.5F) return -0.14F + 1.26F * cubic((t - 0.24F) / 0.26F);
+		return 1.12F - 0.12F * smooth((t - 0.5F) / 0.2F);
+	}
+
+	/** 1인칭 화면이 칼을 따라 살짝 움직이는 각도 [yaw, pitch] */
+	public static float[] cameraKick(WeaponType type, Element el, int step, float t0) {
+		FMove m = fmove(type, step);
+		if (m == null || type == WeaponType.BOW) return null;
+		float t = time(el, t0);
+		float k = t < 0.24F ? -0.4F * smooth(t / 0.24F) : t < 0.46F ? -0.4F + 1.4F * smooth((t - 0.24F) / 0.22F) : 1 - smooth((t - 0.46F) / 0.5F);
+		float heavy = type == WeaponType.GREATSWORD || type == WeaponType.HAMMER ? 1.5F : type == WeaponType.SCYTHE ? 1.25F : type == WeaponType.DAGGER ? 0.7F : 1F;
+		float yaw = m.spin ? -1.2F : Mth.clamp((m.y1 - m.y0) / 110F + (m.z1 - m.z0) / 260F, -1.2F, 1.2F), pitch = Mth.clamp((m.x0 - m.x1) / 110F, -1.3F, 1.3F);
+		if (el == Element.DARK) yaw = -yaw;
+		return new float[]{yaw * k * heavy * 1.1F, pitch * k * heavy * 0.9F};
+	}
+
 	/** 1인칭: PoseStack 변형 값 [이동 x, y, z, 회전 x, y, z(도)] — null이면 바닐라 동작 */
 	public static float[] firstPerson(WeaponType type, Element el, int step, float t0, boolean rightArm) {
 		FMove m = fmove(type, step);
 		if (m == null) return null;
 		float t = time(el, t0);
-		float w = t0 < 0.12F ? smooth(t0 / 0.12F) : t0 > 0.8F ? 1 - smooth((t0 - 0.8F) / 0.2F) : 1F;
-		float u = t < 0.25F ? 0 : t < 0.55F ? cubic((t - 0.25F) / 0.3F) : 1;
+		float w = t0 < 0.14F ? smooth(t0 / 0.14F) : t0 > 0.72F ? 1 - smooth((t0 - 0.72F) / 0.28F) : 1F;
+		// 더 뒤로 당겼다가 → 터지듯 휘두르고 → 살짝 지나쳤다 돌아옴
+		float u = swing(t), wind = t < 0.24F ? smooth(t / 0.24F) : 1 - smooth((t - 0.24F) / 0.12F);
+		if (m.spin) u = Mth.clamp(u, 0, 1);
 		float rx = Mth.lerp(u, m.x0, m.x1), ry = Mth.lerp(u, m.y0, m.y1), rz = Mth.lerp(u, m.z0, m.z1);
 		if (m.spin) { rx = m.x0; rz = m.z0; ry = u * m.y1; }
 		// 앞으로 내미는 정도: 타격 순간 가장 멀리 (활은 당겼다가 놓으면 튀어나감)
 		float thrust = type == WeaponType.BOW ? (t < 0.45F ? smooth(t / 0.45F) : -0.6F * (1 - smooth((t - 0.45F) / 0.4F))) : Mth.sin(u * (float) Math.PI * 0.9F + 0.1F) * (t < 0.25F ? smooth(t / 0.25F) * 0.3F : 1F);
-		float tx = m.tx * thrust, ty = m.ty * thrust, tz = m.tz * thrust;
+		float tx = m.tx * thrust, ty = m.ty * thrust + 0.05F * wind, tz = m.tz * thrust + (type == WeaponType.BOW ? 0 : 0.07F * wind);
 		if (type != WeaponType.STAFF && type != WeaponType.BOOK && type != WeaponType.BOW && el != null) switch (el) {
 			case FIRE -> { rx *= 1.2F; ry *= 1.2F; rz *= 1.2F; }
 			case WATER -> rz += 15 * Mth.sin(t0 * (float) Math.PI * 2);
@@ -238,6 +258,13 @@ public final class WeaponPoses {
 			case WIND -> rz += 90 * smooth(t);
 			case DARK -> { ry = -ry; rz = -rz; tx = -tx; }
 			default -> {}
+		}
+		if (type != WeaponType.BOW) {
+			// 칼날이 기우는 반대쪽으로 손이 화면을 가로질러, 휘두르는 내내 무기가 화면 안에 보이게
+			float side = Mth.clamp((ry + rz) / 70F, -1, 1), reach = m.tz <= -0.4F ? 0.35F : 1F;
+			if (m.spin) side = 0;
+			float a = Mth.sin(Mth.clamp((t - 0.05F) / 0.75F, 0, 1) * Mth.PI);
+			tx += 0.32F * (side - 1) * reach; ty += 0.16F * a * reach; tz -= 0.28F * a * reach;
 		}
 		float s = rightArm ? 1 : -1;
 		return new float[]{s * tx * w, ty * w, tz * w, rx * w, s * ry * w, s * rz * w};

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 public final class SwingTracker {
 	private SwingTracker() {}
 
-	private static final class S { Object last; long start = -999; int step = 1, idx = 1; }
+	private static final class S { Object last; long start = -999; int step = 1, idx = 1, n; }
 	private static final Map<Integer, S> MAP = new HashMap<>();
 	/** 우클릭 특수 동작 예약: 엔티티 id → 받은 시각(ms) */
 	private static final Map<Integer, Long> SPECIAL = new HashMap<>();
@@ -25,11 +25,15 @@ public final class SwingTracker {
 				|| it instanceof com.elementalweapons.item.TrainingWeaponItem t && t.type() == com.elementalweapons.item.WeaponType.SPEAR;
 	}
 
+	/** 지금까지 휘두른 횟수 (새로 휘둘렀는지 알아보는 용도) */
+	public static int serial(LivingEntity e) { S s = MAP.get(e.getId()); return s == null ? 0 : s.n; }
+
 	public static int step(LivingEntity e) {
 		S s = MAP.computeIfAbsent(e.getId(), k -> new S());
 		long now = e.tickCount;
 		Object cur = e.isSwinging() ? e.getCurrentSwing() : null;   // 휘두를 때마다 새 기록이 생김
 		if (cur != null && cur != s.last) {
+			s.n++;
 			Long sp = SPECIAL.remove(e.getId());
 			if (sp != null && System.currentTimeMillis() - sp < 600) { s.step = 4; s.start = now - 99; }
 			else {

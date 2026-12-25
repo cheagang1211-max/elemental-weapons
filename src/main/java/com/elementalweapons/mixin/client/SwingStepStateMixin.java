@@ -24,6 +24,8 @@ public abstract class SwingStepStateMixin implements SwingStep {
 
 	@Unique private final float[] elementalweapons$clipValue = new float[com.elementalweapons.client.anim.PlayerClips.SIZE];
 	@Override public float[] elementalweapons$clip() { return elementalweapons$clipValue; }
+	@Unique private final float[] elementalweapons$moveValue = new float[com.elementalweapons.client.anim.Motion.SIZE + 1];
+	@Override public float[] elementalweapons$move() { return elementalweapons$moveValue; }
 	@Unique private boolean elementalweapons$localValue;
 	@Unique private int elementalweapons$idValue = -1;
 	@Override public int elementalweapons$id() { return elementalweapons$idValue; }
@@ -39,6 +41,8 @@ public abstract class SwingStepStateMixin implements SwingStep {
 		com.elementalweapons.client.anim.BowPose.update(entity, partial, ((SwingStep) state).elementalweapons$bow());
 		float[] m = ((SwingStep) state).elementalweapons$motion();
 		float[] cl = ((SwingStep) state).elementalweapons$clip();
+		float[] mv = ((SwingStep) state).elementalweapons$move();
+		if (entity instanceof net.minecraft.world.entity.player.Player pm) { com.elementalweapons.client.anim.Motion.update(pm, partial, ((SwingStep) state).elementalweapons$step(), mv); mv[mv.length - 1] = 1; } else java.util.Arrays.fill(mv, 0);
 		if (entity instanceof net.minecraft.world.entity.player.Player pc) com.elementalweapons.client.anim.PlayerClips.sample(pc, partial, cl); else java.util.Arrays.fill(cl, 0);
 		if (entity instanceof net.minecraft.world.entity.player.Player p) {
 			com.elementalweapons.client.anim.Smooth sm = com.elementalweapons.client.anim.Smooth.of(p);

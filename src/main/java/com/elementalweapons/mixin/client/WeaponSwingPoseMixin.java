@@ -33,6 +33,7 @@ public abstract class WeaponSwingPoseMixin<T extends HumanoidRenderState> {
 
 	@Inject(method = "setupAttackAnimation", at = @At("TAIL"), require = 0)
 	private void elementalweapons$weaponSwing(T s, CallbackInfo ci) {
+		if (s instanceof com.elementalweapons.client.anim.SwingStep pm && pm.elementalweapons$move()[com.elementalweapons.client.anim.Motion.SIZE] > 0) return;   // 플레이어는 Motion 이 그림
 		float t = s.swingAnimation;
 		if (s instanceof com.elementalweapons.client.anim.SwingStep st && st.elementalweapons$local())
 			t = com.elementalweapons.client.fx.CombatFx.adjust(net.minecraft.client.Minecraft.getInstance().player, t);
