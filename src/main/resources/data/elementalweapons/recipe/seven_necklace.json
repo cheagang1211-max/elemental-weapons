@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"elementalweapons:amber_charm",
+		"elementalweapons:pearl_earring",
+		"elementalweapons:fulgurite_ring",
+		"elementalweapons:wind_feather",
+		"elementalweapons:flame_ring",
+		"elementalweapons:sun_pendant",
+		"elementalweapons:soul_charm",
+		"elementalweapons:element_essence",
+		"elementalweapons:element_essence"
+	],
+	"result": {
+		"id": "elementalweapons:seven_necklace",
+		"count": 1
+	}
+}

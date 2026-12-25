@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"XOX",
+		"X X",
+		"XOX"
+	],
+	"key": {
+		"X": "elementalweapons:worldtree_amber",
+		"O": "elementalweapons:orichalcum_ingot"
+	},
+	"result": {
+		"id": "elementalweapons:amber_charm",
+		"count": 1
+	}
+}

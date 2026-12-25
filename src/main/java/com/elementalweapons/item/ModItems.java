@@ -179,6 +179,7 @@ public class ModItems {
 					output.accept(ENHANCE_STONE);
 					output.accept(BLESS_STONE);
 					for (int i = 0; i < 7; i++) { output.accept(TownGoods.mineral(i)); output.accept(TownGoods.food(i)); }
+					for (int i = 0; i < 8; i++) output.accept(Trinkets.get(i));
 					for (Item it : WOODEN.values()) output.accept(it);
 					output.accept(com.elementalweapons.rift.RiftItems.RIFT_KEY);
 					for (Element element : Element.values()) {

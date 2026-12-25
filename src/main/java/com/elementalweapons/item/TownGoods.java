@@ -45,13 +45,16 @@ public final class TownGoods {
 	public static void initialize() {
 		int[] feed = {6, 4, 3, 3, 10, 9, 3};
 		for (int i = 0; i < 7; i++) {
-			MINERAL[i] = ModItems.register(key(MINERAL_ID[i]), Item::new, new Item.Properties().rarity(Rarity.RARE));
+			MINERAL[i] = ModItems.register(key(MINERAL_ID[i]), Item::new, new Item.Properties().rarity(Rarity.RARE).component(net.minecraft.core.component.DataComponents.LORE,
+					new net.minecraft.world.item.component.ItemLore(List.of(lore("이 마을 특산품 장인에게 가져가면 물건으로 바꿔 줌"), lore("6개 + 오리하르콘 주괴 2개 → " + Trinkets.KO[i])))));
 			boolean drink = i == 0 || i == 1 || i == 6;
 			FOOD[i] = ModItems.register(key(FOOD_ID[i]), Item::new, new Item.Properties().rarity(Rarity.RARE).stacksTo(16).food(
 					new FoodProperties.Builder().nutrition(feed[i]).saturationModifier(0.8F).alwaysEdible().build(),
 					(drink ? Consumables.defaultDrink() : Consumables.defaultFood()).onConsume(new ApplyStatusEffectsConsumeEffect(effects(i))).build()));
 		}
 	}
+
+	private static net.minecraft.network.chat.Component lore(String s) { return net.minecraft.network.chat.Component.literal(s).withStyle(st -> st.withItalic(false).withColor(net.minecraft.ChatFormatting.GRAY)); }
 
 	private static ResourceKey<Item> key(String id) { return ResourceKey.create(Registries.ITEM, ElementalWeaponsMod.id(id)); }
 }

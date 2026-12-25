@@ -73,6 +73,7 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		sell(offers, stone, 8, com.elementalweapons.item.ModItems.ELEMENT_ESSENCE, 1);
 		sell(offers, stone, 16, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
 		sell(offers, stone, 1, Items.EXPERIENCE_BOTTLE, 4);
+		sellTwo(offers, stone, 6, ModBlocks.item("orichalcum_ingot"), 2, com.elementalweapons.item.Trinkets.get(rg));   // 장신구
 	}
 
 	protected static void sellTwo(MerchantOffers offers, Item cost, int n, Item cost2, int n2, Item result) {

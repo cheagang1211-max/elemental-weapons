@@ -242,7 +242,7 @@ public final class TownMines {
 		p.getInventory().clearContent();
 		var m = com.elementalweapons.mob.ModMobs.MERCHANT.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 		m.setPost(i.artisan); m.snapTo(i.artisan.getX() + 0.5, i.artisan.getY(), i.artisan.getZ() + 0.5); m.tick();
-		if (m.getOffers().size() != 6 || !m.getOffers().get(0).getResult().is(TownGoods.food(rg))) bad.append(" 장인거래").append(m.getOffers().size());
+		if (m.getOffers().size() != 7 || !m.getOffers().get(0).getResult().is(TownGoods.food(rg))) bad.append(" 장인거래").append(m.getOffers().size());
 		m.discard();
 		return (bad.isEmpty() ? "ok" : "문제:" + bad) + " (특산 광물 200번 중 " + n + "개)";
 	}

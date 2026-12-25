@@ -155,6 +155,9 @@ public final class DevSelfTest {
 			out.append("\n   ").append(com.elementalweapons.world.sky.TownMines.NAME[rg]).append(ok ? " ok" : " FAIL").append(" 광맥 ").append(c[1]).append('/').append(c[0]).append(", 깊이 ").append(c[4]).append(", ").append(t);
 		}
 		p.removeAllEffects();
+		String tr = com.elementalweapons.item.Trinkets.trial(level, p);
+		if (!tr.isEmpty()) failures++;
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} TRINKETS 장신구 8종{}", tr.isEmpty() ? "OK  " : "FAIL", tr);
 		if (bad > 0) failures++;
 		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} MINES 문제 {}곳{}", bad == 0 ? "OK  " : "FAIL", bad, out);
 	}

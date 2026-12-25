@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"XOX",
+		"X X",
+		"XOX"
+	],
+	"key": {
+		"X": "elementalweapons:soulstone",
+		"O": "elementalweapons:orichalcum_ingot"
+	},
+	"result": {
+		"id": "elementalweapons:soul_charm",
+		"count": 1
+	}
+}

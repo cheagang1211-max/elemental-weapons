@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"XOX",
+		"X X",
+		"XOX"
+	],
+	"key": {
+		"X": "elementalweapons:fulgurite",
+		"O": "elementalweapons:orichalcum_ingot"
+	},
+	"result": {
+		"id": "elementalweapons:fulgurite_ring",
+		"count": 1
+	}
+}
