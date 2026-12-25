@@ -58,6 +58,7 @@ public final class DevSelfTest {
 			if (tick == 16) checkMobs(level);
 			if (tick == 17) checkGear();
 			if (tick == 18) checkReclaim(level);
+			if (tick >= 20 && tick <= 90) checkDragonMagnet(level, tick - 20);
 			if (tick == 21) for (int rg = 0; rg < 7; rg++) com.elementalweapons.world.sky.TownMines.trialAt(level, rg);
 			if (tick == 450) checkMines(level);
 			if (tick >= 20 && tick <= 420) checkKatana(level, tick - 20);
@@ -195,6 +196,47 @@ public final class DevSelfTest {
 		p.setItemInHand(hand, net.minecraft.world.item.ItemStack.EMPTY);
 		if (KATANA.length() > 0) failures++;
 		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} KATANA 납도·발도{}", KATANA.length() == 0 ? "OK  " : "FAIL", KATANA.length() > 400 ? KATANA.substring(0, 400) : KATANA);
+	}
+
+	private static com.elementalweapons.mob.SkyDragon dragon;
+	private static final ItemEntity[] PULL = new ItemEntity[4];
+	private static final StringBuilder DM = new StringBuilder();
+	/** 용: 내리면 바로 둥지로. 자력: 가까운 것만 끌려와 주워지고, 먼 것·내가 버린 것·가방이 가득 찬 때는 그대로 */
+	private static void checkDragonMagnet(ServerLevel level, int t) {
+		var p = net.fabricmc.fabric.api.entity.FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-magnet".getBytes()), "ew_magnet"));
+		var nest = new net.minecraft.core.BlockPos(-30, 220, -30);
+		var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+		if (t == 0) {
+			for (int x = 0; x <= 24; x++) for (int z = -2; z <= 2; z++) level.setBlock(new net.minecraft.core.BlockPos(-40 + x, 299, 30 + z), stone, 3);
+			level.setBlock(new net.minecraft.core.BlockPos(-37, 300, 30), stone, 3);   // 턱
+			p.getInventory().clearContent();
+			p.setPos(-39.5, 300, 30.5);
+			dragon = com.elementalweapons.mob.ModMobs.SKY_DRAGON.create(level, EntitySpawnReason.COMMAND);
+			dragon.snapTo(-20, 212, -10); dragon.setHome(nest); level.addFreshEntity(dragon);
+			// 시험용 플레이어는 실제로 올라타지는 못해서, 주인만 정해지고 바로 내린 상태가 됨
+			dragon.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+		}
+		if (t == 7) DM.append(dragon.isRemoved() || dragon.blockPosition().distSqr(nest) < 9 ? "" : " 용이안돌아감" + dragon.blockPosition());
+		if (t == 8) dragon.discard();
+		var it = new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.DIAMOND, net.minecraft.world.item.Items.EMERALD, net.minecraft.world.item.Items.GOLD_INGOT, net.minecraft.world.item.Items.IRON_INGOT};
+		if (t == 10) for (int i = 0; i < 3; i++) {   // 0: 턱 너머 4칸, 1: 12칸 밖, 2: 내가 버린 것
+			PULL[i] = new ItemEntity(level, i == 1 ? -27.5 : -35.5, 300.2, 30.5, new net.minecraft.world.item.ItemStack(it[i], 3), 0, 0, 0);
+			if (i == 2) PULL[i].setThrower(p);
+			level.addFreshEntity(PULL[i]);
+		}
+		if (t == 50) {
+			DM.append(p.getInventory().countItem(it[0]) == 3 ? "" : " 안끌려옴" + PULL[0].position()).append(PULL[1].isAlive() && PULL[1].getX() > -28 ? "" : " 먼것이끌려옴").append(PULL[2].isAlive() && PULL[2].getX() > -36 ? "" : " 버린것이끌려옴");
+			for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+			PULL[3] = new ItemEntity(level, -35.5, 300.2, 31.5, new net.minecraft.world.item.ItemStack(it[3], 1), 0, 0, 0);
+			level.addFreshEntity(PULL[3]);
+		}
+		if (t >= 10) com.elementalweapons.item.ItemMagnet.pull(level, List.of(p));
+		if (t < 70) return;
+		DM.append(PULL[3].isAlive() && PULL[3].getX() > -36 ? "" : " 가득찼는데끌려옴");
+		for (ItemEntity e : PULL) e.discard();
+		p.getInventory().clearContent();
+		if (DM.length() > 0) failures++;
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} DRAGON 용 돌아가기·아이템 자력{}", DM.length() == 0 ? "OK  " : "FAIL", DM);
 	}
 
 	private static void checkMobs(ServerLevel level) {

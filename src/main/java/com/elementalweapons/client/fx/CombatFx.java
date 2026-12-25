@@ -16,7 +16,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
@@ -45,7 +44,7 @@ import com.elementalweapons.spell.CombatFxNet;
  *  ② 잔상 — 순간 이동·빠른 돌진 때 지나온 자리에 빛나는 몸의 잔상
  *  ③ 타격감 — 내 공격이 맞는 순간 동작이 아주 짧게 멈칫(히트스톱) + 화면 흔들림 + 시야 펀치
  *  ④ 큰 충격 화면 흔들림 (서버 신호), 돌진할 때 시야가 살짝 넓어짐
- *  ⑤ 궁극기 영화 연출 — 위아래 검은 띠 + 3인칭 카메라
+ *  ⑤ 궁극기 연출 — 3인칭 카메라 (검은 띠·확대는 없음)
  *  설정: config/elementalweapons-client.properties (trails / afterimage / shake / cinematic = true/false)
  */
 public final class CombatFx {
@@ -147,8 +146,7 @@ public final class CombatFx {
 
 	/** Camera.calculateFov 결과에 곱함 (mixin) */
 	public static float fovMul() {
-		float c = cineK();
-		return 1F + fovPunch + c * 0.06F;
+		return 1F + fovPunch;
 	}
 
 	// ---------------------------------------------------------------- 밤처럼 어두워지는 하늘 (엑스칼리버)
@@ -166,33 +164,15 @@ public final class CombatFx {
 	private static float smooth01(float x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
 	// ---------------------------------------------------------------- ⑤ 궁극기 영화 연출
-	private static int cineTicks, cineTotal, cineColor;
+	private static int cineTicks;
 	private static CameraType cinePrev;
 
-	private static float cineK() {
-		if (cineTicks <= 0 || cineTotal <= 0) return 0;
-		int age = cineTotal - cineTicks;
-		return Math.min(1F, Math.min(age / 8F, cineTicks / 10F));
-	}
-
-	private static void startCine(int ticks, int color) {
+	private static void startCine(int ticks) {
 		if (!CINEMATIC) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (cineTicks <= 0) cinePrev = mc.options.getCameraType();
-		cineTicks = ticks; cineTotal = ticks; cineColor = color;
+		cineTicks = ticks;
 		mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-	}
-
-	private static void hud(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker dt) {
-		float k = cineK();
-		if (k <= 0) return;
-		int h = (int) (g.guiHeight() * 0.11F * (k * k * (3 - 2 * k)));
-		g.fill(0, 0, g.guiWidth(), h, 0xFF000000);
-		g.fill(0, g.guiHeight() - h, g.guiWidth(), g.guiHeight(), 0xFF000000);
-		int line = 0xFF000000 | cineColor;
-		int a = (int) (k * 160) << 24;
-		g.fill(0, h, g.guiWidth(), h + 1, a | (line & 0xFFFFFF));
-		g.fill(0, g.guiHeight() - h - 1, g.guiWidth(), g.guiHeight() - h, a | (line & 0xFFFFFF));
 	}
 
 	// ---------------------------------------------------------------- ② 잔상
@@ -247,7 +227,6 @@ public final class CombatFx {
 			try { render(ctx.poseStack(), ctx.submitNodeCollector()); }
 			catch (Throwable t) { ElementalWeaponsMod.LOGGER.error("[연출] 그리기 오류", t); TRAILS = false; AFTERIMAGE = false; }
 		});
-		HudElementRegistry.addLast(ElementalWeaponsMod.id("cinematic_bars"), CombatFx::hud);
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() && player == Minecraft.getInstance().player && entity instanceof LivingEntity) {
 				Held h = held(player);
@@ -259,7 +238,7 @@ public final class CombatFx {
 			return InteractionResult.PASS;
 		});
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Shake.TYPE, (p, ctx) -> shake(p.power(), p.ticks()));
-		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Cine.TYPE, (p, ctx) -> startCine(p.ticks(), p.color()));
+		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Cine.TYPE, (p, ctx) -> startCine(p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Night.TYPE, (p, ctx) -> { nightTicks = p.ticks(); nightTotal = p.ticks(); nightTint = p.tint(); });
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Violin.TYPE, (p, ctx) -> com.elementalweapons.client.fx.ViolinFx.start(p.entity(), p.ticks()));
 		ClientPlayNetworking.registerGlobalReceiver(CombatFxNet.Vfx.TYPE, (p, ctx) -> SkillVfx.receive(p));

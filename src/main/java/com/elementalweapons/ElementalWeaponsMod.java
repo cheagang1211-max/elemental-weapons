@@ -24,6 +24,7 @@ public class ElementalWeaponsMod implements ModInitializer {
 		ModItems.initialize();
 		com.elementalweapons.item.TownGoods.initialize();
 		com.elementalweapons.item.Trinkets.initialize();
+		com.elementalweapons.item.ItemMagnet.initialize();
 		com.elementalweapons.item.ShieldHand.initialize();
 		com.elementalweapons.fx.ModParticles.initialize();
 		com.elementalweapons.rift.RiftItems.initialize();
