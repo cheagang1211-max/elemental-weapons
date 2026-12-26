@@ -637,8 +637,10 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 		double[][] hand = {{beamAngle + turn, s.radius()}, {beamAngle + Math.PI - turn * 0.55, s.radius() * 0.68}};
 		for (double[] h : hand) {
 			Vec3 to = c.add(Math.cos(h[0]) * h[1], 0, Math.sin(h[0]) * h[1]);
-			if (t < 30) { if (t % 3 == 0) Fx.line(level, BossFx.WARN_YELLOW, c, to, 0.7); continue; }
-			if (t % 2 == 0) { Fx.line(level, ElementFx.dust(e, 2.4F), c, to, 0.4); Fx.line(level, ElementFx.particle(e), c.add(0, 0.25, 0), to.add(0, 0.25, 0), 1.2); }
+			if (t < 30) { if (t % 5 == 0) { com.elementalweapons.spell.Vfx.beam(level, c.add(0, 0.7, 0), to.add(0, 0.7, 0), 0.3F, 0xFFE040, 8, 0); Fx.line(level, BossFx.WARN_YELLOW, c, to, 0.8); } continue; }
+			com.elementalweapons.spell.Vfx.beam(level, c.add(0, 0.8, 0), to.add(0, 0.8, 0), 1.1F, ElementFx.color(e), 5, 0);
+			if (t % 2 == 0) Fx.line(level, ElementFx.dust(e, 2.4F), c, to, 0.5);
+			if (t % 3 == 0) Fx.line(level, ElementFx.particle(e), c.add(0, 0.25, 0), to.add(0, 0.25, 0), 1.6);
 			for (Player p : BossFx.players(level, c, h[1] + 1)) {
 				double dx = p.getX() - c.x, dz = p.getZ() - c.z, along = dx * Math.cos(h[0]) + dz * Math.sin(h[0]), perp = Math.abs(-dx * Math.sin(h[0]) + dz * Math.cos(h[0]));
 				if (along > 0 && along < h[1] && perp < 0.9 && p.getY() - c.y < 0.65 && p.getY() - c.y > -2 && canHit(p, 15)) { hurt(level, p, s.damage(), e); Fx.launch(p, 0, 0.45, 0); }
@@ -656,6 +658,7 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 			markedPos.clear();
 			double a0 = this.getRandom().nextDouble() * Math.PI * 2;
 			for (int i = 0; i < 3; i++) markedPos.add(BossFx.ground(level, anchor.x + Math.cos(a0 + i * 2.1) * (7 + i * 2), anchor.z + Math.sin(a0 + i * 2.1) * (7 + i * 2)));
+			for (Vec3 p : markedPos) com.elementalweapons.spell.Vfx.circle(level, p.add(0, 0.12, 0), (float) s.radius(), 0x7CFFB0, 74, false);
 			for (Player p : BossFx.players(level, anchor, 40)) if (p instanceof net.minecraft.server.level.ServerPlayer sp) sp.sendOverlayMessage(Component.literal("⌛ 시간이 멈춘다! 빛나는 원 안으로!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		}
 		if (t < 70) {
@@ -669,6 +672,7 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 			Fx.sound(level, anchor, SoundEvents.BELL_BLOCK, 3.0F, 0.5F);
 			Fx.sound(level, anchor, SoundEvents.GLASS_BREAK, 2.0F, 0.5F);
 			fxVis(level, 15, e, anchor, 26, 3.2F);
+			com.elementalweapons.spell.Vfx.ring(level, anchor.add(0, 0.4, 0), 1F, 24F, 0.4F, 0.9F, ElementFx.color(e), 14, true);
 			for (int k = 1; k < 5; k++) Fx.ring(level, ElementFx.dust(e, 2.0F), anchor.add(0, 0.4, 0), k * 6, 40, k);
 			for (Player p : BossFx.players(level, anchor, 34)) {
 				boolean safe = false;

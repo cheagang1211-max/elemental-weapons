@@ -50,7 +50,7 @@ public class TowerScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		super.extractRenderState(g, mx, my, pt);
 		g.text(font, "⌛ 시련의 탑", left + 142, top + 10, 0xFFFFD37A, true);
-		g.text(font, "최고 " + data.best() + " / " + TrialTower.TOP + "층", left + 214, top + 10, 0xFFE0D8F0, false);
+		g.text(font, "최고 " + data.best() + "층", left + 216, top + 10, 0xFFE0D8F0, false);
 		int x = left + 148, y = top + 31, zone = (pick - 1) / 5;
 		g.text(font, pick + "~" + (pick + 4) + "층  " + TrialTower.ZONE[zone], x, y, ZONE_COL[zone], true);
 		for (int f = pick; f < pick + 5; f++) {

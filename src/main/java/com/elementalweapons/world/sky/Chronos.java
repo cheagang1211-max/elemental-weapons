@@ -170,11 +170,13 @@ public final class Chronos {
 	}
 	private static void swirl(ServerLevel l, Vec3 c, boolean alongX, int t) {
 		if (l.getNearestPlayer(c.x, c.y, c.z, 48, false) == null) return;
-		for (int k = 0; k < 5; k++) {
-			double a = t * .06 + k * Math.PI * 2 / 5, r = 4.2 - (t * .05 + k * .8) % 4.2, x = Math.cos(a + r) * r, y = Math.sin(a + r) * r;
-			Fx.at(l, Fx.dust(k % 2 == 0 ? 0x8FE8FF : 0xFFD37A, 1.3F), alongX ? c.add(0, y, x) : c.add(x, y, 0));
+		for (int k = 0; k < 21; k++) {   // 세 갈래 소용돌이
+			double r = 4.3 - (t * .04 + k / 3 * .62) % 4.3, a = t * .06 + k % 3 * Math.PI * 2 / 3, x = Math.cos(a + r) * r, y = Math.sin(a + r) * r;
+			Fx.at(l, Fx.dust(k % 3 == 0 ? 0xFFD37A : 0x8FE8FF, (float) (1.2 + r * .35)), alongX ? c.add(0, y, x) : c.add(x, y, 0));
 		}
 		if (t % 20 == 2) Fx.burst(l, com.elementalweapons.fx.P.END_ROD, c, 6, 2, .02);
+		if (t % 48 == 2) com.elementalweapons.spell.Vfx.circle(l, c, 3.9F, 0x6FD8FF, 66, true);   // 문 안에 도는 시계 마법진
+		if (t % 48 == 26) com.elementalweapons.spell.Vfx.circle(l, c, 2.2F, 0xFFC860, 66, true);
 	}
 	/** 시간의 문을 지나 크로노스로 */
 	public static void enter(ServerPlayer p) {

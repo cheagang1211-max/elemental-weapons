@@ -180,7 +180,7 @@ public final class ModSky {
 		var m = type.create(ow, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
 		if (m == null) return;
 		var at = freeSpot(ow, pos);
-		m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(Math.atan2(pos.getX(), -pos.getZ())), 0);
+		m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(Chronos.isKeeper(pos) ? Math.atan2(pos.getX() - Chronos.CX, Chronos.CZ - pos.getZ()) : Math.atan2(pos.getX(), -pos.getZ())), 0);
 		m.setPost(at);
 		ow.addFreshEntity(m);
 	}
