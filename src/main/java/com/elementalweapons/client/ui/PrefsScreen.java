@@ -25,6 +25,7 @@ class PrefsScreen extends SubScreen {
 				new Row("검기 궤적", "무기를 휘두른 자리에 빛이 남아요", () -> CombatFx.TRAILS, () -> CombatFx.TRAILS = !CombatFx.TRAILS),
 				new Row("돌진 잔상", "빠르게 움직일 때 뒤에 모습이 남아요", () -> CombatFx.AFTERIMAGE, () -> CombatFx.AFTERIMAGE = !CombatFx.AFTERIMAGE),
 				new Row("궁극기 카메라", "대형 기술을 쓰면 뒤에서 보는 시점으로 바뀌어요", () -> CombatFx.CINEMATIC, () -> CombatFx.CINEMATIC = !CombatFx.CINEMATIC),
+				new Row("게임 전용 체력·아이템 칸", "끄면 마인크래프트 기본 하트와 아이템 칸으로 돌아가요", () -> CombatFx.HUD, () -> CombatFx.HUD = !CombatFx.HUD),
 				new Row("튜토리얼 안내", "화면 오른쪽 위에 다음에 할 일을 보여 줘요", () -> CombatFx.GUIDE, () -> CombatFx.GUIDE = !CombatFx.GUIDE),
 				new Row("아이템 자력", "가까이 떨어진 아이템이 저절로 끌려와요", () -> magnet, () -> { magnet = !magnet; ClientPlayNetworking.send(new ItemMagnet.Toggle(magnet)); })};
 		int rh = Math.min(30, (h - 40) / rows.length);

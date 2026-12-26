@@ -25,7 +25,11 @@
 		"NightSkyMixin",
 		"NightFogMixin",
 		"NightLightMixin",
-		"GameMenuMixin"
+		"GameMenuMixin",
+		"GuiTextureSkinMixin",
+		"GuiSpriteSkinMixin",
+		"GuiLabelMixin",
+		"InventoryScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

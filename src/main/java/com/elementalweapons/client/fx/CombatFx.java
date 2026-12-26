@@ -56,7 +56,7 @@ public final class CombatFx {
 	// ---------------------------------------------------------------- 설정
 	public static boolean DEBUG = false, DEBUG_TYPE = false, LOG = false;
 	private static int dbgN;
-	public static boolean TRAILS = true, AFTERIMAGE = true, SHAKE = true, CINEMATIC = true, GUIDE = true;
+	public static boolean TRAILS = true, AFTERIMAGE = true, SHAKE = true, CINEMATIC = true, GUIDE = true, HUD = true;
 
 	private static void loadConfig() {
 		Path f = FabricLoader.getInstance().getConfigDir().resolve("elementalweapons-client.properties");
@@ -67,9 +67,9 @@ public final class CombatFx {
 			AFTERIMAGE = !"false".equals(p.getProperty("afterimage"));
 			SHAKE = !"false".equals(p.getProperty("shake"));
 			CINEMATIC = !"false".equals(p.getProperty("cinematic"));
-			GUIDE = !"false".equals(p.getProperty("guide"));
+			GUIDE = !"false".equals(p.getProperty("guide")); HUD = !"false".equals(p.getProperty("hud"));
 			p.setProperty("trails", "" + TRAILS); p.setProperty("afterimage", "" + AFTERIMAGE);
-			p.setProperty("shake", "" + SHAKE); p.setProperty("cinematic", "" + CINEMATIC); p.setProperty("guide", "" + GUIDE);
+			p.setProperty("shake", "" + SHAKE); p.setProperty("cinematic", "" + CINEMATIC); p.setProperty("guide", "" + GUIDE); p.setProperty("hud", "" + HUD);
 			try (Writer w = Files.newBufferedWriter(f)) { p.store(w, "Elemental Weapons 연출 설정 (true = 켜기, false = 끄기) - trails 검기 궤적, afterimage 잔상, shake 화면 흔들림/히트스톱, cinematic 궁극기 영화 연출"); }
 		} catch (IOException e) { ElementalWeaponsMod.LOGGER.warn("[연출] 설정 파일을 읽지 못함", e); }
 	}
@@ -78,7 +78,7 @@ public final class CombatFx {
 	public static void saveConfig() {
 		Properties p = new Properties();
 		p.setProperty("trails", "" + TRAILS); p.setProperty("afterimage", "" + AFTERIMAGE); p.setProperty("shake", "" + SHAKE);
-		p.setProperty("cinematic", "" + CINEMATIC); p.setProperty("guide", "" + GUIDE);
+		p.setProperty("cinematic", "" + CINEMATIC); p.setProperty("guide", "" + GUIDE); p.setProperty("hud", "" + HUD);
 		try (Writer w = Files.newBufferedWriter(FabricLoader.getInstance().getConfigDir().resolve("elementalweapons-client.properties"))) { p.store(w, "Elemental Weapons 연출 설정 (게임 메뉴 → 연출·편의)"); }
 		catch (IOException e) { ElementalWeaponsMod.LOGGER.warn("[연출] 설정을 저장하지 못함", e); }
 	}

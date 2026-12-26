@@ -36,6 +36,7 @@ public final class GrowthClient {
 		OPEN_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.growth", InputConstants.KEY_K, KeyMapping.Category.GAMEPLAY));
 		QUEST_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.quest", InputConstants.KEY_J, KeyMapping.Category.GAMEPLAY));
 		HOME_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.home", InputConstants.KEY_B, KeyMapping.Category.GAMEPLAY));
+		com.elementalweapons.client.ui.GameHud.init();
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "growth_hud"), GrowthHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "tutorial_hud"), TutorialHud::render);
 		ClientTickEvents.END_CLIENT_TICK.register(GrowthClient::tick);
