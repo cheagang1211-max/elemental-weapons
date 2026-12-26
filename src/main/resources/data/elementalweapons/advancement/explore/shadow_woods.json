@@ -3,8 +3,8 @@
 		"icon": {
 			"id": "elementalweapons:umbral_crystal"
 		},
-		"title": "그림자 숲에 발을 딛다",
-		"description": "그림자 숲에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"title": "테네브라에 발을 딛다",
+		"description": "어둠의 땅 테네브라에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
 		"frame": "task",
 		"show_toast": true,
 		"announce_to_chat": true,

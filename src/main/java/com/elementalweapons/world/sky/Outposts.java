@@ -42,7 +42,7 @@ public final class Outposts {
 	private static final java.lang.ref.SoftReference<?>[] MODELS = new java.lang.ref.SoftReference<?>[7];
 	private static final boolean[] HAS_NPC = new boolean[7];
 
-	private static final String[] REGION_KO = {"꽃의 숲", "푸른 숲", "뇌운 고원", "질풍 고원", "화산 평원", "광휘 평원", "그림자 숲", "원소의 심연"};
+	private static final String[] REGION_KO = PlaceNames.REGION;
 	// 나무, 판자, 돌, 지붕 계단, 양털 색
 	private static final String[][] PAL = {
 			{"oak", "oak", "mossy_cobblestone", "spruce", "red"},

@@ -3,8 +3,8 @@
 		"icon": {
 			"id": "elementalweapons:gale_crystal"
 		},
-		"title": "바람의 고원에 발을 딛다",
-		"description": "바람의 고원에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"title": "벤탈리아에 발을 딛다",
+		"description": "바람의 땅 벤탈리아에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
 		"frame": "task",
 		"show_toast": true,
 		"announce_to_chat": true,

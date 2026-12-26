@@ -3,8 +3,8 @@
 		"icon": {
 			"id": "elementalweapons:bloom_crystal"
 		},
-		"title": "꽃의 숲에 발을 딛다",
-		"description": "꽃의 숲에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"title": "피오렌티아에 발을 딛다",
+		"description": "꽃의 땅 피오렌티아에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
 		"frame": "task",
 		"show_toast": true,
 		"announce_to_chat": true,

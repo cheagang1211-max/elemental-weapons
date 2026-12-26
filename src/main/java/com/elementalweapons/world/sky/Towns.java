@@ -22,7 +22,7 @@ final class Towns {
 	private Towns() {}
 
 	static final int R = 40;
-	private static final String[] NAME = {"엘프 수목 마을", "호수 마을", "피뢰 요새", "바람의 언덕 마을", "용광로 요새", "빛의 신전 도시", "망령 마을", "심연의 전초기지"};
+	private static final String[] NAME = PlaceNames.TOWN;
 	private static final String[] GROUND = {"blossom_grass", "azure_grass", "storm_grass", "gale_grass", "ember_soil", "radiant_grass", "shadow_grass", "abyss_stone"};
 	// 포장석, 포장석2, 성벽돌, 성벽 담, 빛
 	private static final String[][] STONE = {

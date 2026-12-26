@@ -35,6 +35,7 @@ public final class ModSky {
 		Regrow.initialize();
 		Annex.initialize();
 		TownRebuild.initialize();
+		PlaceNames.initialize();
 		ArenaDuel.initialize();
 		ShrineBlessing.initialize();
 		Summit.initialize();

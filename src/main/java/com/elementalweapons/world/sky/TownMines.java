@@ -57,7 +57,6 @@ public final class TownMines {
 
 	static final String[] ORE = {"bloom_ore", "tide_ore", "storm_ore", "gale_ore", "ember_ore", "radiant_ore", "umbral_ore"};
 	public static final String[] NAME = {"세계수 뿌리 광산", "심해 수정 광산", "축전 갱도", "풍혈 채석장", "용암 심층 갱", "태양 성소 광산", "망자의 납골 광산"};
-	private static final String[] TOWN = {"엘프 수목 마을", "호수 마을", "피뢰 요새", "바람의 언덕", "용광로 요새", "빛의 신전 도시", "망령 마을"};
 	private static final int[] COLOR = {0x7BD36B, 0x3FA0FF, 0xFFE25A, 0xBFF4FF, 0xFF7A1A, 0xFFE27A, 0xB060FF};
 	private static final int REGROW = 6000, WAIT = 20 * 60;
 

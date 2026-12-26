@@ -33,6 +33,7 @@ import net.minecraft.util.Util;
 import com.elementalweapons.ElementalWeaponsMod;
 import com.elementalweapons.growth.Characters;
 import com.elementalweapons.item.Element;
+import com.elementalweapons.world.sky.PlaceNames;
 
 /**
  * 접속하면 캐릭터 선택보다 먼저 나오는 오프닝.
@@ -59,13 +60,13 @@ public class OpeningScreen extends Screen {
 
 	private static final Shot[] STORY = {
 			new Shot("castle", 5200, "구름 위에 떠 있는 성, 천공성", "일곱 원소의 힘이 이 하늘을 떠받치고 있었다", 0xFFFFE9B8, null, 1, 1),
-			land("grass", "꽃의 숲", "세계수가 숨 쉬는 땅", Element.GRASS, 0.75F),
-			land("water", "푸른 숲", "호수 위에 잠든 마을", Element.WATER, 0.84F),
-			land("electric", "뇌운 고원", "번개가 멈추지 않는 도시", Element.ELECTRIC, 0.94F),
-			land("wind", "질풍 고원", "바람이 태어나는 언덕", Element.WIND, 1.12F),
-			land("fire", "화산 평원", "용암이 지키는 성채", Element.FIRE, 1.26F),
-			land("light", "광휘 평원", "황금빛 신전의 땅", Element.LIGHT, 1.5F),
-			land("dark", "그림자 숲", "밤이 끝나지 않는 대성당", Element.DARK, 1.68F),
+			land("grass", PlaceNames.REGION[0], "세계수가 숨 쉬는 꽃의 땅", Element.GRASS, 0.75F),
+			land("water", PlaceNames.REGION[1], "호수 위에 잠든 물의 땅", Element.WATER, 0.84F),
+			land("electric", PlaceNames.REGION[2], "번개가 멈추지 않는 땅", Element.ELECTRIC, 0.94F),
+			land("wind", PlaceNames.REGION[3], "바람이 태어나는 땅", Element.WIND, 1.12F),
+			land("fire", PlaceNames.REGION[4], "용암이 지키는 불의 땅", Element.FIRE, 1.26F),
+			land("light", PlaceNames.REGION[5], "황금 신전이 빛나는 땅", Element.LIGHT, 1.5F),
+			land("dark", PlaceNames.REGION[6], "밤이 끝나지 않는 어둠의 땅", Element.DARK, 1.68F),
 			new Shot("boss_ignis", 1700, "그러던 어느 날", "", 0xFFFFB08A, SoundEvents.ENDER_DRAGON_GROWL, 0.8F, 0.5F),
 			new Shot("boss_nox", 1700, "잠들어 있던 힘이 깨어났다", "", 0xFFD0A8FF, null, 1, 1),
 			new Shot("boss_prima", 4200, "하늘을 되찾을 자는 누구인가", "이제, 당신의 이야기가 시작된다", 0xFFFFFFFF, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.7F, 0.4F),

@@ -70,7 +70,7 @@ final class TownDesigns {
 				String[] f = n < 0.3 ? new String[]{"allium", "allium", "pink_tulip"} : n < 0.5 ? new String[]{"poppy", "oxeye_daisy", "pink_petals[flower_amount=4]"} : n < 0.7 ? new String[]{"pink_petals[flower_amount=4]", "wildflowers[flower_amount=4]", "short_grass"} : new String[]{"lily_of_the_valley", "azure_bluet", "white_tulip"};
 				set(x, g(x, z) + 1, z, f[k % 3]);
 			}
-			welcome("엘프 수목 마을", "꽃의 숲", "세계수의 품", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[0], PlaceNames.REGION[0], "세계수의 품", "상인 · 대장장이");
 		}
 
 		void worldTree(double a0, int[][] th) {
@@ -196,7 +196,7 @@ final class TownDesigns {
 				for (double t = -4; t <= 4; t += 0.5) { int x = ri(cx + tx * t), z = ri(cz + tz * t); set(x, g(ri(cx), ri(cz)) + 7 + (Math.abs(t) < 2 ? 1 : 0), z, "dark_prismarine"); } });
 			along(10, 52, 73, (x, y, z) -> { if (!m.empty(x, y + 1, z)) return; col(x, y + 1, y + 3, z, "prismarine_wall"); set(x, y + 4, z, "sea_lantern"); set(x, y + 5, z, "dark_prismarine_slab"); });
 			scatter(6, 3, 53, 78, 1, (x, y, z) -> { if (!m.empty(x, y + 1, z)) return; if (h(x, 1, z) % 5 == 0 && r(x, z) > 64) { willow(x, y, z); return; } set(x, y, z, "grass_block"); for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (h(x + a, 2, z + b) % 3 != 0 && g(x + a, z + b) == y && plan[TownModel.col(x + a, z + b)] >= 0) { set(x + a, y, z + b, "grass_block"); m.setIfEmpty(x + a, y + 1, z + b, pick(h(x + a, 1, z + b) >> 2, "blue_orchid", "cornflower", "azure_bluet", "fern")); } });
-			welcome("호수 마을", "푸른 숲", "물 위의 도시", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[1], PlaceNames.REGION[1], "물 위의 도시", "상인 · 대장장이");
 		}
 		void shopOnDeck(Lot l, boolean smith) { int c = TownModel.col(l.x(), l.z()), old = m.ground[c]; m.ground[c] = 1; shop(l, smith, "stripped_spruce_log", "spruce_planks", "dark_prismarine", smith ? "cyan_wool" : "blue_wool", "white_wool", "lantern", "spruce_fence"); m.ground[c] = old; }
 		void railing() {
@@ -274,7 +274,7 @@ final class TownDesigns {
 			for (int i = 0; i < out.size(); i++) if (i % 4 == 2) tank(out.get(i)); else hall(out.get(i), 4, 5, i);
 			along(9, 14, 74, (x, y, z) -> { if (!m.empty(x, y + 1, z)) return; col(x, y + 1, y + 3, z, "deepslate_tile_wall"); set(x, y + 4, z, "waxed_copper_bulb[lit=true]"); set(x, y + 5, z, "waxed_lightning_rod"); });
 			scatter(9, 4, 40, 78, 2, (x, y, z) -> { if (!m.empty(x, y + 1, z) || Math.abs(oct(x, z) - 57) < 4) return; if (r(x, z) > 64) { int H = 3 + h(x, 1, z) % 6; for (int c = 0; c <= H; c++) disc(x, y + c, z, 1.6 - c * 1.4 / H, c % 3 == 2 ? "amethyst_block" : "deepslate"); set(x, y + H + 1, z, "amethyst_cluster"); } else { set(x, y + 1, z, "waxed_chiseled_copper"); set(x, y + 2, z, "waxed_lightning_rod"); set(x + 1, y + 1, z, "barrel"); } });
-			welcome("피뢰 요새", "뇌운 고원", "번개를 모으는 도시", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[2], PlaceNames.REGION[2], "번개를 모으는 도시", "상인 · 대장장이");
 		}
 		void wall() {
 			for (int x = -64; x <= 64; x++) for (int z = -64; z <= 64; z++) { double o = oct(x, z); if (o < 55 || o >= 59 || r(x, z) > RI) continue; int y0 = g(x, z); boolean gate = isPath(x, z);
@@ -351,7 +351,7 @@ final class TownDesigns {
 				int y = g(ri(cx), ri(cz)); for (double t = -4; t <= 4; t += 0.5) set(ri(cx + tx * t), y + 7 + (Math.abs(t) < 2.5 ? 1 : 0), ri(cz + tz * t), "smooth_quartz"); });
 			along(9, 16, 74, (x, y, z) -> { if (isBusy(x, z)) return; set(x, y + 1, z, "diorite_wall"); set(x, y + 2, z, "diorite_wall"); set(x, y + 3, z, "lantern"); });
 			scatter(5, 8, 16, 78, 0, (x, y, z) -> { if (!m.empty(x, y + 1, z) || !TownModel.st("ew:gale_grass").equals(m.get(x, y, z))) return; set(x, y, z, "grass_block"); set(x, y + 1, z, pick(h(x, 1, z) >> 2, "white_tulip", "cornflower", "oxeye_daisy", "short_grass", "azure_bluet")); });
-			welcome("바람의 언덕", "질풍 고원", "하늘에 닿은 하얀 마을", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[3], PlaceNames.REGION[3], "하늘에 닿은 하얀 마을", "상인 · 대장장이");
 		}
 		void pinwheel() {
 			int b = 16; String[] W = {"smooth_quartz", "calcite", "white_concrete"};
@@ -422,7 +422,7 @@ final class TownDesigns {
 			along(9, 24, 74, (x, y, z) -> { if (!m.empty(x, y + 1, z)) return; col(x, y + 1, y + 2, z, "polished_blackstone_wall"); set(x, y + 3, z, "chiseled_polished_blackstone"); set(x, y + 4, z, "lantern"); });
 			scatter(7, 5, 40, 78, 2, (x, y, z) -> { int o = Math.max(Math.abs(x), Math.abs(z)); if (o < W + 4 || !m.empty(x, y + 1, z)) return;   // 성 밖: 현무암 가시
 				int H = 3 + h(x, 1, z) % 7; for (int c = 0; c <= H; c++) disc(x, y + c, z, 1.7 - c * 1.5 / H, pick(h(x, c, z), "basalt", "smooth_basalt", "blackstone")); if (H > 6) set(x, y + H, z, "magma_block"); });
-			welcome("용광로 요새", "화산 평원", "불과 강철의 도시", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[4], PlaceNames.REGION[4], "불과 강철의 도시", "상인 · 대장장이");
 		}
 		void volcano() {
 			for (int x = -18; x <= 18; x++) for (int z = -18; z <= 18; z++) { double q = r(x, z), a = Math.atan2(z, x); if (q > 17.6) continue;
@@ -491,7 +491,7 @@ final class TownDesigns {
 			along(10, 22, 74, (x, y, z) -> { if (!m.empty(x, y + 1, z) || !m.empty(x, y + 4, z)) return; set(x, y + 1, z, "chiseled_quartz_block"); set(x, y + 2, z, "quartz_pillar"); set(x, y + 3, z, "ochre_froglight"); });
 			scatter(6, 6, 28, 78, 1, (x, y, z) -> { if (!m.empty(x, y + 1, z) || !m.empty(x, y + 6, z) || Math.abs(r(x, z) - 40) < 4 || Math.abs(r(x, z) - 63.5) < 4) return; if (h(x, 1, z) % 3 == 0) { for (int c = 1; c <= 8; c++) for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (Math.abs(a) + Math.abs(b) <= (c > 1 && c < 6 ? 1 : 0)) m.setIfEmpty(x + a, y + c, z + b, a == 0 && b == 0 && c < 7 ? "ew:radiant_log" : "ew:radiant_leaves"); }
 				else for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (g(x + a, z + b) == y && m.empty(x + a, y + 1, z + b)) { set(x + a, y, z + b, "grass_block"); set(x + a, y + 1, z + b, pick(h(x + a, 1, z + b) >> 2, "dandelion", "oxeye_daisy", "white_tulip", "torchflower")); } });
-			welcome("빛의 신전 도시", "광휘 평원", "황금 돔의 성소", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[5], PlaceNames.REGION[5], "황금 돔의 성소", "상인 · 대장장이");
 		}
 		void temple() {
 			for (int s = 0; s < 4; s++) for (int x = -19 + s; x <= 19 - s; x++) for (int z = -19 + s; z <= 19 - s; z++) { if (r(x, z) > 21.5 - s) continue; boolean edge = r(x, z) > 20.5 - s || Math.max(Math.abs(x), Math.abs(z)) == 19 - s;
@@ -546,7 +546,7 @@ final class TownDesigns {
 			scatter(7, 7, 28, 78, 1, (x, y, z) -> { if (!m.empty(x, y + 1, z) || Math.abs(r(x, z) - 63) < 3) return; int k = h(x, 1, z) % 8;
 				if (k < 3) dead(x, y, z); else if (k == 3) { set(x, y + 1, z, "jack_o_lantern[facing=" + pick(h(x, 3, z), "north", "south", "east", "west") + "]"); set(x + 1, y, z, m.get(x + 1, y, z) == null ? "podzol" : "podzol"); if (g(x + 1, z) == y) m.setIfEmpty(x + 1, y + 1, z, "pumpkin"); }
 				else if (k == 4) { int H = 3 + h(x, 2, z) % 5; for (int c = 0; c <= H; c++) disc(x, y + c, z, 1.3 - c * 1.1 / H, "amethyst_block"); set(x, y + H + 1, z, "amethyst_cluster"); } else { set(x, y, z, "podzol"); set(x, y + 1, z, pick(k, "wither_rose", "allium", "fern", "dead_bush")); } });
-			welcome("망령 마을", "그림자 숲", "종소리가 멎은 거리", "상인 · 대장장이");
+			welcome(PlaceNames.TOWN[6], PlaceNames.REGION[6], "종소리가 멎은 거리", "상인 · 대장장이");
 		}
 		void dead(int x, int y, int z) {
 			int H = 7 + h(x, 5, z) % 5; col(x, y + 1, y + H, z, "ew:shadow_log");

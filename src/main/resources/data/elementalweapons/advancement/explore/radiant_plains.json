@@ -3,8 +3,8 @@
 		"icon": {
 			"id": "elementalweapons:radiant_crystal"
 		},
-		"title": "빛의 평원에 발을 딛다",
-		"description": "빛의 평원에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"title": "솔라리스에 발을 딛다",
+		"description": "빛의 땅 솔라리스에 간다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
 		"frame": "task",
 		"show_toast": true,
 		"announce_to_chat": true,
