@@ -46,7 +46,7 @@ import com.elementalweapons.ElementalWeaponsMod;
 public final class Characters {
 	private Characters() {}
 
-	public static final int SLOTS = 9;
+	public static final int SLOTS = 15;
 	private static final String ATTACH_KEY = "fabric:attachments";
 	private static final String MY_KEY = ElementalWeaponsMod.MOD_ID + ":characters";
 
@@ -55,6 +55,8 @@ public final class Characters {
 		public static final Codec<Roster> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("active").forGetter(Roster::active),
 				CompoundTag.CODEC.listOf().fieldOf("slots").forGetter(Roster::slots)).apply(i, Roster::new));
+		/** 저장된 캐릭터는 그대로 두고 빈 칸을 SLOTS 개까지 채움 */
+		Roster grown() { List<CompoundTag> l = new ArrayList<>(slots); while (l.size() < SLOTS) l.add(new CompoundTag()); return new Roster(active, l); }
 		static Roster fresh() { List<CompoundTag> l = new ArrayList<>(); for (int i = 0; i < SLOTS; i++) l.add(new CompoundTag()); return new Roster(0, l); }
 	}
 
@@ -98,6 +100,36 @@ public final class Characters {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 클라 → 서버: 놀던 중에 캐릭터 바꾸기 (메뉴) */
+	public record Change() implements CustomPacketPayload {
+		public static final Change INSTANCE = new Change();
+		public static final Type<Change> TYPE = new Type<>(ElementalWeaponsMod.id("characters_change"));
+		public static final StreamCodec<io.netty.buffer.ByteBuf, Change> CODEC = StreamCodec.unit(INSTANCE);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+	/** 마지막으로 다친 때 · 마지막으로 바꾼 때 */
+	private static final java.util.Map<UUID, Long> HURT = new java.util.HashMap<>(), SWAP = new java.util.HashMap<>();
+
+	/** 지금 바꿀 수 없는 까닭 (바꿀 수 있으면 null) */
+	static String cannot(ServerPlayer p) {
+		long now = p.level().getGameTime();
+		if (!p.isAlive()) return "되살아난 뒤에 바꿀 수 있습니다.";
+		if (now - HURT.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) < 200) return "싸우는 중에는 바꿀 수 없습니다. 10초 뒤에 다시 해 주세요.";
+		if (p.getX() > 20000) return "보스방과 시련의 탑에서는 바꿀 수 없습니다.";
+		if (p.isPassenger()) return "내린 뒤에 바꿀 수 있습니다.";
+		if (now - SWAP.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) < 200) return "방금 바꾸셨어요. 잠시 뒤에 다시 해 주세요.";
+		return null;
+	}
+
+	static void change(ServerPlayer p) {
+		if (choosing(p)) { open(p); return; }
+		String no = cannot(p);
+		if (no != null) { p.sendSystemMessage(Component.literal(no).withStyle(ChatFormatting.GRAY)); return; }
+		SWAP.put(p.getUUID(), p.level().getGameTime());
+		p.closeContainer();
+		open(p);
+	}
+
 	/** 아직 캐릭터를 고르는 중인 플레이어 (피해를 받지 않음) */
 	private static final Set<UUID> CHOOSING = new HashSet<>();
 
@@ -106,15 +138,30 @@ public final class Characters {
 	public static void initialize() {
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Change.TYPE, Change.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Change.TYPE, (pl, ctx) -> change(ctx.player()));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> { if (e instanceof ServerPlayer p) HURT.put(p.getUUID(), p.level().getGameTime()); });
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> { HURT.clear(); SWAP.clear(); });
 		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (pl, ctx) -> pick(ctx.player(), pl.slot()));
 		ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> server.execute(() -> open(h.getPlayer())));
 		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> CHOOSING.remove(h.getPlayer().getUUID()));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amt) -> !(e instanceof ServerPlayer p && choosing(p)));
 	}
 
+	/** 자동 점검: 아홉 칸이던 저장본이 그대로 이어지는지 */
+	public static String trial() {
+		List<CompoundTag> old = new ArrayList<>();
+		for (int i = 0; i < 9; i++) { CompoundTag t = new CompoundTag(); if (i != 4) t.putInt("n", i); old.add(t); }
+		Roster r = new Roster(4, old).grown();
+		if (r.active() != 4 || r.slots().size() != SLOTS) return " 칸 수";
+		for (int i = 0; i < SLOTS; i++) if (!r.slots().get(i).equals(i < 9 ? old.get(i) : new CompoundTag())) return " 내용";
+		return "";
+	}
+
 	static Roster roster(ServerPlayer p) {
 		Roster r = p.getAttached(ROSTER);
-		if (r == null || r.slots().size() != SLOTS) { r = Roster.fresh(); p.setAttached(ROSTER, r); }
+		if (r == null) { r = Roster.fresh(); p.setAttached(ROSTER, r); }
+		else if (r.slots().size() < SLOTS) { r = r.grown(); p.setAttached(ROSTER, r); }   // 칸이 적던 때의 저장본: 뒤에 빈 칸만 덧붙임
 		return r;
 	}
 

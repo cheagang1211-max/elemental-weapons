@@ -16,7 +16,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -83,7 +83,7 @@ public class OpeningScreen extends Screen {
 	private int lastKey = Integer.MIN_VALUE;
 	private long lastKeyAt;
 	private boolean struck;
-	private Button replay;
+	private GameButton replay;
 
 	public OpeningScreen(Characters.Open data) {
 		super(Component.literal("원소 무기"));
@@ -145,7 +145,7 @@ public class OpeningScreen extends Screen {
 	// ------------------------------------------------------------------ 진행
 	@Override
 	protected void init() {
-		replay = addRenderableWidget(Button.builder(Component.literal("오프닝 다시 보기"), b -> restart()).bounds(width - 116, height - 24, 110, 18).build());
+		replay = addRenderableWidget(GameButton.builder(Component.literal("오프닝 다시 보기"), b -> restart()).bounds(width - 116, height - 24, 110, 18).build());
 		replay.visible = title && !leaving;
 	}
 

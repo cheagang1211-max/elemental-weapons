@@ -24,7 +24,8 @@
 		"SpecialModelRenderersAccessor",
 		"NightSkyMixin",
 		"NightFogMixin",
-		"NightLightMixin"
+		"NightLightMixin",
+		"GameMenuMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

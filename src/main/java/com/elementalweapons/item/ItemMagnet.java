@@ -4,11 +4,22 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
+
+import com.elementalweapons.ElementalWeaponsMod;
 
 /**
  * 자력: 땅에 떨어진 아이템이 가까운 플레이어에게 끌려와 저절로 주워짐.
@@ -20,7 +31,19 @@ public final class ItemMagnet {
 	/** 끌어오는 거리 (칸) */
 	public static final double RANGE = 6;
 
+	/** 메뉴에서 자력을 꺼 둔 사람 */
+	public static final AttachmentType<Boolean> OFF = AttachmentRegistry.<Boolean>builder().persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath()
+			.syncWith(ByteBufCodecs.BOOL.cast(), AttachmentSyncPredicate.targetOnly()).buildAndRegister(ElementalWeaponsMod.id("magnet_off"));
+
+	public record Toggle(boolean on) implements CustomPacketPayload {
+		public static final Type<Toggle> TYPE = new Type<>(ElementalWeaponsMod.id("magnet_toggle"));
+		public static final StreamCodec<ByteBuf, Toggle> CODEC = ByteBufCodecs.BOOL.map(Toggle::new, Toggle::on);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public static void initialize() {
+		PayloadTypeRegistry.serverboundPlay().register(Toggle.TYPE, Toggle.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Toggle.TYPE, (m, ctx) -> { if (m.on()) ctx.player().removeAttached(OFF); else ctx.player().setAttached(OFF, true); });
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerLevel l : server.getAllLevels()) if (!l.players().isEmpty()) pull(l, l.players());
 		});
@@ -30,7 +53,7 @@ public final class ItemMagnet {
 	public static void pull(ServerLevel level, List<ServerPlayer> players) {
 		Map<ItemEntity, ServerPlayer> near = new IdentityHashMap<>();
 		for (ServerPlayer p : players) {
-			if (!p.isAlive() || p.isSpectator()) continue;
+			if (!p.isAlive() || p.isSpectator() || p.getAttachedOrElse(OFF, false)) continue;
 			for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(RANGE), e -> wants(p, e))) {
 				ServerPlayer q = near.get(e);
 				if (q == null || p.distanceToSqr(e) < q.distanceToSqr(e)) near.put(e, p);

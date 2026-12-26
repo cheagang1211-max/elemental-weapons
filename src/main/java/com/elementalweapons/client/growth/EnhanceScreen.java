@@ -3,7 +3,7 @@ package com.elementalweapons.client.growth;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -19,7 +19,7 @@ public class EnhanceScreen extends Screen {
 	private static final int W = 300, H = 236;
 	private int left, top;
 	private boolean protect;
-	private Button go, guard;
+	private GameButton go, guard;
 	static int flash, flashKind, flashLevel;
 
 	public EnhanceScreen() { super(Component.literal("강화의 제단")); }
@@ -29,11 +29,11 @@ public class EnhanceScreen extends Screen {
 	@Override
 	protected void init() {
 		left = (width - W) / 2; top = (height - H) / 2;
-		go = addRenderableWidget(Button.builder(Component.literal("⚒ 강화하기"), b -> ClientPlayNetworking.send(new Enhancement.Try(protect)))
+		go = addRenderableWidget(GameButton.builder(Component.literal("⚒ 강화하기"), b -> ClientPlayNetworking.send(new Enhancement.Try(protect)))
 				.bounds(left + W - 112, top + H - 28, 100, 20).build());
-		guard = addRenderableWidget(Button.builder(Component.literal(""), b -> protect = !protect)
+		guard = addRenderableWidget(GameButton.builder(Component.literal(""), b -> protect = !protect)
 				.bounds(left + 12, top + H - 28, 170, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
+		addRenderableWidget(GameButton.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
 	}
 
 	@Override

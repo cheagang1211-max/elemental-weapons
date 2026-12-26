@@ -5,7 +5,7 @@ import java.util.List;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -21,7 +21,7 @@ import com.elementalweapons.growth.Characters;
 import com.elementalweapons.item.Element;
 import com.elementalweapons.item.PlayerClass;
 
-/** 접속할 때 캐릭터 고르기 (메이플스토리처럼 9칸) */
+/** 접속할 때 캐릭터 고르기 (메이플스토리처럼 15칸) */
 public class CharacterSelectScreen extends Screen {
 	private static final EquipmentSlot[] GEAR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 	private static final Identifier WHITE = Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "textures/entity/white_avatar.png");
@@ -30,6 +30,8 @@ public class CharacterSelectScreen extends Screen {
 	private final List<RemotePlayer> avatars = new ArrayList<>();
 	private int sel;
 	private int cw, ch, gx, gy, gap = 6;
+	/** 윗줄 칸 수 (아랫줄은 나머지) */
+	private static final int TOP = (Characters.SLOTS + 1) / 2;
 	private long lastClick;
 	private int lastSlot = -1;
 	/** 첫 화면에서 한꺼번에 그리느라 멈추지 않게 아바타를 한 장면에 하나씩 나타냄 */
@@ -60,17 +62,18 @@ public class CharacterSelectScreen extends Screen {
 			for (int k = 0; k < GEAR.length && k < f.gear().size(); k++) a.setItemSlot(GEAR[k], f.gear().get(k));
 			avatars.add(a);
 		}
-		// 두 줄 (5 + 4)
-		cw = Math.min(78, (width - 24 - gap * 4) / 5);
-		ch = Math.min(100, (height - 70 - gap) / 2);
-		gx = (width - (cw * 5 + gap * 4)) / 2;
+		// 두 줄 (8 + 7)
+		gap = width < 520 ? 4 : 6;
+		cw = Math.min(78, (width - 16 - gap * (TOP - 1)) / TOP);
+		ch = Math.min(120, (height - 70 - gap) / 2);
+		gx = (width - (cw * TOP + gap * (TOP - 1))) / 2;
 		gy = 34;
 		int by = gy + ch * 2 + gap + 8;
-		addRenderableWidget(Button.builder(Component.literal("▶ 게임 시작"), b -> start()).bounds(width / 2 - 60, Math.min(by, height - 24), 120, 20).build());
+		addRenderableWidget(GameButton.builder(Component.literal("▶ 게임 시작"), b -> start()).bounds(width / 2 - 60, Math.min(by, height - 24), 120, 20).build());
 	}
 
 	private int[] cell(int i) {
-		int row = i < 5 ? 0 : 1, col = i < 5 ? i : i - 5;
+		int row = i < TOP ? 0 : 1, col = i < TOP ? i : i - TOP;
 		int x = gx + col * (cw + gap) + (row == 1 ? (cw + gap) / 2 : 0);
 		int y = gy + row * (ch + gap);
 		return new int[]{x, y};
@@ -121,7 +124,7 @@ public class CharacterSelectScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		super.extractRenderState(g, mx, my, pt);
 		g.centeredText(font, "✦ 캐릭터 선택 ✦", width / 2, 10, 0xFFFFD34D);
-		g.centeredText(font, "캐릭터를 고르고 '게임 시작' (두 번 누르면 바로 시작) · 다시 접속하면 바꿀 수 있어요", width / 2, 21, 0xFF9A93B8);
+		g.centeredText(font, "캐릭터를 고르고 '게임 시작' (두 번 누르면 바로 시작) · 게임 중에는 ESC 메뉴에서 바꿀 수 있어요", width / 2, 21, 0xFF9A93B8);
 		if (shown < avatars.size()) shown++;
 		for (int i = 0; i < data.infos().size(); i++) {
 			Characters.Info f = data.infos().get(i);
@@ -139,13 +142,13 @@ public class CharacterSelectScreen extends Screen {
 			g.fill(px - cw / 3 + 3, foot + 3, px + cw / 3 - 3, foot + 5, 0x60000000);
 			// 아바타
 			RemotePlayer a = avatars.get(i);
-			int size = Math.max(14, (int) (ch * 0.3F));
+			int size = Math.max(14, (int) Math.min(ch * 0.3F, cw * 0.55F));
 			if (i < shown) InventoryScreen.extractEntityInInventoryFollowsMouse(g, x + 2, y + 4, x + cw - 2, foot + 2, size, 0.0625F, on ? mx : px, on ? my : y + ch / 2, a);
 			// 글자
 			int ty = foot + 7;
 			if (!f.used()) {
-				g.centeredText(font, "새 캐릭터", px, ty, 0xFFD8D8E8);
-				g.centeredText(font, "슬롯 " + (i + 1), px, ty + 9, 0xFF7A7398);
+				small(g, "새 캐릭터", px, ty, 0xFFD8D8E8, cw - 4, 1F);
+				small(g, "슬롯 " + (i + 1), px, ty + 9, 0xFF7A7398, cw - 4, 1F);
 			} else {
 				g.centeredText(font, "Lv." + f.level(), px, ty, 0xFFFFFFFF);
 				String job = f.cls() <= 0 ? "직업 없음" : (f.job().isEmpty() ? PlayerClass.of(f.cls()).koName : f.job());
@@ -157,9 +160,10 @@ public class CharacterSelectScreen extends Screen {
 		}
 	}
 
-	private void small(GuiGraphicsExtractor g, String t, int cx, int y, int col, int maxW) {
+	private void small(GuiGraphicsExtractor g, String t, int cx, int y, int col, int maxW) { small(g, t, cx, y, col, maxW, 0.8F); }
+	private void small(GuiGraphicsExtractor g, String t, int cx, int y, int col, int maxW, float max) {
 		float sc = Math.min(1F, maxW / (float) Math.max(1, font.width(t)));
-		sc = Math.max(0.55F, Math.min(0.8F, sc));
+		sc = Math.max(0.5F, Math.min(max, sc));
 		g.pose().pushMatrix();
 		g.pose().translate(cx, y);
 		g.pose().scale(sc, sc);

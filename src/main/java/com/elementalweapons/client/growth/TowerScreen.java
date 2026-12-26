@@ -2,7 +2,7 @@ package com.elementalweapons.client.growth;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -22,11 +22,11 @@ public class TowerScreen extends Screen {
 		left = (width - W) / 2; top = (height - H) / 2;
 		for (int i = 0; i < 6; i++) {
 			int f = i * 5 + 1; boolean ok = TrialTower.canStart(data.best(), f);
-			Button b = addRenderableWidget(Button.builder(Component.literal(f + "층부터"), x -> { pick = f; }).bounds(left + 78, top + H - 32 - i * 26, 54, 18).build());
+			GameButton b = addRenderableWidget(GameButton.builder(Component.literal(f + "층부터"), x -> { pick = f; }).bounds(left + 78, top + H - 32 - i * 26, 54, 18).build());
 			b.active = ok;
 		}
-		addRenderableWidget(Button.builder(Component.literal("⚔ 도전"), b -> { ClientPlayNetworking.send(new TrialTower.Start(pick)); onClose(); }).bounds(left + W - 98, top + H - 28, 88, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
+		addRenderableWidget(GameButton.builder(Component.literal("⚔ 도전"), b -> { ClientPlayNetworking.send(new TrialTower.Start(pick)); onClose(); }).bounds(left + W - 98, top + H - 28, 88, 20).build());
+		addRenderableWidget(GameButton.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
 	}
 
 	@Override

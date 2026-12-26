@@ -2,7 +2,7 @@ package com.elementalweapons.client.skill;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -46,10 +46,10 @@ public class EvolveScreen extends Screen {
 		top = Math.max(38, (height - (cls == 0 ? CH * 2 + GAP : CH)) / 2 + (cls == 0 ? 16 : 8));
 		for (int i = 0; i < n; i++) {
 			final int idx = i;
-			addRenderableWidget(Button.builder(Component.literal("선택"), b -> pick(idx))
+			addRenderableWidget(GameButton.builder(Component.literal("선택"), b -> pick(idx))
 					.bounds(cx(i) + 4, cy(i) + CH - (cls == 0 ? 17 : 22), CW - 8, cls == 0 ? 14 : 16).build());
 		}
-		if (cls != 0) addRenderableWidget(Button.builder(Component.literal("← 직업 다시 고르기"), b -> { cls = 0; clearWidgets(); init(); })
+		if (cls != 0) addRenderableWidget(GameButton.builder(Component.literal("← 직업 다시 고르기"), b -> { cls = 0; clearWidgets(); init(); })
 				.bounds(width / 2 - 60, top + CH + 6, 120, 18).build());
 	}
 

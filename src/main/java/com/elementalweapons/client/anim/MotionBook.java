@@ -65,7 +65,10 @@ final class MotionBook {
 		// ---- 마총: 한손 겨눔 / 반동 / 두손 겨눔 / 두손 반동 / 허리
 		"pA: rx -1.52 ry -.06 rz 0 re 0 rt 0 wx 1.55", "pR: rx -1.68 ry -.04 rz .03 re -.12 rt 0 wx 1.5", "pB: rx -1.5 ry -.3 rz 0 re -.05 rt 0 wx 1.55 lx -1.45 ly .5 lz 0 le -.15 lt 0",
 		"pBR: rx -1.62 ry -.27 rz 0 re -.14 rt 0 wx 1.5 lx -1.55 ly .5 lz 0 le -.24 lt 0", "pH: rx -.35 ry .1 rz .1 re -1.2 rt 0 wx 1.4",
-		"sCH: rx .55 ry -.8 rz .05 re -1.8 rt 0 wx 1.2 g 1", "sTH: rx -1.45 ry -.25 rz 0 re 0 rt 0 wx 1.45 g 1",             // 창 찌르기
+		// ---- 창 곧게 찌르기: 허리에 당김 / 더 깊이 당김 / 맞는 순간 / 끝까지 뻗음 / 온몸으로 뻗음 / 거둬들임
+		"sCH: rx .55 ry -.8 rz .05 re -1.8 rt 0 wx 1.2 g 1 st 1 sx -6.5 sy 9.5 sz 3.5 sp .04 sg 0", "sCD: rx .55 ry -.8 rz .05 re -1.8 rt 0 wx 1.2 g 1 st 1 sx -7 sy 9 sz 6 sp .06 sg 1",
+		"sTH: rx -1.45 ry -.25 rz 0 re 0 rt 0 wx 1.45 g 1 st 1 sx -3.5 sy 5.5 sz -12.5 sp 0 sg -4", "sTX: rx -1.45 ry -.25 rz 0 re 0 rt 0 wx 1.45 g 1 st 1 sx -3 sy 5.2 sz -15.5 sp 0 sg -4.8",
+		"sTD: rx -1.45 ry -.25 rz 0 re 0 rt 0 wx 1.45 g 1 st 1 sx -2.5 sy 6.5 sz -18 sp 0 sg -5", "sRC: rx -.9 ry -.4 rz 0 re -1.2 rt 0 wx 1.4 g 1 st 1 sx -5.5 sy 8 sz -4 sp -.03 sg -1",
 	};
 
 	// 평타: 무기마다 1·2·3타 (창은 5 = 4타)
@@ -91,10 +94,10 @@ final class MotionBook {
 		"SCYTHE2|13|.1|0 SR oL2 bCL;.17 CR bx .5 by -.8 bz .15 bLL2;.29 CR bx .55 by -1.0 bz .2 bLL2;.4 SL T0 bMD;.53 SL bx -.15 by .55 bz -.1 bUE;.68 UP bx -.3 by .8 bz -.15 bUE2 py 1.5;1 N0 oR bUE",
 		"SCYTHE3|13|0|0 N0 oR bRE oy 0;.18 LD2 cR2 bCR2 oy .55;.28 LD2 cR2 bCR2 oy .4;.42 WDD bx .3 by 0 bz 0 bFW oy -2.6;.58 WD bx .3 by -.2 bz 0 bFW oy -5.2;.74 DR oL2 bCL oy -6.283;1 SR oL bCL oy -6.283",
 		// 창: 두손 내지르기 → 퍼올리기 → 깊이 파고들기 → 치켜들어 내리치기
-		"SPEAR1|9|1|0 N0 T0 sCH;.2 LD cR sCH;.3 LD2 cR2 sCH rx .75;.4 SR oL sTH;.52 DR oL2 sTH;.7 DR oL2 sTH pz 6;1 SR oL sTH rx -1.1 re -.5",
-		"SPEAR2|9|.3|0 SR oL sTH;.18 CR bx .5 by .4 bz 0 bTL;.29 CR bx .6 by .5 bz -.1 bTL;.4 SL T0 bMD;.52 UP bk bUE py 1;.68 UP bk2 bUE2 py 1.5;1 N0 bk bUE",
-		"SPEAR3|9|1|0 N0 bk bUE;.2 LD2 cR2 sCH;.3 LD2 bx .35 by 1.0 bz -.1 sCH rx .85;.4 DR oL2 sTH pz 7;.52 DR bx .5 by -.95 bz .1 sTH pz 10;.72 DR bx .5 by -.95 bz .1 sTH pz 9;1 SR oL2 sTH rx -1.2 re -.4",
-		"SPEAR5|9|.2|0 SR oL sCH;.14 UP bk bTP;.29 TK bk2 bTP2 py 5;.4 WD fd bSM py 0;.5 WDD fd2 bSM2 py 0;.62 WDD bx .7 bSM;.8 WDD fd2 bSM2;1 WD fd bSM",
+		"SPEAR1|9|1|0 N0 T0 sCH;.17 LD cR sCH;.3 LD2 cR2 sCD;.4 SR oL sTH pz 4;.5 DR oL2 sTX pz 7;.62 DR oL2 sTX pz 7;.82 SR oL sRC pz 3;1 SR bx .16 by -.2 bz .03 sRC pz 2",
+		"SPEAR2|9|.3|0 SR bx .16 by -.2 bz .03 bG;.18 CR bx .5 by .4 bz 0 bTL;.29 CR bx .6 by .5 bz -.1 bTL;.4 SL T0 bMD;.52 UP bk bUE py 1;.68 UP bk2 bUE2 py 1.5;1 N0 bk bUE",
+		"SPEAR3|9|1|0 N0 bk bUE;.16 LD2 cR sCH;.3 LD2 bx .3 by 1.1 bz -.1 sCD sz 7 pz -4;.4 DR oL2 sTH pz 8;.51 DR bx .5 by -.95 bz .1 sTD pz 12;.66 DR bx .5 by -.95 bz .1 sTD pz 12;.84 SR oL sRC pz 5;1 SR oL sRC pz 3",
+		"SPEAR5|9|.2|0 SR oL bG;.14 UP bk bTP;.29 TK bk2 bTP2 py 5;.4 WD fd bSM py 0;.5 WDD fd2 bSM2 py 0;.62 WDD bx .7 bSM;.8 WDD fd2 bSM2;1 WD fd bSM",
 		// 카타나: 어깨 위 사선 베기 → 파고드는 가로 베기 → 두 바퀴 난도
 		"KATANA1|8|.3|0 N0 T0 bG;.17 LD cR bHR;.28 LD2 cR2 bHR2;.4 SR oL bMD;.53 SR oL2 bLL;.68 DR oL3 bLL2;1 SR oL2 bLL",
 		"KATANA2|8|.3|0 SR oL2 bLL;.18 LDL cL bCL2;.29 LDL cL2 bCL2;.4 SL bx .2 by 0 bz 0 bFW pz 5;.53 DL oR bRE pz 7;.68 DL oR2 bRE2 pz 7;1 SL oR bRE",
@@ -192,11 +195,11 @@ final class MotionBook {
 		// ---- 회피: 어깨로 구르기
 		s(62, "회피 구르기|14|0|0 CR fd aCH oCH ox 0;.14 CR fd2 rx -.8 ry -.3 rz 0 re -1.4 wx .6 lx -.8 ly .3 lz 0 le -1.4 ox .5 py -2;.34 TK bx .95 by 0 bz 0 hx .5 rx -.7 ry -.4 re -1.8 wx .6 lx -.7 ly .4 le -1.8 ox 2.4 py -4;.6 TK bx .95 by 0 bz 0 hx .5 rx -.7 ry -.4 re -1.8 wx .6 lx -.7 ly .4 le -1.8 ox 5.0 py -4;.8 CR fd hx 0 aCH oDN ox 6.283 py 0;1 SR oL aG oBK ox 6.283");
 		// ---- 창
-		s(64, "창 섬광 돌격|14|.8|0 N0 T0 sCH;.14 LD2 cR2 sCH rx .8;.28 DR oL2 sTH pz 8;.55 DR bx .6 by -.9 bz .1 sTH pz 10;.75 DR oL2 sTH;1 SR oL sTH rx -1.1 re -.5");
-		s(65, "창 질풍 연격|18|1|0 N0 T0 sCH;.1 LD2 cR2 sCH;.2 DR oL2 sTH;.3 LD cR sCH;.4 SR oL2 sTH ry -.45 bz .15;.5 LD cR sCH;.6 SR oL2 sTH ry -.05 bz -.05;.7 LD2 cR2 sCH rx .8;.82 DR oL3 sTH pz 8;1 SR oL sTH rx -1.1 re -.5");
+		s(64, "창 섬광 돌격|14|.8|0 N0 T0 sCH;.14 LD2 cR2 sCD;.28 DR oL2 sTX pz 9;.55 DR bx .5 by -.95 bz .1 sTD pz 12;.75 DR oL2 sTX pz 8;1 SR oL sRC pz 3");
+		s(65, "창 질풍 연격|18|1|0 N0 T0 sCH;.1 LD2 cR2 sCD;.2 DR oL2 sTX;.3 LD cR sCH sy 8;.4 SR oL2 sTX sy 3 sp -.08;.5 LD cR sCH;.6 SR oL2 sTX sy 8 sp .1;.7 LD2 cR2 sCD sz 7;.82 DR oL3 sTD pz 11;1 SR oL sRC pz 4");
 		s(66, "창 유성 강하|30|.1|0 N0 T0 bG;.14 CR fd2 bTL;.32 LP bk bUE py 8;.46 TK bk2 rx -2.7 ry -.3 rz 0 re -.7 rt 0 wx 2.5 g 1 py 11;.54 WD fd rx -1.0 ry -.4 re -.2 rt 0 wx 2.4 g 1 py 0;.62 KN fd2 rx -.8 ry -.4 re -.3 rt 0 wx 2.3 g 1;.8 KN fd rx -.85 ry -.4 re -.35 rt 0 wx 2.35 g 1;1 SR oL bG");
 		s(67, "창 원소 투창|18|.8|0 N0 T0 aG oG g 0;.18 LD cR aHR oRE rx -2.2 wx 2.2;.36 LD2 bx -.25 by 1.0 bz -.12 rx -2.3 ry .6 rz .3 re -1.4 rt 0 wx 2.1 oRE;.47 SR oL2 aTH oBK pz 4;.6 DR fd2 aLL oBK pz 6;1 SR oL2 aLL oBK");
-		s(68, "창 천공 질주|34|.3|0 N0 T0 sCH;.14 CR fd2 bTL;.3 LD2 cR2 sCH rx .8;.44 DR oL2 sTH pz 9;.7 DR bx .7 by -.8 bz .08 sTH pz 11;.88 DR bx .65 by -.8 bz .08 sTH pz 9;1 SR oL sTH");
+		s(68, "창 천공 질주|34|.3|0 N0 T0 sCH;.14 CR fd2 sCH;.3 LD2 cR2 sCD;.44 DR oL2 sTX pz 9;.7 DR bx .55 by -.85 bz .08 sTD pz 12;.88 DR bx .5 by -.8 bz .08 sTD pz 10;1 SR oL sRC");
 		// ---- 카타나
 		s(69, "카타나 섬광 발도|14|.2|0 N0 T0 bHP;.14 LD2 bx .5 by -.55 bz .05 bHP;.22 LD2 bx .55 by -.6 bz .05 bHP ry -.6;.32 DR bx .4 by .2 bz 0 aFW oCH g 0 pz 8;.44 DR bx .35 by .8 bz -.1 aRO oBK g 0 pz 10;.62 DR oR2 aRO oBK ry .95 g 0 pz 9;.82 KN fd aRO rx -.6 oCH g 0;1 N0 T0 bHP");
 		s(70, "카타나 천 개의 칼날|24|0|0 N0 T0 bG oy 0;.12 LD2 cR2 bCR2 oy .6;.2 LD2 cR2 bCR2 oy .5;.34 WD bx .3 by 0 bz .12 bFW oy -4.2;.48 WDD bx .3 by 0 bz -.12 bUE rx -1.9 oy -8.4;.6 WDD bx .35 by -.4 bz .05 bCL oy -12.566;.7 LD cR bHR2 oy -12.566;.8 DR oL2 bMD oy -12.566;.88 DR oL3 bLL2 oy -12.566;1 SR oL2 bLL oy -12.566");

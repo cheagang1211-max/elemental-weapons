@@ -2,7 +2,7 @@ package com.elementalweapons.client.growth;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -23,9 +23,9 @@ public class GrowthScreen extends Screen {
 	private int left, top, px;
 	private boolean narrow;
 	public static boolean coreMode = false;
-	private final java.util.List<Button> statBtns = new java.util.ArrayList<>();
-	private Button paragonBtn;
-	private final Button[] coreBtns = new Button[com.elementalweapons.growth.CoreForge.IDS.length];
+	private final java.util.List<GameButton> statBtns = new java.util.ArrayList<>();
+	private GameButton paragonBtn;
+	private final GameButton[] coreBtns = new GameButton[com.elementalweapons.growth.CoreForge.IDS.length];
 
 	public GrowthScreen() { super(Component.literal("원소 성장")); }
 
@@ -35,35 +35,37 @@ public class GrowthScreen extends Screen {
 		left = narrow ? (width - W) / 2 : (width - W - PG - PW) / 2;
 		top = (height - H) / 2;
 		px = narrow ? left + W - PW : left + W + PG;
+		boolean low = height < H + 44;   // 화면이 낮으면 아래 단추를 왼쪽 칸 안으로
+		int lx = left + 11, ly = top + H - 25;
 		statBtns.clear();
 		for (int i = 0; i < coreBtns.length; i++) {
 			final int idx = i;
-			coreBtns[i] = addRenderableWidget(Button.builder(Component.literal("+"), b -> ClientPlayNetworking.send(new com.elementalweapons.growth.CoreForge.Up(idx)))
+			coreBtns[i] = addRenderableWidget(GameButton.builder(Component.literal("+"), b -> ClientPlayNetworking.send(new com.elementalweapons.growth.CoreForge.Up(idx)))
 					.bounds(px + PW - 15, top + 26 + i * RH, 12, 10).build());
 		}
 		for (int i = 0; i < 4; i++) {
 			final int stat = i;
-			statBtns.add(addRenderableWidget(Button.builder(Component.literal("+"), b -> {
+			statBtns.add(addRenderableWidget(GameButton.builder(Component.literal("+"), b -> {
 					int n = minecraft.hasShiftDown() ? 5 : 1;
 					if (paragonMode) ClientPlayNetworking.send(new GrowthPayloads.SpendParagon(stat, n));
 					else ClientPlayNetworking.send(new GrowthPayloads.Spend(stat, n)); })
 					.bounds(left + W - 28, top + 32 + i * 34 + 6, 20, 20).build()));
 		}
-		if (narrow) addRenderableWidget(Button.builder(Component.literal("◆ 핵 강화"), b -> coreMode = !coreMode)
+		if (narrow) addRenderableWidget(GameButton.builder(Component.literal("◆ 핵 강화"), b -> coreMode = !coreMode)
 				.bounds(left + W - 160, top + 4, 54, 16).build());
-		paragonBtn = addRenderableWidget(Button.builder(Component.literal("✧ 초월"), b -> paragonMode = !paragonMode)
+		paragonBtn = addRenderableWidget(GameButton.builder(Component.literal("✧ 초월"), b -> paragonMode = !paragonMode)
 				.bounds(left + W - 104, top + 4, 50, 16).build());
 		if (minecraft.player != null && com.elementalweapons.growth.Evolution.pending(minecraft.player))
-			addRenderableWidget(Button.builder(Component.literal("✦ 전직"), b -> minecraft.gui.setScreen(new com.elementalweapons.client.skill.EvolveScreen()))
-					.bounds(left + 98, top + H + 4, 90, 16).build());
-		addRenderableWidget(Button.builder(Component.literal("스탯 초기화 (무료)"), b -> ClientPlayNetworking.send(GrowthPayloads.Reset.INSTANCE))
-				.bounds(left + W - 102, top + H + 4, 102, 16).build());
-		addRenderableWidget(Button.builder(Component.literal("⚒ 제작대 열기"), b -> ClientPlayNetworking.send(GrowthPayloads.OpenCraft.INSTANCE))
+			addRenderableWidget(GameButton.builder(Component.literal("✦ 전직"), b -> minecraft.gui.setScreen(new com.elementalweapons.client.skill.EvolveScreen()))
+					.bounds(low ? lx : left + 98, low ? ly - 34 : top + H + 4, low ? 78 : 90, low ? 15 : 16).build());
+		addRenderableWidget(GameButton.builder(Component.literal("스탯 초기화 (무료)"), b -> ClientPlayNetworking.send(GrowthPayloads.Reset.INSTANCE))
+				.bounds(low ? lx : left + W - 102, low ? ly - 17 : top + H + 4, low ? 78 : 102, low ? 15 : 16).build());
+		if (!low) addRenderableWidget(GameButton.builder(Component.literal("⚒ 제작대 열기"), b -> ClientPlayNetworking.send(GrowthPayloads.OpenCraft.INSTANCE))
 				.bounds(left + W - 102, top + H + 22, 102, 16).build());
 		boolean tutDone = minecraft.player != null && com.elementalweapons.growth.Tutorial.get(minecraft.player).step() >= com.elementalweapons.growth.Tutorial.DONE;
-		addRenderableWidget(Button.builder(Component.literal(tutDone ? "튜토리얼 다시" : "튜토리얼 끄기"), b -> {
+		addRenderableWidget(GameButton.builder(Component.literal(tutDone ? "튜토리얼 다시" : "튜토리얼 끄기"), b -> {
 					ClientPlayNetworking.send(new GrowthPayloads.TutorialSkip(tutDone)); onClose(); })
-				.bounds(left + 8, top + H + 4, 84, 16).build());
+				.bounds(low ? lx : left + 8, low ? ly : top + H + 4, low ? 78 : 84, low ? 15 : 16).build());
 	}
 
 	@Override
@@ -98,9 +100,9 @@ public class GrowthScreen extends Screen {
 		super.extractRenderState(g, mx, my, pt);
 		Growth gr = GrowthClient.current();
 		boolean showCores = !narrow || coreMode;
-		for (Button b : statBtns) b.visible = !(narrow && coreMode);
+		for (GameButton b : statBtns) b.visible = !(narrow && coreMode);
 		if (paragonBtn != null) paragonBtn.visible = !(narrow && coreMode);
-		for (Button b : coreBtns) if (!showCores) b.visible = false;
+		for (GameButton b : coreBtns) if (!showCores) b.visible = false;
 		if (showCores) renderCores(g);
 		if (narrow && coreMode) {
 			g.text(font, "원소 성장", left + 8, top + 8, 0xFFFFFFFF, true);
