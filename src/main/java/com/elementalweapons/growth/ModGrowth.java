@@ -142,7 +142,7 @@ public final class ModGrowth {
 						|| source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.getEntity() == null;
 				if (staff || magic) Tutorial.classEvent(p, "magic_kill");
 			}
-			long xp = entity instanceof ElementalMob ? 25 : entity instanceof ElementalCreature ? 5 : entity instanceof net.minecraft.world.entity.monster.Enemy ? 10 : 0;
+			long xp = entity instanceof ElementalMob em && com.elementalweapons.mob.ModMobs.TIME.contains(em.def()) ? 70 : entity instanceof ElementalMob ? 25 : entity instanceof ElementalCreature ? 5 : entity instanceof net.minecraft.world.entity.monster.Enemy ? 10 : 0;
 			if (xp > 0) addXp(p, xp);
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
@@ -158,6 +158,8 @@ public final class ModGrowth {
 		Achieve.initialize();
 		com.elementalweapons.spell.WeaponVisual.initialize();
 		CoreForge.initialize();
+		com.elementalweapons.trial.TrialTower.initialize();
+		com.elementalweapons.trial.DailyQuests.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(GrowthPayloads.TutorialSkip.TYPE, GrowthPayloads.TutorialSkip.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GrowthPayloads.TutorialSkip.TYPE, (payload, ctx) -> Tutorial.set(ctx.player(), payload.restart() ? 1 : Tutorial.DONE));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -170,7 +172,7 @@ public final class ModGrowth {
 	public static void bossKilled(ServerLevel level, ElementalBoss boss) {
 		long hp = boss.maxBigHealth();
 		long xp = hp >= 5_000_000_000L ? 50_000 : hp >= 2_500_000_000L ? 12_000 : hp >= 1_500_000_000L ? 6_000 : 3_000;
-		for (ServerPlayer p : level.players()) if (p.distanceToSqr(boss) < 64 * 64) { addXp(p, xp); Jobs.onBossKill(p); bossGift(p); Achieve.boss(p, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).getPath()); }
+		for (ServerPlayer p : level.players()) if (p.distanceToSqr(boss) < 64 * 64) { addXp(p, xp); Jobs.onBossKill(p); com.elementalweapons.trial.DailyQuests.bossKilled(p); bossGift(p); Achieve.boss(p, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).getPath()); }
 	}
 
 	/** 성장 속도 배율 (얻는 경험치) */
@@ -409,7 +411,7 @@ public final class ModGrowth {
 		mod(p, Attributes.ATTACK_DAMAGE, id("job_attack"), Jobs.damageMult(p) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);   // 전직 단계 보너스
 		// 핵 강화
 		mod(p, Attributes.ATTACK_SPEED, id("core_attack_speed"), CoreForge.value(p, 0) + CoreForge.value(p, 13), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		mod(p, Attributes.ATTACK_DAMAGE, id("core_attack_mult"), CoreForge.value(p, 1) + CoreForge.value(p, 15), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		mod(p, Attributes.ATTACK_DAMAGE, id("core_attack_mult"), CoreForge.value(p, 1) + CoreForge.value(p, 15) + CoreForge.value(p, 16), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		mod(p, Attributes.ATTACK_DAMAGE, id("core_attack"), CoreForge.value(p, 8), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.MAX_HEALTH, id("core_health"), CoreForge.value(p, 2) + CoreForge.value(p, 14), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.ARMOR, id("core_armor"), CoreForge.value(p, 3) + CoreForge.value(p, 11), AttributeModifier.Operation.ADD_VALUE);

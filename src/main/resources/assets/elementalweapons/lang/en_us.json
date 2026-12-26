@@ -300,5 +300,18 @@
 	"item.elementalweapons.flame_ring": "Flame Ring",
 	"item.elementalweapons.sun_pendant": "Sun Pendant",
 	"item.elementalweapons.soul_charm": "Soul Charm",
-	"item.elementalweapons.seven_necklace": "Necklace of Seven Elements"
+	"item.elementalweapons.seven_necklace": "Necklace of Seven Elements",
+	"block.elementalweapons.chrono_ore": "Chrono Ore",
+	"item.elementalweapons.time_shard": "Time Shard",
+	"item.elementalweapons.chrono_watch": "Pocket Watch of Time",
+	"entity.elementalweapons.clock_soldier": "Clockwork Soldier",
+	"entity.elementalweapons.gear_drone": "Gear Drone",
+	"entity.elementalweapons.time_wraith": "Time Wraith",
+	"entity.elementalweapons.escapel": "Escapel",
+	"item.elementalweapons.escapel_core": "Escapel's Core",
+	"item.elementalweapons.escapel_summon": "Escapel Summoning Stone",
+	"entity.elementalweapons.chrono": "Chrono",
+	"item.elementalweapons.chrono_core": "Chrono's Core",
+	"item.elementalweapons.chrono_summon": "Chrono Summoning Stone",
+	"key.elementalweapons.quest": "Daily Quests"
 }

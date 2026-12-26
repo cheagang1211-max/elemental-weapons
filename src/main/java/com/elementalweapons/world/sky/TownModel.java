@@ -159,48 +159,50 @@ final class TownModel {
 	}
 	private boolean alone(int x, int y, int z) { return empty(x + 1, y, z) && empty(x - 1, y, z) && empty(x, y, z + 1) && empty(x, y, z - 1); }
 
-	private BlockState join(BlockState s, int x, int y, int z) {
+	interface Look { BlockState at(int x, int y, int z); }
+	private BlockState join(BlockState s, int x, int y, int z) { return join(this::get, s, x, y, z); }
+	static BlockState join(Look m, BlockState s, int x, int y, int z) {
 		Block b = s.getBlock();
 		if (b instanceof FenceBlock || b instanceof IronBarsBlock) {
 			for (Direction d : SIDES) {
-				BlockState o = get(x + d.getStepX(), y, z + d.getStepZ());
+				BlockState o = m.at(x + d.getStepX(), y, z + d.getStepZ());
 				boolean link = o != null && (b instanceof FenceBlock ? o.getBlock() instanceof FenceBlock : o.getBlock() instanceof IronBarsBlock || o.getBlock() instanceof WallBlock) || full(o);
 				s = s.setValue(switch (d) { case NORTH -> BlockStateProperties.NORTH; case EAST -> BlockStateProperties.EAST; case SOUTH -> BlockStateProperties.SOUTH; default -> BlockStateProperties.WEST; }, link);
 			}
 		} else if (b instanceof WallBlock) {
-			BlockState up = get(x, y + 1, z);
+			BlockState up = m.at(x, y + 1, z);
 			boolean covered = up != null && !up.isAir();
 			boolean[] l = new boolean[4];
 			for (int i = 0; i < 4; i++) {
-				BlockState o = get(x + SIDES[i].getStepX(), y, z + SIDES[i].getStepZ());
+				BlockState o = m.at(x + SIDES[i].getStepX(), y, z + SIDES[i].getStepZ());
 				l[i] = o != null && (o.getBlock() instanceof WallBlock || o.getBlock() instanceof IronBarsBlock) || full(o);
 				s = s.setValue(WallBlock.PROPERTY_BY_DIRECTION.get(SIDES[i]), !l[i] ? WallSide.NONE : covered && full(up) ? WallSide.TALL : WallSide.LOW);
 			}
 			boolean straight = l[0] && l[2] && !l[1] && !l[3] || l[1] && l[3] && !l[0] && !l[2];
 			s = s.setValue(WallBlock.UP, !straight || covered && !full(up));
 		} else if (b instanceof StairBlock) {
-			s = s.setValue(BlockStateProperties.STAIRS_SHAPE, shape(s, x, y, z));
+			s = s.setValue(BlockStateProperties.STAIRS_SHAPE, shape(m, s, x, y, z));
 		}
 		return s;
 	}
 
-	private StairsShape shape(BlockState s, int x, int y, int z) {
+	private static StairsShape shape(Look m, BlockState s, int x, int y, int z) {
 		Direction f = s.getValue(BlockStateProperties.HORIZONTAL_FACING);
-		BlockState b = get(x + f.getStepX(), y, z + f.getStepZ());
+		BlockState b = m.at(x + f.getStepX(), y, z + f.getStepZ());
 		if (same(b, s)) {
 			Direction o = b.getValue(BlockStateProperties.HORIZONTAL_FACING);
-			if (o.getAxis() != f.getAxis() && turn(s, x, y, z, o.getOpposite())) return o == f.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT;
+			if (o.getAxis() != f.getAxis() && turn(m, s, x, y, z, o.getOpposite())) return o == f.getCounterClockWise() ? StairsShape.OUTER_LEFT : StairsShape.OUTER_RIGHT;
 		}
-		BlockState a = get(x - f.getStepX(), y, z - f.getStepZ());
+		BlockState a = m.at(x - f.getStepX(), y, z - f.getStepZ());
 		if (same(a, s)) {
 			Direction o = a.getValue(BlockStateProperties.HORIZONTAL_FACING);
-			if (o.getAxis() != f.getAxis() && turn(s, x, y, z, o)) return o == f.getCounterClockWise() ? StairsShape.INNER_LEFT : StairsShape.INNER_RIGHT;
+			if (o.getAxis() != f.getAxis() && turn(m, s, x, y, z, o)) return o == f.getCounterClockWise() ? StairsShape.INNER_LEFT : StairsShape.INNER_RIGHT;
 		}
 		return StairsShape.STRAIGHT;
 	}
 	private static boolean same(BlockState o, BlockState s) { return o != null && o.getBlock() instanceof StairBlock && o.getValue(BlockStateProperties.HALF) == s.getValue(BlockStateProperties.HALF); }
-	private boolean turn(BlockState s, int x, int y, int z, Direction d) {
-		BlockState o = get(x + d.getStepX(), y, z + d.getStepZ());
+	private static boolean turn(Look m, BlockState s, int x, int y, int z, Direction d) {
+		BlockState o = m.at(x + d.getStepX(), y, z + d.getStepZ());
 		return !same(o, s) || o.getValue(BlockStateProperties.HORIZONTAL_FACING) != s.getValue(BlockStateProperties.HORIZONTAL_FACING);
 	}
 

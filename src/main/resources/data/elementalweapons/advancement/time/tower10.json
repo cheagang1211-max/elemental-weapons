@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:copper_block"
+		},
+		"title": "얼어붙은 문 앞",
+		"description": "시련의 탑 10층을 넘는다\n§6보상: 원소 가루 24 · 강화석 6 · 가호석 1 · 경험치",
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:time/tower",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

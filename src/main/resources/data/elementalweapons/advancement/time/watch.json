@@ -1,0 +1,26 @@
+{
+	"display": {
+		"icon": {
+			"id": "elementalweapons:chrono_watch"
+		},
+		"title": "되감는 손",
+		"description": "시간의 회중시계를 손에 넣는다\n§6보상: 원소 가루 24 · 강화석 6 · 가호석 1 · 경험치",
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:time/shard",
+	"criteria": {
+		"v": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "elementalweapons:chrono_watch"
+					}
+				]
+			}
+		}
+	}
+}

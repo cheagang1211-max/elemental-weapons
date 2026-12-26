@@ -84,6 +84,7 @@ public final class Skills {
 		ready[key] = now + cd;
 		SkillNet.sendCooldown(p, slot, cd);
 		Tutorial.skillUsed(p, slot);
+		com.elementalweapons.trial.DailyQuests.add(p, com.elementalweapons.trial.DailyQuests.Kind.SKILL, -1, 1);
 		if (!wood) com.elementalweapons.growth.Achieve.grant(p, "journey/skill");
 		if (!wood) com.elementalweapons.growth.Jobs.flourish(p, el, slot == 2);
 	}

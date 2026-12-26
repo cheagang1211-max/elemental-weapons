@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "elementalweapons:chrono_watch"
+		},
+		"title": "시간의 끝",
+		"description": "하늘 끝 시계 도시와 시련의 탑, 그리고 날마다 오는 의뢰",
+		"frame": "task",
+		"show_toast": false,
+		"announce_to_chat": false,
+		"hidden": false,
+		"background": "minecraft:block/cut_copper"
+	},
+	"criteria": {
+		"start": {
+			"trigger": "minecraft:tick"
+		}
+	}
+}

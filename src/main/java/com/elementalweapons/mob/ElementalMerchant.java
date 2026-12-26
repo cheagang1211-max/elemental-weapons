@@ -33,6 +33,7 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 	@Override
 	protected void updateTrades(ServerLevel level) {
 		MerchantOffers offers = this.getOffers();
+		if (this.getClass() == ElementalMerchant.class && com.elementalweapons.world.sky.Chronos.isKeeper(post)) { timekeeper(offers); return; }
 		int town = this.getClass() == ElementalMerchant.class ? com.elementalweapons.world.sky.TownMines.artisanAt(post) : -1;
 		if (town >= 0) { artisan(offers, town); return; }
 		Item aether = ModBlocks.item("aether_ingot");
@@ -61,6 +62,22 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		// 강화 재료
 		sell(offers, dust, 12, com.elementalweapons.item.ModItems.ENHANCE_STONE, 1);
 		sell(offers, ori, 5, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
+	}
+
+	/** 크로노스의 시간 상인: 시간의 파편으로 바꿔 줌 */
+	private void timekeeper(MerchantOffers o) {
+		Item shard = ModBlocks.item("time_shard");
+		this.setCustomName(net.minecraft.network.chat.Component.literal("시간 상인"));
+		sell(o, shard, 4, com.elementalweapons.item.ModItems.ENHANCE_STONE, 2);
+		sell(o, shard, 8, com.elementalweapons.item.ModItems.ELEMENT_ESSENCE, 1);
+		sell(o, shard, 14, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
+		sell(o, shard, 10, com.elementalweapons.rift.RiftItems.RIFT_KEY, 1);
+		sell(o, shard, 2, Items.EXPERIENCE_BOTTLE, 6);
+		sell(o, shard, 6, ModBlocks.item("orichalcum_ingot"), 2);
+		sell(o, ModBlocks.item("orichalcum_ingot"), 4, shard, 2);
+		sellTwo(o, shard, 24, ModBlocks.item("orichalcum_ingot"), 12, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("escapel"));
+		sellTwo(o, shard, 40, com.elementalweapons.item.ModItems.BOSS_CORES.get("escapel"), 1, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("chrono"));
+		sellTwo(o, shard, 48, com.elementalweapons.item.ModItems.BOSS_CORES.get("escapel"), 1, com.elementalweapons.item.Trinkets.WATCH);
 	}
 
 	/** 마을 특산품 장인: 그 마을 광산의 특산 광물을 받아 음식·강화 재료로 바꿔 줌 */

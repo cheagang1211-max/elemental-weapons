@@ -304,6 +304,9 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 			case ORBIT -> orbit(s, e, level, t);
 			case METEOR -> meteor(s, e, level, t);
 			case BLINK -> blink(s, e, level, target, t);
+			case HANDS -> hands(s, e, level, t);
+			case STASIS -> stasis(s, e, level, t);
+			case ECHO -> echo(s, e, level, t);
 		}
 	}
 
@@ -617,6 +620,77 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 			}
 		}
 		if (t % 10 == 0) Fx.sound(level, this.position(), SoundEvents.BEACON_AMBIENT, 2.0F, 1.6F);
+	}
+
+	/** 시곗바늘: 긴 바늘은 빠르게, 짧은 바늘은 거꾸로 느리게. 바닥에 붙어 있어 뛰면 넘을 수 있음 */
+	private void hands(PatternSpec s, Element e, ServerLevel level, int t) {
+		setAttackPose(3);
+		if (t == 0) { anchor = BossFx.ground(level, getX(), getZ()); beamAngle = this.getRandom().nextDouble() * Math.PI * 2; lastHit.clear(); }
+		moveTowards(anchor.add(0, 1.0, 0), 0.25);
+		if (t >= 140) return;
+		Vec3 c = new Vec3(getX(), anchor.y + 0.25, getZ());
+		if (t % 4 == 0) for (int i = 0; i < 12; i++) {   // 글자판 눈금
+			double a = i * Math.PI / 6;
+			Fx.at(level, ElementFx.dust(e, i % 3 == 0 ? 2.4F : 1.4F), c.add(Math.cos(a) * s.radius(), 0.1, Math.sin(a) * s.radius()));
+		}
+		double go = Math.max(0, t - 30), turn = go * (0.034 + getPhase() * 0.008);
+		double[][] hand = {{beamAngle + turn, s.radius()}, {beamAngle + Math.PI - turn * 0.55, s.radius() * 0.68}};
+		for (double[] h : hand) {
+			Vec3 to = c.add(Math.cos(h[0]) * h[1], 0, Math.sin(h[0]) * h[1]);
+			if (t < 30) { if (t % 3 == 0) Fx.line(level, BossFx.WARN_YELLOW, c, to, 0.7); continue; }
+			if (t % 2 == 0) { Fx.line(level, ElementFx.dust(e, 2.4F), c, to, 0.4); Fx.line(level, ElementFx.particle(e), c.add(0, 0.25, 0), to.add(0, 0.25, 0), 1.2); }
+			for (Player p : BossFx.players(level, c, h[1] + 1)) {
+				double dx = p.getX() - c.x, dz = p.getZ() - c.z, along = dx * Math.cos(h[0]) + dz * Math.sin(h[0]), perp = Math.abs(-dx * Math.sin(h[0]) + dz * Math.cos(h[0]));
+				if (along > 0 && along < h[1] && perp < 0.9 && p.getY() - c.y < 0.65 && p.getY() - c.y > -2 && canHit(p, 15)) { hurt(level, p, s.damage(), e); Fx.launch(p, 0, 0.45, 0); }
+			}
+		}
+		if (t >= 30 && t % 10 == 0) Fx.sound(level, this.position(), SoundEvents.COMPARATOR_CLICK, 2.0F, t % 20 == 0 ? 0.7F : 1.0F);
+	}
+
+	/** 시간 정지: 세 원 밖에 있던 사람은 잠깐 움직이지 못하고 피해를 입음 */
+	private void stasis(PatternSpec s, Element e, ServerLevel level, int t) {
+		setAttackPose(1);
+		hold();
+		if (t == 0) {
+			anchor = BossFx.ground(level, getX(), getZ());
+			markedPos.clear();
+			double a0 = this.getRandom().nextDouble() * Math.PI * 2;
+			for (int i = 0; i < 3; i++) markedPos.add(BossFx.ground(level, anchor.x + Math.cos(a0 + i * 2.1) * (7 + i * 2), anchor.z + Math.sin(a0 + i * 2.1) * (7 + i * 2)));
+			for (Player p : BossFx.players(level, anchor, 40)) if (p instanceof net.minecraft.server.level.ServerPlayer sp) sp.sendOverlayMessage(Component.literal("⌛ 시간이 멈춘다! 빛나는 원 안으로!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		}
+		if (t < 70) {
+			if (t % 3 == 0) for (Vec3 p : markedPos) { Fx.ring(level, Fx.dust(0x7CFFB0, 1.8F), p.add(0, 0.15, 0), s.radius(), 26, t * 0.05); Fx.at(level, com.elementalweapons.fx.P.END_ROD, p.add(0, 0.4 + t % 12 * 0.2, 0)); }
+			if (t % 4 == 0) Fx.ring(level, BossFx.WARN_RED, anchor.add(0, 0.3, 0), 24 * (1 - t / 70.0) + 1, 60, 0);
+			if (t % 10 == 0) Fx.sound(level, anchor, SoundEvents.NOTE_BLOCK_HAT.value(), 2.0F, 0.6F + t / 100F);
+			return;
+		}
+		if (t == 70) {
+			setAttackPose(2);
+			Fx.sound(level, anchor, SoundEvents.BELL_BLOCK, 3.0F, 0.5F);
+			Fx.sound(level, anchor, SoundEvents.GLASS_BREAK, 2.0F, 0.5F);
+			fxVis(level, 15, e, anchor, 26, 3.2F);
+			for (int k = 1; k < 5; k++) Fx.ring(level, ElementFx.dust(e, 2.0F), anchor.add(0, 0.4, 0), k * 6, 40, k);
+			for (Player p : BossFx.players(level, anchor, 34)) {
+				boolean safe = false;
+				for (Vec3 q : markedPos) safe |= p.position().subtract(q).multiply(1, 0, 1).length() <= s.radius() + 0.4;
+				if (safe) continue;
+				hurt(level, p, s.damage(), e);
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 30, 6));
+				Fx.launch(p, 0, 0, 0);
+			}
+		}
+	}
+
+	/** 과거의 메아리: 60틱 동안 발자국을 기억했다가 35틱 뒤 같은 순서로 터뜨림 */
+	private void echo(PatternSpec s, Element e, ServerLevel level, int t) {
+		setAttackPose(t < 70 ? 1 : 3);
+		hold();
+		if (t < 72 && t % 8 == 0) for (Player p : BossFx.players(level, this.position(), 34)) {
+			Vec3 g = BossFx.ground(level, p.getX(), p.getZ());
+			Fx.burst(level, ElementFx.dust(e, 1.6F), g.add(0, 1, 0), 10, 0.35, 0.01);   // 잔상
+			schedule(g, 35, s.radius(), s.damage(), e);
+			if (t % 16 == 0) Fx.sound(level, g, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 0.6F);
+		}
 	}
 
 	private void orbit(PatternSpec s, Element e, ServerLevel level, int t) {

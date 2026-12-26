@@ -160,6 +160,7 @@ public class Rift {
 		int ess = 1 + tier / 3;
 		for (ServerPlayer p : ps) {
 			ModGrowth.addXp(p, xp);
+			com.elementalweapons.trial.DailyQuests.add(p, com.elementalweapons.trial.DailyQuests.Kind.RIFT, -1, 1);
 			var pg = ModGrowth.paragon(p);
 			if (tier > pg.best()) ModGrowth.setParagon(p, ModGrowth.paragon(p).withBest(tier));
 			give(p, new ItemStack(ModItems.ELEMENT_ESSENCE, ess));

@@ -47,6 +47,7 @@ final class WorldBlockList {
 		ModBlocks.add("radiant_leaves", Kind.LEAVES, 0, 0, true);
 		ModBlocks.add("radiant_ore", Kind.ORE, 3, 7, true);
 		ModBlocks.add("aether_ore", Kind.ORE, 0, 2, false);
+		ModBlocks.add("chrono_ore", Kind.ORE, 5, 10, true);
 		ModBlocks.add("orichalcum_ore", Kind.DEEP_ORE, 4, 9, false);
 	}
 
@@ -62,6 +63,7 @@ final class WorldBlockList {
 		ModBlocks.material("aether_ingot");
 		ModBlocks.material("orichalcum_chunk");
 		ModBlocks.material("orichalcum_ingot");
+		ModBlocks.material("time_shard");
 		ModBlocks.material("element_dust");
 	}
 }

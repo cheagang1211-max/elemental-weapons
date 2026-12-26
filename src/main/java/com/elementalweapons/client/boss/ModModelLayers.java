@@ -17,6 +17,7 @@ public final class ModModelLayers {
 		GeneratedBossModels.register();
 		GeneratedMobModels.register();
 		GeneratedMobModels3.register();
+		ChronosModels.register();
 		com.elementalweapons.client.spell.HeavenVisualRenderer.register();
 		com.elementalweapons.client.spell.GrandVisualRenderer.register();
 	}

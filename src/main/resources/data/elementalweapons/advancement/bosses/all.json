@@ -57,6 +57,12 @@
 		"hydra": {
 			"trigger": "minecraft:impossible"
 		},
+		"escapel": {
+			"trigger": "minecraft:impossible"
+		},
+		"chrono": {
+			"trigger": "minecraft:impossible"
+		},
 		"prima": {
 			"trigger": "minecraft:impossible"
 		}
@@ -106,6 +112,12 @@
 		],
 		[
 			"hydra"
+		],
+		[
+			"escapel"
+		],
+		[
+			"chrono"
 		],
 		[
 			"prima"

@@ -183,6 +183,7 @@ public final class Enhancement {
 		ItemStack w = p.getMainHandItem();
 		ElementalWeaponItem ew = (ElementalWeaponItem) w.getItem();
 		int lv = level(w), n = lv + 1, ch = chance(w);
+		com.elementalweapons.trial.DailyQuests.add(p, com.elementalweapons.trial.DailyQuests.Kind.ENHANCE, -1, 1);
 		Cost c = cost(n);
 		Inventory inv = p.getInventory();
 		take(inv, ModItems.ENHANCE_STONE, c.stones);

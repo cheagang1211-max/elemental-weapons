@@ -39,6 +39,7 @@ public final class ModSky {
 		ArenaDuel.initialize();
 		ShrineBlessing.initialize();
 		Summit.initialize();
+		Chronos.initialize();
 		SkyMobSpawner.initialize();
 		try { ElementalWeaponsMod.LOGGER.info("[SKY] 배치 준비: 섬 {}개 다리 {}개", SkyLayout.ISLANDS.size(), SkyLayout.BRIDGES.size()); }
 		catch (Throwable t) { ElementalWeaponsMod.LOGGER.error("[SKY] 배치 오류", t); }
@@ -84,6 +85,7 @@ public final class ModSky {
 				for (Capital.Npc n : Outposts.NPCS) keepNpc(ow, n);
 				for (net.minecraft.core.BlockPos pad : Capital.DRAGON_PADS) keepDragon(ow, pad);
 				for (net.minecraft.core.BlockPos pad : Outposts.PADS) keepDragon(ow, pad);
+				if (Chronos.done) { for (Capital.Npc n : Chronos.NPCS) keepNpc(ow, n); if (Chronos.pad != null) keepDragon(ow, Chronos.pad); }
 			} catch (Throwable t) { ElementalWeaponsMod.LOGGER.error("[SKY] 주민 유지 오류", t); }
 		});
 		// 가운데 탑 승강기: 빛 기둥 안에서 위로 떠오름, Shift를 누르면 천천히 내려감

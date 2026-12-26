@@ -170,9 +170,9 @@ public class BossFight {
 		Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType());
 		this.id = key.getPath();
 		this.el = boss.element();
-		darkPulse = id.equals("nox") || id.equals("twilight_twins") || id.equals("prima");
-		storm = id.equals("zephyros") || id.equals("storm_wyvern") || id.equals("sphinx") || id.equals("prima");
-		judgement = id.equals("lumiel") || id.equals("crystal_golem") || id.equals("prima");
+		darkPulse = id.equals("chrono") || id.equals("nox") || id.equals("twilight_twins") || id.equals("prima");
+		storm = id.equals("escapel") || id.equals("zephyros") || id.equals("storm_wyvern") || id.equals("sphinx") || id.equals("prima");
+		judgement = id.equals("chrono") || id.equals("lumiel") || id.equals("crystal_golem") || id.equals("prima");
 		frost = id.equals("marina") || id.equals("frost_giant");
 		if (arena != null) announce("⚔ 보스방 결계가 닫혔습니다! 보스를 쓰러뜨리기 전까지 나갈 수 없습니다.", ChatFormatting.GOLD);
 	}

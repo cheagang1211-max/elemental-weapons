@@ -198,5 +198,31 @@ public final class BossDefs {
 				.pattern(MARK, "근원의 낙인", null, 2, 2, 16, 0, 4.0)
 				.pattern(BLINK, "차원 도약", null, 3, 2, 12, 0, 5.0)
 				.drop(() -> ModItems.ELEMENT_ESSENCE, 8, 12).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 8, 12).drop(() -> com.elementalweapons.world.ModBlocks.item("aether_ingot"), 16, 32));
+
+		// ======================= 크로노스 =======================
+		add(BossDef.of("escapel", "태엽 기사단장 에스카펠", "Escapel, Clockwork Commander").element(ELECTRIC, null).health(3_000_000_000L)
+				.look("⚙", GOLD, BossEvent.BossBarColor.YELLOW).size(2.6F, 5.4F, 4.6F, 2.2F, 1.8F).hover(0.5, 5.0, 0.34, false)
+				.lines("정각이다. 처형을 시작한다.", "태엽을 끝까지 감아라!", "마지막 일 초까지… 멈추지 않는다!")
+				.pattern(DASH, "초침 돌격", ELECTRIC, 1, 3, 12, 2, 3.5)
+				.pattern(HANDS, "시곗바늘 베기", ELECTRIC, 1, 3, 12, 0, 15)
+				.pattern(SUMMON, "태엽 병정 소집", ELECTRIC, 1, 1, 0, 2, 0)
+				.pattern(BARRAGE, "톱니 투척", ELECTRIC, 1, 2, 7, 5, 2.0)
+				.pattern(ECHO, "늦은 칼날", ELECTRIC, 2, 3, 13, 0, 2.6)
+				.pattern(SLAM, "정각의 종", ELECTRIC, 3, 3, 14, 0, 16)
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("time_shard"), 16, 28).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 6, 9));
+
+		add(BossDef.of("chrono", "시계태엽 거신 크로노", "Chrono, the Clockwork Titan").element(LIGHT, DARK).health(6_000_000_000L)
+				.look("⌛", GOLD, BossEvent.BossBarColor.YELLOW).size(3.8F, 7.0F, 6.0F, 2.6F, 2.6F).hover(2.0, 7.0, 0.26, true)
+				.lines("시간은 누구도 기다리지 않는다.", "흘러간 시간이 너희를 덮치리라!", "영원히, 이 순간에 멈춰 있어라!")
+				.pattern(HANDS, "운명의 시곗바늘", LIGHT, 1, 3, 14, 0, 20)
+				.pattern(ECHO, "과거의 메아리", DARK, 1, 3, 14, 0, 3.0)
+				.pattern(BARRAGE, "시간의 파편", LIGHT, 1, 2, 8, 5, 2.2)
+				.pattern(ORBIT, "톱니바퀴 궤도", DARK, 1, 2, 8, 8, 1.5)
+				.pattern(NOVA, "자정의 종소리", DARK, 1, 2, 13, 0, 9.0)
+				.pattern(STASIS, "시간 정지", LIGHT, 2, 4, 20, 0, 3.0)
+				.pattern(METEOR, "무너지는 시계탑", LIGHT, 2, 2, 18, 0, 6.5)
+				.pattern(VORTEX, "시간의 틈", DARK, 3, 2, 14, 0, 6.5)
+				.pattern(BLINK, "일 초 건너뛰기", DARK, 3, 2, 14, 0, 5.0)
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 10, 14).drop(() -> com.elementalweapons.world.ModBlocks.item("time_shard"), 32, 48).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 10, 14));
 	}
 }

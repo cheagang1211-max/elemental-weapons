@@ -1,0 +1,42 @@
+package com.elementalweapons.client.boss;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+
+import com.elementalweapons.ElementalWeaponsMod;
+import com.elementalweapons.boss.BossDefs;
+import com.elementalweapons.boss.ModEntities;
+import com.elementalweapons.client.boss.gen.*;
+import com.elementalweapons.mob.ModMobs;
+
+/** 크로노스의 보스 2종과 시간의 몬스터 3종 (모양은 tools/bossgen/chronos.py) */
+final class ChronosModels {
+	private ChronosModels() {}
+
+	static void register() {
+		boss("chrono", ChronoModel::createBodyLayer, ChronoModel::new);
+		boss("escapel", EscapelModel::createBodyLayer, EscapelModel::new);
+		mob("clock_soldier", ClockSoldierModel::createBodyLayer, ClockSoldierModel::new);
+		mob("gear_drone", GearDroneModel::createBodyLayer, GearDroneModel::new);
+		mob("time_wraith", TimeWraithModel::createBodyLayer, TimeWraithModel::new);
+	}
+	private static ModelLayerLocation layer(String id, Supplier<LayerDefinition> body) {
+		var l = new ModelLayerLocation(ElementalWeaponsMod.id(id), "main");
+		ModelLayerRegistry.registerModelLayer(l, body::get);
+		return l;
+	}
+	private static void boss(String id, Supplier<LayerDefinition> body, Function<ModelPart, GenericBossModel> f) {
+		var l = layer(id, body); var d = BossDefs.ALL.get(id);
+		EntityRenderers.register(ModEntities.BOSSES.get(id), ctx -> new GenericBossRenderer<>(ctx, l, f, id, d.renderScale / 2F, d.shadow));
+	}
+	private static void mob(String id, Supplier<LayerDefinition> body, Function<ModelPart, GenericBossModel> f) {
+		var l = layer(id, body);
+		EntityRenderers.register(ModMobs.MOBS.get(id), ctx -> new GenericBossRenderer<>(ctx, l, f, id, 0.5F, 0.5F));
+	}
+}

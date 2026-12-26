@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"TET",
+		"ECE",
+		"TPT"
+	],
+	"key": {
+		"T": "elementalweapons:time_shard",
+		"E": "elementalweapons:element_essence",
+		"C": "elementalweapons:escapel_core",
+		"P": "elementalweapons:twilight_twins_core"
+	},
+	"result": {
+		"id": "elementalweapons:chrono_summon",
+		"count": 1
+	}
+}

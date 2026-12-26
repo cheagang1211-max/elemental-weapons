@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"TOT",
+		"OVO",
+		"TOT"
+	],
+	"key": {
+		"T": "elementalweapons:time_shard",
+		"O": "elementalweapons:orichalcum_ingot",
+		"V": "elementalweapons:voltra_core"
+	},
+	"result": {
+		"id": "elementalweapons:escapel_summon",
+		"count": 1
+	}
+}

@@ -300,5 +300,18 @@
 	"item.elementalweapons.flame_ring": "화염 반지",
 	"item.elementalweapons.sun_pendant": "태양 펜던트",
 	"item.elementalweapons.soul_charm": "영혼 부적",
-	"item.elementalweapons.seven_necklace": "일곱 원소의 목걸이"
+	"item.elementalweapons.seven_necklace": "일곱 원소의 목걸이",
+	"block.elementalweapons.chrono_ore": "시간 결정 원석",
+	"item.elementalweapons.time_shard": "시간의 파편",
+	"item.elementalweapons.chrono_watch": "시간의 회중시계",
+	"entity.elementalweapons.clock_soldier": "태엽 병정",
+	"entity.elementalweapons.gear_drone": "톱니 정찰기",
+	"entity.elementalweapons.time_wraith": "시간의 망령",
+	"entity.elementalweapons.escapel": "태엽 기사단장 에스카펠",
+	"item.elementalweapons.escapel_core": "에스카펠의 핵",
+	"item.elementalweapons.escapel_summon": "에스카펠의 소환석",
+	"entity.elementalweapons.chrono": "시계태엽 거신 크로노",
+	"item.elementalweapons.chrono_core": "크로노의 핵",
+	"item.elementalweapons.chrono_summon": "크로노의 소환석",
+	"key.elementalweapons.quest": "오늘의 의뢰"
 }

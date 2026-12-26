@@ -19,7 +19,7 @@ public class GrowthScreen extends Screen {
 	private static final String[] PDESCS = {"모든 피해 +1% (상한 없음)", "마법 피해 +1%, 쿨타임 감소 (최대 35%)", "최대 체력 +1, 방어 강도 (최대 16)", "이동 속도·공격 속도 (최대 30%/50%)"};
 	private static final int[] PCOLORS = {0xFFFF5A5A, 0xFFC27AFF, 0xFFFFD34D, 0xFF6AE8FF};
 	public static boolean paragonMode = false;
-	private static final int PW = 164, PG = 4, RH = 11;
+	private static final int PW = 164, PG = 4, RH = 10;
 	private int left, top, px;
 	private boolean narrow;
 	public static boolean coreMode = false;
@@ -39,7 +39,7 @@ public class GrowthScreen extends Screen {
 		for (int i = 0; i < coreBtns.length; i++) {
 			final int idx = i;
 			coreBtns[i] = addRenderableWidget(Button.builder(Component.literal("+"), b -> ClientPlayNetworking.send(new com.elementalweapons.growth.CoreForge.Up(idx)))
-					.bounds(px + PW - 15, top + 27 + i * RH, 12, 10).build());
+					.bounds(px + PW - 15, top + 26 + i * RH, 12, 10).build());
 		}
 		for (int i = 0; i < 4; i++) {
 			final int stat = i;

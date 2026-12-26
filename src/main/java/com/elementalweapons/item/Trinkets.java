@@ -52,6 +52,12 @@ public final class Trinkets {
 	private static final Item[] ITEM = new Item[8];
 	private static final Map<UUID, Integer> ON = new HashMap<>();
 
+	/** 시간의 회중시계: 쓰러질 피해를 한 번 되돌림. 다른 장신구와 따로 셈 */
+	public static Item WATCH;
+	private static final int WATCH_COOL = 20 * 300;
+	private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> WATCH_AT = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.<Long>builder()
+			.persistent(com.mojang.serialization.Codec.LONG).copyOnDeath().buildAndRegister(ElementalWeaponsMod.id("watch_ready"));
+
 	public static Item get(int i) { return ITEM[i]; }
 
 	public static void initialize() {
@@ -60,6 +66,9 @@ public final class Trinkets {
 			ITEM[i] = ModItems.register(ResourceKey.create(Registries.ITEM, ElementalWeaponsMod.id(ID[i])), Item::new, new Item.Properties().stacksTo(1).fireResistant()
 					.rarity(i < 7 ? Rarity.RARE : Rarity.EPIC).component(DataComponents.LORE, new ItemLore(List.of(line(TEXT[i], ChatFormatting.AQUA), line(how, ChatFormatting.GRAY)))));
 		}
+		WATCH = ModItems.register(ResourceKey.create(Registries.ITEM, ElementalWeaponsMod.id("chrono_watch")), Item::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)
+				.component(DataComponents.LORE, new ItemLore(List.of(line("쓰러질 피해를 받으면 시간을 되돌려 체력 절반으로 버팀 (5분에 한 번)", ChatFormatting.AQUA), line("가방에 지니면 효과 · 다른 장신구와 함께 쓸 수 있음", ChatFormatting.GRAY)))));
+		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> !(e instanceof ServerPlayer p) || src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !rewind(p));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			int t = server.getTickCount();
 			if (t % 10 == 3) for (ServerPlayer p : server.getPlayerList().getPlayers()) update(p, t / 10);
@@ -81,6 +90,35 @@ public final class Trinkets {
 				Fx.burst((ServerLevel) p.level(), P.SOUL, p.position().add(0, 1, 0), 8, 0.4, 0.05);
 			}
 		});
+	}
+	/** 회중시계로 죽음을 되돌림. 되돌렸으면 true */
+	private static boolean rewind(ServerPlayer p) {
+		boolean own = false;
+		for (int s = 0; s < p.getInventory().getContainerSize(); s++) own |= p.getInventory().getItem(s).is(WATCH);
+		long now = p.level().getGameTime();
+		if (!own || p.getAttachedOrElse(WATCH_AT, 0L) > now) return false;
+		p.setAttached(WATCH_AT, now + WATCH_COOL);
+		p.setHealth(p.getMaxHealth() * 0.5F);
+		p.clearFire(); p.resetFallDistance();
+		p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 60, 3, true, false, true));
+		ServerLevel l = (ServerLevel) p.level();
+		Vec3 c = p.position().add(0, 1, 0);
+		for (int k = 0; k < 3; k++) Fx.ring(l, Fx.dust(k == 1 ? 0x8FE8FF : 0xFFD37A, 1.6F), p.position().add(0, 0.2 + k * 0.8, 0), 1.6 + k * 0.4, 28, k);
+		Fx.burst(l, P.END_ROD, c, 30, 0.6, 0.12);
+		Fx.sound(l, c, SoundEvents.BELL_BLOCK, 1.5F, 0.6F); Fx.sound(l, c, SoundEvents.TOTEM_USE, 0.7F, 1.4F);
+		p.sendOverlayMessage(Component.literal("⌛ 회중시계가 시간을 되돌렸습니다 (다시 쓰려면 5분)").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		return true;
+	}
+	/** 점검: 없으면 죽고, 지니면 한 번만 버팀 */
+	public static String watchTrial(ServerLevel l, ServerPlayer p) {
+		StringBuilder bad = new StringBuilder(); var ev = ServerLivingEntityEvents.ALLOW_DEATH.invoker(); var src = l.damageSources().generic();
+		p.removeAttached(WATCH_AT);
+		if (!ev.allowDeath(p, src, 99)) bad.append(" 시계없이버팀");
+		p.getInventory().setItem(9, new ItemStack(WATCH)); p.setHealth(1);
+		if (ev.allowDeath(p, src, 99) || p.getHealth() < p.getMaxHealth() * 0.49F) bad.append(" 못되돌림");
+		if (!ev.allowDeath(p, src, 99)) bad.append(" 두번버팀");
+		p.removeAttached(WATCH_AT); p.getInventory().clearContent(); p.removeAllEffects(); p.setHealth(p.getMaxHealth());
+		return bad.toString();
 	}
 	private static Component line(String s, ChatFormatting c) { return Component.literal(s).withStyle(st -> st.withItalic(false).withColor(c)); }
 

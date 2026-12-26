@@ -69,10 +69,11 @@ BOSS = [("voltra", "뇌신 볼트라", "voltra_core", None),
         ("crystal_golem", "수정 골렘", "crystal_golem_core", "lumiel"), ("lava_queen", "용암 거미 여왕", "lava_queen_core", "ignis"),
         ("frost_giant", "얼음 거인", "frost_giant_core", "marina"), ("sphinx", "사막 스핑크스", "sphinx_core", "zephyros"),
         ("steam_colossus", "증기 거신", "steam_colossus_core", "lava_queen"), ("storm_wyvern", "뇌운 와이번", "storm_wyvern_core", "sphinx"),
-        ("twilight_twins", "황혼의 쌍둥이", "twilight_twins_core", "nox"), ("hydra", "독꽃 히드라", "hydra_core", "silva")]
+        ("twilight_twins", "황혼의 쌍둥이", "twilight_twins_core", "nox"), ("hydra", "독꽃 히드라", "hydra_core", "silva"),
+        ("escapel", "태엽 기사단장 에스카펠", "escapel_core", "storm_wyvern"), ("chrono", "시계태엽 거신 크로노", "chrono_core", "escapel")]
 adv(f"{B}/root", None, "rift_key", "보스 토벌", "원소 세계를 지배하는 강대한 존재들에 맞선다", TICK, bg=f"{NS}:block/abyss_stone", toast=False)
 for bid, name, icon, par in BOSS:
-    fusion = bid in ("steam_colossus", "storm_wyvern", "twilight_twins", "hydra")
+    fusion = bid in ("steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "escapel", "chrono")
     adv(f"{B}/{bid}", f"{B}/{par or 'root'}", icon, f"{name} 토벌", f"{name}을(를) 쓰러뜨린다", frame="goal" if fusion else "task")
 adv(f"{B}/prima", f"{B}/twilight_twins", "prima_core", "근원에 닿다", "최종 보스 원소의 근원 프리마를 쓰러뜨린다", frame="challenge")
 ALL = [b[0] for b in BOSS] + ["prima"]
@@ -99,5 +100,18 @@ adv(f"{C}/enh15", f"{C}/enh10", "bless_stone", "신의 무기", "무기를 최�
 adv(f"{C}/core", f"{C}/stone", "nox_core", "핵의 힘", "보스의 핵으로 개인 강화를 처음 한다", frame="goal")
 adv(f"{C}/essence", f"{C}/core", "element_essence", "원소의 정수", "원소 정수를 얻는다", {"v": has("element_essence")}, frame="goal")
 adv(f"{C}/rift", f"{C}/root", "rift_key", "균열의 열쇠", "균열의 열쇠를 손에 넣는다", {"v": has("rift_key")})
+
+# ───────────── 5. 시간의 끝 (크로노스·시련의 탑·의뢰) ─────────────
+T = "time"
+adv(f"{T}/root", None, "chrono_watch", "시간의 끝", "하늘 끝 시계 도시와 시련의 탑, 그리고 날마다 오는 의뢰", TICK, bg="minecraft:block/cut_copper", toast=False)
+adv(f"{T}/arrive", f"{T}/root", "minecraft:clock", "멈춘 시간의 도시", "시간의 문을 지나 크로노스에 닿는다")
+adv(f"{T}/shard", f"{T}/arrive", "time_shard", "부서진 시간", "시간의 파편을 얻는다", {"v": has("time_shard")})
+adv(f"{T}/watch", f"{T}/shard", "chrono_watch", "되감는 손", "시간의 회중시계를 손에 넣는다", {"v": has("chrono_watch")}, frame="goal")
+adv(f"{T}/tower", f"{T}/arrive", "minecraft:lodestone", "첫 계단", "시련의 탑 한 층을 넘는다")
+adv(f"{T}/tower10", f"{T}/tower", "minecraft:copper_block", "얼어붙은 문 앞", "시련의 탑 10층을 넘는다", frame="goal")
+adv(f"{T}/tower20", f"{T}/tower10", "minecraft:lightning_rod", "구름 위의 계단", "시련의 탑 20층을 넘는다", frame="goal")
+adv(f"{T}/tower30", f"{T}/tower20", "minecraft:gold_block", "시간의 꼭대기", "시련의 탑 30층을 넘는다", frame="challenge")
+adv(f"{T}/quest", f"{T}/root", "minecraft:paper", "첫 의뢰", "오늘의 의뢰 하나를 끝내고 보상을 받는다")
+adv(f"{T}/quest7", f"{T}/quest", "minecraft:writable_book", "한결같은 사람", "이레 동안 날마다 의뢰를 모두 끝낸다", frame="challenge")
 n = sum(len(fs) for _, _, fs in os.walk(OUT))
 print("advancements", n)

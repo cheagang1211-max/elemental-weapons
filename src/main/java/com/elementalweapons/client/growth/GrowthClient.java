@@ -22,6 +22,7 @@ public final class GrowthClient {
 	private GrowthClient() {}
 
 	public static KeyMapping OPEN_KEY, HOME_KEY;
+	private static KeyMapping QUEST_KEY;
 	static int lastLevel = -1;
 	static long lastXp = -1;
 	static int levelUpTicks = 0;
@@ -33,6 +34,7 @@ public final class GrowthClient {
 
 	public static void initialize() {
 		OPEN_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.growth", InputConstants.KEY_K, KeyMapping.Category.GAMEPLAY));
+		QUEST_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.quest", InputConstants.KEY_J, KeyMapping.Category.GAMEPLAY));
 		HOME_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.home", InputConstants.KEY_B, KeyMapping.Category.GAMEPLAY));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "growth_hud"), GrowthHud::render);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "tutorial_hud"), TutorialHud::render);
@@ -47,6 +49,7 @@ public final class GrowthClient {
 				le.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 		});
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Characters.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new OpeningScreen(p)));
+		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.trial.TrialTower.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new TowerScreen(p)));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Jobs.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new JobScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.item.Enhancement.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new EnhanceScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.item.Enhancement.Result.TYPE, (p, ctx) -> EnhanceScreen.result(p.kind(), p.level()));
@@ -63,6 +66,7 @@ public final class GrowthClient {
 		tick++;
 		if (mc.player == null) { lastLevel = -1; return; }
 		while (HOME_KEY.consumeClick()) ClientPlayNetworking.send(com.elementalweapons.growth.GrowthPayloads.GoHome.INSTANCE);
+		while (QUEST_KEY.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new QuestScreen());
 		while (OPEN_KEY.consumeClick()) {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new GrowthScreen());
 		}

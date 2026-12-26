@@ -61,6 +61,7 @@ public final class DevSelfTest {
 			if (tick >= 20 && tick <= 90) checkDragonMagnet(level, tick - 20);
 			if (tick == 21) for (int rg = 0; rg < 7; rg++) com.elementalweapons.world.sky.TownMines.trialAt(level, rg);
 			if (tick == 450) checkMines(level);
+			if (tick == 451) checkTime(level);
 			if (tick >= 20 && tick <= 420) checkKatana(level, tick - 20);
 			int idx = (tick - 20) / PER_BOSS;
 			int k = (tick - 20) % PER_BOSS;
@@ -141,6 +142,24 @@ public final class DevSelfTest {
 		p.getInventory().clearContent();
 		if (bad > 0) failures++;
 		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} RECLAIM 무기 {}종 다시 전직, 문제 {}종{}", bad == 0 ? "OK  " : "FAIL", com.elementalweapons.item.WeaponType.values().length, bad, out);
+	}
+
+	/** 크로노스 설계 · 오늘의 의뢰 · 회중시계 · 새 제작법 */
+	private static void checkTime(ServerLevel level) {
+		var p = net.fabricmc.fabric.api.entity.FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-time".getBytes()), "ew_time"));
+		StringBuilder bad = new StringBuilder();
+		var d = new com.elementalweapons.world.sky.ChronosDesign(); d.build();
+		bad.append(com.elementalweapons.world.sky.Chronos.check(d));
+		com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(60, 0, 0, 0, 0, 0, 0, 0));
+		String q = com.elementalweapons.trial.DailyQuests.trial(p); if (!q.isEmpty()) bad.append(" 의뢰:").append(q);
+		p.getInventory().clearContent();
+		bad.append(com.elementalweapons.item.Trinkets.watchTrial(level, p));
+		for (String r : new String[]{"escapel_summon", "chrono_summon", "chrono_watch"}) {
+			var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, ElementalWeaponsMod.id(r));
+			if (level.getServer().getRecipeManager().byKey(key).isEmpty()) bad.append(" 제작법:").append(r);
+		}
+		if (bad.length() > 0) failures++;
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} CHRONOS 도시·의뢰·회중시계·제작법{}", bad.length() == 0 ? "OK  " : "FAIL", bad);
 	}
 
 	/** 마을 광산: 걸어서 오갈 수 있는지, 장치·특산 광물·장인 거래가 되는지 */
