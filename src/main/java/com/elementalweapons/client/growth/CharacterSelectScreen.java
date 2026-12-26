@@ -78,6 +78,7 @@ public class CharacterSelectScreen extends Screen {
 
 	private void start() {
 		ClientPlayNetworking.send(new Characters.Pick(sel));
+		minecraft.getMusicManager().stopPlaying(OpeningScreen.MUSIC);
 		minecraft.gui.setScreen(null);
 	}
 
@@ -101,6 +102,10 @@ public class CharacterSelectScreen extends Screen {
 
 	@Override
 	public boolean isPauseScreen() { return false; }
+
+	/** 오프닝 음악이 캐릭터를 고를 때까지 이어지게 */
+	@Override
+	public net.minecraft.sounds.Music getBackgroundMusic() { return OpeningScreen.MUSIC; }
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
