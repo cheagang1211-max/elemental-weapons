@@ -60,7 +60,9 @@ public final class SkillNet {
 		DaggerArts.initialize();
 		LancerArts.initialize();
 		SamuraiArts.initialize();
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); });
+		BrawlerArts.initialize();
+		GunnerArts.initialize();
+		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); });
 	}
 
 	public static void sendCooldown(ServerPlayer p, int slot, int ticks) {

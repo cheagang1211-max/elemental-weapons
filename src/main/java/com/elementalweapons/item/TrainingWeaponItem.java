@@ -67,6 +67,8 @@ public class TrainingWeaponItem extends Item {
 				Fx.sound(sl, user.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1F, 1.5F);
 				cooldown(user, stack, 30);
 			}
+			case GAUNTLET -> { if (user instanceof net.minecraft.server.level.ServerPlayer sp) com.elementalweapons.skill.BrawlerArts.wooden(sl, sp); cooldown(user, stack, 30); }
+			case GUN -> { if (user instanceof net.minecraft.server.level.ServerPlayer sp) com.elementalweapons.skill.GunnerArts.wooden(sl, sp); cooldown(user, stack, 30); }
 			case SWORD -> {   // 찌르기: 앞의 적 하나
 				LivingEntity t = firstInFront(sl, user, 4.5);
 				Fx.at(sl, FxOptions.of(FxOptions.SLASH, WHITE, 1.4F, 6).facing(user.getYRot() + 90, 0, -90), eye.add(look.scale(2)).add(0, -0.3, 0));

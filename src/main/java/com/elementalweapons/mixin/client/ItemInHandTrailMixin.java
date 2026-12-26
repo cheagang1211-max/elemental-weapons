@@ -28,6 +28,19 @@ public abstract class ItemInHandTrailMixin {
 			if (arm == vh.mainArm) { CombatFx.endItem(); ci.cancel(); }
 			return;
 		}
+		// 권갑: 한 켤레 — 반대쪽 주먹에도 똑같이 낌
+		if (s instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState gh && arm == gh.mainArm && elementalweapons$gauntlet(stack) && !item.isEmpty()) {
+			HumanoidArm other = arm == HumanoidArm.RIGHT ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+			@SuppressWarnings({"rawtypes", "unchecked"})
+			net.minecraft.client.model.ArmedModel gm = (net.minecraft.client.model.ArmedModel) ((net.minecraft.client.renderer.entity.layers.RenderLayer<?, ?>) (Object) this).getParentModel();
+			ps.pushPose();
+			gm.translateToHand(gh, other, ps);
+			ps.rotateDegrees(com.mojang.math.Axis.XP, -90F);
+			ps.rotateDegrees(com.mojang.math.Axis.YP, 180F);
+			ps.translate((other == HumanoidArm.LEFT ? -1 : 1) / 16F, 0.125F, -0.625F);
+			item.submit(ps, c, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0);
+			ps.popPose();
+		}
 		// 대기 중인 지팡이: 손을 떠나 플레이어 주변 2블록 밖을 천천히 돌며 떠다님
 		if (s instanceof net.minecraft.client.renderer.entity.state.HumanoidRenderState h && arm == h.mainArm
 				&& stack.getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w && w.type() == com.elementalweapons.item.WeaponType.STAFF
@@ -54,6 +67,12 @@ public abstract class ItemInHandTrailMixin {
 	@Inject(method = "submitArmWithItem", at = @At("TAIL"), require = 0)
 	private void elementalweapons$end(ArmedEntityRenderState s, ItemStackRenderState item, ItemStack stack, HumanoidArm arm, PoseStack ps, SubmitNodeCollector c, int light, CallbackInfo ci) {
 		CombatFx.endItem();
+	}
+
+	@org.spongepowered.asm.mixin.Unique
+	private static boolean elementalweapons$gauntlet(ItemStack st) {
+		return st.getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w && w.type() == com.elementalweapons.item.WeaponType.GAUNTLET
+				|| st.getItem() instanceof com.elementalweapons.item.TrainingWeaponItem t && t.type() == com.elementalweapons.item.WeaponType.GAUNTLET;
 	}
 
 	@org.spongepowered.asm.mixin.Unique

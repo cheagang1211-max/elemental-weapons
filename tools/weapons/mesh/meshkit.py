@@ -330,21 +330,34 @@ def voxelize(m, sh, vs):
                 else: e[0] = e[0] + col; e[1] += 1; e[2] = e[2] or g
     return {k: (v[0] / v[1], v[2]) for k, v in acc.items()}, vs
 
-def cube_mesh(vox, vs):
+def outside(vox):
+    """바깥 공기 칸들 (겉에서 안 보이는 속면을 빼려고 바깥에서부터 채워 봄)"""
+    ks = list(vox); lo = [min(k[i] for k in ks) - 1 for i in range(3)]; hi = [max(k[i] for k in ks) + 1 for i in range(3)]
+    seen = {tuple(lo)}; st = [tuple(lo)]
+    while st:
+        x, y, z = st.pop()
+        for q in ((x+1,y,z),(x-1,y,z),(x,y+1,z),(x,y-1,z),(x,y,z+1),(x,y,z-1)):
+            if q in seen or q in vox or any(q[i] < lo[i] or q[i] > hi[i] for i in range(3)): continue
+            seen.add(q); st.append(q)
+    return seen
+
+def cube_mesh(vox, vs, cull=False):
     m = Mesh(); store = {}
+    air = outside(vox) if cull else None
     dirs = [((1,0,0),[(1,0,0),(1,1,0),(1,1,1),(1,0,1)]), ((-1,0,0),[(0,0,0),(0,0,1),(0,1,1),(0,1,0)]),
             ((0,1,0),[(0,1,0),(0,1,1),(1,1,1),(1,1,0)]), ((0,-1,0),[(0,0,0),(1,0,0),(1,0,1),(0,0,1)]),
             ((0,0,1),[(0,0,1),(1,0,1),(1,1,1),(0,1,1)]), ((0,0,-1),[(0,0,0),(0,1,0),(1,1,0),(1,0,0)])]
     for idx, (k, (col, g)) in enumerate(vox.items()):
         key = f"v{idx}"; store[key] = (col, g)
         for d, quad in dirs:
-            if (k[0]+d[0], k[1]+d[1], k[2]+d[2]) in vox: continue
+            nb = (k[0]+d[0], k[1]+d[1], k[2]+d[2])
+            if nb in vox or (cull and nb not in air): continue
             ids = [m.vert(((k[0]+q[0])*vs, (k[1]+q[1])*vs, (k[2]+q[2])*vs), key) for q in quad]
             m.quad(*ids)
     def shade(mat, p, n, a): c, g = store[mat]; return c, g
     return m, shade
 
 
-def blockify(m, sh, vs=1.0):
+def blockify(m, sh, vs=1.0, cull=False):
     vox, _ = voxelize(m, sh, vs)
-    return cube_mesh(vox, vs)
+    return cube_mesh(vox, vs, cull)

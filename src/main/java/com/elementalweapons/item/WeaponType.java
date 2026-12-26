@@ -1,6 +1,6 @@
 package com.elementalweapons.item;
 
-/** 11가지 무기 종류 */
+/** 13가지 무기 종류 */
 public enum WeaponType {
 	DAGGER("dagger", "단검", "Dagger"),
 	SWORD("sword", "검", "Sword"),
@@ -12,7 +12,9 @@ public enum WeaponType {
 	SCYTHE("scythe", "낫", "Scythe"),
 	BOW("bow", "활", "Bow"),
 	SPEAR("spear", "창", "Spear"),
-	KATANA("katana", "카타나", "Katana");
+	KATANA("katana", "카타나", "Katana"),
+	GAUNTLET("gauntlet", "권갑", "Gauntlets"),
+	GUN("gun", "마총", "Spellgun");
 
 	public final String id;
 	public final String koName;
@@ -31,6 +33,8 @@ public enum WeaponType {
 			case BOW -> PlayerClass.RANGER;
 			case SPEAR -> PlayerClass.LANCER;
 			case KATANA -> PlayerClass.SAMURAI;
+			case GAUNTLET -> PlayerClass.BRAWLER;
+			case GUN -> PlayerClass.GUNNER;
 		};
 	}
 

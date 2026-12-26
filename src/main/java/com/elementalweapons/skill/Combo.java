@@ -41,14 +41,14 @@ public final class Combo {
 
 	private static int interval(WeaponType t) {
 		return switch (t) {
-			case DAGGER -> 6; case KATANA -> 8; case SWORD, BOW, SPEAR -> 9; case STAFF, BOOK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
+			case DAGGER, GAUNTLET -> 6; case GUN -> 7; case KATANA -> 8; case SWORD, BOW, SPEAR -> 9; case STAFF, BOOK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
 		};
 	}
 
 	public static String finisherName(WeaponType t) {
 		return switch (t) {
 			case SWORD -> "회전 베기"; case DAGGER -> "난도질"; case GREATSWORD -> "대지 가르기"; case HAMMER -> "땅 울림";
-			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기"; case KATANA -> "천참 결계";
+			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기"; case KATANA -> "천참 결계"; case GAUNTLET -> "승천권"; case GUN -> "마지막 한 발";
 		};
 	}
 
@@ -65,11 +65,12 @@ public final class Combo {
 		long now = l.getGameTime();
 		long[] s = STATE.computeIfAbsent(p.getUUID(), k -> new long[]{-999, 0});
 		// 공격 속도에 맞춤: 무기를 다시 휘두를 수 있을 만큼(공격 쿨다운의 80%) 기다려야 다음 콤보로 이어짐
+		if (type == WeaponType.GUN) { gunShot(l, p, el, now, s); return; }
 		int gap = Math.max(3, Math.round(p.getCurrentItemAttackStrengthDelay() * 0.8F));
 		if (now - s[0] < gap) return;          // 너무 빠른 연타는 무시
 		s[1] = now - s[0] > WINDOW ? 1 : s[1] + 1;
 		s[0] = now;
-		int len = type == WeaponType.SPEAR ? 4 : 3;
+		int len = type == WeaponType.SPEAR || type == WeaponType.GAUNTLET ? 4 : 3;
 		boolean fin = s[1] >= len;
 		final int stepNo = (int) s[1];
 		if (fin) s[1] = 0;
@@ -88,6 +89,12 @@ public final class Combo {
 						katanaCage(l, p, fel, rgb, m);
 						if (fel != null) ElementMotion.finisher(l, p, fel, p.position().add(Fx.flatLook(p).scale(2)));
 					} else katanaStep(l, p, stepNo, fel, rgb, m);
+				}
+				case GAUNTLET -> {
+					if (fin) {
+						BrawlerArts.rising(l, p, fel, rgb, m);
+						if (fel != null) ElementMotion.finisher(l, p, fel, p.position().add(Fx.flatLook(p).scale(2)));
+					} else BrawlerArts.step(l, p, stepNo, fel, rgb, m);
 				}
 				case SPEAR -> {
 					if (fin) {
@@ -113,6 +120,17 @@ public final class Combo {
 		int shown = fin ? len : (int) s[1];
 		p.sendOverlayMessage(Component.literal(fin ? "✦ " + finisherName(type) + "!" : "⚔ 콤보 " + shown + " / " + len)
 				.withStyle(fin ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+	}
+
+	/** 마총: 콤보 대신 탄창 (여섯 발째가 마무리) */
+	private static void gunShot(ServerLevel l, ServerPlayer p, Element el, long now, long[] s) {
+		int left = GunnerArts.trigger(p);
+		if (left <= 0) return;
+		s[0] = now;
+		if (left == 1 && el != null) { com.elementalweapons.growth.Jobs.flourish(p, el, false); com.elementalweapons.growth.Achieve.grant(p, "journey/finisher"); }
+		float m = el == null ? 0.8F : SkillInfo.tierMult(SkillInfo.tier(ModGrowth.get(p).level()));
+		int rgb = el == null ? 0xFFF2DA : ElementFx.color(el);
+		Skills.run(l, p, a -> { if (a < 2) return false; GunnerArts.shot(l, p, el, rgb, m, left); return true; });
 	}
 
 	public static void forget(UUID id) { STATE.remove(id); PATH.remove(id); }

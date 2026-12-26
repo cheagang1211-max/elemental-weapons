@@ -79,7 +79,7 @@ public final class Skills {
 			ok = false;
 		}
 		if (!ok) return;
-		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
+		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
 		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
 		ready[key] = now + cd;
 		SkillNet.sendCooldown(p, slot, cd);
@@ -422,6 +422,8 @@ public final class Skills {
 					Fx.sound(l, pos, SoundEvents.BEACON_POWER_SELECT, 1F, 1.5F);
 				}
 			}
+			case GAUNTLET -> BrawlerArts.skill(l, p, el, s, m);
+			case GUN -> GunnerArts.skill(l, p, el, s, m);
 			case KATANA -> {
 				float iai = SamuraiArts.iai(p);
 				int cut = Combo.edge(c1);

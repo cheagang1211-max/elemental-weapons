@@ -67,7 +67,7 @@ public final class Tutorial {
 	private static String weapon(PlayerClass c) {
 		return switch (c) {
 			case MAGE -> "나무 지팡이"; case WARRIOR -> "나무 대검"; case BREAKER -> "나무 망치"; case KNIGHT -> "나무 검"; case ASSASSIN -> "나무 단검";
-			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; case SAMURAI -> "목검"; default -> "무기";
+			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; case SAMURAI -> "목검"; case BRAWLER -> "나무 권갑"; case GUNNER -> "나무 마총"; default -> "무기";
 		};
 	}
 
@@ -101,12 +101,14 @@ public final class Tutorial {
 				case RANGER -> "우클릭을 누르고 있다가 떼면 발사";
 				case LANCER -> "달리면 돌격 게이지가 차요 · 가득 찬 채로 찌르면 강한 일격";
 				case SAMURAI -> "잠깐 공격을 멈추면 칼을 거둬요 · 거둔 채로 치면 발도 일섬";
+				case BRAWLER -> "때릴수록 투기가 쌓여요 · 투기가 가득할 때 스킬을 쓰면 크게 강해져요";
+				case GUNNER -> "좌클릭으로 한 발씩 · 여섯 번째 마지막 한 발이 가장 강해요";
 				default -> "아무 나무 무기나 들고 우클릭 · 10레벨 전까지 모든 무기를 써 볼 수 있어요";
 			};
 			case 2 -> "Z: 바라보는 쪽으로 구르며 잠깐 무적";
 			case 3 -> "1층 남쪽 용의 둥지에서 용을 우클릭해 타세요 (대교로 걸어가도 돼요)";
 			case 4 -> switch (c) {
-				case MAGE, SUPPORT, RANGER -> "거리를 벌리고 싸우세요 · 밤에 몹이 더 많아요";
+				case MAGE, SUPPORT, RANGER, GUNNER -> "거리를 벌리고 싸우세요 · 밤에 몹이 더 많아요";
 				default -> "좌클릭을 이어 치면 콤보 · 밤에 몹이 더 많아요";
 			};
 			case 5 -> "레벨마다 포인트 2개 · 200레벨에 4스탯 모두 100 · 힘/마력/체력/민첩";

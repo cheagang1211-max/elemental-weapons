@@ -26,7 +26,7 @@ EL = {   # 주색, 짙은색, 빛
 }
 GOLD = (226, 178, 64)
 SILVER = (196, 202, 214)
-CLOTH_CLASSES = {"mage", "assassin", "support", "reaper", "ranger"}
+CLOTH_CLASSES = {"mage", "assassin", "support", "reaper", "ranger", "brawler", "gunner"}
 
 def mix(a, b, t): return tuple(max(0, min(255, int(round(a[i] + (b[i] - a[i]) * t)))) for i in range(3))
 def mul(c, f): return tuple(max(0, min(255, int(v * f))) for v in c)
@@ -52,6 +52,10 @@ def palette(cls, el):
         P.update(cloth=mix(m, (232, 236, 246), 0.55), cloth2=m, dark=(28, 32, 44), trim=mix((236, 240, 250), m, 0.18), metal=mix((196, 204, 220), m, 0.18), leather=(52, 56, 70))
     elif cls == "samurai":
         P.update(cloth=mix((178, 34, 40), m, 0.35), cloth2=m, dark=(24, 20, 26), trim=GOLD, metal=mix((44, 40, 48), m, 0.25), leather=(60, 30, 28))
+    elif cls == "brawler":
+        P.update(cloth=mix(m, (226, 120, 40), 0.22), cloth2=mix(m, (250, 244, 230), 0.72), dark=mix(d, (30, 24, 24), 0.4), trim=GOLD, bone=(236, 226, 204), leather=(92, 58, 38), metal=mix((150, 146, 150), m, 0.2))
+    elif cls == "gunner":
+        P.update(cloth=mix((62, 46, 40), m, 0.28), cloth2=m, dark=(34, 26, 26), trim=mix(GOLD, m, 0.1), leather=(104, 64, 38), metal=mix((150, 152, 164), m, 0.15), feather=mix((240, 236, 226), g, 0.4))
     elif cls == "warrior":
         P.update(cloth=mix(m, (100, 40, 20), 0.4), cloth2=mix(m, (60, 40, 30), 0.5), dark=(54, 34, 20), trim=(160, 118, 64), metal=(140, 140, 148))
     return P
@@ -503,6 +507,111 @@ def build():
         for k in range(3): o.add(bone, (-0.2, 5.2 + k * 2.0, -3.4, 0.4, 1.4, 0.4), "trim", slot="f")
         o.add(bone, (-2.5, 2.6, -3.1, 5.0, 2.0, 1.0), "cloth", slot="l")
     outfits["samurai"] = o
+
+    # ===================== 격투가: 권성 도복 =====================
+    o = Outfit("brawler")
+    # 이마 띠 + 이마 보호대 + 뒤로 나부끼는 긴 매듭 끈
+    o.add("head", (-4.8, -6.6, -4.8, 9.6, 1.7, 9.6), "cloth", slot="h")
+    o.add("head", (-2.2, -7.0, -5.3, 4.4, 2.4, 0.7), "metal", slot="h")
+    o.add("head", (-0.7, -0.7, -0.4, 1.4, 1.4, 0.8), "gem", (0, -5.8, -5.4), (0, 0, 0.785), slot="h")
+    knot = o.add("head", (-1.0, -0.9, -0.5, 2.0, 1.8, 1.2), "cloth", (0, -5.8, 5.0), slot="h")
+    for s, L in ((-1, 9.5), (1, 7.5)):
+        t1 = o.add("head", (-0.9, 0, -0.2, 1.8, L, 0.4), "cloth", (0.9 * s, -5.6, 5.4), (0.55, 0, -0.28 * s), slot="h", anim="t", bands="bottom")
+    # 도복 깃 (앞섶이 엇갈려 여며짐)
+    for s in (-1, 1):
+        o.add("body", (-1.0, -0.4, -0.3, 2.0, 9.6, 0.6), "cloth2", (2.7 * s, 0.0, -2.9 - (0.12 if s > 0 else 0)), (0, 0, 0.36 * s))
+    o.add("body", (-3.4, -0.9, 1.9, 6.8, 1.8, 1.2), "cloth2")
+    # 소매 없는 어깨: 뜯어진 천 + 왼쪽 어깨 징 박힌 가죽
+    for bone, x0, s_ in (("right_arm", -3.5, -1), ("left_arm", -1.5, 1)):
+        o.add(bone, (x0, -2.6, -2.6, 5.0, 3.2, 5.2), "cloth", bands="bottom")
+    o.add("left_arm", (-1.8, -3.4, -3.0, 5.6, 2.8, 6.0), "leather", stitch=True)
+    for k in range(3):
+        o.add("left_arm", (-0.45, -2.0, -0.45, 0.9, 2.0, 0.9), "bone", (2.2, -3.0 + 0.3 * abs(k - 1), -1.9 + k * 1.9), (0, 0, 0.6))
+    # 큰 염주 (목에서 가슴으로 늘어짐)
+    for k in range(13):
+        a = math.pi * (k / 12.0)
+        x = -math.cos(a) * 4.0; y = 0.4 + math.sin(a) * 5.4
+        big = k == 6
+        r = 1.0 if big else 0.72
+        o.add("body", (-r, -r, -r, 2 * r, 2 * r, 2 * r), "gem" if big else ("gold" if k % 4 == 2 else "dark"), (x, y, -3.3 - 0.3 * math.sin(a)), (0, 0, 0.785))
+    for k in range(7):
+        a = math.pi * (k / 6.0)
+        o.add("body", (-0.72, -0.72, -0.72, 1.44, 1.44, 1.44), "dark", (-math.cos(a) * 4.0, 0.2 + math.sin(a) * 1.2, 2.6), (0, 0, 0.785))
+    # 굵은 밧줄 허리띠 + 매듭 + 늘어진 끈
+    o.add("body", (-4.9, 9.0, -3.0, 9.8, 2.0, 6.0), "bone", stitch=True)
+    o.add("body", (-1.7, 8.7, -3.9, 3.4, 2.6, 1.4), "bone")
+    for s, L in ((-1, 6.4), (1, 7.6)):
+        r1 = o.add("body", (-0.6, 0, -0.4, 1.2, L, 0.9), "bone", (0.9 * s, 10.8, -3.6), (0, 0, -0.12 * s), slot="c", anim="f")
+        o.add("body", (-0.85, L - 0.4, -0.6, 1.7, 1.4, 1.3), "trim", parent=r1)
+    # 도복 자락 (앞뒤 짧은 갈래)
+    for s in (-1, 1):
+        o.add("body", (-2.0, 0, -0.35, 4.0, 5.6, 0.7), "cloth", (2.45 * s, 11.0, -2.9), (0, 0, -0.05 * s), slot="l", anim="f", bands="bottom")
+    o.add("body", (-4.7, 0, -0.35, 9.4, 7.0, 0.7), "cloth", (0, 11.0, 2.9), slot="l", anim="b", bands="bottom", runes=True)
+    # 등 뒤 투기 문양: 천천히 도는 빛 조각
+    ring(o, "body", 8, 3.4, (0, 4.6, 3.4), (1.8, 0.7, 0.4), "glow", "c", "r")
+    o.add("body", (-0.9, -0.9, -0.3, 1.8, 1.8, 0.6), "gem", (0, 4.6, 3.3), (0, 0, 0.785))
+    # 팔 붕대 + 정강이 붕대 · 무릎 보호대
+    for bone, x0 in (("right_arm", -3.0), ("left_arm", -1.0)):
+        for k in range(2): o.add(bone, (x0 - 0.35, 3.2 + k * 1.3, -2.35, 4.7, 0.9, 4.7), "cloth2")
+    for bone in ("right_leg", "left_leg"):
+        o.add(bone, (-2.7, 4.0, -2.7, 5.4, 1.2, 5.4), "leather", slot="l", stitch=True)
+        o.add(bone, (-1.6, 2.6, -3.2, 3.2, 3.0, 0.9), "metal", slot="l")
+        for k in range(4): o.add(bone, (-2.45, 6.4 + k * 1.3, -2.45, 4.9, 0.9, 4.9), "cloth2", slot="f")
+        o.add(bone, (-2.6, 11.0, -3.2, 5.2, 1.1, 5.8), "dark", slot="f")
+    outfits["brawler"] = o
+
+    # ===================== 총사: 마탄의 사수 =====================
+    o = Outfit("gunner")
+    # 챙 넓은 모자 (한쪽 챙이 접혀 올라감) + 깃털 + 보석 장식 + 고글
+    brim = o.add("head", (-7.2, -8.9, -7.0, 14.4, 0.9, 14.0), "cloth", slot="h", bands="edge")
+    o.add("head", (-0.45, -3.6, -5.4, 0.9, 3.8, 10.8), "cloth", (7.0, -8.6, 0), (0, 0, 0.42), parent=brim, bands="edge")
+    o.add("head", (-0.45, -1.4, -5.0, 0.9, 1.6, 10.0), "cloth", (-7.1, -8.4, 0), (0, 0, -0.5), parent=brim)
+    o.add("head", (-4.6, -12.8, -4.6, 9.2, 4.2, 9.2), "cloth", parent=brim, folds=True)
+    o.add("head", (-3.6, -13.6, -3.8, 7.2, 1.0, 7.6), "cloth", parent=brim)
+    o.add("head", (-4.9, -10.6, -4.9, 9.8, 1.7, 9.8), "cloth2", parent=brim)
+    o.add("head", (-1.0, -1.0, -0.4, 2.0, 2.0, 0.8), "gem", (4.95, -9.9, -2.4), (0, 1.57, 0.785), parent=brim)
+    for k, (L, a) in enumerate(((8.5, 0.95), (7.0, 1.2), (5.5, 1.5))):
+        f = o.add("head", (-0.25, -L, -0.9, 0.5, L, 1.8), "feather", (5.0, -10.2, -1.6 + k * 0.5), (-a, 0, 0.22 + 0.1 * k), parent=brim, anim="t")
+    for s in (-1, 1): o.add("head", (-1.3, -1.2, -0.6, 2.6, 2.4, 1.1), "metal", (2.0 * s, -7.4, -4.9), slot="h")
+    for s in (-1, 1): o.add("head", (-0.8, -0.8, -0.3, 1.6, 1.6, 0.5), "glow", (2.0 * s, -7.4, -5.4), slot="h")
+    o.add("head", (-4.7, -7.9, -4.7, 9.4, 0.9, 9.4), "leather", slot="h")
+    # 높은 깃 + 어깨 망토
+    o.add("body", (-4.4, -3.0, 0, 8.8, 3.4, 0.9), "cloth", (0, 0.4, 1.9), (-0.2, 0, 0), bands="edge")
+    for s in (-1, 1):
+        o.add("body", (-0.45, -2.4, -1.9, 0.9, 2.8, 3.8), "cloth", (4.2 * s, 0.2, 0.3), (0, 0, 0.22 * s), bands="edge")
+        o.add("body", (-1.0, 0, -0.3, 2.0, 8.6, 0.6), "cloth2", (2.5 * s, 0.2, -2.8), (0, 0, 0.12 * s))
+    o.add("body", (-5.4, -0.7, -3.2, 10.8, 3.0, 6.4), "cloth", bands="bottom")
+    # 어깨에서 허리로 가로지르는 탄띠 (빛나는 마탄)
+    bel = o.add("body", (-0.9, -7.2, -0.35, 1.8, 14.4, 0.7), "leather", (0, 5.0, -3.4), (0, 0, -0.62), stitch=True)
+    for k in range(7):
+        o.add("body", (-0.75, -6.1 + k * 1.75, -0.9, 1.5, 0.95, 0.8), "gem" if k % 2 else "gold", parent=bel)
+    o.add("body", (-0.9, -7.2, -0.35, 1.8, 14.4, 0.7), "leather", (0, 5.0, 3.2), (0, 0, 0.62), stitch=True)
+    # 어깨 견장 + 접어 올린 소매
+    for bone, x0, s_ in (("right_arm", -4.0, -1), ("left_arm", -2.0, 1)):
+        o.add(bone, (x0, -3.0, -3.0, 6.0, 1.2, 6.0), "trim")
+        for k in range(4): o.add(bone, (x0 + (0 if s_ < 0 else 5.2), -1.8, -2.6 + k * 1.4, 0.8, 1.7, 0.8), "gold")
+    for bone, x0 in (("right_arm", -3.0), ("left_arm", -1.0)):
+        o.add(bone, (x0 - 0.9, 5.2, -2.9, 5.8, 2.6, 5.8), "cloth2", bands="edge")
+        o.add(bone, (x0 - 0.5, 7.8, -2.5, 5.0, 2.4, 5.0), "leather", stitch=True)
+    # 허리띠 · 큰 버클 · 양쪽 총집
+    o.add("body", (-4.9, 9.0, -3.0, 9.8, 1.6, 6.0), "leather", stitch=True)
+    o.add("body", (-1.3, 8.7, -3.6, 2.6, 2.2, 0.8), "gold")
+    o.add("body", (-0.6, 9.2, -3.9, 1.2, 1.2, 0.5), "gem")
+    for s in (-1, 1):
+        h = o.add("body", (-0.9, 0, -1.4, 1.8, 6.4, 2.8), "leather", (5.2 * s, 10.0, -0.4), (0.12, 0, -0.16 * s), stitch=True)
+        o.add("body", (-0.6, -2.2, -0.2, 1.2, 2.6, 2.0), "dark", (0, 0, 0.2), (-0.5, 0, 0), parent=h)
+        o.add("body", (-1.05, 1.0, -1.55, 2.1, 0.8, 3.1), "trim", parent=h)
+    # 긴 외투 자락 (앞이 트이고 뒤는 두 갈래)
+    for s in (-1, 1):
+        o.add("body", (-1.5, 0, -0.35, 3.0, 11.0, 0.7), "cloth", (3.5 * s, 11.0, -2.9), (0, 0, -0.07 * s), slot="l", anim="f", bands="bottom")
+        o.add("body", (-2.5, 0, -0.35, 5.0, 12.2, 0.7), "cloth", (2.5 * s, 11.0, 2.95), (0, 0, -0.08 * s), slot="l", anim="b", bands="bottom", runes=True)
+        o.add("body", (-0.35, 0, -2.8, 0.7, 11.2, 5.6), "cloth", (4.9 * s, 11.0, 0), (0, 0, -0.06 * s), slot="l", bands="bottom")
+    # 긴 장화
+    for bone in ("right_leg", "left_leg"):
+        o.add(bone, (-2.9, 5.0, -2.9, 5.8, 1.6, 5.8), "leather", slot="f", stitch=True)
+        o.add(bone, (-2.6, 6.6, -2.6, 5.2, 5.0, 5.2), "dark", slot="f")
+        for k in range(2): o.add(bone, (-2.75, 7.6 + k * 1.8, -2.75, 5.5, 0.6, 5.5), "trim", slot="f")
+    outfits["gunner"] = o
     return outfits
 
 # ------------------------------------------------------------------ 텍스처 자리 배정
@@ -663,6 +772,9 @@ def flat(cls, el):
     # 몸통·팔
     box(pa, 16, 16, 8, 12, 4, "cloth", {"stripe": cls in ("mage", "support"), "bands": "none"})
     box(pa, 40, 16, 4, 12, 4, "cloth", {"bands": "bottom"})
+    if cls == "brawler":                       # 맨팔: 어깨 쪽만 천
+        for y in range(23 * S, 32 * S):
+            for x in range(40 * S, 56 * S): pa[x, y] = (0, 0, 0, 0)
     # 신발
     box(pa, 0, 16, 4, 12, 4, "leather" if cls in ("ranger", "assassin") else "dark", {"stitch": True})
     for y in range(20 * S, 28 * S):

@@ -81,6 +81,12 @@ public final class WeaponPoses {
 				case 2 -> new Move(P(0.3F, 0.1F, 0, 0.1F, 0.4F, 0, 0.45F, 0.25F, 0.25F, 0.35F, -0.45F), P(-2.6F, -0.1F, 0.1F, -2.3F, 0.3F, -0.1F, -0.3F, -0.15F, -0.4F, -0.25F, 0.25F), false, false);   // 낮게 창끝을 박아 위로 퍼올리기
 				default -> new Move(P(-0.6F, 0.4F, 0, -0.8F, 0.7F, 0, -0.1F, 0.6F, 0, 0.6F, -0.6F), P(-1.6F, 0, 0, -1.5F, 0.3F, 0, 0.35F, -0.3F, 0.15F, -0.9F, 0.7F), false, true);   // 깊게 파고드는 돌격 찌르기
 			};
+			case GAUNTLET -> switch (step) {
+				case 1 -> new Move(P(-0.6F, 0.2F, 0, -1.2F, 0.3F, 0, 0, 0.4F, 0, 0.3F, -0.3F), P(-1.6F, -0.1F, 0, -0.6F, 0, 0, 0.12F, -0.4F, 0, -0.4F, 0.3F), false, true);
+				case 2 -> new Move(P(-1.2F, 0, 0, -0.6F, 0, 0, 0, -0.4F, 0, 0.3F, -0.3F), P(-0.6F, 0, 0, -1.6F, 0.1F, 0, 0.12F, 0.4F, 0, -0.4F, 0.3F), false, true);
+				default -> new Move(P(-1.4F, 0.9F, 0, -0.8F, 0, 0, 0, 0.6F, 0, 0.3F, -0.3F), P(-1.4F, -1.0F, 0, -0.8F, 0, 0, 0.1F, -0.6F, 0, -0.4F, 0.3F), false, false);
+			};
+			case GUN -> new Move(P(-1.5F, 0, 0, -0.4F, 0, 0, 0, 0.1F, 0, 0.1F, -0.1F), P(-1.9F, 0, 0, -0.4F, 0, 0, -0.05F, 0.1F, 0, 0.1F, -0.1F), false, true);
 			case KATANA -> switch (step) {
 				case 1 -> new Move(P(-2.8F, -0.5F, 0.5F, -2.6F, 0.4F, -0.2F, -0.1F, 0.55F, -0.1F, 0.25F, -0.25F), P(-0.55F, 0.7F, -0.3F, -0.5F, 0.95F, 0.2F, 0.18F, -0.6F, 0.05F, -0.45F, 0.4F), false, false);   // 두 손 사선 내려베기 (일섬)
 				case 2 -> new Move(P(-1.3F, 1.25F, 0, -1.3F, 1.55F, 0, 0.1F, 0.95F, 0, 0.45F, -0.45F), P(-1.35F, -1.3F, 0, -1.2F, -1.0F, 0, 0.25F, -0.95F, 0, -0.7F, 0.6F), false, true);   // 내달리며 가로 베기
@@ -180,6 +186,8 @@ public final class WeaponPoses {
 				case SCYTHE -> new FMove(0, 0, 25, 0, 720, 25, 0, 0, -0.2F, true);
 				case BOOK, STAFF -> new FMove(0, 0, 0, -70, 0, 0, 0, 0.45F, -0.1F, false);
 				case SPEAR -> new FMove(-80, 0, 0, 30, 0, 0, 0, 0.4F, -0.4F, false);
+				case GAUNTLET -> new FMove(15, 0, 0, -12, 0, 0, 0, 0.05F, -0.8F, false);
+				case GUN -> new FMove(0, 0, 0, 22, 0, 0, 0, 0.06F, 0.3F, false);
 				case KATANA -> new FMove(-20, 70, -25, -30, -85, 20, 0.3F, 0, -0.2F, false);
 				default -> null;
 			};
@@ -209,6 +217,10 @@ public final class WeaponPoses {
 					: step == 2 ? new FMove(-10, 30, 15, -10, -30, -15, 0, 0.05F, -0.1F, false)
 					: new FMove(0, 0, 0, -40, 0, 0, 0, 0.3F, -0.15F, false);
 			case BOW -> new FMove(0, 0, 0, -8, 0, 0, 0, 0, step == 3 ? 0.25F : 0.18F, false);
+			case GAUNTLET -> step == 1 ? new FMove(12, 0, 0, -8, 0, 0, -0.1F, 0.05F, -0.75F, false)
+					: step == 2 ? new FMove(-6, 0, 0, 6, 0, 0, 0.05F, -0.03F, 0.15F, false)
+					: new FMove(-10, 60, 0, -15, -55, 0, 0.2F, 0.05F, -0.45F, false);
+			case GUN -> new FMove(0, 0, 0, step == 3 ? 20 : 14, 0, 0, 0, 0.04F, step == 3 ? 0.24F : 0.16F, false);
 			case KATANA -> step == 1 ? new FMove(-35, 15, 60, -45, -25, -70, 0.15F, 0.05F, -0.2F, false)
 					: step == 2 ? new FMove(-15, 70, 10, -25, -80, -15, 0.25F, 0, -0.15F, false)
 					: new FMove(0, 0, 20, 0, 720, 20, 0, 0, -0.2F, true);

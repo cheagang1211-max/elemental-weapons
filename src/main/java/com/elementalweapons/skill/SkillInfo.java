@@ -24,6 +24,8 @@ public final class SkillInfo {
 			case SHIELD -> new Info[]{new Info("방패 돌진", 120), new Info("도발의 함성", 300), new Info("철벽", 600)};
 			case SPEAR -> new Info[]{new Info("섬광 돌격", 100), new Info("질풍 연격", 160), new Info("유성 강하", 500)};
 			case KATANA -> new Info[]{new Info("섬광 발도", 100), new Info("천 개의 칼날", 200), new Info("월하 일섬", 480)};
+			case GAUNTLET -> new Info[]{new Info("순보 붕권", 100), new Info("백열권", 180), new Info("유성각", 480)};
+			case GUN -> new Info[]{new Info("전술 구르기", 120), new Info("산탄 폭격", 160), new Info("마탄 포격", 500)};
 		};
 	}
 

@@ -57,6 +57,14 @@ final class MotionBook {
 		"bTL: rx .25 ry -.15 rz .1 re -.55 rt .4 wx 2.1 g 1", "bUE: rx -2.5 ry -.3 rz 0 re -.2 rt 0 wx .7 g 1", "bUE2: rx -2.85 ry -.25 rz 0 re -.5 rt 0 wx .2 g 1",
 		"bSM: rx -.9 ry -.4 rz 0 re -.15 rt 0 wx .95 g 1", "bSM2: rx -.75 ry -.4 rz 0 re -.2 rt 0 wx .5 g 1",
 		"bHP: rx .15 ry -.35 rz 0 re -1.35 rt .5 wx 2.3 g 1",                                                          // 허리춤 납도 자리
+		// ---- 권갑: 자세 / 오른·왼 주먹 내지르기 / 당기기 / 돌려치기 / 쳐올리기
+		"gG: rx -.95 ry -.2 rz .05 re -1.75 rt 0 wx 0 lx -1.2 ly .3 lz -.05 le -1.55 lt 0",
+		"gRC: rx .55 ry -.15 rz .25 re -2.0 rt 0 wx 0", "gRP: rx -1.55 ry -.1 rz 0 re 0 rt 0 wx 0", "gLC: lx .5 ly .15 lz -.25 le -2.0 lt 0", "gLP: lx -1.55 ly .1 lz 0 le 0 lt 0",
+		"gRB: rx -.9 ry -.25 re -1.9 wx 0", "gLB: lx -.95 ly .3 lz 0 le -1.8",
+		"gHC: rx -1.2 ry .9 rz .2 re -1.0 wx 0", "gHK: rx -1.45 ry -1.0 rz 0 re -.9 wx 0", "gUC: rx .7 ry -.1 rz .15 re -1.3 wx 0", "gUP: rx -2.85 ry -.1 rz .05 re -.35 wx 0",
+		// ---- 마총: 한손 겨눔 / 반동 / 두손 겨눔 / 두손 반동 / 허리
+		"pA: rx -1.52 ry -.06 rz 0 re 0 rt 0 wx 1.55", "pR: rx -1.68 ry -.04 rz .03 re -.12 rt 0 wx 1.5", "pB: rx -1.5 ry -.3 rz 0 re -.05 rt 0 wx 1.55 lx -1.45 ly .5 lz 0 le -.15 lt 0",
+		"pBR: rx -1.62 ry -.27 rz 0 re -.14 rt 0 wx 1.5 lx -1.55 ly .5 lz 0 le -.24 lt 0", "pH: rx -.35 ry .1 rz .1 re -1.2 rt 0 wx 1.4",
 		"sCH: rx .55 ry -.8 rz .05 re -1.8 rt 0 wx 1.2 g 1", "sTH: rx -1.45 ry -.25 rz 0 re 0 rt 0 wx 1.45 g 1",             // 창 찌르기
 	};
 
@@ -91,6 +99,15 @@ final class MotionBook {
 		"KATANA1|8|.3|0 N0 T0 bG;.17 LD cR bHR;.28 LD2 cR2 bHR2;.4 SR oL bMD;.53 SR oL2 bLL;.68 DR oL3 bLL2;1 SR oL2 bLL",
 		"KATANA2|8|.3|0 SR oL2 bLL;.18 LDL cL bCL2;.29 LDL cL2 bCL2;.4 SL bx .2 by 0 bz 0 bFW pz 5;.53 DL oR bRE pz 7;.68 DL oR2 bRE2 pz 7;1 SL oR bRE",
 		"KATANA3|8|0|0 SL oR bRE oy 0;.16 LD2 cR2 bCR2 oy .6;.25 LD2 cR2 bCR2 oy .5;.4 WD bx .25 by 0 bz 0 bFW oy -4;.6 WDD bx .3 by 0 bz 0 bFW oy -9.6;.78 DR oL2 bCL oy -12.566;1 SR oL2 bLL oy -12.566",
+		// 권갑: 오른 곧은 주먹 → 왼 곧은 주먹 → 돌려 치기 → 승천권(4타)
+		"GAUNTLET1|7|.9|0 N0 T0 gG;.18 LD cR gRC gLB;.28 LD2 cR2 gRC gLB;.4 SR oL gRP gLC;.54 DR oL2 gRP gLC pz 6;1 SR oL gG",
+		"GAUNTLET2|7|.9|0 SR oL gG;.18 LD bx .15 by -.6 bz .05 gRB gLC;.28 LD bx .2 by -.8 bz .08 gRB gLC;.4 SR bx .22 by .45 bz -.05 gRC gLP;.54 DR bx .3 by .8 bz -.08 gRC gLP pz 6;1 SR oR gG",
+		"GAUNTLET3|7|.2|0 SR oR gG oy 0;.18 LD2 cR2 gHC oBK;.28 LD2 cR2 gHC oBK oy .3;.42 WD bx .25 by 0 bz .1 gHK rx -1.5 ry .1 oWD oy -3.2;.58 SR oL2 gHK oWD oy -5.9;.75 SR oL2 gHK oCH oy -6.283;1 SR oL gG oy -6.283",
+		"GAUNTLET5|7|.2|0 SR oL gG;.16 CR fd gUC gLB;.28 CR bx .6 by .5 bz -.12 gUC gLB;.4 UP bk gUP gLC py 3;.54 LP bk2 gUP gLC py 8;.72 LP bk2 gUP oBK py 7;1 UP bk gG py 0",
+		// 마총: 한손 사격 → 비스듬히 돌려 쏘기 → 두 손 사격
+		"GUN1|7|1|0 N0 T0 pA oDN;.2 SR oL pA oDN;.32 SR oL pA oDN;.42 SR bx -.02 by -.3 bz 0 pR oBK;.6 SR bx .02 by -.35 bz 0 pR oDN;1 SR oL pA oDN",
+		"GUN2|7|1|0 SR oL pA oDN;.2 WD bx .1 by .35 bz -.05 pA rt .3 oCH;.32 WD bx .1 by .35 bz -.05 pA rt .3 oCH;.42 WD bx -.05 by .45 bz -.05 pR rt .3 oWD;.6 WD bx 0 by .4 bz -.05 pR rt .2 oCH;1 WD bx .06 by .2 bz 0 pA oCH",
+		"GUN3|7|1|0 WD T0 pB;.2 LD fd bx .2 pB;.32 LD bx .22 by -.1 bz 0 pB;.42 SL bk pBR pz -2;.62 SL bx -.2 by -.05 bz 0 pBR pz -3;1 SR T0 pB",
 		// 지팡이: 내밀어 쏘기 → 크게 원 그리기 → 들어올려 내려꽂기
 		"STAFF1|11|1|0 N0 T0 aG oG;.18 LD cR aCH oRE;.3 LD2 cR aCH oRE;.4 SR oL aTH oBK wx .6;.55 SR oL2 aTH oBK wx .7;1 SR oL aFW oG wx .5",
 		"STAFF2|11|.5|0 SR oL aFW oG wx .5;.16 LD cR aRO oG;.28 LD oR2 aUR2 oWD;.4 SL T0 aMD oRE;.55 SL oL2 aCL oWD;.7 SL oL2 aCL oWD;1 N0 oL aCL oWD",
@@ -186,6 +203,18 @@ final class MotionBook {
 		s(71, "카타나 월하 일섬|26|.1|0 N0 T0 bG;.16 LD cR bHR;.4 LP bk2 bTP2 py 7;.5 SR fd bMD py 0;.57 DR bx .7 by -.6 bz .12 bLL pz 8;.72 DR bx .65 by -.8 bz .15 bLL2 pz 8;1 SR oL2 bLL");
 		s(72, "카타나 속성 발도|16|.3|0 N0 T0 bHP;.18 LD2 bx .4 by -.6 bz .05 bHP;.32 LD2 bx .5 by -.7 bz .08 bHP ry -.65;.45 SR bx .2 by .1 bz 0 aFW oCH g 0 pz 4;.57 DR oR2 aRO oBK g 0 pz 5;.75 DR oR2 aUR oBK g 0;1 N0 T0 bHP");
 		s(73, "카타나 무쌍 천참|34|.2|0 N0 T0 bHP;.14 KN bx .5 by -.5 bz 0 bHP;.34 KN bx .6 by -.6 bz 0 bHP ry -.6;.46 DR bx .3 by .2 bz 0 aFW oCH g 0 pz 7;.54 DR oR2 aRO oBK g 0 pz 9;.62 LD2 cR2 bHR2;.7 SR oL2 bLL;.76 LDL cL2 bCL2;.84 SL oR2 bRE2;.92 LD2 cR2 bTP2;1 DR oL3 bLL");
+		// ---- 권갑
+		s(74, "권갑 순보 붕권|14|.6|0 N0 T0 gG;.14 CR cR2 gRC gLB;.26 LD2 cR2 gRC gLB pz 3;.4 DR oL2 gRP gLC pz 10;.6 DR oL3 gRP gLC pz 12;.8 DR oL2 gRP gLC pz 8;1 SR oL gG");
+		s(75, "권갑 백열권|34|.9|0 N0 T0 gG;.08 LD cR gRC gLB;.14 SR oL2 gRP gLC;.2 SR oR2 gRC gLP;.26 SR oL2 gRP gLC;.32 SR oR2 gRC gLP;.38 SR oL2 gRP gLC;.44 SR oR2 gRC gLP;.5 SR oL2 gRP gLC;.56 SR oR2 gRC gLP;.62 SR oL2 gRP gLC;.68 SR oR2 gRC gLP;.8 LD2 cR2 gRC gLC;.89 DR fd gRP gLP pz 8;1 SR fd gRP gLP pz 6");
+		s(76, "권갑 유성각|30|0|0 N0 T0 gG;.12 CR fd2 gUC gLC;.26 LP bk2 gUP lx -2.6 lz -.3 le -.4 py 8;.42 TK bk aG gUP gLC py 9 ox 0;.52 TK fd gRC gLB ox 3.2;.62 WD fd2 gRP rx -.7 gLB ox 6.283 py 0;.74 KN fd2 gRP rx -.35 gLC ox 6.283;.88 KN fd gRP rx -.4 oBK ox 6.283;1 SR oL gG ox 6.283");
+		s(77, "권갑 속성 권|16|.6|0 N0 T0 gG;.16 LD cR gRC gLB;.3 LD2 cR2 gRC gLB;.44 DR oL2 gRP gLC pz 6;.7 DR oL2 gRP gLC pz 6;1 SR oL gG");
+		s(78, "권갑 궁극기|34|.2|0 N0 T0 gG;.12 WDD bk gRC gLC;.3 WDD bk2 gRC gLC lz -.8 rz .8;.42 LD2 cR2 gRC gLB;.52 DR oL3 gRP gLC pz 9;.68 DR oL2 gRP gLC pz 9;.8 LP bk gUP gLC py 5;1 SR oL gG py 0");
+		// ---- 마총
+		s(79, "마총 전술 구르기|18|.3|0 CR fd pH oCH ox 0;.14 CR fd2 rx -.8 ry -.3 rz 0 re -1.4 wx 1.2 lx -.8 ly .3 lz 0 le -1.4 ox .5 py -2;.32 TK bx .95 by 0 bz 0 hx .5 rx -.7 ry -.4 re -1.8 lx -.7 ly .4 le -1.8 ox 2.6 py -4;.52 TK bx .9 by 0 bz 0 hx .4 rx -.7 re -1.8 lx -.7 le -1.8 ox 5.4 py -3;.64 KN T0 hx 0 pB ox 6.283 py 0;.74 KN T0 pBR ox 6.283;.86 KN T0 pB ox 6.283;1 SR T0 pB ox 6.283");
+		s(80, "마총 산탄|16|1|0 N0 T0 pB;.1 LD fd bx .25 pB;.2 WDD bk2 pBR rx -1.9 lx -1.8 pz -5;.45 WD bk pBR pz -7;.7 WD T0 pH oWD;1 N0 T0 pA oDN");
+		s(81, "마총 포격|38|1|0 N0 T0 pB;.14 WDD bx .2 by -.15 bz 0 pB;.4 WDD bx .24 by -.18 bz 0 pB;.46 WDD bk pB rx -1.62 lx -1.58 pz -2;.7 WDD bx -.08 by -.1 bz .03 pB pz -3;.94 WDD bk pBR pz -4;1 WD T0 pB");
+		s(82, "마총 속성탄|16|1|0 N0 T0 pH oDN;.14 LD cR pH oRE;.28 SR oL pA oBK;.36 SR bk pR rx -1.85 oBK pz -2;.6 SR bk pR oBK;1 SR T0 pA oDN");
+		s(83, "마총 궁극기|36|1|0 N0 T0 pH oDN;.16 WD T0 pH rt 3.1 oCH;.3 WD T0 pH rt 6.283 oCH;.42 WDD fd bx .2 pB rt 6.283;.7 WDD bx .2 by -.15 bz 0 pB rt 6.283;.84 WDD bk pBR rt 6.283 pz -3;1 WD T0 pB rt 6.283");
 	}
 
 	private static final Map<String, Motion.Move> SWING = new HashMap<>();
@@ -208,7 +237,7 @@ final class MotionBook {
 
 	static Motion.Move swing(WeaponType t, int step) {
 		if (step == 4) {   // 우클릭 특수 동작
-			int id = switch (t) { case SWORD -> 28; case GREATSWORD -> 29; case HAMMER -> 31; case SCYTHE -> 34; case BOOK -> 33; case STAFF -> 30; case SPEAR -> 67; case KATANA -> 72; case DAGGER -> 27; case BOW -> 35; case SHIELD -> 32; };
+			int id = switch (t) { case SWORD -> 28; case GREATSWORD -> 29; case HAMMER -> 31; case SCYTHE -> 34; case BOOK -> 33; case STAFF -> 30; case SPEAR -> 67; case KATANA -> 72; case GAUNTLET -> 77; case GUN -> 82; case DAGGER -> 27; case BOW -> 35; case SHIELD -> 32; };
 			return SKILL.get(id);
 		}
 		Motion.Move m = SWING.get(t.name() + step);

@@ -108,10 +108,10 @@ public class ElementalWeaponItem extends Item {
 
 		// 속성 × 무기마다 다른 우클릭 기술 (ElementSkills)
 		switch (type) {
-			case SWORD, GREATSWORD, HAMMER, SCYTHE, BOOK, SPEAR, KATANA -> {
+			case SWORD, GREATSWORD, HAMMER, SCYTHE, BOOK, SPEAR, KATANA, GAUNTLET, GUN -> {
 				com.elementalweapons.spell.ElementSkills.cast(type, element, server, user);
 				int cd = switch (type) {
-					case SWORD -> SWORD_COOLDOWN; case GREATSWORD -> GREATSWORD_COOLDOWN; case HAMMER -> 100; case SCYTHE -> 45; case SPEAR -> 70; case KATANA -> 60;
+					case SWORD -> SWORD_COOLDOWN; case GREATSWORD -> GREATSWORD_COOLDOWN; case HAMMER -> 100; case SCYTHE -> 45; case SPEAR -> 70; case KATANA -> 60; case GAUNTLET -> 60; case GUN -> 70;
 					default -> (int) Math.round(300 * (com.elementalweapons.growth.ModGrowth.get(user).staffCooldownFactor() * (1 - com.elementalweapons.growth.ModGrowth.paragon(user).cooldownCut()) * com.elementalweapons.growth.CoreForge.cooldownFactor(user)));
 				};
 				user.getCooldowns().addCooldown(user.getItemInHand(hand), cd);

@@ -69,7 +69,7 @@ public class ModItems {
 	static Item.Properties swing(WeaponType type, Item.Properties props) {
 		int d = switch (type) {
 			case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; case SCYTHE -> 13;
-			case STAFF -> 11; case BOOK -> 11; case BOW -> 9; case SPEAR -> 9; case KATANA -> 8; default -> 0;
+			case STAFF -> 11; case BOOK -> 11; case BOW -> 9; case SPEAR -> 9; case KATANA -> 8; case GAUNTLET -> 7; case GUN -> 7; default -> 0;
 		};
 		if (d == 0) return props;
 		return props.component(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION,
@@ -86,6 +86,7 @@ public class ModItems {
 			case SCYTHE -> props.sword(W, 5.0F, -2.5F);
 			case SPEAR -> props.sword(W, 3.5F, -2.2F);
 			case KATANA -> props.sword(W, 3.0F, -2.1F);
+			case GAUNTLET -> props.sword(W, 1.5F, -1.1F);
 			case SHIELD -> props.durability(300).component(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS,
 					new net.minecraft.world.item.component.BlocksAttacks(0.25F, 1.0F,
 							java.util.List.of(new net.minecraft.world.item.component.BlocksAttacks.DamageReduction(90.0F, java.util.Optional.empty(), 0.0F, 1.0F)),
@@ -139,6 +140,8 @@ public class ModItems {
 			case SCYTHE -> props.sword(ELEMENTAL_MATERIAL, 7.5F, -2.5F);     // 넓게 베는 낫 (휘두를 때마다 앞쪽 반원을 함께 벰)
 			case BOW -> props.stacksTo(1);                                    // 원거리 (당겨서 발사)
 			case KATANA -> props.sword(ELEMENTAL_MATERIAL, 4.0F, -2.0F);     // 빠르고 날카로운 외날 곡도 (사무라이: 거둔 칼을 뽑으며 일섬)
+			case GAUNTLET -> props.sword(ELEMENTAL_MATERIAL, 2.5F, -1.1F);   // 가장 빠른 맨손 연타 (격투가: 때릴수록 투기가 쌓임)
+			case GUN -> props.stacksTo(1);                                    // 원거리 (좌클릭마다 한 발, 여섯 발마다 장전)
 			case SPEAR -> props.sword(ELEMENTAL_MATERIAL, 5.0F, -2.1F);      // 빠르고 길게 찌르는 창 (기동전사: 달릴수록 강해짐)
 			case HAMMER -> props.sword(ELEMENTAL_MATERIAL, 9.0F, -3.3F);     // 가장 강하고 가장 느림
 			case SHIELD -> props.durability(3000).component(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS,

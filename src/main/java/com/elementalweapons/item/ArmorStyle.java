@@ -42,6 +42,8 @@ public final class ArmorStyle {
 			{6, 3, 0.3, -0.03},    // 파괴자: 육중한 판금 — 가장 안 밀림
 			{1, 1, 0, 0.09},       // 기동전사: 추진기 달린 경량 장갑 — 빠르고 적당히 단단
 			{2, 1, 0.05, 0.06},    // 사무라이: 옻칠한 미늘 갑주 — 날렵하고 적당히 단단
+			{0, 2, 0.1, 0.06},     // 격투가: 도복 — 가볍지만 단련된 몸
+			{-2, 0, 0, 0.06},      // 총사: 긴 외투 — 가볍고 재빠름
 	};
 	private static final net.minecraft.resources.Identifier DEF = ElementalWeaponsMod.id("class_armor"), TOUGH = ElementalWeaponsMod.id("class_armor_tough"),
 			KB = ElementalWeaponsMod.id("class_armor_kb"), SPEED = ElementalWeaponsMod.id("class_armor_speed");

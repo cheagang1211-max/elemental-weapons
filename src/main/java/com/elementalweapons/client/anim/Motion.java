@@ -189,6 +189,7 @@ public final class Motion {
 		s.mv.sample(s.t, s.v);
 		if (s.w0 > 0.02F && k < 1) for (int i = 0; i < N; i++) s.v[i] = Mth.lerp(k, s.from[i], s.v[i]);
 		flavor(s);
+		if (s.type == WeaponType.GAUNTLET) { s.v[WX] = 0; s.v[WZ] = 0; }   // 권갑은 팔에 낀 채로
 		if (s.out >= 1) { s.mv = null; s.w = 0; java.util.Arrays.fill(s.v, 0); return; }
 		System.arraycopy(s.v, 0, out, 0, N);
 		out[W] = s.w; out[AIM] = s.mv.aim; out[GRIP] = grip(s.type);
@@ -210,7 +211,7 @@ public final class Motion {
 			case WATER -> { float a = Mth.sin(t * Mth.TWO_PI); v[RT] += 0.3F * a * hit; v[BZ] += 0.1F * a; v[PX] += 1.2F * a * hit; }   // 물결치듯
 			case GRASS -> { v[RK] += 0.3F * hit; v[LK] += 0.3F * hit; v[RL] -= 0.15F * hit; v[LL] -= 0.15F * hit; }              // 낮게
 			case ELECTRIC -> { float j = Mth.sin(Mth.clamp((t - 0.5F) / 0.26F, 0, 1) * Mth.TWO_PI); v[WX] += 0.55F * j; v[RE] -= 0.3F * Math.abs(j); }   // 한 번 더 튕김
-			case WIND -> { if (v[OY] == 0 && s.type != WeaponType.BOW && s.type != WeaponType.BOOK && s.type != WeaponType.STAFF) v[OY] = -Mth.TWO_PI * smooth((t - 0.1F) / 0.5F); }   // 돌면서
+			case WIND -> { if (v[OY] == 0 && s.type != WeaponType.BOW && s.type != WeaponType.BOOK && s.type != WeaponType.STAFF && s.type != WeaponType.GUN) v[OY] = -Mth.TWO_PI * smooth((t - 0.1F) / 0.5F); }   // 돌면서
 			case LIGHT -> { v[PY] += 1.6F * hit; v[BX] -= 0.08F * hit; }                                                      // 가볍게 떠오름
 			default -> {}
 		}

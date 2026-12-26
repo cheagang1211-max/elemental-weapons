@@ -22,7 +22,8 @@ public final class SwingTracker {
 	private static boolean isSpear(LivingEntity e) {
 		var it = e.getMainHandItem().getItem();
 		return it instanceof com.elementalweapons.item.ElementalWeaponItem w && w.type() == com.elementalweapons.item.WeaponType.SPEAR
-				|| it instanceof com.elementalweapons.item.TrainingWeaponItem t && t.type() == com.elementalweapons.item.WeaponType.SPEAR;
+				|| it instanceof com.elementalweapons.item.TrainingWeaponItem t && t.type() == com.elementalweapons.item.WeaponType.SPEAR
+				|| com.elementalweapons.skill.BrawlerArts.holds(e);   // 권갑도 4단
 	}
 
 	/** 지금까지 휘두른 횟수 (새로 휘둘렀는지 알아보는 용도) */

@@ -80,6 +80,8 @@ public final class ElementUlt extends Spell {
 			case SPEAR -> switch (e) { case ELECTRIC -> "뇌창 투척"; case FIRE -> "화룡창"; case GRASS -> "천목창"; case DARK -> "흑창 난무"; case LIGHT -> "성창 심판"; default -> null; };
 			case KATANA -> switch (e) { case ELECTRIC -> "뇌광 일섬"; case FIRE -> "염천참"; case GRASS -> "벚꽃 난무"; case WIND -> "풍신 삼연참"; case LIGHT -> "월광 천참"; default -> null; };
 			case SHIELD -> switch (e) { case ELECTRIC -> "뇌전 결계"; case FIRE -> "화염 방벽"; case WATER -> "물의 장막"; case GRASS -> "가시 성벽"; case WIND -> "폭풍 방패"; case DARK -> "그림자 반격"; case LIGHT -> "성역의 방패"; };
+			case GAUNTLET -> switch (e) { case ELECTRIC -> "뇌신 연권"; case FIRE -> "염룡 승천권"; case WATER -> "해신의 권"; case GRASS -> "대지모신의 주먹"; case WIND -> "천풍 백보신권"; case DARK -> "나락 붕권"; case LIGHT -> "여래신장"; };
+			case GUN -> switch (e) { case ELECTRIC -> "초전자포"; case FIRE -> "유성 포격"; case WATER -> "절대영도 저격"; case GRASS -> "세계수의 씨앗"; case WIND -> "폭풍 개틀링"; case DARK -> "종말의 흑탄"; case LIGHT -> "성좌 일제사격"; };
 			default -> null;
 		};
 	}
@@ -188,7 +190,7 @@ public final class ElementUlt extends Spell {
 		if (!caster.isAlive() || caster.level() != level) return true;
 		return switch (wt) {
 			case SWORD -> sword(); case GREATSWORD -> greatsword(); case DAGGER -> dagger(); case BOW -> bow(); case SCYTHE -> scythe();
-			case BOOK -> book(); case HAMMER -> hammer(); case SPEAR -> spear(); case KATANA -> katana(); case SHIELD -> shield();
+			case BOOK -> book(); case HAMMER -> hammer(); case SPEAR -> spear(); case KATANA -> katana(); case SHIELD -> shield(); case GAUNTLET -> gauntlet(); case GUN -> gun();
 			default -> true;
 		};
 	}
@@ -1057,6 +1059,234 @@ public final class ElementUlt extends Spell {
 					for (LivingEntity e : foes(c, 7)) { hit(e, 4); eff(e, MobEffects.GLOWING, 40, 0); }
 				}
 				return age >= 120;
+			}
+			default -> { return true; }
+		}
+	}
+
+	// ================================================================ 권갑 (격투가)
+	/** 하늘·땅에서 날아드는 거대한 기 주먹 한 토막 */
+	private void bigFist(Vec3 at, Vec3 dir, float s) {
+		Vec3 up = Math.abs(dir.y) > 0.9 ? f : new Vec3(0, 1, 0), sd = dir.cross(up).normalize(), u2 = sd.cross(dir).normalize();
+		Vfx.beam(level, at.subtract(dir.scale(3.2 * s)), at.add(dir.scale(0.6 * s)), 2.6F * s, col, 5, Vfx.TAPER);
+		for (int k = -1; k <= 2; k++) {   // 손가락 네 마디
+			Vec3 q = at.add(sd.scale((k - 0.5) * 0.62 * s)).add(dir.scale(0.5 * s));
+			Vfx.beam(level, q.subtract(dir.scale(1.1 * s)), q.add(dir.scale(0.5 * s)), 0.7F * s, k % 2 == 0 ? 0xFFFFFF : col2, 4, Vfx.DIAMOND);
+		}
+		Vfx.sun(level, at.add(u2.scale(0.2 * s)), 1.1F * s, col2, 4);
+	}
+	private boolean gauntlet() {
+		switch (el) {
+			case ELECTRIC -> {   // 뇌신 연권: 번개가 되어 적 사이를 튀어 다니며 여덟 번 치고, 마지막에 하늘과 땅을 잇는 뇌전 주먹
+				if (age == 0) { self(MobEffects.RESISTANCE, 70, 3); snd(me(), SoundEvents.TRIDENT_THUNDER, 1.6F, 1.6F); list.addAll(foes(t, 12)); if (list.isEmpty()) list.addAll(foes(me(), 12)); }
+				if (age >= 4 && age < 36 && age % 4 == 0) {
+					LivingEntity e = null; for (int k = 0; k < list.size() && e == null; k++) { LivingEntity x = list.get((age / 4 + k) % list.size()); if (x.isAlive()) e = x; }
+					Vec3 to = e != null ? e.position() : t.add(rnd(-4, 4), 0, rnd(-4, 4)), from = chest();
+					double an = rnd(0, 6.28); Vec3 land = to.add(Math.cos(an) * 1.8, 0.1, Math.sin(an) * 1.8);
+					if (com.elementalweapons.skill.Skills.standable(level, BlockPos.containing(land))) tp(land);
+					bolt(from, to.add(0, 1, 0), 0.5F, 8);
+					com.elementalweapons.skill.BrawlerArts.impact(level, to.add(0, 1, 0), f, col, 1.6F);
+					for (LivingEntity o : hitAll(to, 3, 8)) eff(o, MobEffects.SLOWNESS, 30, 6);
+					snd(to, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2F, 1.5F); a = to;
+				}
+				if (age == 40) { a = g(a == null ? t : a); noFall(40); Vfx.circle(level, a.add(0, 0.06, 0), 7F, col, 24, false); }
+				if (age >= 44 && age < 50) bigFist(a.add(0, 22 - (age - 44) * 3.8, 0), new Vec3(0, -1, 0), 2.4F);
+				if (age == 50) { for (int i = 0; i < 10; i++) skyBolt(g(ringPt(a, rnd(2, 8), rnd(0, 6.28))), 0.5F); pillar(a, 24, 3F, col, 14); boom(a, 9, 40); snd(a, SoundEvents.LIGHTNING_BOLT_THUNDER, 2F, 0.8F); }
+				return age >= 56;
+			}
+			case FIRE -> {   // 염룡 승천권: 솟구치는 주먹을 따라 불의 용이 나선으로 휘감아 올라 하늘에서 터지고 불비가 내림
+				if (age == 0) { self(MobEffects.RESISTANCE, 80, 3); self(MobEffects.FIRE_RESISTANCE, 160, 0); a = me().add(f.scale(3)); snd(me(), SoundEvents.ENDER_DRAGON_GROWL, 1.2F, 1.4F); }
+				if (age == 8) { moveSelf(new Vec3(f.x * 0.5, 1.5, f.z * 0.5)); noFall(120); for (LivingEntity e : hitAll(a, 5, 14)) { launch(e, new Vec3(0, 1.25, 0)); e.igniteForSeconds(6); } boom(a, 5, 8); }
+				if (age >= 8 && age < 34) {
+					for (int k = 0; k < 2; k++) {
+						double an = age * 0.52 + k * Math.PI, y = (age - 8) * 0.62, r = 2.6 + (age - 8) * 0.05;
+						Vec3 p0 = a.add(Math.cos(an) * r, y, Math.sin(an) * r), p1 = a.add(Math.cos(an + 0.52) * r, y + 0.62, Math.sin(an + 0.52) * r);
+						Vfx.beam(level, p0, p1, 1.5F, k == 0 ? col : col2, 22, Vfx.DIAMOND); Vfx.beam(level, p0, p1, 0.6F, 0xFFF0B0, 20, Vfx.DIAMOND);
+						level.sendParticles(ParticleTypes.FLAME, p1.x, p1.y, p1.z, 5, 0.3, 0.3, 0.3, 0.05);
+					}
+					if (age % 4 == 0) for (LivingEntity e : foes(a.add(0, (age - 8) * 0.5, 0), 6)) { hit(e, 4); e.igniteForSeconds(6); launch(e, new Vec3(0, 0.35, 0)); }
+				}
+				if (age == 34) { Vec3 top = a.add(0, 17, 0); Vfx.sun(level, top, 7F, 0xFFF0B0, 14); Vfx.ring(level, top, 1F, 14F, 2F, 0, col, 20, false); snd(top, SoundEvents.GENERIC_EXPLODE, 2.5F, 0.6F); shake(a, 1.2F); }
+				if (age > 36 && age < 66 && age % 2 == 0) {
+					var es = foes(a, 11); Vec3 q = g(es.isEmpty() || age % 4 == 0 ? ringPt(a, rnd(0, 10), rnd(0, 6.28)) : es.get(age % es.size()).position());
+					Vfx.beam(level, q.add(2, 16, 1), q, 0.9F, col, 8, Vfx.TAPER | Vfx.GROW); ElementFx.impact(level, el, q, 1.8);
+					for (LivingEntity e : hitAll(q, 3, 7)) e.igniteForSeconds(5);
+				}
+				return age >= 70;
+			}
+			case WATER -> {   // 해신의 권: 땅에서 거대한 물의 손 둘이 솟아 적을 움켜쥐고, 가운데로 맞부딪쳐 물기둥
+				if (age == 0) { self(MobEffects.RESISTANCE, 60, 2); Vfx.circle(level, t.add(0, 0.05, 0), 8F, col, 50, false); snd(t, SoundEvents.CONDUIT_ACTIVATE, 2F, 0.6F); }
+				if (age >= 6 && age < 34) {
+					double d = age < 22 ? 9 : 9 - (age - 22) * 0.75, h = Math.min(4.5, (age - 6) * 0.6);
+					for (int sd = -1; sd <= 1; sd += 2) {
+						Vec3 w = t.add(side.scale(sd * d));
+						Vfx.beam(level, g(w), w.add(0, h, 0), 2.6F, col, 4, 0);
+						for (int k = -2; k <= 2; k++) Vfx.beam(level, w.add(f.scale(k * 0.8)).add(0, h - 0.4, 0), w.add(f.scale(k * 0.95)).add(side.scale(-sd * 1.6)).add(0, h + 2.6 - Math.abs(k) * 0.4, 0), 0.9F, k % 2 == 0 ? col2 : col, 4, Vfx.TAPER);
+						level.sendParticles(ParticleTypes.SPLASH, w.x, w.y + h, w.z, 12, 1, 1, 1, 0.2);
+					}
+					for (LivingEntity e : foes(t, 10)) { pull(e, t, 0.4); eff(e, MobEffects.SLOWNESS, 20, 4); if (age % 7 == 0) hit(e, 4); }
+				}
+				if (age == 34) { pillar(t, 18, 4F, col, 26); boom(t, 9, 42); Vfx.wave(level, t, t.add(f.scale(14)), 9F, col, 20); Vfx.wave(level, t, t.add(f.scale(-14)), 9F, col, 20); for (LivingEntity e : foes(t, 9)) launch(e, new Vec3(0, 1.1, 0)); snd(t, SoundEvents.GENERIC_SPLASH, 2.5F, 0.4F); }
+				if (age > 34 && age % 3 == 0) level.sendParticles(ParticleTypes.FALLING_WATER, t.x, t.y + 9, t.z, 60, 5, 3, 5, 0);
+				return age >= 60;
+			}
+			case GRASS -> {   // 대지모신의 주먹: 나무뿌리로 엮인 거대한 주먹이 목표 밑에서 솟아올라 쳐올리고, 꽃밭이 번지며 아군을 치유
+				if (age == 0) { self(MobEffects.RESISTANCE, 60, 2); Vfx.rocks(level, t, 5F, 10, 30); snd(t, SoundEvents.ROOTED_DIRT_BREAK, 2.5F, 0.4F); }
+				if (age < 16) { shake(t, 0.3F); for (LivingEntity e : foes(t, 8)) { pull(e, t, 0.3); eff(e, MobEffects.SLOWNESS, 20, 5); } }
+				if (age >= 16 && age < 26) {
+					double h = (age - 16) * 0.9;
+					for (int k = 0; k < 8; k++) { double an = k * Math.PI / 4 + age * 0.1; Vec3 q = ringPt(t, 1.9, an); Vfx.beam(level, q, q.add(-Math.cos(an) * 0.7, h, -Math.sin(an) * 0.7), 1.0F, k % 2 == 0 ? 0x7A5230 : col, 40, Vfx.TAPER); }
+					bigFist(t.add(0, h + 1.5, 0), new Vec3(0, 1, 0), 2.2F);
+				}
+				if (age == 17) for (LivingEntity e : boom(t, 8, 36)) launch(e, new Vec3(0, 1.4, 0));
+				if (age == 30) for (int i = 0; i < 12; i++) Vfx.flower(level, g(ringPt(t, 2.5 + (i % 3) * 2.4, i * 0.9)).add(0, 0.2, 0), 1.6F, i % 2 == 0 ? col2 : 0xFF9FD0, 70, i);
+				if (age >= 30 && age % 10 == 0) { for (LivingEntity e : foes(t, 9)) { hit(e, 5); eff(e, MobEffects.POISON, 60, 1); } for (Player pl : level.getEntitiesOfClass(Player.class, caster.getBoundingBox().inflate(16))) pl.heal(pl.getMaxHealth() * 0.03F); }
+				return age >= 92;
+			}
+			case WIND -> {   // 천풍 백보신권: 백 걸음 밖까지 닿는 바람의 주먹 — 자세를 잡고 세 번 내지르면 회오리 주먹이 끝까지 밀고 감
+				if (age == 0) { self(MobEffects.RESISTANCE, 60, 2); a = new Vec3(caster.getLookAngle().x, Mth.clamp(caster.getLookAngle().y, -0.3, 0.4), caster.getLookAngle().z).normalize(); snd(me(), SoundEvents.BREEZE_INHALE, 2F, 0.6F); }
+				if (age < 14 && age % 3 == 0) Vfx.ring(level, chest(), 5F - age * 0.25F, 0.8F, 0.4F, 0, col, 8, false);
+				for (int k = 0; k < 3; k++) {
+					int s0 = 14 + k * 9, q = age - s0;
+					if (q == 0) { once.clear(); pts.add(chest().add(f.scale(1.5))); snd(me(), SoundEvents.BREEZE_WIND_CHARGE_BURST, 2F, 0.6F + k * 0.15F); shake(me(), 0.8F); }
+					if (q >= 0 && q < 16 && pts.size() > k) {
+						float sz = 1.5F + k * 0.7F; Vec3 c = pts.get(k).add(a.scale(q * 2.0));
+						bigFist(c, a, sz);
+						Vfx.ribbon(level, c.add(0, -1.2, 0), 1.6F * sz, 2.4F, 0.4F, 0xFFFFFF, 8, age);
+						for (LivingEntity e : foes(c, 2.6 + sz)) { launch(e, a.scale(1.6).add(0, 0.35, 0)); if (q % 3 == 0) hit(e, 5 + k * 3); }
+					}
+				}
+				return age >= 50;
+			}
+			case DARK -> {   // 나락 붕권: 시간이 멎은 듯 어두워지고, 한 주먹에 공간이 깨지며 적을 나락으로 끌어당겼다가 무너뜨림
+				if (age == 0) { CombatFxNet.night(level, me(), 64, 80, 0x1A0628); self(MobEffects.RESISTANCE, 70, 3); snd(me(), SoundEvents.WARDEN_HEARTBEAT, 2.5F, 0.6F); }
+				if (age < 20) { for (LivingEntity e : foes(t, 10)) { eff(e, MobEffects.SLOWNESS, 10, 9); e.setDeltaMovement(Vec3.ZERO); } if (age % 7 == 0) Vfx.ring(level, chest(), 7F, 0.6F, 0.8F, 0, col, 9, false); }
+				if (age == 20) { bigFist(t.add(0, 1.6, 0), f, 2.6F); for (int i = 0; i < 16; i++) { Vec3 d = new Vec3(rnd(-1, 1), rnd(-0.4, 1), rnd(-1, 1)).normalize(); Vec3 q = t.add(0, 2, 0); Vfx.beam(level, q, q.add(d.scale(rnd(4, 9))), 0.3F, i % 3 == 0 ? 0xFFFFFF : col, 34, Vfx.TAPER); } hitAll(t, 8, 18); shake(t, 1.5F); snd(t, SoundEvents.GLASS_BREAK, 2.5F, 0.4F); }
+				if (age > 22 && age < 50) { Vfx.sun(level, t.add(0, 2, 0), 1.2F + (age - 22) * 0.09F, 0x0A0410, 3); if (age % 5 == 0) Vfx.ring(level, t.add(0, 2, 0), 9F, 1F, 0.5F, 0, col, 9, false); for (LivingEntity e : foes(t, 12)) { pull(e, t.add(0, 1, 0), 0.55); if (age % 5 == 0) hit(e, 3); } }
+				if (age == 52) { for (LivingEntity e : boom(t, 10, 36)) { eff(e, MobEffects.WITHER, 120, 2); eff(e, MobEffects.DARKNESS, 80, 0); } Vfx.slashCage(level, t.add(0, 2, 0), 7F, 14, 8, col, 10); snd(t, SoundEvents.WARDEN_SONIC_BOOM, 2F, 0.7F); }
+				return age >= 66;
+			}
+			case LIGHT -> {   // 여래신장: 하늘을 가린 황금 손바닥이 천천히 내려와 온 땅을 누름
+				if (age == 0) { self(MobEffects.RESISTANCE, 90, 3); Vfx.circle(level, t.add(0, 0.06, 0), 11F, col, 70, false); pillar(me(), 14, 1.6F, col, 30); snd(me(), SoundEvents.BELL_RESONATE, 2.5F, 0.7F); snd(me(), SoundEvents.BEACON_ACTIVATE, 2F, 0.8F); }
+				if (age >= 10 && age < 48) {
+					double h = age < 30 ? 22 : 22 - (age - 30) * 1.22; Vec3 c = t.add(0, h, 0);
+					Vfx.sun(level, c, 3.4F, col, 4);
+					Vfx.beam(level, c.subtract(f.scale(4)), c.add(f.scale(1)), 6.5F, col, 4, 0);
+					for (int k = -2; k <= 1; k++) { Vec3 q = c.add(side.scale((k + 0.5) * 1.75)).add(f.scale(0.8)); Vfx.beam(level, q, q.add(f.scale(5.4 - Math.abs(k + 0.5) * 0.7)), 1.5F, k % 2 == 0 ? col : 0xFFF6D0, 4, 0); }
+					Vec3 th = c.add(side.scale(-3.4)).subtract(f.scale(1.6)); Vfx.beam(level, th, th.add(side.scale(-2.2)).add(f.scale(2.4)), 1.6F, col, 4, 0);
+					if (age % 6 == 0) Vfx.ring(level, c, 4F, 11F, 0.5F, 0, 0xFFF6D0, 12, false);
+					if (age >= 30) for (LivingEntity e : foes(t, 11)) { eff(e, MobEffects.SLOWNESS, 20, 6); if (age % 6 == 0) hit(e, 4); }
+				}
+				if (age == 48) { for (LivingEntity e : boom(t, 11, 48)) eff(e, MobEffects.GLOWING, 120, 0); Vfx.ring(level, t.add(0, 0.2, 0), 2F, 18F, 0, 1.6F, col, 26, true); Vfx.rocks(level, t, 9F, 18, 36); shake(t, 1.6F); snd(t, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.5F, 0.5F); for (Player pl : level.getEntitiesOfClass(Player.class, caster.getBoundingBox().inflate(16))) pl.heal(pl.getMaxHealth() * 0.15F); }
+				return age >= 64;
+			}
+			default -> { return true; }
+		}
+	}
+
+	// ================================================================ 마총 (총사)
+	private Vec3 mz() { return com.elementalweapons.skill.GunnerArts.muzzle(caster, 1); }
+	private List<LivingEntity> onLine(Vec3 p0, Vec3 p1, double w) {
+		List<LivingEntity> out = new ArrayList<>(); Vec3 ab = p1.subtract(p0);
+		for (LivingEntity e : foes(p0.add(ab.scale(0.5)), ab.length() * 0.5 + 3)) {
+			Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0); double k = Mth.clamp(c.subtract(p0).dot(ab) / Math.max(1e-6, ab.lengthSqr()), 0, 1);
+			if (c.distanceTo(p0.add(ab.scale(k))) < w + e.getBbWidth() * 0.5) out.add(e);
+		}
+		return out;
+	}
+	private boolean gun() {
+		switch (el) {
+			case ELECTRIC -> {   // 초전자포: 총구 앞에 전자 고리를 늘어세워 가속 → 눈부신 한 줄기가 벽까지 모두 꿰뚫음 → 잔류 전기가 튐
+				if (age == 0) { self(MobEffects.SLOWNESS, 40, 5); self(MobEffects.RESISTANCE, 60, 2); snd(me(), SoundEvents.BEACON_POWER_SELECT, 2F, 0.5F); }
+				Vec3 d = caster.getLookAngle(), m = mz();
+				if (age < 30) { if (age % 5 == 0) for (int k = 0; k <= age / 5; k++) Vfx.ring(level, m.add(d.scale(1 + k * 1.3)).add(0, -0.6, 0), 0.9F + k * 0.1F, 0.6F, 1.2F, 0, k % 2 == 0 ? col : 0xFFFFFF, 7, false); if (age % 3 == 0) bolt(m.add(rnd(-2, 2), rnd(-1, 2), rnd(-2, 2)), m.add(d), 0.12F, 4); }
+				if (age == 30) {
+					var hr = level.clip(new net.minecraft.world.level.ClipContext(m, m.add(d.scale(60)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, caster));
+					a = m; b = hr.getLocation();
+					Vfx.beam(level, a, b, 3.2F, col, 18, 0); Vfx.beam(level, a, b, 1.5F, 0xFFFFFF, 16, 0);
+					for (LivingEntity e : onLine(a, b, 2.4)) { hit(e, 52); launch(e, d.scale(1.4).add(0, 0.4, 0)); eff(e, MobEffects.SLOWNESS, 60, 6); strike(e.position()); }
+					boom(b, 6, 18); shake(me(), 1.6F); moveSelf(f.scale(-1.0).add(0, 0.25, 0));
+					snd(a, SoundEvents.LIGHTNING_BOLT_THUNDER, 2.5F, 1.4F); snd(a, SoundEvents.GENERIC_EXPLODE, 2F, 1.6F);
+				}
+				if (age > 32 && age < 52 && age % 2 == 0) { Vec3 q = a.lerp(b, rnd(0, 1)); bolt(q, q.add(rnd(-4, 4), rnd(-2, 2), rnd(-4, 4)), 0.25F, 5); for (LivingEntity e : foes(q, 4)) hit(e, 3); }
+				return age >= 54;
+			}
+			case FIRE -> {   // 유성 포격: 하늘에 조명탄 → 불덩이 유성이 목표를 향해 연달아 떨어지고 마지막은 거대한 하나
+				if (age == 0) { Vec3 m = mz(); Vfx.beam(level, m, m.add(0, 26, 0), 0.8F, col, 14, Vfx.TAPER | Vfx.GROW); snd(m, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2F, 0.7F); Vfx.circle(level, t.add(0, 0.06, 0), 9F, col, 80, false); }
+				if (age == 12) Vfx.sun(level, t.add(0, 24, 0), 4F, 0xFFE0A0, 50);
+				if (age >= 18 && age < 56 && (age - 18) % 4 == 0) pts.add(g(foes(t, 9).isEmpty() || age % 8 == 2 ? ringPt(t, rnd(0, 8), rnd(0, 6.28)) : foes(t, 9).get(0).position()));
+				for (int k = 0; k < pts.size(); k++) {
+					int q = age - (18 + k * 4); Vec3 p = pts.get(k);
+					if (q >= 0 && q < 6) { Vec3 c = p.add(5 - q * 0.85, 20 - q * 3.4, 3 - q * 0.5); Vfx.beam(level, c.add(2.6, 9, 1.4), c, 1.6F, col, 4, Vfx.TAPER); Vfx.sun(level, c, 1.1F, 0xFFD070, 3); }
+					if (q == 6) { ElementFx.impact(level, el, p, 2.6); for (LivingEntity e : hitAll(p, 3.4, 9)) { e.igniteForSeconds(6); launch(e, new Vec3(0, 0.45, 0)); } snd(p, SoundEvents.GENERIC_EXPLODE, 1.3F, 0.9F); shake(p, 0.5F); }
+				}
+				if (age >= 60 && age < 70) { Vec3 c = t.add(9 - (age - 60) * 0.9, 34 - (age - 60) * 3.4, 0); Vfx.beam(level, c.add(6, 16, 0), c, 7F, col, 4, Vfx.TAPER); Vfx.sun(level, c, 4.6F, 0xFFC050, 4); }
+				if (age == 70) { for (LivingEntity e : boom(t, 10, 42)) e.igniteForSeconds(8); Vfx.rocks(level, t, 8F, 18, 40); spikes(t, 2, 9, 14, 2, 5, 24); shake(t, 1.6F); }
+				return age >= 84;
+			}
+			case WATER -> {   // 절대영도 저격: 숨을 죽이고 조준 → 온 전장의 적에게 하나씩 냉기 탄 → 모두 얼어붙었다가 한꺼번에 깨짐
+				if (age == 0) { CombatFxNet.night(level, me(), 48, 60, 0x0A2A4A); self(MobEffects.SLOWNESS, 40, 4); self(MobEffects.RESISTANCE, 60, 2); list.addAll(foes(me(), 26)); if (list.size() > 14) list.subList(14, list.size()).clear(); snd(me(), SoundEvents.SPYGLASS_USE, 2F, 0.8F); }
+				if (age >= 12 && age < 12 + Math.max(1, list.size()) * 2 && age % 2 == 0) {
+					int k = (age - 12) / 2; Vec3 m = mz();
+					LivingEntity e = k < list.size() ? list.get(k) : null; Vec3 q = e != null ? e.position().add(0, e.getBbHeight() * 0.5, 0) : t.add(0, 1, 0);
+					Vfx.iceSpear(level, m, q, 2.4F, col, 12); Vfx.beam(level, m, q, 0.25F, 0xFFFFFF, 8, 0); snd(m, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2F, 1.9F);
+					if (e != null && e.isAlive()) { hit(e, 14); eff(e, MobEffects.SLOWNESS, 60, 9); Vfx.flake(level, q, 2.0F, col, 44 - k); for (int i = 0; i < 4; i++) spike(e.position().add(rnd(-0.7, 0.7), 0, rnd(-0.7, 0.7)), rnd(1.2, 2.4), 0.6F, i % 2 == 0 ? col : 0xFFFFFF, 44 - k); }
+				}
+				if (age > 12 && age < 54) for (LivingEntity e : list) if (e.isAlive()) { e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0); e.needsSync = true; }
+				if (age == 54) { snd(me(), SoundEvents.GLASS_BREAK, 3F, 0.5F); shake(me(), 1.3F); for (LivingEntity e : list) if (e.isAlive()) { Vec3 q = e.position().add(0, 1, 0); hit(e, 34); ElementFx.impact(level, el, q, 2.2); Vfx.flake(level, q, 3.4F, 0xFFFFFF, 14); for (LivingEntity o : foes(q, 3)) hit(o, 5); } if (list.isEmpty()) boom(t, 7, 34); }
+				return age >= 62;
+			}
+			case GRASS -> {   // 세계수의 씨앗: 씨앗 탄이 박힌 자리에서 순식간에 큰 나무가 자라 가지로 적을 묶고 잎사귀 탄환을 쏟아냄
+				if (age == 0) { Vec3 m = mz(); Vfx.beam(level, m, t.add(0, 0.5, 0), 0.5F, col, 12, Vfx.TAPER); snd(m, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.6F, 0.8F); self(MobEffects.REGENERATION, 120, 1); }
+				if (age == 8) { Vfx.tree(level, t, 13F, 77, 110); Vfx.circle(level, t.add(0, 0.05, 0), 10F, col, 110, false); boom(t, 6, 16); snd(t, SoundEvents.ROOTED_DIRT_BREAK, 2.5F, 0.5F); }
+				if (age == 12) for (LivingEntity e : foes(t, 11)) { eff(e, MobEffects.SLOWNESS, 100, 7); for (int i = 0; i < 3; i++) spike(e.position().add(rnd(-0.8, 0.8), 0, rnd(-0.8, 0.8)), 2, 0.5F, 0x7A5230, 90); }
+				if (age > 20 && age < 104 && age % 3 == 0) {
+					var es = foes(t, 13); Vec3 from = t.add(rnd(-4, 4), rnd(8, 12), rnd(-4, 4)), to = es.isEmpty() ? g(ringPt(t, rnd(2, 10), rnd(0, 6.28))) : es.get((age / 3) % es.size()).position().add(0, 1, 0);
+					Vfx.beam(level, from, to, 0.35F, age % 2 == 0 ? col : col2, 6, Vfx.TAPER); level.sendParticles(ParticleTypes.CHERRY_LEAVES, to.x, to.y, to.z, 6, 0.4, 0.4, 0.4, 0.05);
+					for (LivingEntity e : hitAll(to, 1.8, 4.2F)) eff(e, MobEffects.POISON, 60, 1);
+					if (age % 6 == 0) snd(from, SoundEvents.CROSSBOW_SHOOT, 0.7F, 1.6F);
+				}
+				if (age % 20 == 0) for (Player pl : level.getEntitiesOfClass(Player.class, caster.getBoundingBox().inflate(14))) pl.heal(pl.getMaxHealth() * 0.03F);
+				if (age == 106) { boom(t, 9, 20); for (int i = 0; i < 6; i++) Vfx.flower(level, g(ringPt(t, 5, i * 1.05)).add(0, 0.4, 0), 2.4F, col2, 24, i); }
+				return age >= 114;
+			}
+			case WIND -> {   // 폭풍 개틀링: 총열 여섯 개가 돌아가는 바람의 기관포 — 3초 동안 앞을 휩쓸며 적을 밀어붙이고 회오리로 마무리
+				if (age == 0) { self(MobEffects.RESISTANCE, 90, 2); self(MobEffects.SLOWNESS, 76, 1); snd(me(), SoundEvents.BREEZE_INHALE, 2F, 1.2F); }
+				if (age >= 10 && age < 76) {
+					Vec3 d = caster.getLookAngle(), m = mz(), sd = new Vec3(-d.z, 0, d.x), u = sd.cross(d);
+					for (int k = 0; k < 2; k++) {
+						double an = age * 0.9 + k * Math.PI; Vec3 s0 = m.add(sd.scale(Math.cos(an) * 0.35)).add(u.scale(Math.sin(an) * 0.35)), dd = d.add(rnd(-0.05, 0.05), rnd(-0.035, 0.035), rnd(-0.05, 0.05)).normalize();
+						Vfx.beam(level, s0, s0.add(dd.scale(24)), 0.28F, k == 0 ? col : 0xFFFFFF, 4, Vfx.TAPER);
+					}
+					if (age % 2 == 0) { for (LivingEntity e : onLine(m, m.add(d.scale(24)), 1.5)) { hit(e, 2.6F); launch(e, new Vec3(d.x * 0.28, 0.06, d.z * 0.28)); } snd(m, SoundEvents.FIREWORK_ROCKET_BLAST, 1F, 1.5F + (age % 6) * 0.05F); }
+					if (age % 8 == 0) { shake(me(), 0.25F); Vfx.ring(level, m.add(d), 0.4F, 1.8F, 0.3F, 0, 0xFFFFFF, 6, false); }
+				}
+				if (age == 78) { a = me().add(f.scale(4)); snd(me(), SoundEvents.BREEZE_WIND_CHARGE_BURST, 2.5F, 0.5F); }
+				if (age >= 78 && age < 100) { Vec3 c = a.add(f.scale((age - 78) * 0.9)); Vfx.ribbon(level, g(c), 3.4F, 9F, 0.7F, age % 2 == 0 ? col : 0xFFFFFF, 8, age); for (LivingEntity e : foes(c, 5)) { Vec3 q = c.subtract(e.position()); launch(e, new Vec3(q.x * 0.2 - q.z * 0.12, 0.55, q.z * 0.2 + q.x * 0.12)); if (age % 5 == 0) hit(e, 6); } }
+				return age >= 102;
+			}
+			case DARK -> {   // 종말의 흑탄: 낮이 밤이 되고, 쏘아 올린 검은 달이 떨어지며 모든 빛과 적을 삼킴
+				if (age == 0) { CombatFxNet.night(level, t, 80, 110, 0x140420); Vec3 m = mz(); Vfx.beam(level, m, t.add(0, 24, 0), 0.9F, col, 14, Vfx.DARK | Vfx.TAPER); snd(m, SoundEvents.WITHER_SHOOT, 2F, 0.5F); }
+				if (age >= 12 && age < 66) {
+					double h = age < 40 ? 24 : 24 - (age - 40) * 0.82; float r = 2 + Math.min(4F, (age - 12) * 0.14F); Vec3 c = t.add(0, Math.max(3, h), 0);
+					Vfx.sun(level, c, r, 0x07020C, 3); if (age % 3 == 0) Vfx.ring(level, c, r * 1.9F, r * 1.2F, 0.3F, 0, col, 6, false);
+					if (age % 4 == 0) { Vec3 q = t.add(rnd(-9, 9), 0, rnd(-9, 9)); Vfx.beam(level, g(q), c, 0.22F, col, 9, Vfx.TAPER | Vfx.GROW); }
+					for (LivingEntity e : foes(t, 14)) { pull(e, t, 0.22 + (age - 12) * 0.006); eff(e, MobEffects.SLOWNESS, 20, 3); if (age % 9 == 0) hit(e, 3.5F); }
+				}
+				if (age == 66) snd(t, SoundEvents.WARDEN_SONIC_CHARGE, 2.5F, 0.6F);
+				if (age == 72) { Vfx.sun(level, t.add(0, 3, 0), 11F, 0xFFFFFF, 6); for (LivingEntity e : boom(t, 13, 54)) { eff(e, MobEffects.WITHER, 160, 2); eff(e, MobEffects.DARKNESS, 100, 0); } Vfx.ring(level, t.add(0, 0.3, 0), 2F, 22F, 0, 2F, col, 30, true); pillar(t, 30, 5F, col, 20); shake(t, 1.8F); snd(t, SoundEvents.WARDEN_SONIC_BOOM, 2.5F, 0.5F); }
+				return age >= 90;
+			}
+			case LIGHT -> {   // 성좌 일제사격: 등 뒤 하늘에 별자리를 잇는 빛의 총열 열두 개 → 차례로, 마지막엔 한꺼번에 발사
+				if (age == 0) { self(MobEffects.RESISTANCE, 90, 2); snd(me(), SoundEvents.BEACON_ACTIVATE, 2F, 1.4F); a = me().subtract(f.scale(3)).add(0, 5.5, 0); for (int k = 0; k < 12; k++) { double u = (k - 5.5) / 5.5; pts.add(a.add(side.scale(u * 9)).add(0, 3.2 - u * u * 3 + (k % 3) * 1.2, 0)); } }
+				if (age < 24 && age % 2 == 0) { int k = age / 2; Vec3 q = pts.get(k); Vfx.sun(level, q, 0.8F, 0xFFFFFF, 90 - age); Vfx.circle(level, q, 1.3F, col, 86 - age, true); if (k > 0) Vfx.beam(level, pts.get(k - 1), q, 0.12F, col, 88 - age, 0); snd(q, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 0.8F + k * 0.08F); }
+				if (age >= 28 && age < 76) {
+					int k = (age * 5) % 12; var es = foes(t, 13); Vec3 to = es.isEmpty() ? g(ringPt(t, rnd(0, 8), rnd(0, 6.28))) : es.get(age % es.size()).position().add(0, 0.8, 0);
+					Vfx.beam(level, pts.get(k), to, 0.4F, age % 2 == 0 ? col : 0xFFFFFF, 6, 0);
+					if (age % 2 == 0) { hitAll(to, 2.2, 3.8F); snd(to, SoundEvents.FIREWORK_ROCKET_BLAST, 0.9F, 1.7F); Fx.burst(level, ElementFx.particle(el), to, 5, 0.3, 0.1); }
+				}
+				if (age == 84) { for (Vec3 q : pts) { Vfx.beam(level, q, t.add(0, 0.5, 0), 1.1F, col, 14, 0); Vfx.beam(level, q, t.add(0, 0.5, 0), 0.45F, 0xFFFFFF, 12, 0); } for (LivingEntity e : boom(t, 10, 42)) eff(e, MobEffects.GLOWING, 120, 0); pillar(t, 26, 4F, col, 24); shake(t, 1.5F); snd(t, SoundEvents.BEACON_DEACTIVATE, 2F, 1.6F); }
+				return age >= 98;
 			}
 			default -> { return true; }
 		}

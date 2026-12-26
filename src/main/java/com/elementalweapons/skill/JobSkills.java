@@ -255,6 +255,8 @@ public final class JobSkills {
 				});
 				Skills.noFall(l, p, 10 + n * 2 + 60);
 			}
+			case 111, 112 -> { return BrawlerArts.job(l, p, b, awake, e, m); }
+			case 121, 122 -> { return GunnerArts.job(l, p, b, awake, e, m); }
 			case 101 -> {   // 발도술사: 섬광 발도 — 칼을 거두고 잠깐 기를 모은 뒤, 바라보는 쪽으로 한 줄기 빛이 되어 꿰뚫고 지나감 → 지나온 길 전체가 한 박자 늦게 베임 (각성: 왕복)
 				int passes = awake ? 2 : 1;
 				int cut = Combo.edgeColor(c1);

@@ -83,7 +83,7 @@ public final class CombatFx {
 		return null;
 	}
 
-	static boolean melee(WeaponType t) { return t != WeaponType.BOW && t != WeaponType.BOOK && t != WeaponType.SHIELD; }
+	static boolean melee(WeaponType t) { return t != WeaponType.BOW && t != WeaponType.BOOK && t != WeaponType.SHIELD && t != WeaponType.GUN; }
 
 	static int color(Element el) { return el == null ? 0xFFF6E0 : el.color; }
 

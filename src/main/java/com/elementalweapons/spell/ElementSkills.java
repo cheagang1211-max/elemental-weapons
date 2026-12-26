@@ -47,6 +47,8 @@ public final class ElementSkills {
 			case BOW -> new String[]{"뇌전 화살비", "유성 화살", "빙우", "덩굴 화살", "관통 돌풍", "그림자 추적", "빛의 화살비"};
 			case SHIELD -> new String[]{"방전 방벽", "화염 돌진", "물의 장막", "가시 갑옷", "반사 돌풍", "그림자 흡수", "성스러운 방패"};
 			case KATANA -> new String[]{"뇌광 발도", "염화 발도", "수월 발도", "낙엽 발도", "풍신 발도", "흑월 발도", "광명 발도"};
+			case GAUNTLET -> new String[]{"뇌진권", "폭염권", "파도밀치기", "대지울림", "선풍각", "흑영연타", "광명권"};
+			case GUN -> new String[]{"뇌전탄", "작열탄", "빙결탄", "포자탄", "관통 돌풍탄", "흑점탄", "섬광탄"};
 			case SPEAR -> new String[]{"뇌창 투척", "화염 투창", "해류 투창", "가시 투창", "폭풍 투창", "그림자 투창", "빛의 투창"};
 			default -> null;
 		};
@@ -69,6 +71,8 @@ public final class ElementSkills {
 			case SHIELD -> shield(c);
 			case SPEAR -> spear(c);
 			case KATANA -> katana(c);
+			case GAUNTLET -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.BrawlerArts.element(l, sp, e, c.m); }
+			case GUN -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.GunnerArts.element(l, sp, e, c.m); }
 			default -> { return false; }
 		}
 		if (p instanceof ServerPlayer sp)

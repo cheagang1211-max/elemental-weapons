@@ -1,4 +1,4 @@
-"""무기 10종 × 속성 7 × 단계 4 (+ 나무 무기, 활 당김) 매끄러운 메쉬 생성
+"""무기 13종 × 속성 7 × 단계 4 (+ 나무 무기, 활 당김) 매끄러운 메쉬 생성
 사용법: python3 tools/weapons/mesh/weapons.py <프로젝트 루트> [종류]
 순서: weapons5.py (기반 모델·텍스처) → mesh/weapons.py (메쉬) → mesh/items_json.py (아이템을 메쉬로 연결)"""
 import math, sys, os, json
@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from meshkit import *
 from parts import *
 from materials import Palette, make_shader
+from newarms import gauntlet, gun, wood_gauntlet, wood_gun
 
 GLOWY = ("fire", "electric", "dark", "light")
 SCALE = {1: 0.9, 2: 0.95, 3: 1.0, 4: 1.0}
@@ -568,12 +569,14 @@ def wood(m, pal, wt, pull=-1):
         katana_blade(m, "wood", xc, 46.5, 4.0, 2.4, th=2.0, sori=3.0, n=40, mat="wood_light")
         lathe(m, [(46.2, 0.0), (46.2, 3.6), (47.6, 3.6), (47.6, 0.0)], "wood", 24, (xc, 0, 0), ovalz=0.8)
         lathe(m, [(47.6, 1.6), (60, 1.6), (61, 1.3), (61.4, 0)], "wood", 16, (xc, 0, 0), ovalz=0.75); wrap(49, 59, 1.7)
+    elif wt == "gauntlet": wood_gauntlet(m, pal)
+    elif wt == "gun": wood_gun(m, pal)
     elif wt == "bow":
         bow(m, pal, "wood", 1, pull)
     return m
 
 BUILD = {"sword": sword, "dagger": dagger, "greatsword": greatsword, "spear": spear, "katana": katana, "hammer": hammer, "staff": staff,
-         "scythe": scythe, "bow": bow, "shield": shield, "book": book}
+         "scythe": scythe, "bow": bow, "shield": shield, "book": book, "gauntlet": gauntlet, "gun": gun}
 ELS = ["electric", "fire", "water", "grass", "wind", "dark", "light"]
 
 def make(el, wt, tier, pull=-1):
@@ -588,7 +591,7 @@ VOXEL = 1.0   # 블록 크기 (디자인 단위, 2 = 마크 픽셀 하나). 0이
 def _build(arg):
     out, (name, el, wt, tier, pull) = arg
     m, sh, S = make(el, wt, tier, pull)
-    if VOXEL: m, sh = blockify(m, sh, VOXEL)
+    if VOXEL: m, sh = blockify(m, sh, VOXEL, wt in ("gauntlet", "gun"))
     save_wmsh(f"{out}/{name}.wmsh", m, sh, S)
     return len(m.F)
 
