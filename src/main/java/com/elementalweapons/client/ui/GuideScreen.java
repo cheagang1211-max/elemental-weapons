@@ -1,0 +1,77 @@
+package com.elementalweapons.client.ui;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+
+import com.elementalweapons.client.growth.GrowthClient;
+import com.elementalweapons.client.skill.SkillClient;
+import com.elementalweapons.growth.Jobs;
+import com.elementalweapons.item.Element;
+import com.elementalweapons.world.sky.PlaceNames;
+
+/** 모험 안내: 조작법 · 성장 순서 · 지역 · 도전 */
+class GuideScreen extends SubScreen {
+	private static final String[] TABS = {"조작법", "성장 순서", "지역", "도전"};
+	private static int tab;
+
+	GuideScreen(Screen back) { super("모험 안내", back); }
+
+	private static String key(KeyMapping k) { return k.getTranslatedKeyMessage().getString(); }
+
+	@Override
+	void build() {
+		int bw = (w - 20 - 9) / 4;
+		for (int i = 0; i < 4; i++) { int k = i; addRenderableWidget(new GameButton(left + 10 + i * (bw + 3), top + 28, bw, 17, TABS[i], () -> { tab = k; rebuildWidgets(); }).accent(accent).on(i == tab)); }
+	}
+
+	private String[][] rows() {
+		var o = minecraft.options;
+		return switch (tab) {
+			case 0 -> new String[][]{
+					{key(o.keyAttack), "기본 공격. 이어서 누르면 동작이 바뀌고 마지막 한 방이 가장 강해요"},
+					{key(o.keyUse), "무기의 특수 기술"},
+					{key(o.keyShift) + " + " + key(o.keyUse), "속성마다 다른 대형 기술 (30초마다)"},
+					{key(SkillClient.KEYS[0]) + " · " + key(SkillClient.KEYS[1]) + " · " + key(SkillClient.KEYS[2]), "직업 스킬 셋. 뒤의 둘은 10레벨 전직 뒤에 열려요"},
+					{key(SkillClient.KEYS[3]), "2차 전직 뒤에 쓰는 전직 기술"},
+					{key(GrowthClient.OPEN_KEY), "성장 창: 능력치, 핵 강화, 초월"},
+					{key(GrowthClient.QUEST_KEY), "오늘의 의뢰"},
+					{key(GrowthClient.HOME_KEY), "천공성으로 귀환"}};
+			case 1 -> new String[][]{
+					{"처음", "나무 무기로 싸우며 경험치를 모아요. 10레벨까지는 모든 무기를 써 볼 수 있어요"},
+					{"10레벨", "직업과 속성을 골라 1차 전직. 속성 무기를 받아요"},
+					{Jobs.LV2 + "레벨", "천공성 1층 훈련장의 전직 교관에게 2차 전직 시련을 받아요"},
+					{Jobs.LV3 + "레벨", "마지막 3차 전직 시련"},
+					{"장비", "에테르 → 오리하르콘 순서로 도구와 갑옷을 만들어요"},
+					{"강화", "대장장이 작업대에서 강화석으로 무기를 강화해요"},
+					{"보스", "보스를 쓰러뜨려 얻은 핵으로 능력을 더 키워요"}};
+			case 2 -> {
+				String[][] r = new String[8][];
+				Element[] e = {Element.GRASS, Element.WATER, Element.ELECTRIC, Element.WIND, Element.FIRE, Element.LIGHT, Element.DARK};
+				for (int i = 0; i < 7; i++) r[i] = new String[]{PlaceNames.REGION[i], e[i].koName + " 속성의 땅. 마을 '" + PlaceNames.TOWN[i] + "'에 광산과 특산품이 있어요"};
+				r[7] = new String[]{"크로노스", "하늘 끝의 시계 도시. 천공성 7층 동쪽 '시간의 문'으로 가요"};
+				yield r;
+			}
+			default -> new String[][]{
+					{"보스", "소환석을 만들어 천공성의 보스 관문에서 사용해요. 모두 18종이 있어요"},
+					{"시련의 탑", "크로노스 시계탑 안 제단에서 도전하는 30층. 쓰러져도 잃는 것이 없어요"},
+					{"오늘의 의뢰", "5레벨부터 날마다 셋. 이어서 하면 7일마다 큰 보상을 줘요"},
+					{"원소 광산", "마을마다 하나씩. 그 마을에서만 나는 특산 광물이 있어요"},
+					{"회중시계", "시간의 파편으로 만드는 장신구. 5분에 한 번 쓰러져도 다시 일어나요"}};
+		};
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+		super.extractRenderState(g, mx, my, pt);
+		String[][] r = rows();
+		int rh = Math.min(22, (h - 60) / r.length), kw = 88;
+		for (int i = 0; i < r.length; i++) {
+			int y = top + 51 + i * rh;
+			g.fill(left + 10, y, left + w - 10, y + rh - 2, i % 2 == 0 ? 0x40384878 : 0x28283050);
+			g.fill(left + 10, y, left + 12, y + rh - 2, accent);
+			Ui.fit(g, r[i][0], left + 17, y + (rh - 10) / 2F, 0xFFFFE9A8, kw - 6, 0.9F, false);
+			Ui.fit(g, r[i][1], left + 17 + kw, y + (rh - 9) / 2F, 0xFFE8E4F8, w - 34 - kw, 0.85F, false);
+		}
+	}
+}

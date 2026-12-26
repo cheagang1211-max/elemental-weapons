@@ -2,7 +2,7 @@ package com.elementalweapons.client.growth;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -19,11 +19,11 @@ public class SageScreen extends Screen {
 	@Override
 	protected void init() {
 		left = (width - W) / 2; top = (height - H) / 2;
-		addRenderableWidget(Button.builder(Component.literal("운명 초기화 (원소 정수 3)"), b -> {
+		addRenderableWidget(GameButton.builder(Component.literal("운명 초기화 (원소 정수 3)"), b -> {
 			ClientPlayNetworking.send(GrowthPayloads.ResetClass.INSTANCE);
 			onClose();
 		}).bounds(left + 12, top + H - 28, 140, 18).build());
-		addRenderableWidget(Button.builder(Component.literal("그만두기"), b -> onClose()).bounds(left + W - 82, top + H - 28, 70, 18).build());
+		addRenderableWidget(GameButton.builder(Component.literal("그만두기"), b -> onClose()).bounds(left + W - 82, top + H - 28, 70, 18).build());
 	}
 
 	@Override

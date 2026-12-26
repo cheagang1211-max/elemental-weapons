@@ -224,9 +224,9 @@ public final class WeaponPoses {
 			case KATANA -> step == 1 ? new FMove(-35, 15, 60, -45, -25, -70, 0.15F, 0.05F, -0.2F, false)
 					: step == 2 ? new FMove(-15, 70, 10, -25, -80, -15, 0.25F, 0, -0.15F, false)
 					: new FMove(0, 0, 20, 0, 720, 20, 0, 0, -0.2F, true);
-			case SPEAR -> step == 1 ? new FMove(10, 0, 0, -5, 0, 0, 0, 0.05F, -0.75F, false)
+			case SPEAR -> step == 1 ? new FMove(-58, 4, 0, -74, 8, 0, 0, 0.12F, -0.85F, false)   // 창끝을 앞으로 눕혀 곧게
 					: step == 2 ? new FMove(60, 0, 0, -75, 0, 0, 0, 0.3F, -0.35F, false)
-					: new FMove(20, 0, 0, -10, 0, 0, 0, 0.05F, -0.95F, false);
+					: new FMove(-55, 4, 0, -74, 9, 0, 0, 0.2F, -0.95F, false);
 			default -> null;
 		};
 	}

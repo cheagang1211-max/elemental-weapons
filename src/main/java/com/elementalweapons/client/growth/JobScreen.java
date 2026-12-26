@@ -3,7 +3,7 @@ package com.elementalweapons.client.growth;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -44,16 +44,16 @@ public class JobScreen extends Screen {
 		Growth g = GrowthClient.current();
 		Jobs.Data d = data();
 		int st = Jobs.state(g.level(), element() >= 0, d);
-		if (st == 1) addRenderableWidget(Button.builder(Component.literal("⚔ " + (d.stage() + 1) + "차 전직 시험 받기"), b -> send(1, 0))
+		if (st == 1) addRenderableWidget(GameButton.builder(Component.literal("⚔ " + (d.stage() + 1) + "차 전직 시험 받기"), b -> send(1, 0))
 				.bounds(width / 2 - 70, top + H - 30, 140, 20).build());
 		if (st == 3 && d.trial() == 2) for (int b = 1; b <= 2; b++) {
 			final int br = b;
-			addRenderableWidget(Button.builder(Component.literal("이 길로 전직"), x -> send(2, br))
+			addRenderableWidget(GameButton.builder(Component.literal("이 길로 전직"), x -> send(2, br))
 					.bounds(left + (b == 1 ? 14 : W / 2 + 6), top + H - 28, W / 2 - 20, 18).build());
 		}
-		if (st == 3 && d.trial() == 3) addRenderableWidget(Button.builder(Component.literal("✦ 3차 전직"), b -> send(3, 0))
+		if (st == 3 && d.trial() == 3) addRenderableWidget(GameButton.builder(Component.literal("✦ 3차 전직"), b -> send(3, 0))
 				.bounds(width / 2 - 60, top + H - 30, 120, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
+		addRenderableWidget(GameButton.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
 	}
 
 	private void send(int action, int arg) {

@@ -22,7 +22,7 @@ public final class GrowthClient {
 	private GrowthClient() {}
 
 	public static KeyMapping OPEN_KEY, HOME_KEY;
-	private static KeyMapping QUEST_KEY;
+	public static KeyMapping QUEST_KEY;
 	static int lastLevel = -1;
 	static long lastXp = -1;
 	static int levelUpTicks = 0;
@@ -48,7 +48,11 @@ public final class GrowthClient {
 			if (lv != null && lv.getEntity(p.entity()) instanceof net.minecraft.world.entity.LivingEntity le)
 				le.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 		});
-		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Characters.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new OpeningScreen(p)));
+		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Characters.Open.TYPE, (p, ctx) -> {
+			boolean direct = com.elementalweapons.client.ui.GameMenuScreen.takeChange();   // 메뉴에서 왔으면 오프닝 없이 바로 선택 화면
+			Minecraft.getInstance().gui.setScreen(direct ? new CharacterSelectScreen(p) : new OpeningScreen(p));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Reports.Listing.TYPE, (p, ctx) -> com.elementalweapons.client.ui.ReportScreen.receive(p));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.trial.TrialTower.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new TowerScreen(p)));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Jobs.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new JobScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.item.Enhancement.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new EnhanceScreen()));

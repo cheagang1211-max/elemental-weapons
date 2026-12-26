@@ -152,6 +152,8 @@ public final class DevSelfTest {
 		bad.append(com.elementalweapons.world.sky.Chronos.check(d));
 		com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(60, 0, 0, 0, 0, 0, 0, 0));
 		String q = com.elementalweapons.trial.DailyQuests.trial(p); if (!q.isEmpty()) bad.append(" 의뢰:").append(q);
+		String rp = com.elementalweapons.growth.Reports.trial(p); if (!rp.isEmpty()) bad.append(" 문제제기:").append(rp);
+		String ch = com.elementalweapons.growth.Characters.trial(); if (!ch.isEmpty()) bad.append(" 캐릭터칸:").append(ch);
 		p.getInventory().clearContent();
 		bad.append(com.elementalweapons.item.Trinkets.watchTrial(level, p));
 		for (String r : new String[]{"escapel_summon", "chrono_summon", "chrono_watch"}) {
@@ -159,7 +161,7 @@ public final class DevSelfTest {
 			if (level.getServer().getRecipeManager().byKey(key).isEmpty()) bad.append(" 제작법:").append(r);
 		}
 		if (bad.length() > 0) failures++;
-		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} CHRONOS 도시·의뢰·회중시계·제작법{}", bad.length() == 0 ? "OK  " : "FAIL", bad);
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} CHRONOS 도시·의뢰·회중시계·제작법·문제 제기·캐릭터 15칸{}", bad.length() == 0 ? "OK  " : "FAIL", bad);
 	}
 
 	/** 마을 광산: 걸어서 오갈 수 있는지, 장치·특산 광물·장인 거래가 되는지 */

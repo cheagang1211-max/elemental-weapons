@@ -2,7 +2,7 @@ package com.elementalweapons.client.growth;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +44,7 @@ public class ClassSelectScreen extends Screen {
 		for (int i = 0; i < CLASSES.length; i++) {
 			PlayerClass pc = CLASSES[i];
 			String label = cur == pc ? "현재 직업" : (cur == PlayerClass.NONE ? "선택" : "잠김");
-			Button b = Button.builder(Component.literal(label), btn -> {
+			GameButton b = GameButton.builder(Component.literal(label), btn -> {
 				ClientPlayNetworking.send(new GrowthPayloads.ChooseClass(pc.ordinal()));
 				onClose();
 			}).bounds(left + i * (CW + GAP) + 4, top + CH - 24, CW - 8, 18).build();

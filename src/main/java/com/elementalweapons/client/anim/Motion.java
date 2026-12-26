@@ -25,10 +25,11 @@ public final class Motion {
 
 	// 채널: 몸 전체(기울·돌기·구르기, 이동 px) · 골반 · 상체 · 머리 · 오른팔(어깨 xyz·팔꿈치·손목) · 왼팔 · 다리(앞뒤·벌림·무릎) · 무기(젖힘·날 돌림) · 공중 · 두손 쥐기
 	static final String[] CH = {"ox", "oy", "oz", "px", "py", "pz", "wy", "bx", "by", "bz", "hx", "hy", "hz",
-			"rx", "ry", "rz", "re", "rt", "lx", "ly", "lz", "le", "lt", "rl", "ro", "rk", "ll", "lo", "lk", "wx", "wz", "air", "g"};
+			"rx", "ry", "rz", "re", "rt", "lx", "ly", "lz", "le", "lt", "rl", "ro", "rk", "ll", "lo", "lk", "wx", "wz", "air", "g",
+			"st", "sx", "sy", "sz", "sp", "sg"};   // 곧게 찌르기: 세기 · 뒷손 자리(px, 앞이 -z) · 창끝 숙임 · 앞손이 자루를 타고 미끄러진 거리
 	public static final int OX = 0, OY = 1, OZ = 2, PX = 3, PY = 4, PZ = 5, WY = 6, BX = 7, BY = 8, BZ = 9, HX = 10, HY = 11, HZ = 12,
 			RX = 13, RY = 14, RZ = 15, RE = 16, RT = 17, LX = 18, LY = 19, LZ = 20, LE = 21, LT = 22, RL = 23, RO = 24, RK = 25, LL = 26, LO = 27, LK = 28,
-			WX = 29, WZ = 30, AIR = 31, G = 32, N = 33;
+			WX = 29, WZ = 30, AIR = 31, G = 32, ST = 33, SX = 34, SY = 35, SZ = 36, SP = 37, SG = 38, N = 39;
 	/** 렌더 상태에 실리는 값: 채널 N개 + 세기 + 조준 + 두손 간격 */
 	public static final int W = N, AIM = N + 1, GRIP = N + 2, SIZE = N + 3;
 
@@ -187,12 +188,13 @@ public final class Motion {
 		float k = smooth((s.t - s.start) / s.fade);
 		s.w = Mth.lerp(k, s.w0, 1F) * (1 - smooth(s.out));
 		s.mv.sample(s.t, s.v);
-		if (s.w0 > 0.02F && k < 1) for (int i = 0; i < N; i++) s.v[i] = Mth.lerp(k, s.from[i], s.v[i]);
 		flavor(s);
+		MotionRig.thrust(s.v);
+		if (s.w0 > 0.02F && k < 1) for (int i = 0; i < N; i++) s.v[i] = Mth.lerp(k, s.from[i], s.v[i]);
 		if (s.type == WeaponType.GAUNTLET) { s.v[WX] = 0; s.v[WZ] = 0; }   // 권갑은 팔에 낀 채로
 		if (s.out >= 1) { s.mv = null; s.w = 0; java.util.Arrays.fill(s.v, 0); return; }
 		System.arraycopy(s.v, 0, out, 0, N);
-		out[W] = s.w; out[AIM] = s.mv.aim; out[GRIP] = grip(s.type);
+		out[W] = s.w; out[AIM] = s.mv.aim; out[GRIP] = grip(s.type) + s.v[SG];
 	}
 
 	/** 어둠: 반대 방향부터 벰 */
@@ -228,7 +230,8 @@ public final class Motion {
 		if (m == null) { out[W] = 0; return; }
 		held(p, s);
 		m.sample(debugT, s.v);
+		MotionRig.thrust(s.v);
 		System.arraycopy(s.v, 0, out, 0, N);
-		out[W] = debugT < 0 ? 0 : 1; out[AIM] = m.aim; out[GRIP] = grip(s.type);
+		out[W] = debugT < 0 ? 0 : 1; out[AIM] = m.aim; out[GRIP] = grip(s.type) + s.v[SG];
 	}
 }

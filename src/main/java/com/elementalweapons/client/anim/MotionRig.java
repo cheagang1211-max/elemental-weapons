@@ -22,11 +22,38 @@ public final class MotionRig {
 		if (pos != null) { p.x = Mth.lerp(w, p.x, pos.x); p.y = Mth.lerp(w, p.y, pos.y); p.z = Mth.lerp(w, p.z, pos.z); }
 		Quaternionf r = w >= 0.999F ? q : euler(p.xRot, p.yRot, p.zRot).slerp(q, w);
 		// 회전을 x·y·z 각도로 (팔이 정확히 옆을 향할 때도 값이 깨지지 않게 직접 계산)
+		float[] a = angles(r);
+		p.xRot = a[0]; p.yRot = a[1]; p.zRot = a[2];
+	}
+	private static float[] angles(Quaternionf r) {
 		r.normalize();
+		float[] p = new float[3];
 		float sy = Mth.clamp(2 * (r.w * r.y - r.z * r.x), -1, 1);
-		p.yRot = (float) Math.asin(sy);
-		if (Math.abs(sy) > 0.9999F) { p.xRot = 0; p.zRot = (float) (-2 * Math.signum(sy) * Math.atan2(r.x, r.w)); }
-		else { p.xRot = (float) Math.atan2(2 * (r.w * r.x + r.y * r.z), 1 - 2 * (r.x * r.x + r.y * r.y)); p.zRot = (float) Math.atan2(2 * (r.w * r.z + r.x * r.y), 1 - 2 * (r.y * r.y + r.z * r.z)); }
+		p[1] = (float) Math.asin(sy);
+		if (Math.abs(sy) > 0.9999F) { p[0] = 0; p[2] = (float) (-2 * Math.signum(sy) * Math.atan2(r.x, r.w)); }
+		else { p[0] = (float) Math.atan2(2 * (r.w * r.x + r.y * r.z), 1 - 2 * (r.x * r.x + r.y * r.y)); p[2] = (float) Math.atan2(2 * (r.w * r.z + r.x * r.y), 1 - 2 * (r.y * r.y + r.z * r.z)); }
+		return p;
+	}
+
+	/**
+	 * 곧게 찌르기: 몸이 어떻게 돌아가 있든 뒷손을 (sx, sy, sz) 에 두고 창끝이 정면을 향하도록 오른팔·손목 각도를 구해 v 에 적음.
+	 * 팔꿈치는 창과 같은 평면에서 뒤로 빠지므로 손목을 비틀 필요가 없음
+	 */
+	static void thrust(float[] v) {
+		float k = Mth.clamp(v[ST], 0, 1);
+		v[ST] = 0;
+		if (k <= 0.001F) return;
+		Quaternionf torso = euler(v[BX], v[BY] + v[WY], v[BZ]);
+		Vector3f neck = torso.transform(new Vector3f(0, -12, 0)).add(0, 12, 0), sr = torso.transform(new Vector3f(-5, 2, 0)).add(neck);
+		Vector3f dir = new Vector3f(0, Mth.sin(v[SP]), -Mth.cos(v[SP]));
+		float[] e = new float[1];
+		Quaternionf q = reach(new Vector3f(v[SX], v[SY], v[SZ]).sub(sr), new Vector3f(dir).negate(), e);
+		float[] a = angles(new Quaternionf(torso).conjugate().mul(q));
+		Vector3f d = new Quaternionf(q).rotateX(e[0]).conjugate().transform(new Vector3f(dir));
+		float wx = (float) Math.atan2(d.y, -d.z);
+		if (k >= 0.999F) { v[RX] = a[0]; v[RY] = a[1]; v[RZ] = a[2]; }
+		else { float[] m = angles(euler(v[RX], v[RY], v[RZ]).slerp(new Quaternionf(torso).conjugate().mul(q), k)); v[RX] = m[0]; v[RY] = m[1]; v[RZ] = m[2]; }
+		v[RE] = Mth.lerp(k, v[RE], e[0]); v[RT] = Mth.lerp(k, v[RT], 0); v[WX] = Mth.lerp(k, v[WX], wx);
 	}
 
 	/** low: [오른팔꿈치, 왼팔꿈치, 오른무릎, 왼무릎, 오른손목, 왼손목] — 이미 계산된 값에 섞어 돌려줌 */

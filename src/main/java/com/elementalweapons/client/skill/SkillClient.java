@@ -24,7 +24,7 @@ import com.elementalweapons.skill.SkillNet;
 public final class SkillClient {
 	private SkillClient() {}
 
-	private static final KeyMapping[] KEYS = new KeyMapping[4];
+	public static final KeyMapping[] KEYS = new KeyMapping[4];
 	private static final String[] LABEL = {"Z", "X", "C", "V"};
 	private static final long[] READY = new long[4];
 	private static final int[] TOTAL = new int[4];

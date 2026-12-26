@@ -2,7 +2,7 @@ package com.elementalweapons.client.growth;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
+import com.elementalweapons.client.ui.GameButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -11,7 +11,7 @@ import com.elementalweapons.trial.DailyQuests;
 /** J키 오늘의 의뢰 창 */
 public class QuestScreen extends Screen {
 	private static final int W = 280, H = 176;
-	private final Button[] claim = new Button[3];
+	private final GameButton[] claim = new GameButton[3];
 	private int left, top;
 
 	public QuestScreen() { super(Component.literal("오늘의 의뢰")); }
@@ -21,8 +21,8 @@ public class QuestScreen extends Screen {
 	@Override
 	protected void init() {
 		left = (width - W) / 2; top = (height - H) / 2;
-		for (int i = 0; i < 3; i++) { int k = i; claim[i] = addRenderableWidget(Button.builder(Component.literal("받기"), b -> ClientPlayNetworking.send(new DailyQuests.Claim(k))).bounds(left + W - 54, top + 39 + i * 36, 42, 18).build()); }
-		addRenderableWidget(Button.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
+		for (int i = 0; i < 3; i++) { int k = i; claim[i] = addRenderableWidget(GameButton.builder(Component.literal("받기"), b -> ClientPlayNetworking.send(new DailyQuests.Claim(k))).bounds(left + W - 54, top + 39 + i * 36, 42, 18).build()); }
+		addRenderableWidget(GameButton.builder(Component.literal("닫기"), b -> onClose()).bounds(left + W - 44, top + 6, 38, 14).build());
 		tick();
 	}
 
