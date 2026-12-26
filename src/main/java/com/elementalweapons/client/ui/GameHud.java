@@ -90,7 +90,7 @@ public final class GameHud {
 		int bx = x + 10, w = BAR - 10;
 		g.fill(bx, y, bx + w, y + 9, 0xE0080914);
 		int in = w - 2, fw = Math.round(in * Mth.clamp(k, 0, 1)), gw = Math.round(in * Mth.clamp(ghost, 0, 1));
-		if (gw > fw) g.fill(bx + 1 + fw, y + 1, bx + 1 + gw, y + 8, 0xFFFFE9C0);
+		if (gw > fw) g.fill(bx + 1 + fw, y + 1, bx + 1 + gw, y + 8, 0xFFC87A34);
 		g.fillGradient(bx + 1, y + 1, bx + 1 + fw, y + 8, hi, lo);
 		if (fw > 0) g.fill(bx + 1, y + 1, bx + 1 + fw, y + 3, 0x38FFFFFF);
 		Ui.frame(g, bx, y, w, 9, edge);
