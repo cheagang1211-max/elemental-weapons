@@ -133,6 +133,9 @@ public final class CombatFx {
 		if (power * ticks >= shakePower * shakeTicks) { shakePower = power; shakeTicks = ticks; shakeTotal = ticks; }
 	}
 
+	/** 시야를 순간 넓힘 (총 반동 등) */
+	public static void punch(float k) { if (SHAKE) fovPunch = Math.max(fovPunch, k); }
+
 	/** Camera.update 끝에서 (mixin): 흔들림 각도 [yaw, pitch] */
 	public static float[] cameraShake(float partial) {
 		float[] kick = swingKick(partial);

@@ -48,7 +48,8 @@ public final class DailyQuests {
 		KILL("원소 지역의 몬스터 처치", "마리", 0, 25, 60), ELEMENT("%s 속성 몬스터 처치", "마리", 0, 10, 25), MINE("원석 캐기", "개", 0, 12, 30),
 		SKILL("Z·X·C 스킬 쓰기", "번", 10, 25, 50), GRAND("Shift+우클릭 대형 기술 쓰기", "번", 10, 5, 10), BOSS("보스 쓰러뜨리기", "마리", 25, 1, 2),
 		TIME("크로노스의 시간 몬스터 처치", "마리", 30, 12, 25), SHARD("시간 결정 원석 캐기", "개", 30, 6, 14), TOWER("시련의 탑 층 돌파", "층", 30, 3, 6),
-		RIFT("원소 균열 돌파", "번", 20, 1, 1), ENHANCE("강화의 제단에서 강화하기", "번", 20, 2, 4);
+		RIFT("원소 균열 돌파", "번", 20, 1, 1), ENHANCE("강화의 제단에서 강화하기", "번", 20, 2, 4),
+		EVENT("크로노스 들판의 사건 해결", "번", 30, 1, 2), HEART("태엽 심장 지키기 물결 막기", "번", 30, 3, 6), RACE("크로노스 시간 경주 완주", "번", 30, 1, 2);
 		final String ko, unit; final int level, min, max;
 		Kind(String ko, String unit, int level, int min, int max) { this.ko = ko; this.unit = unit; this.level = level; this.min = min; this.max = max; }
 	}

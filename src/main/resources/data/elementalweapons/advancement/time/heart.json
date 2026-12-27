@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:beacon"
+		},
+		"title": "뛰는 심장",
+		"description": "태엽 심장 지키기에서 한 물결을 막는다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:time/arrive",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

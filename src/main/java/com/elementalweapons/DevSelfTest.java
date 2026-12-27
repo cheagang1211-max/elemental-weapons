@@ -155,6 +155,7 @@ public final class DevSelfTest {
 		String rp = com.elementalweapons.growth.Reports.trial(p); if (!rp.isEmpty()) bad.append(" 문제제기:").append(rp);
 		String ch = com.elementalweapons.growth.Characters.trial(); if (!ch.isEmpty()) bad.append(" 캐릭터칸:").append(ch);
 		p.getInventory().clearContent();
+		String tl = com.elementalweapons.chronos.TimeLife.trial(level, p); if (!tl.isEmpty()) bad.append(" 놀이:").append(tl);
 		bad.append(com.elementalweapons.item.Trinkets.watchTrial(level, p));
 		for (String r : new String[]{"escapel_summon", "chrono_summon", "chrono_watch"}) {
 			var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, ElementalWeaponsMod.id(r));

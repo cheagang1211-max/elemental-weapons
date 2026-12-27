@@ -35,11 +35,13 @@ public final class SkillClient {
 		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
 			if (clicks > 0 && client.gui.screen() == null && !player.isSpectator()) {
 				var it = player.getMainHandItem().getItem();
+				if (com.elementalweapons.skill.GunnerArts.holds(player)) { GunClient.click(client); return true; }   // 마총은 휘두르지 않고 쏘기만
 				if (it instanceof com.elementalweapons.item.ElementalWeaponItem || it instanceof com.elementalweapons.item.TrainingWeaponItem)
 					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.elementalweapons.skill.SkillNet.Swing());
 			}
 			return false;
 		});
+		GunClient.initialize();
 		int[] codes = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V};
 		for (int i = 0; i < 4; i++)
 			KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.skill" + (i + 1), codes[i], KeyMapping.Category.GAMEPLAY));

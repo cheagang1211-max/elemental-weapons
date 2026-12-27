@@ -17,7 +17,7 @@ public final class ChronosDesign extends TownKit {
 	static final double R = 196, WALL = 114.5, PLAZA = 34;
 	/** 탑 시계판: 가운데 높이, 중심에서 거리, 반지름 */
 	static final int DIAL_Y = 92, DIAL_D = 13, DIAL_R = 9;
-	static final int CAVE_Y = -58, CAVE_R = 58, BELFRY = 108;
+	public static final int CAVE_Y = -58, CAVE_R = 58, BELFRY = 108;
 
 	private final Map<Integer, short[]> secs = new HashMap<>();
 	private final List<BlockState> palette = new ArrayList<>();

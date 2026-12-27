@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from meshkit import *
 from parts import *
 from materials import Palette, make_shader
-from newarms import gauntlet, gun, wood_gauntlet, wood_gun
+from newarms import gauntlet, gun, gun_drum, wood_gauntlet, wood_gun, wood_gun_drum
 
 GLOWY = ("fire", "electric", "dark", "light")
 SCALE = {1: 0.9, 2: 0.95, 3: 1.0, 4: 1.0}
@@ -571,12 +571,13 @@ def wood(m, pal, wt, pull=-1):
         lathe(m, [(47.6, 1.6), (60, 1.6), (61, 1.3), (61.4, 0)], "wood", 16, (xc, 0, 0), ovalz=0.75); wrap(49, 59, 1.7)
     elif wt == "gauntlet": wood_gauntlet(m, pal)
     elif wt == "gun": wood_gun(m, pal)
+    elif wt == "gun_drum": wood_gun_drum(m, pal)
     elif wt == "bow":
         bow(m, pal, "wood", 1, pull)
     return m
 
 BUILD = {"sword": sword, "dagger": dagger, "greatsword": greatsword, "spear": spear, "katana": katana, "hammer": hammer, "staff": staff,
-         "scythe": scythe, "bow": bow, "shield": shield, "book": book, "gauntlet": gauntlet, "gun": gun}
+         "scythe": scythe, "bow": bow, "shield": shield, "book": book, "gauntlet": gauntlet, "gun": gun, "gun_drum": gun_drum}
 ELS = ["electric", "fire", "water", "grass", "wind", "dark", "light"]
 
 def make(el, wt, tier, pull=-1):
@@ -591,7 +592,8 @@ VOXEL = 1.0   # 블록 크기 (디자인 단위, 2 = 마크 픽셀 하나). 0이
 def _build(arg):
     out, (name, el, wt, tier, pull) = arg
     m, sh, S = make(el, wt, tier, pull)
-    if VOXEL: m, sh = blockify(m, sh, VOXEL, wt in ("gauntlet", "gun"))
+    if VOXEL: m, sh = blockify(m, sh, VOXEL, wt in ("gauntlet", "gun", "gun_drum"))
+    if wt == "gun_drum": name = name.replace("_gun_drum", "_gun") + "_drum"   # fire_gun_t1_drum
     save_wmsh(f"{out}/{name}.wmsh", m, sh, S)
     return len(m.F)
 
@@ -601,7 +603,7 @@ if __name__ == "__main__":
     total = 0
     jobs = []
     for wt in BUILD:
-        if only and wt != only: continue
+        if only and not (wt == only or only == "gun" and wt == "gun_drum"): continue
         for el in ELS:
             for tier in (1, 2, 3, 4):
                 jobs.append((f"{el}_{wt}_t{tier}", el, wt, tier, -1))

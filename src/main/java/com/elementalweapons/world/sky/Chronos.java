@@ -46,7 +46,7 @@ import com.elementalweapons.spell.Fx;
 public final class Chronos {
 	private Chronos() {}
 
-	public static final int Y = 170, CX, CZ;
+	public static final int Y = 170, CAVE = ChronosDesign.CAVE_Y, CX, CZ;
 	static {
 		double a = Math.atan2(SkyLayout.ABYSS_Z, SkyLayout.ABYSS_X) + Math.PI;
 		CX = (int) Math.round(Math.cos(a) * 2960 / 16) * 16 + 8;   // 구획이 청크와 맞도록
@@ -57,6 +57,11 @@ public final class Chronos {
 			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("chronos_built"));
 	private static final AttachmentType<Integer> GATE_BUILT = AttachmentRegistry.<Integer>builder()
 			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("chronos_gate"));
+
+	/** 놀이 장치(별자리·온실·각인·도서관·경주·심장)를 놓았는지 */
+	private static final int LIFE_VERSION = 1;
+	private static final AttachmentType<Integer> LIFE_BUILT = AttachmentRegistry.<Integer>builder()
+			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("chronos_life_built"));
 
 	/** 천공성 7층 동쪽 길 끝 */
 	public static final BlockPos HOME_GATE = new BlockPos(28, Annex.Y7, 0);
@@ -113,6 +118,7 @@ public final class Chronos {
 				if (t % 40 == 29 && Annex.done) homeGate(ow);
 				if (t % 4 == 2) portals(ow, t);
 				if (!done) return;
+				if (t % 100 == 41 && ow.getAttachedOrElse(LIFE_BUILT, 0) < LIFE_VERSION && ow.getNearestPlayer(CX, Y, CZ, 300, false) != null) { com.elementalweapons.chronos.TimeLife.build(ow); ow.setAttached(LIFE_BUILT, LIFE_VERSION); }
 				if (t % 5 == 3) lifts(ow);
 				if (t % 100 == 77) labels(server, ow);
 				if (t % 20 == 9) hands(ow);
@@ -225,6 +231,7 @@ public final class Chronos {
 		BossGate.label(server, ow, ALTAR.offset(0, 4, 0), "ew_label_chr_tower", "⚔ 시련의 탑", "#FFD37A", "가운데 돌을 우클릭: 도전 · 30층");
 		BossGate.label(server, ow, at(-8, 4, -8), "ew_label_chr_l1", "▲ 종루", "#8FE8FF", "발판에 서 있으면 올라감");
 		BossGate.label(server, ow, at(8, 4, -8), "ew_label_chr_l2", "▼ 태엽 기관실", "#FF9A5A", "시간의 파편 광맥 · 몬스터");
+		com.elementalweapons.chronos.TimeLife.labels(q -> { int i = Integer.parseInt(q[0]); BossGate.label(server, ow, com.elementalweapons.chronos.TimeLife.post(i).above(3), "ew_label_chr_t" + i, q[1], q[2], q[3]); });
 		String[] n = {"시간 상인", "톱니 대장간", "시간의 약방", "시간의 책방"}, s = {"시간의 파편으로 물건 바꾸기", "장비 · 강화 재료", "물약", "마법이 깃든 책"};
 		for (int i = 0; i < 4; i++) BossGate.label(server, ow, at(ChronosDesign.SHOPS[i][0], 7, ChronosDesign.SHOPS[i][1]), "ew_label_chr_s" + i, n[i], "#FFE9B0", s[i]);
 	}
@@ -250,6 +257,7 @@ public final class Chronos {
 			int[][] f = {{a, D}, {D, -a}, {-a, -D}, {-D, a}};
 			for (int[] q : f) { p.set(CX + q[0], Y + ChronosDesign.DIAL_Y + b, CZ + q[1]); if (ow.isLoaded(p) && ow.getBlockState(p) != s) ow.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); }
 		}
+		if (strike) com.elementalweapons.chronos.ClockEvents.strike(ow, mark / 4);
 		if (strike) for (ServerPlayer q : ow.players()) if (inside(q.getX(), q.getZ())) Fx.sound(ow, q.position().add(0, 20, 0), SoundEvents.BELL_BLOCK, 1.6F, .5F);
 	}
 	private static double seg(double x, double y, double ex, double ey) { double t = Math.max(0, Math.min(1, (x * ex + y * ey) / (ex * ex + ey * ey))); return Math.hypot(x - ex * t, y - ey * t); }

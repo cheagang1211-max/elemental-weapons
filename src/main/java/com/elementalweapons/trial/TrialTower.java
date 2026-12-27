@@ -188,7 +188,7 @@ public final class TrialTower {
 	}
 
 	/** 물건을 주고 "이름 ×개수, …"를 돌려줌 */
-	static String give(ServerPlayer p, List<ItemStack> items) {
+	public static String give(ServerPlayer p, List<ItemStack> items) {
 		StringBuilder s = new StringBuilder();
 		for (ItemStack i : items) {
 			s.append(s.isEmpty() ? "" : ", ").append(i.getHoverName().getString()).append(" ×").append(i.getCount());

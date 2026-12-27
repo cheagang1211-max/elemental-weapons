@@ -54,6 +54,7 @@ public final class GrowthClient {
 			Minecraft.getInstance().gui.setScreen(direct ? new CharacterSelectScreen(p) : new OpeningScreen(p));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Reports.Listing.TYPE, (p, ctx) -> com.elementalweapons.client.ui.ReportScreen.receive(p));
+		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.chronos.TimeLife.Open.TYPE, (p, ctx) -> com.elementalweapons.client.ui.TimeScreen.receive(p));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.trial.TrialTower.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new TowerScreen(p)));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Jobs.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new JobScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.item.Enhancement.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new EnhanceScreen()));

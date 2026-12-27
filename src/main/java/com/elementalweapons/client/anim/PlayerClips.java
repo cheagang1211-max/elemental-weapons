@@ -127,6 +127,7 @@ public final class PlayerClips {
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server == 440) return 84;                                 // 마총 장전
 		if (server >= 430) return 79 + Math.min(2, server - 430);   // 마총 Z·X·C
 		if (server >= 420) return 74 + Math.min(2, server - 420);   // 권갑 Z·X·C
 		if (server == 111) return 77;                                 // 권갑 우클릭
