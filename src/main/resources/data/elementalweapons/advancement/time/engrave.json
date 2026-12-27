@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:smithing_table"
+		},
+		"title": "몸에 새긴 태엽",
+		"description": "태엽 각인 하나를 끝까지 새긴다\n§6보상: 원소 가루 24 · 강화석 6 · 가호석 1 · 경험치",
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:time/shard",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

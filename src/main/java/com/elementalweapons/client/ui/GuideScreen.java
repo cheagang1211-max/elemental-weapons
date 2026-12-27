@@ -12,7 +12,7 @@ import com.elementalweapons.world.sky.PlaceNames;
 
 /** 모험 안내: 조작법 · 성장 순서 · 지역 · 도전 */
 class GuideScreen extends SubScreen {
-	private static final String[] TABS = {"조작법", "성장 순서", "지역", "도전"};
+	private static final String[] TABS = {"조작법", "성장 순서", "지역", "도전", "크로노스"};
 	private static int tab;
 
 	GuideScreen(Screen back) { super("모험 안내", back); }
@@ -21,8 +21,8 @@ class GuideScreen extends SubScreen {
 
 	@Override
 	void build() {
-		int bw = (w - 20 - 9) / 4;
-		for (int i = 0; i < 4; i++) { int k = i; addRenderableWidget(new GameButton(left + 10 + i * (bw + 3), top + 28, bw, 17, TABS[i], () -> { tab = k; rebuildWidgets(); }).accent(accent).on(i == tab)); }
+		int bw = (w - 20 - 12) / 5;
+		for (int i = 0; i < 5; i++) { int k = i; addRenderableWidget(new GameButton(left + 10 + i * (bw + 3), top + 28, bw, 17, TABS[i], () -> { tab = k; rebuildWidgets(); }).accent(accent).on(i == tab)); }
 	}
 
 	private String[][] rows() {
@@ -52,6 +52,15 @@ class GuideScreen extends SubScreen {
 				r[7] = new String[]{"크로노스", "하늘 끝의 시계 도시. 천공성 7층 동쪽 '시간의 문'으로 가요"};
 				yield r;
 			}
+			case 4 -> new String[][]{
+					{"종이 부르는 일", "게임 시각 0·6·12·18시, 들판에 균열·황금 태엽병·별똥별·거신이 나타나요"},
+					{"태엽 심장 지키기", "지하 기관실. 열 물결을 막으며 물결마다 카드로 강해져요"},
+					{"시간 경주", "광장 남동쪽. 달리기 · 시계탑 오르기 · 용 비행, 메달과 서버 순위"},
+					{"별자리 관측대", "북동쪽 천문대. 별자리를 이으면 한 시간 동안 별의 축복"},
+					{"시간의 화분", "북서쪽 온실. 게임을 꺼도 자라는 작물 셋"},
+					{"태엽 각인대", "남동쪽 공방. 시간의 파편으로 계속 남는 능력을 새겨요"},
+					{"열두 시각의 책", "남서쪽 도서관. 도시에 숨은 열두 조각과 크로노스 이야기"},
+					{"시련의 탑", "시계탑 1층 제단. 30층까지"}};
 			default -> new String[][]{
 					{"보스", "소환석을 만들어 천공성의 보스 관문에서 사용해요. 모두 18종이 있어요"},
 					{"시련의 탑", "크로노스 시계탑 안 제단에서 도전하는 30층. 쓰러져도 잃는 것이 없어요"},

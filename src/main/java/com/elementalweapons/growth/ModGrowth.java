@@ -160,6 +160,7 @@ public final class ModGrowth {
 		CoreForge.initialize();
 		com.elementalweapons.trial.TrialTower.initialize();
 		com.elementalweapons.trial.DailyQuests.initialize();
+		com.elementalweapons.chronos.TimeLife.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(GrowthPayloads.TutorialSkip.TYPE, GrowthPayloads.TutorialSkip.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GrowthPayloads.TutorialSkip.TYPE, (payload, ctx) -> Tutorial.set(ctx.player(), payload.restart() ? 1 : Tutorial.DONE));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -418,6 +419,7 @@ public final class ModGrowth {
 		mod(p, Attributes.MOVEMENT_SPEED, id("core_speed"), CoreForge.value(p, 4) + CoreForge.value(p, 12), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		mod(p, Attributes.ARMOR_TOUGHNESS, id("core_toughness"), CoreForge.value(p, 7), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.KNOCKBACK_RESISTANCE, id("core_knockback"), CoreForge.value(p, 9), AttributeModifier.Operation.ADD_VALUE);
+		com.elementalweapons.chronos.TimeLife.apply(p);   // 태엽 각인 · 별의 축복
 		if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
 	}
 

@@ -98,7 +98,7 @@ public final class GunClient {
 			g.fill(x0, y0, x0 + (int) (w * u), y0 + 4, missed ? 0xFF6A6E80 : 0xFF9AA6D0);
 			if (!missed) g.fill(x0 + (int) (w * a), y0, x0 + (int) (w * b), y0 + 4, u >= a && u <= b ? 0xFFFFF6C0 : 0xFFFFB838);
 			int m = x0 + (int) (w * u); g.fill(m - 1, y0 - 2, m + 1, y0 + 6, 0xFFFFFFFF);
-			if (!missed) com.elementalweapons.client.ui.Ui.fit(g, "노란 칸에서 좌클릭: 완벽 장전", cx, y0 + 9, 0xFFFFE9A8, 130, 0.6F, true);
+			if (!missed) com.elementalweapons.client.ui.Ui.fit(g, "노란 칸에서 좌클릭: 완벽 장전", cx, y0 + 9, 0xFFFFE9A8, 150, 1F, true);
 		} else if (n - flash < 14 && flash > 0) {
 			float k = 1 - (n - flash) / 14F;
 			com.elementalweapons.client.ui.Ui.fit(g, "완벽 장전!", cx, cy + 27 - (1 - k) * 6, (int) (255 * Math.min(1, k * 1.6F)) << 24 | 0xFFE27A, 90, 1F, true);

@@ -114,7 +114,7 @@ public final class FirstPersonArms {
 		}
 	}
 
-	private static final float K = 0.5F;   // 1인칭 총 크기
+	private static final float K = 0.4F;   // 1인칭 총 크기
 
 	/** 마총: 손에 쥔 총 + 반동 · 탄창 돌기 · 장전 */
 	public static void gun(AvatarRenderState av, ItemStack stack, float drop, float partial, PoseStack ps, SubmitNodeCollector c, int light) {
@@ -126,8 +126,8 @@ public final class FirstPersonArms {
 		// 반동: 확 튀었다가 살짝 지나쳐 돌아옴
 		float a = com.elementalweapons.client.skill.GunClient.sinceShot(), big = com.elementalweapons.client.skill.GunClient.heavyShot() ? 1 : 0;
 		float len = Mth.lerp(big, 6.5F, 13F), u = a / len, kick = u < 0 || u > 1 ? 0 : u < 0.12F ? smooth(u / 0.12F) : (1 - smooth((u - 0.12F) / 0.6F)) - 0.12F * Mth.sin(Mth.clamp((u - 0.6F) / 0.4F, 0, 1) * Mth.PI);
-		float x = 0.36F, y = -0.31F + Mth.sin(age * 0.08F) * 0.006F, z = -0.66F, pitch = 4F, yaw = 1.5F, roll = 0;
-		pitch += kick * Mth.lerp(big, 17, 40); z += kick * Mth.lerp(big, .12F, .24F); y += kick * Mth.lerp(big, .025F, .07F); roll += kick * Mth.lerp(big, 5, 12);
+		float x = 0.38F, y = -0.33F + Mth.sin(age * 0.08F) * 0.006F, z = -0.66F, pitch = 4F, yaw = 1.5F, roll = 0;
+		pitch += kick * Mth.lerp(big, 17, 27); z += kick * Mth.lerp(big, .12F, .15F); y += kick * Mth.lerp(big, .025F, .02F); roll += kick * Mth.lerp(big, 5, 12);
 		if (p.isSprinting() && a > 14) { pitch -= 16; yaw += 14; y -= .03F; }
 		// 스킬: 두 손으로 받쳐 들고 몸동작의 팔 높이를 따라감
 		boolean skill = m != null && !m.swing() && !m.name().endsWith("장전");

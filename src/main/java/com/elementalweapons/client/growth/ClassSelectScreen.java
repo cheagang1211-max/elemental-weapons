@@ -28,7 +28,7 @@ public class ClassSelectScreen extends Screen {
 			{"달리며 창으로 꿰뚫는 빠른 전사", "창: 원소 투창 → 꽂힌 곳으로 돌진", "달릴수록 강해지는 돌격 일격"},
 			{"카타나로 눈 깜짝할 새 베는 검객", "카타나: 3연격 · 베기 결계", "칼을 거뒀다 뽑는 발도 일섬"},
 			{"두 주먹으로 몰아치는 무술가", "권갑: 4단 연속 공격", "때릴수록 쌓이는 투기 폭발"},
-			{"마력 탄환을 쏘는 명사수", "마총: 여섯 발 탄창", "마지막 한 발이 가장 강함"}};
+			{"마력 탄환을 쏘는 명사수", "속성마다 다른 총과 총알", "누르고 있으면 연속 사격 · 완벽 장전"}};
 	private static final WeaponType[][] WEAPONS = {{WeaponType.STAFF}, {WeaponType.GREATSWORD}, {WeaponType.SWORD, WeaponType.SHIELD}, {WeaponType.DAGGER}, {WeaponType.BOOK}, {WeaponType.SCYTHE}, {WeaponType.BOW}, {WeaponType.HAMMER}, {WeaponType.SPEAR}, {WeaponType.KATANA}, {WeaponType.GAUNTLET}, {WeaponType.GUN}};
 	private int CW = 56; private static final int CH = 150, GAP = 3;
 	private int left, top;
