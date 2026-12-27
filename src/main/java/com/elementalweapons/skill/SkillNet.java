@@ -29,6 +29,21 @@ public final class SkillNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 장전 중 좌클릭 (박자를 맞추면 완벽 장전) */
+	public record QuickLoad() implements CustomPacketPayload {
+		public static final Type<QuickLoad> TYPE = new Type<>(ElementalWeaponsMod.id("gun_quickload"));
+		public static final StreamCodec<ByteBuf, QuickLoad> CODEC = StreamCodec.unit(new QuickLoad());
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
+	/** 마총 상태: 무슨 일(kind), 남은 탄, 걸리는 시간, 강화 탄창인지 */
+	public record Gun(int kind, int left, int ticks, boolean charged) implements CustomPacketPayload {
+		public static final int STATE = 0, FIRE = 1, RELOAD = 2, MISS = 3, PERFECT = 4;
+		public static final Type<Gun> TYPE = new Type<>(ElementalWeaponsMod.id("gun_state"));
+		public static final StreamCodec<ByteBuf, Gun> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Gun::kind, ByteBufCodecs.VAR_INT, Gun::left, ByteBufCodecs.VAR_INT, Gun::ticks, ByteBufCodecs.BOOL, Gun::charged, Gun::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public record Cooldown(int slot, int ticks) implements CustomPacketPayload {
 		public static final Type<Cooldown> TYPE = new Type<>(ElementalWeaponsMod.id("skill_cooldown"));
 		public static final StreamCodec<ByteBuf, Cooldown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Cooldown::slot, ByteBufCodecs.VAR_INT, Cooldown::ticks, Cooldown::new);
@@ -51,11 +66,14 @@ public final class SkillNet {
 	public static void initialize() {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Swing.TYPE, Swing.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(QuickLoad.TYPE, QuickLoad.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Gun.TYPE, Gun.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cooldown.TYPE, Cooldown.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenEvolve.TYPE, OpenEvolve.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChooseElement.TYPE, ChooseElement.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (p, ctx) -> Skills.cast(ctx.player(), p.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(Swing.TYPE, (p, ctx) -> Combo.swing(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(QuickLoad.TYPE, (p, ctx) -> GunnerArts.quickLoad(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(ChooseElement.TYPE, (p, ctx) -> Evolution.choose(ctx.player(), p.cls(), p.element()));
 		DaggerArts.initialize();
 		LancerArts.initialize();

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 
 /** 게임 화면들이 함께 쓰는 모양 */
-final class Ui {
+public final class Ui {
 	private Ui() {}
 
 	static int mix(int a, int b, float k) {
@@ -44,7 +44,7 @@ final class Ui {
 	}
 
 	/** 칸보다 길면 글자를 줄여 맞춤 (가장 작게는 절반, 그래도 길면 …) */
-	static void fit(GuiGraphicsExtractor g, String t, float x, float y, int col, int room, float scale, boolean center) {
+	public static void fit(GuiGraphicsExtractor g, String t, float x, float y, int col, int room, float scale, boolean center) {
 		var font = Minecraft.getInstance().font;
 		float s = Mth.clamp(room / (float) Math.max(1, font.width(t)), 0.55F, scale);
 		if (font.width(t) * s > room + 1) t = font.plainSubstrByWidth(t, (int) (room / s) - font.width("…")) + "…";

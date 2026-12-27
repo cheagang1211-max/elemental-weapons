@@ -144,6 +144,16 @@ public final class Motion {
 	/** 지금 스킬 동작 중인지 (점프·착지·대기 동작을 막음) */
 	public static boolean busy(Player p) { State s = MAP.get(p); return s != null && s.mv != null && s.w > 0.2F; }
 
+	/** 지금 재생 중인 동작 (1인칭 팔이 따라 함) */
+	public record Live(String name, boolean swing, float t, float w) {}
+	public static Live live(Player p) { State s = MAP.get(p); return s == null || s.mv == null ? null : new Live(s.mv.name, s.swing, s.t, s.w); }
+
+	/** 평타 동작을 휘두르기 시간보다 얼마나 길게 보여 줄지 (다음 타가 오면 그 자세에서 바로 이어짐) */
+	private static float stretch(WeaponType t, int step) {
+		if (t == WeaponType.GAUNTLET) return step == 5 ? 1.7F : step == 3 ? 1.35F : 1.15F;
+		return 1;
+	}
+
 	/** 검기 궤적을 그릴 때인지: 0이면 아님 */
 	public static float trail(Player p) {
 		State s = MAP.get(p);
@@ -167,7 +177,7 @@ public final class Motion {
 			if (!first && !skill) {
 				held(p, s);
 				Move m = s.type == null ? null : MotionBook.swing(s.type, variant(s.type, s.el, step));
-				if (m != null) begin(s, m, true, com.elementalweapons.skill.Combo.swingTicks(p, p.getMainHandItem()), p.getSwingAnimation(partial));
+				if (m != null) { float k = stretch(s.type, step); begin(s, m, true, com.elementalweapons.skill.Combo.swingTicks(p, p.getMainHandItem()) * k, p.getSwingAnimation(partial) / k); }
 			}
 		}
 		out[W] = 0;
@@ -213,7 +223,7 @@ public final class Motion {
 			case WATER -> { float a = Mth.sin(t * Mth.TWO_PI); v[RT] += 0.3F * a * hit; v[BZ] += 0.1F * a; v[PX] += 1.2F * a * hit; }   // 물결치듯
 			case GRASS -> { v[RK] += 0.3F * hit; v[LK] += 0.3F * hit; v[RL] -= 0.15F * hit; v[LL] -= 0.15F * hit; }              // 낮게
 			case ELECTRIC -> { float j = Mth.sin(Mth.clamp((t - 0.5F) / 0.26F, 0, 1) * Mth.TWO_PI); v[WX] += 0.55F * j; v[RE] -= 0.3F * Math.abs(j); }   // 한 번 더 튕김
-			case WIND -> { if (v[OY] == 0 && s.type != WeaponType.BOW && s.type != WeaponType.BOOK && s.type != WeaponType.STAFF && s.type != WeaponType.GUN) v[OY] = -Mth.TWO_PI * smooth((t - 0.1F) / 0.5F); }   // 돌면서
+			case WIND -> { if (v[OY] == 0 && s.type != WeaponType.BOW && s.type != WeaponType.BOOK && s.type != WeaponType.STAFF && s.type != WeaponType.GUN && s.type != WeaponType.GAUNTLET) v[OY] = -Mth.TWO_PI * smooth((t - 0.1F) / 0.5F); }   // 돌면서
 			case LIGHT -> { v[PY] += 1.6F * hit; v[BX] -= 0.08F * hit; }                                                      // 가볍게 떠오름
 			default -> {}
 		}

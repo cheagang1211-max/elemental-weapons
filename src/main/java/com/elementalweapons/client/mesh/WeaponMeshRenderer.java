@@ -22,13 +22,30 @@ public final class WeaponMeshRenderer implements SpecialModelRenderer<Void> {
 	public static final Identifier WHITE = ElementalWeaponsMod.id("textures/item/mesh_white.png");
 	private final String mesh;
 
-	public WeaponMeshRenderer(String mesh) { this.mesh = mesh; }
+	/** 마총이면 따로 도는 탄창 모형 이름과 크기 배율 */
+	private final String drum; private final float scale;
+	/** 1인칭에서 그리는 동안만: 탄창이 돈 각도(도), 옆으로 열린 정도(0~1) */
+	public static float drumSpin, drumOpen;
+
+	public WeaponMeshRenderer(String mesh) {
+		this.mesh = mesh;
+		this.drum = mesh.contains("_gun_t") || mesh.equals("wooden_gun") ? mesh + "_drum" : null;
+		this.scale = mesh.endsWith("_t1") ? 0.9F : mesh.endsWith("_t2") || mesh.startsWith("wooden") ? 0.95F : 1F;
+	}
 
 	@Override
 	public void submit(Void arg, PoseStack ps, SubmitNodeCollector c, int light, int overlay, boolean foil, int outline) {
 		WeaponMesh m = MeshLibrary.get(mesh);
 		if (m == null) return;
 		c.submitCustomGeometry(ps, RenderTypes.entityCutout(WHITE), (pose, vc) -> m.render(pose, vc, light, overlay));
+		WeaponMesh d = drum == null ? null : MeshLibrary.get(drum);
+		if (d == null) return;
+		ps.pushPose();
+		float x = (8 - 2.5F * scale) / 16F, hinge = x + 4.4F * scale / 16F;   // 총열 가운데 줄, 탄창이 매달린 아랫다리
+		if (drumOpen > 0) { ps.translate(hinge, 0, 0.5F); ps.rotateDegrees(com.mojang.math.Axis.YP, -95F * drumOpen); ps.translate(-hinge, 0, -0.5F); }
+		if (drumSpin != 0) { ps.translate(x, 0, 0.5F); ps.rotateDegrees(com.mojang.math.Axis.YP, drumSpin); ps.translate(-x, 0, -0.5F); }
+		c.submitCustomGeometry(ps, RenderTypes.entityCutout(WHITE), (pose, vc) -> d.render(pose, vc, light, overlay));
+		ps.popPose();
 	}
 
 	@Override

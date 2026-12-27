@@ -9,9 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -35,28 +33,32 @@ import com.elementalweapons.spell.Vfx;
 
 /**
  * 마총(총사) 고유 능력과 기술
- * - 마력 탄창 6발: 좌클릭마다 한 발. 여섯 번째 '마지막 한 발'은 2.5배로 터지고, 그 뒤 1.1초 동안 저절로 장전
+ * - 마력 탄창 6발: 누르고 있으면 이어서 쏨. 속성마다 탄이 다르게 날아가고, 여섯 번째 '마지막 한 발'은 굵은 빛줄기로 꿰뚫음
+ * - 장전(1.1초) 도중 노란 칸에 맞춰 좌클릭하면 '완벽 장전': 바로 채워지고 그 탄창은 피해 +25%
  * - 원거리 명중: 멀리 있는 적일수록 최대 +30%
  * - 스킬 '전술 구르기'는 바로 장전
  */
 public final class GunnerArts {
 	private GunnerArts() {}
 
-	public static final int MAG = 6, RELOAD = 22, GAP = 7;
-	private static final class St { int left = MAG; long ready, last; boolean reloading; }
+	public static final int MAG = 6, RELOAD = 22, GAP = 7, WIN0 = 11, WIN1 = 16;
+	private static final class St { int left = MAG; long ready, last, began; boolean reloading, tried, charged, was; }
 	private static final Map<UUID, St> ST = new HashMap<>();
 
 	public static boolean holds(LivingEntity p) {
 		var it = p.getMainHandItem().getItem();
 		return (it instanceof ElementalWeaponItem w && w.type() == WeaponType.GUN) || (it instanceof TrainingWeaponItem t && t.type() == WeaponType.GUN);
 	}
+	/** 연사 간격: 바람 마총은 더 빠름 */
+	public static int gap(LivingEntity p) { return p.getMainHandItem().getItem() instanceof ElementalWeaponItem w && w.element() == Element.WIND ? 5 : GAP; }
 	public static int bullets(LivingEntity p) { St s = ST.get(p.getUUID()); return s == null ? MAG : s.left; }
 	public static void forget(UUID id) { ST.remove(id); }
+	/** 완벽 장전한 탄창의 피해 배율 */
+	static float power(ServerPlayer p, int left) { St s = ST.get(p.getUUID()); return s != null && (left == 1 ? s.was : s.charged) ? 1.25F : 1F; }
 
-	private static void show(ServerPlayer p, St s) {
-		StringBuilder b = new StringBuilder("🔫 ");
-		for (int i = 0; i < MAG; i++) b.append(i < s.left ? "●" : "○");
-		p.sendOverlayMessage(Component.literal(b.toString()).withStyle(s.left == 1 ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+	private static void tell(ServerPlayer p, St s, int kind, int ticks) {
+		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, SkillNet.Gun.TYPE))
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new SkillNet.Gun(kind, s.left, ticks, s.charged));
 	}
 
 	public static void initialize() {
@@ -65,7 +67,11 @@ public final class GunnerArts {
 				St s = ST.get(p.getUUID());
 				if (s == null) continue;
 				long now = p.level().getGameTime();
-				if (s.reloading && now >= s.ready) { s.left = MAG; s.reloading = false; if (holds(p)) { show(p, s); Fx.sound((ServerLevel) p.level(), p.position(), SoundEvents.CROSSBOW_LOADING_END.value(), 0.9F, 1.3F); } }
+				if (s.reloading && now >= s.ready) { s.left = MAG; s.reloading = false; s.charged = false; tell(p, s, SkillNet.Gun.STATE, 0); if (holds(p)) Fx.sound((ServerLevel) p.level(), p.position(), SoundEvents.CROSSBOW_LOADING_END.value(), 0.9F, 1.3F); }
+				else if (s.reloading && now == s.began + 5 && holds(p)) {
+					com.elementalweapons.spell.WeaponVisual.announce(p, 440);
+					Fx.sound((ServerLevel) p.level(), p.position(), SoundEvents.CROSSBOW_LOADING_START.value(), 0.8F, 1.4F);
+				}
 				else if (!s.reloading && s.left < MAG && now - s.last > 60) reload(p, s, now);   // 3초 쉬면 알아서 채움
 			}
 			if (ST.size() > 256) ST.clear();
@@ -73,25 +79,39 @@ public final class GunnerArts {
 	}
 
 	private static void reload(ServerPlayer p, St s, long now) {
-		s.reloading = true; s.ready = now + RELOAD;
-		if (!holds(p)) return;
-		p.sendOverlayMessage(Component.literal("🔄 장전 중…").withStyle(ChatFormatting.GRAY));
-		Fx.sound((ServerLevel) p.level(), p.position(), SoundEvents.CROSSBOW_LOADING_START.value(), 0.8F, 1.4F);
+		s.reloading = true; s.tried = false; s.was = s.charged; s.charged = false; s.began = now; s.ready = now + RELOAD;
+		tell(p, s, SkillNet.Gun.RELOAD, RELOAD);
+	}
+
+	/** 장전 중 좌클릭: 박자가 맞으면 바로 채우고 강화 탄창 */
+	static void quickLoad(ServerPlayer p) {
+		St s = ST.get(p.getUUID());
+		if (s == null || !s.reloading || s.tried || !holds(p)) return;
+		long a = p.level().getGameTime() - s.began;
+		if (a < 4) return;                                   // 마지막 한 발을 쏘던 연타는 봐줌
+		s.tried = true;
+		ServerLevel l = (ServerLevel) p.level();
+		if (a < WIN0 - 1 || a > WIN1 + 3) { tell(p, s, SkillNet.Gun.MISS, 0); Fx.sound(l, p.position(), SoundEvents.DISPENSER_FAIL, 0.6F, 1.5F); return; }   // 통신이 늦는 만큼 조금 넉넉하게
+		s.left = MAG; s.reloading = false; s.charged = true;
+		tell(p, s, SkillNet.Gun.PERFECT, 0);
+		int c = p.getMainHandItem().getItem() instanceof ElementalWeaponItem w ? ElementFx.color(w.element()) : 0xFFE0A0;
+		Fx.at(l, FxOptions.of(FxOptions.RING, c, 0.4F, 9).grow(3.4F).facing(p.getYRot(), 0, 0), muzzle(p, 1).subtract(p.getLookAngle().scale(0.5)));
+		Fx.burst(l, FxOptions.of(FxOptions.STAR, 0xFFE27A, 0.3F, 10), muzzle(p, 1), 6, 0.2, 0.1);
+		Fx.sound(l, p.position(), SoundEvents.CROSSBOW_LOADING_END.value(), 1F, 1.8F); Fx.sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.5F);
 	}
 
 	/** 바로 장전 */
-	public static void fill(ServerPlayer p) { St s = ST.computeIfAbsent(p.getUUID(), k -> new St()); s.left = MAG; s.reloading = false; show(p, s); }
+	public static void fill(ServerPlayer p) { St s = ST.computeIfAbsent(p.getUUID(), k -> new St()); s.left = MAG; s.reloading = false; tell(p, s, SkillNet.Gun.STATE, 0); }
 
 	/** 방아쇠: 쏠 수 있으면 남은 탄 수(쏘기 전), 아니면 0 */
 	static int trigger(ServerPlayer p) {
 		St s = ST.computeIfAbsent(p.getUUID(), k -> new St());
 		long now = p.level().getGameTime();
-		if (s.reloading || now - s.last < GAP) return 0;
+		if (s.reloading || now - s.last < gap(p) - 1) return 0;
 		int n = s.left--;
 		s.last = now;
-		if (s.left <= 0) { s.reloading = true; s.ready = now + RELOAD; }
-		show(p, s);
-		if (s.left <= 0) Fx.sound((ServerLevel) p.level(), p.position(), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 0.8F, 1.2F);
+		tell(p, s, SkillNet.Gun.FIRE, 0);
+		if (s.left <= 0) reload(p, s, now);
 		return n;
 	}
 
@@ -135,24 +155,122 @@ public final class GunnerArts {
 		Vfx.beam(l, a, b, w * 0.4F, 0xFFFFFF, 4, 0);
 	}
 
-	/** 한 발 쏘기 */
+	/** 한 발 쏘기 (스킬에서 쓰는 곧은 탄) */
 	private static void bullet(ServerLevel l, ServerPlayer p, Element el, int rgb, Vec3 from, Vec3 dir, float dmg, float w) {
 		List<LivingEntity> hit = new ArrayList<>();
 		Vec3 end = trace(l, p, from, dir, 32, 0.35, false, hit);
 		tracer(l, from, end, rgb, w);
 		Fx.burst(l, FxOptions.of(FxOptions.SPARK, rgb, 0.3F, 8), end, 6, 0.12, 0.16);
-		for (LivingEntity e : hit) { float far = (float) Math.min(1, Math.max(0, e.distanceTo(p) - 6) / 14); hurt(l, p, e, dmg * (1 + 0.3F * far)); }
+		for (LivingEntity e : hit) hurt(l, p, e, dmg * far(p, e));
+	}
+	/** 멀수록 세짐 */
+	private static float far(ServerPlayer p, LivingEntity e) { return 1 + 0.3F * (float) Math.min(1, Math.max(0, e.distanceTo(p) - 6) / 14); }
+
+	/** 옆으로 튀어나가는 빈 탄피 */
+	private static void casing(ServerLevel l, ServerPlayer p, Vec3 at, int c) {
+		Vec3 f = Fx.flatLook(p), side = new Vec3(-f.z, 0, f.x);
+		Fx.at(l, FxOptions.of(FxOptions.SHARD, 0xFFD27A, 0.05F, 12).spin(40F).gravity(0.05F), at.subtract(p.getLookAngle().scale(0.55)).add(side.scale(0.22)).add(0, 0.12, 0));
 	}
 
 	// ================================================================ 좌클릭
+	/** 속성마다 다르게 날아가는 마력탄 */
+	private static void round(ServerLevel l, ServerPlayer p, Element el, int rgb, Vec3 at, float m) {
+		Vec3 dir = aimDir(l, p, at, 32);
+		List<LivingEntity> hit = new ArrayList<>();
+		if (el == null) { bullet(l, p, null, rgb, at, dir, 4.2F * m, 0.16F); return; }
+		int c2 = ElementFx.color2(el);
+		switch (el) {
+			case FIRE -> {       // 폭렬탄: 닿은 자리가 터짐
+				Vec3 end = trace(l, p, at, dir, 30, 0.4, false, hit);
+				Vfx.beam(l, at, end, 0.34F, rgb, 6, Vfx.TAPER); Vfx.beam(l, at, end, 0.12F, 0xFFF2C0, 5, 0);
+				Vfx.sun(l, end, 0.9F, c2, 6); Fx.at(l, FxOptions.of(FxOptions.RING, rgb, 0.5F, 8).grow(3.6F), end);
+				Fx.burst(l, FxOptions.of(FxOptions.FLAME, rgb, 0.45F, 14).gravity(-0.01F), end, 7, 0.4, 0.08); Fx.burst(l, FxOptions.of(FxOptions.SMOKE, 0x4A3A36, 0.5F, 16).grow(1.8F), end, 3, 0.3, 0.03);
+				for (LivingEntity e : hit) { hurt(l, p, e, 3.3F * m * far(p, e)); e.igniteForSeconds(2); }
+				for (LivingEntity e : foes(l, p, end, 1.9)) if (!hit.contains(e)) hurt(l, p, e, 1.9F * m);
+				Fx.sound(l, end, SoundEvents.FIRECHARGE_USE, 0.7F, 1.5F);
+			}
+			case WATER -> {      // 도탄: 맞은 적에게서 물방울이 두 번 더 튐
+				Vec3 end = trace(l, p, at, dir, 32, 0.4, false, hit);
+				Vfx.wave(l, at, end, 0.3F, rgb, 7); tracer(l, at, end, rgb, 0.14F);
+				Fx.burst(l, FxOptions.of(FxOptions.DROP, c2, 0.3F, 14).gravity(0.05F), end, 8, 0.15, 0.18);
+				Vec3 from = end; Set<LivingEntity> once = new HashSet<>(hit);
+				for (LivingEntity e : hit) hurt(l, p, e, 3.3F * m * far(p, e));
+				for (int k = 0; k < 2 && !hit.isEmpty(); k++) {
+					LivingEntity nx = null; double best = 64;
+					for (LivingEntity e : foes(l, p, from, 8)) if (!once.contains(e) && mid(e).distanceToSqr(from) < best) { best = mid(e).distanceToSqr(from); nx = e; }
+					if (nx == null) break;
+					once.add(nx); Vec3 to = mid(nx); Vfx.beam(l, from, to, 0.24F, c2, 8, Vfx.TAPER, 2 + k * 2);
+					hurt(l, p, nx, 1.9F * m); Fx.at(l, FxOptions.of(FxOptions.RING, rgb, 0.3F, 8).grow(2.6F), to); from = to;
+				}
+			}
+			case ELECTRIC -> {   // 레일탄: 번개 줄기가 줄지어 선 적을 모두 꿰뚫음
+				Vec3 end = trace(l, p, at, dir, 34, 0.45, true, hit);
+				Vfx.beam(l, at, end, 0.12F, 0xFFFFFF, 6, 0);
+				int n = Math.max(3, Math.min(9, (int) (at.distanceTo(end) / 3))); Vec3 a0 = at;
+				for (int k = 1; k <= n; k++) { Vec3 q = k == n ? end : spreadAt(l, at.lerp(end, k / (double) n), 0.7); Vfx.beam(l, a0, q, 0.2F, k % 2 == 0 ? c2 : rgb, 5, Vfx.DIAMOND); a0 = q; }
+				Fx.burst(l, FxOptions.of(FxOptions.BOLT, rgb, 0.5F, 7), end, 3, 0.2, 0.08);
+				for (LivingEntity e : hit) { hurt(l, p, e, 3.7F * m * far(p, e)); Fx.at(l, FxOptions.of(FxOptions.BOLT, rgb, 0.8F, 6), mid(e)); }
+			}
+			case GRASS -> {      // 씨앗탄: 박힌 씨앗이 곧 꽃으로 터지고, 쏜 사람은 기운을 조금 얻음
+				Vec3 end = trace(l, p, at, dir, 30, 0.4, false, hit);
+				tracer(l, at, end, rgb, 0.18F); Fx.burst(l, FxOptions.of(FxOptions.LEAF, rgb, 0.3F, 16).gravity(0.02F), end, 4, 0.15, 0.08);
+				LivingEntity on = hit.isEmpty() ? null : hit.get(0);
+				if (on != null) hurt(l, p, on, 2.7F * m * far(p, on));
+				Skills.run(l, p, a -> {
+					Vec3 c = on != null && on.isAlive() ? mid(on) : end;
+					if (a < 10) { if (a % 4 == 0) Fx.at(l, FxOptions.of(FxOptions.ORB, c2, 0.3F + a * 0.03F, 5), c); return false; }
+					Vfx.flower(l, c, 1.3F, c2, 12, 0); Fx.burst(l, FxOptions.of(FxOptions.PETAL, c2, 0.3F, 20).gravity(0.01F), c, 9, 0.3, 0.12);
+					boolean got = false; for (LivingEntity e : foes(l, p, c, 2.1)) { hurt(l, p, e, 1.9F * m); got = true; }
+					if (got) p.heal(p.getMaxHealth() * 0.004F);
+					Fx.sound(l, c, SoundEvents.AZALEA_LEAVES_BREAK, 1F, 1.4F);
+					return true;
+				});
+			}
+			case WIND -> {       // 연발탄: 한 번에 두 발이 소용돌이치며 나가고 밀어냄
+				for (int k = 0; k < 2; k++) { final int kk = k; Skills.run(l, p, a -> {
+					if (a < kk * 2) return false;
+					Vec3 q = muzzle(p, 1), d = spread(l, aimDir(l, p, q, 32), 0.025); List<LivingEntity> h = new ArrayList<>(); Vec3 end = trace(l, p, q, d, 32, 0.4, false, h);
+					tracer(l, q, end, kk == 0 ? rgb : c2, 0.13F); Fx.at(l, FxOptions.of(FxOptions.SWIRL, rgb, 0.5F, 8).spin(34F).facing(p.getYRot(), p.getXRot(), 0), q.add(d.scale(1.2))); Fx.at(l, FxOptions.of(FxOptions.SWIRL, c2, 0.6F, 10).spin(30F), end);
+					for (LivingEntity e : h) { hurt(l, p, e, 1.7F * m * far(p, e)); Fx.launch(e, d.x * 0.18, 0.06, d.z * 0.18); }
+					if (kk == 1) Fx.sound(l, q, SoundEvents.FIREWORK_ROCKET_BLAST, 0.6F, 2F);
+					return true;
+				}); }
+			}
+			case DARK -> {       // 추적탄: 휘어 날아가 적을 찾아감
+				LivingEntity t = null; double best = 0.8;
+				for (LivingEntity e : foes(l, p, p.position(), 28)) { double k = mid(e).subtract(p.getEyePosition()).normalize().dot(p.getLookAngle()); if (k > best && p.hasLineOfSight(e)) { best = k; t = e; } }
+				Vec3 end = t == null ? trace(l, p, at, dir, 28, 0.4, false, hit) : mid(t);
+				if (t != null) hit.add(t);
+				Vec3 side = dir.cross(new Vec3(0, 1, 0)).normalize().scale((l.getRandom().nextBoolean() ? 1 : -1) * Math.min(3, at.distanceTo(end) * 0.22)), mid = at.lerp(end, 0.45).add(side).add(0, 0.6, 0), a0 = at;
+				for (int k = 1; k <= 7; k++) { double u = k / 7.0; Vec3 q = at.scale((1 - u) * (1 - u)).add(mid.scale(2 * u * (1 - u))).add(end.scale(u * u)); Vfx.beam(l, a0, q, 0.3F, 0x1A0A2A, 7, 0, k / 3); Vfx.beam(l, a0, q, 0.16F, rgb, 8, 0, k / 3); a0 = q; }
+				Vfx.sun(l, end, 0.5F, 0x140820, 7); Fx.burst(l, FxOptions.of(FxOptions.SMOKE, rgb, 0.4F, 12), end, 5, 0.2, 0.05);
+				for (LivingEntity e : hit) { hurt(l, p, e, 3.7F * m * far(p, e)); e.addEffect(new MobEffectInstance(MobEffects.WITHER, 30, 0)); }
+			}
+			case LIGHT -> {      // 분광탄: 닿은 자리에서 빛이 세 갈래로 갈라짐
+				Vec3 end = trace(l, p, at, dir, 32, 0.4, false, hit);
+				Vfx.beam(l, at, end, 0.2F, rgb, 6, 0); Vfx.beam(l, at, end, 0.09F, 0xFFFFFF, 6, 0); Fx.at(l, FxOptions.of(FxOptions.STAR, 0xFFFFFF, 0.8F, 7).grow(1.5F), end);
+				for (LivingEntity e : hit) hurt(l, p, e, 3.2F * m * far(p, e));
+				int[] cs = {0xFF9CB4, 0xFFE27A, 0x9CE4FF};
+				for (int k = -1; k <= 1; k++) {
+					double an = k * 0.5; Vec3 d = new Vec3(dir.x * Math.cos(an) - dir.z * Math.sin(an), dir.y + 0.02, dir.x * Math.sin(an) + dir.z * Math.cos(an)).normalize();
+					List<LivingEntity> h = new ArrayList<>(); Vec3 q = trace(l, p, end.subtract(dir.scale(0.2)), d, 9, 0.5, true, h);
+					Vfx.beam(l, end, q, 0.16F, cs[k + 1], 9, Vfx.TAPER, 1);
+					for (LivingEntity e : h) if (!hit.contains(e)) hurt(l, p, e, 1.6F * m);
+				}
+			}
+		}
+	}
+	private static Vec3 spreadAt(ServerLevel l, Vec3 v, double s) { var r = l.getRandom(); return v.add((r.nextDouble() - 0.5) * s, (r.nextDouble() - 0.5) * s, (r.nextDouble() - 0.5) * s); }
+
 	static void shot(ServerLevel l, ServerPlayer p, Element el, int rgb, float m, int left) {
 		Vec3 dir = p.getLookAngle(), at = muzzle(p, 1);
+		casing(l, p, at, rgb);
 		if (left > 1) {
 			flash(l, at, dir, rgb, 1F);
-			// 시선이 닿는 곳으로 총구에서 곧게
-			bullet(l, p, el, rgb, at, aimDir(l, p, at, 32), 4.2F * m, 0.16F);
-			Fx.sound(l, at, SoundEvents.FIREWORK_ROCKET_BLAST, 0.8F, 1.75F);
-			Fx.sound(l, at, SoundEvents.CROSSBOW_SHOOT, 0.7F, 1.6F);
+			round(l, p, el, rgb, at, m);
+			float low = el == Element.FIRE || el == Element.DARK ? 1.25F : el == Element.WIND ? 1.95F : 1.6F;
+			Fx.sound(l, at, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 0.55F, low + (MAG - left) * 0.05F);
+			Fx.sound(l, at, SoundEvents.CROSSBOW_SHOOT, 0.7F, low);
 			return;
 		}
 		// 마지막 한 발: 굵은 빛줄기가 꿰뚫고 끝에서 터짐
@@ -167,6 +285,7 @@ public final class GunnerArts {
 		for (LivingEntity e : foes(l, p, end, 2.8)) if (!hit.contains(e)) hurt(l, p, e, 6 * m);
 		if (el != null && !hit.isEmpty()) ElementEffects.strike(el, l, p, hit.get(0).position());
 		Vec3 f = Fx.flatLook(p);
+		Vfx.ring(l, at.add(d.scale(0.8)), 0.3F, 2.2F, 0.4F, 0.3F, 0xFFFFFF, 7, false);
 		p.push(-f.x * 0.35, 0.05, -f.z * 0.35); p.syncVelocity = true;
 		CombatFxNet.shake(l, at, 8, 0.4F);
 		Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 1.7F);

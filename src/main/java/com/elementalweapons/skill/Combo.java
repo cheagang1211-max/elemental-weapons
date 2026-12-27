@@ -130,7 +130,7 @@ public final class Combo {
 		if (left == 1 && el != null) { com.elementalweapons.growth.Jobs.flourish(p, el, false); com.elementalweapons.growth.Achieve.grant(p, "journey/finisher"); }
 		float m = el == null ? 0.8F : SkillInfo.tierMult(SkillInfo.tier(ModGrowth.get(p).level()));
 		int rgb = el == null ? 0xFFF2DA : ElementFx.color(el);
-		Skills.run(l, p, a -> { if (a < 2) return false; GunnerArts.shot(l, p, el, rgb, m, left); return true; });
+		Skills.run(l, p, a -> { if (a < 1) return false; GunnerArts.shot(l, p, el, rgb, m * GunnerArts.power(p, left), left); return true; });
 	}
 
 	public static void forget(UUID id) { STATE.remove(id); PATH.remove(id); }

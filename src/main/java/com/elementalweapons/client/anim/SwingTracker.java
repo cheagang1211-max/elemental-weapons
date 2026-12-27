@@ -26,6 +26,15 @@ public final class SwingTracker {
 				|| com.elementalweapons.skill.BrawlerArts.holds(e);   // 권갑도 4단
 	}
 
+	/** 다음 타로 이어지기까지 기다려야 하는 시간 — Combo.swing 과 같은 규칙 */
+	private static int gap(LivingEntity e) {
+		if (!(e instanceof net.minecraft.world.entity.player.Player p)) return 0;
+		var it = p.getMainHandItem().getItem();
+		if (!(it instanceof com.elementalweapons.item.ElementalWeaponItem) && !(it instanceof com.elementalweapons.item.TrainingWeaponItem)) return 0;
+		if (com.elementalweapons.skill.GunnerArts.holds(p)) return 0;
+		return Math.max(3, Math.round(p.getCurrentItemAttackStrengthDelay() * 0.8F));
+	}
+
 	/** 지금까지 휘두른 횟수 (새로 휘둘렀는지 알아보는 용도) */
 	public static int serial(LivingEntity e) { S s = MAP.get(e.getId()); return s == null ? 0 : s.n; }
 
@@ -33,6 +42,8 @@ public final class SwingTracker {
 		S s = MAP.computeIfAbsent(e.getId(), k -> new S());
 		long now = e.tickCount;
 		Object cur = e.isSwinging() ? e.getCurrentSwing() : null;   // 휘두를 때마다 새 기록이 생김
+		// 서버가 받아 주지 않는 너무 빠른 연타는 동작도 새로 시작하지 않음 (단계가 어긋나거나 처음 자세만 되풀이되는 것 방지)
+		if (cur != null && cur != s.last && !SPECIAL.containsKey(e.getId()) && now - s.start < gap(e)) { s.last = cur; return s.step; }
 		if (cur != null && cur != s.last) {
 			s.n++;
 			Long sp = SPECIAL.remove(e.getId());
