@@ -23,6 +23,7 @@
 		"FirstPersonArmJointMixin",
 		"SpecialModelRenderersAccessor",
 		"NightSkyMixin",
+		"TwinMoonsMixin",
 		"NightFogMixin",
 		"NightLightMixin",
 		"GameMenuMixin",
