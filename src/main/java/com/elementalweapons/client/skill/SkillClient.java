@@ -42,6 +42,7 @@ public final class SkillClient {
 			return false;
 		});
 		GunClient.initialize();
+		SlideClient.initialize();
 		int[] codes = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V};
 		for (int i = 0; i < 4; i++)
 			KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.skill" + (i + 1), codes[i], KeyMapping.Category.GAMEPLAY));

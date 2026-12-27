@@ -219,6 +219,7 @@ final class MotionBook {
 		s(81, "마총 포격|38|1|0 N0 T0 pB;.14 WDD bx .2 by -.15 bz 0 pB;.4 WDD bx .24 by -.18 bz 0 pB;.46 WDD bk pB rx -1.62 lx -1.58 pz -2;.7 WDD bx -.08 by -.1 bz .03 pB pz -3;.94 WDD bk pBR pz -4;1 WD T0 pB");
 		s(82, "마총 속성탄|16|1|0 N0 T0 pH oDN;.14 LD cR pH oRE;.28 SR oL pA oBK;.36 SR bk pR rx -1.85 oBK pz -2;.6 SR bk pR oBK;1 SR T0 pA oDN");
 		s(84, "마총 장전|17|.2|0 SR oL pA oDN;.14 WD bx .16 by -.1 bz 0 rx -1.15 ry -.35 rz 0 re -.9 rt -.7 wx 1.0 lx -.9 ly .5 lz 0 le -1.5;.32 WD bx .22 by -.1 bz 0 hx .25 rx -1.1 ry -.4 re -1.0 rt -.9 wx .9 lx .2 ly .2 lz -.2 le -1.6;.55 WD bx .2 by -.15 bz 0 hx .3 rx -1.1 ry -.4 re -1.0 rt -.9 wx .9 lx -1.15 ly .65 lz 0 le -1.2;.72 WD bx .12 by .1 bz 0 hx .1 rx -1.3 ry -.1 re -.8 rt .4 wx 1.2 lx -1.2 ly .7 le -1.2;.84 SR bx -.05 by -.25 bz 0 hx 0 rx -1.75 ry 0 re -.4 rt .1 wx 1.5 oBK;1 SR oL pA oDN");
+		s(85, "마총 슬라이딩|17|1|0 SR fd pA oDN air 1 ox 0 py 0;.16 bx .55 by -.1 bz 0 hx .15 pR rx -1.32 oBK rl -.85 ro .08 rk .15 ll -1.0 lo -.35 lk 1.9 wy -.2 air 1 ox -.7 oz .08 py -6;.75 bx .5 by -.1 bz 0 hx .15 pA rx -1.22 lx .9 ly 0 lz -.6 le -.35 lt 0 rl -.9 ro .08 rk .05 ll -1.05 lo -.35 lk 1.95 wy -.2 air 1 ox -.75 oz .08 py -6.5;1 KN T0 pA oDN air 1 ox 0 oz 0 py -3");
 		s(83, "마총 궁극기|36|1|0 N0 T0 pH oDN;.16 WD T0 pH rt 3.1 oCH;.3 WD T0 pH rt 6.283 oCH;.42 WDD fd bx .2 pB rt 6.283;.7 WDD bx .2 by -.15 bz 0 pB rt 6.283;.84 WDD bk pBR rt 6.283 pz -3;1 WD T0 pB rt 6.283");
 	}
 

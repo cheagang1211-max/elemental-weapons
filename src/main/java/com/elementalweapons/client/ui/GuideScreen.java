@@ -32,6 +32,7 @@ class GuideScreen extends SubScreen {
 					{key(o.keyAttack), "기본 공격. 이어서 누르면 동작이 바뀌고 마지막 한 방이 가장 강해요"},
 					{key(o.keyUse), "무기의 특수 기술"},
 					{key(o.keyShift) + " + " + key(o.keyUse), "속성마다 다른 대형 기술 (30초마다)"},
+					{"달리다가 " + key(o.keyShift), "총사만: 낮게 미끄러지는 슬라이딩. 미끄러지면서도 쏠 수 있어요"},
 					{key(SkillClient.KEYS[0]) + " · " + key(SkillClient.KEYS[1]) + " · " + key(SkillClient.KEYS[2]), "직업 스킬 셋. 뒤의 둘은 10레벨 전직 뒤에 열려요"},
 					{key(SkillClient.KEYS[3]), "2차 전직 뒤에 쓰는 전직 기술"},
 					{key(GrowthClient.OPEN_KEY), "성장 창: 능력치, 핵 강화, 초월"},

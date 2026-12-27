@@ -36,6 +36,13 @@ public final class SkillNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 총사 슬라이딩 시작 */
+	public record SlideStart() implements CustomPacketPayload {
+		public static final Type<SlideStart> TYPE = new Type<>(ElementalWeaponsMod.id("gun_slide"));
+		public static final StreamCodec<ByteBuf, SlideStart> CODEC = StreamCodec.unit(new SlideStart());
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** 마총 상태: 무슨 일(kind), 남은 탄, 걸리는 시간, 강화 탄창인지 */
 	public record Gun(int kind, int left, int ticks, boolean charged) implements CustomPacketPayload {
 		public static final int STATE = 0, FIRE = 1, RELOAD = 2, MISS = 3, PERFECT = 4;
@@ -67,6 +74,7 @@ public final class SkillNet {
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Swing.TYPE, Swing.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(QuickLoad.TYPE, QuickLoad.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SlideStart.TYPE, SlideStart.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Gun.TYPE, Gun.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Cooldown.TYPE, Cooldown.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenEvolve.TYPE, OpenEvolve.CODEC);
@@ -74,13 +82,14 @@ public final class SkillNet {
 		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (p, ctx) -> Skills.cast(ctx.player(), p.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(Swing.TYPE, (p, ctx) -> Combo.swing(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(QuickLoad.TYPE, (p, ctx) -> GunnerArts.quickLoad(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(SlideStart.TYPE, (p, ctx) -> Slide.start(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(ChooseElement.TYPE, (p, ctx) -> Evolution.choose(ctx.player(), p.cls(), p.element()));
 		DaggerArts.initialize();
 		LancerArts.initialize();
 		SamuraiArts.initialize();
 		BrawlerArts.initialize();
 		GunnerArts.initialize();
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); });
+		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
 	}
 
 	public static void sendCooldown(ServerPlayer p, int slot, int ticks) {

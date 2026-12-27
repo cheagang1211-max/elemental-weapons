@@ -130,9 +130,11 @@ public final class FirstPersonArms {
 		pitch += kick * Mth.lerp(big, 17, 27); z += kick * Mth.lerp(big, .12F, .15F); y += kick * Mth.lerp(big, .025F, .02F); roll += kick * Mth.lerp(big, 5, 12);
 		if (p.isSprinting() && a > 14) { pitch -= 16; yaw += 14; y -= .03F; }
 		// 스킬: 두 손으로 받쳐 들고 몸동작의 팔 높이를 따라감
-		boolean skill = m != null && !m.swing() && !m.name().endsWith("장전");
+		boolean skill = m != null && !m.swing() && !m.name().endsWith("장전") && !m.name().endsWith("슬라이딩");
 		float w = skill ? CH[Motion.W] : 0;
 		if (w > 0) { pitch += w * Mth.clamp((-CH[Motion.RX] - 1.52F) * 46F, -40, 60); x -= .1F * w; z += w * Mth.clamp(CH[Motion.RX] + 1.9F, 0, 1.2F) * .1F; roll += w * (float) Math.toDegrees(Mth.clamp(CH[Motion.RT] % Mth.TWO_PI, -7, 7)); }
+		float sl = com.elementalweapons.client.skill.SlideClient.amount(partial);   // 슬라이딩: 총을 옆으로 살짝 눕힘
+		roll -= sl * 20; yaw += sl * 3; x -= sl * .04F; y += sl * .03F;
 		// 장전: 총을 눕혀 탄창을 열고 → 새 탄창을 밀어 넣어 돌린 뒤 → 탁 닫음
 		float r = com.elementalweapons.client.skill.GunClient.reloading(), open = 0, tilt = 0;
 		if (r >= 0) {
