@@ -320,8 +320,8 @@ public final class AeonArts {
 		});
 		return true;
 	}
-	/** 문 k가 열리는 자리: 등 뒤 허공에 두 겹 부채꼴 */
-	private static Vec3 fan(Vec3 feet, Vec3 f, int k, int n) { double a = Math.PI * (k + .5) / n, q = k % 2 == 0 ? 1 : .72; Vec3 r = new Vec3(-f.z, 0, f.x); return feet.add(r.scale(Math.cos(a) * 7.4 * q)).add(0, 2 + Math.sin(a) * 5.4 * q, 0).add(f.scale(-.6)); }
+	/** 문 k가 열리는 자리: 머리 앞 허공에 두 겹 부채꼴 */
+	private static Vec3 fan(Vec3 feet, Vec3 f, int k, int n) { double a = Math.PI * (k + .5) / n, q = k % 2 == 0 ? 1 : .72; Vec3 r = new Vec3(-f.z, 0, f.x); return feet.add(r.scale(Math.cos(a) * 7 * q)).add(0, 2.2 + Math.sin(a) * 4.4 * q, 0).add(f.scale(4.5)); }
 
 	// ================================================================ ⑦ Shift+우클릭: 영원의 종언
 	/** 하늘이 갈라져 톱니와 테서랙트로 된 '시공의 심장'이 내려오고, 평행세계의 창이 둘레를 돌며 바늘과 균열을 쏟아붓다가, 모든 것이 멈추고, 한 점으로 접힌 뒤 터짐 */

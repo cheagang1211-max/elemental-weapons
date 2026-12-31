@@ -77,6 +77,7 @@ public final class SkillClient {
 		var jd = mc.player.getAttached(com.elementalweapons.growth.Jobs.DATA);
 		boolean job = jd != null && jd.stage() >= 2 && held.getItem() instanceof ElementalWeaponItem;
 		int own = infos.length, slots = own > 3 ? own : job ? 4 : 3;   // 시공술사는 다섯 칸
+		if (slots > 4) { gap = 3; size = Math.clamp((g.guiWidth() - 2 - x0 - gap * (slots - 1)) / slots, 14, 22); y0 = g.guiHeight() - size - 4; }   // 좁은 화면에서도 다섯 칸이 들어오게
 		for (int i = 0; i < slots; i++) {
 			int x = x0 + i * (size + gap);
 			String nm = i < own ? infos[i].name() : com.elementalweapons.growth.Jobs.skill(com.elementalweapons.growth.ModGrowth.get(mc.player).cls(), jd.branch(), jd.stage());
@@ -92,12 +93,12 @@ public final class SkillClient {
 				int h = (int) Math.ceil(size * left / (double) TOTAL[i]);
 				g.fill(x + 1, y0 + size - h, x + size - 1, y0 + size - 1, 0xA0000000);
 				String sec = left >= 20 ? String.valueOf((left + 19) / 20) : String.format("%.1f", left / 20.0);
-				g.centeredText(font, sec, x + size / 2, y0 + 7, 0xFFFFFFFF);
+				g.centeredText(font, sec, x + size / 2, y0 + (size - 8) / 2, 0xFFFFFFFF);
 			} else {
-				g.centeredText(font, LABEL[i], x + size / 2, y0 + 7, locked ? 0xFF6A6E80 : 0xFFFFFFFF);
+				g.centeredText(font, LABEL[i], x + size / 2, y0 + (size - 8) / 2, locked ? 0xFF6A6E80 : 0xFFFFFFFF);
 			}
 			g.pose().pushMatrix();
-			g.pose().translate(x + size / 2F, y0 - 7);
+			g.pose().translate(x + size / 2F, y0 - 7 - (slots > 4 && i % 2 == 1 ? 6 : 0));   // 이름이 겹치지 않게 엇갈림
 			g.pose().scale(0.5F, 0.5F);
 			g.centeredText(font, nm, 0, 0, locked ? 0xFF8A8EA0 : i == 3 ? 0xFFFFE08A : 0xFFE9DDFF);
 			g.pose().popMatrix();
