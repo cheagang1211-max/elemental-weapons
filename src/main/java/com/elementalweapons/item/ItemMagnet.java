@@ -72,7 +72,7 @@ public final class ItemMagnet {
 	}
 
 	private static boolean wants(ServerPlayer p, ItemEntity e) {
-		if (!e.isAlive() || e.hasPickUpDelay() || e.getOwner() == p) return false;
+		if (!e.isAlive() || e.hasPickUpDelay() || e.getOwner() == p || !OwnCrystal.allowed(p, e.getItem())) return false;
 		var inv = p.getInventory();
 		return inv.getFreeSlot() >= 0 || inv.getSlotWithRemainingSpace(e.getItem()) >= 0;
 	}

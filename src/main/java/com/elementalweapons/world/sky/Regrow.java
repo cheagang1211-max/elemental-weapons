@@ -112,6 +112,7 @@ public final class Regrow {
 
 	private static void remember(ServerLevel l, BlockPos pos, BlockState state) {
 		load(l);
+		if (ArenaSweep.inside(pos.getX(), pos.getY(), pos.getZ())) return;
 		long key = pos.asLong();
 		if (placed.remove(key)) { save(l); return; }   // 직접 놓은 것
 		if (queued.contains(key)) return;
@@ -196,6 +197,7 @@ public final class Regrow {
 					boolean leaf = st.getBlock() instanceof LeavesBlock;
 					if ((pass == 0) == leaf) continue;
 					BlockPos bp = BlockPos.of(p.pos().get(i));
+					if (ArenaSweep.inside(bp.getX(), bp.getY(), bp.getZ())) continue;   // 균열 결투장에는 자라지 않음
 					BlockState now2 = ow.getBlockState(bp);
 					if (!now2.isAir() && !now2.canBeReplaced()) continue;
 					if (st.getBlock() instanceof VegetationBlock && !(st.getBlock() instanceof DoublePlantBlock && st.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER)

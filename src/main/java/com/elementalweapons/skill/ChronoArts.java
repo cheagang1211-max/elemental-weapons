@@ -22,8 +22,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
@@ -307,23 +305,17 @@ public final class ChronoArts {
 
 	public static final class Doom extends Spell {
 		private final Vec3 c; private final float m; private final Hold hold = new Hold(); private final Set<LivingEntity> swept = new HashSet<>();
-		private static final net.minecraft.resources.Identifier CAM = ElementalWeaponsMod.id("doom_camera");
 		public Doom(ServerLevel l, Player p) {
 			super(l, p);
 			Vec3 f = Fx.flatLook(p); c = ground(l, p.position().add(f.scale(9)).add(0, 1, 0));
 			m = SkillInfo.tierMult(SkillInfo.tier(com.elementalweapons.growth.ModGrowth.get(p).level())) * (p instanceof ServerPlayer sp ? strike(sp) : 1);
-			send(l, ULT, c, new Vec3(yaw(f), 0, 0), DOOM_R, MINT, DOOM + 6, 0);
+			send(l, ULT, c, new Vec3(yaw(f), p.getId(), 0), DOOM_R, MINT, DOOM + 6, 0);
 			CombatFxNet.night(l, c, 70, DOOM + 24, 0x0E3A38);
 			p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, DOOM, 4, false, false)); slow(p, DOOM - 14, 5);
 			Fx.sound(l, c, SoundEvents.BELL_RESONATE, 2F, .5F); Fx.sound(l, c, SoundEvents.WARDEN_SONIC_CHARGE, 1.2F, .7F);
 		}
-		private void zoom(double v) {
-			var a = caster.getAttribute(Attributes.CAMERA_DISTANCE); if (a == null) return;
-			if (v <= .01) a.removeModifier(CAM); else a.addOrUpdateTransientModifier(new AttributeModifier(CAM, v, AttributeModifier.Operation.ADD_VALUE));
-		}
 		@Override protected boolean update() {
 			int t = age;
-			if (t % 2 == 0) { double u = Math.min(1, Math.min(t / 26.0, (DOOM - 8 - t) / 16.0)); zoom(9 * u * u * (3 - 2 * u)); }
 			if (t >= 6 && t <= 22 && t % 3 == 0) for (LivingEntity e : foes(level, caster, c, DOOM_R)) if (swept.add(e)) Fx.hurt(level, caster, e, 6 * m);
 			if (t == 8) { Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 2F, .5F); CombatFxNet.shake(level, c, 13, .5F); }
 			if (t >= 18 && t < BREAK) {
@@ -347,7 +339,7 @@ public final class ChronoArts {
 			}
 			return t >= DOOM;
 		}
-		@Override protected void onEnd() { hold.free(); zoom(0); }
+		@Override protected void onEnd() { hold.free(); }
 	}
 
 	// ================================================================ V: 전직 기술

@@ -33,6 +33,14 @@ public abstract class CameraFxMixin {
 		if (CombatFx.debugCamPos != null) { setPosition(CombatFx.debugCamPos); setRotation(CombatFx.debugCamYaw, CombatFx.debugCamPitch); }
 	}
 
+	/** 크로노스의 종언: 카메라가 부드럽게 물러남 */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "getMaxZoom", at = @At("HEAD"), argsOnly = true)
+	private float elementalweapons$zoom(float far) {
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.player == null || mc.level == null || ((Camera) (Object) this).entity() != mc.player) return far;
+		return far + com.elementalweapons.client.fx.ChronoFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+	}
+
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true, require = 0)
 	private void elementalweapons$fov(float partial, CallbackInfoReturnable<Float> cir) {
 		float m = CombatFx.fovMul() * (1 + 0.1F * com.elementalweapons.client.skill.SlideClient.amount(partial));

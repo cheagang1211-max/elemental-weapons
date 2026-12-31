@@ -62,6 +62,15 @@ public final class ChronoFx {
 		}
 	}
 
+	/** 궁극기 동안 3인칭 카메라가 물러나는 거리: 화면을 그릴 때마다 계산해서 끊기지 않음 */
+	public static float zoom(int me, float now) {
+		for (Fx1 s : LIVE) if (s.kind == ChronoArts.ULT && (int) s.b.y == me) {
+			float t = now - s.born, u = Mth.clamp(Math.min(t / 26F, (ChronoArts.DOOM - 8 - t) / 16F), 0, 1);
+			if (u > 0) return 9 * u * u * (3 - 2 * u);
+		}
+		return 0;
+	}
+
 	// ================================================================ 화면 어둡게 (궁극기): [검정 0~1, 빛줄 0~1, 하양 0~1]
 	public static float[] veil(Vec3 cam, float now) {
 		for (Fx1 s : LIVE) if (s.kind == ChronoArts.ULT && s.a.distanceToSqr(cam) < 44 * 44) {

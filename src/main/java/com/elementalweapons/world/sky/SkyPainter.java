@@ -214,7 +214,7 @@ public final class SkyPainter implements Feature {
 	}
 
 	// ---------------- 보스방 ----------------
-	private static final String[][] ARENA_PAL = {   // 바닥, 무늬, 발광, 기둥
+	static final String[][] ARENA_PAL = {   // 바닥, 무늬, 발광, 기둥
 			{"mossy_stone_bricks", "moss_block", "verdant_froglight", "stripped_jungle_log"},
 			{"prismarine_bricks", "dark_prismarine", "sea_lantern", "prismarine_bricks"},
 			{"polished_deepslate", "deepslate_tiles", "glowstone", "deepslate_bricks"},

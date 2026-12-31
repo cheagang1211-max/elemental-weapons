@@ -35,18 +35,18 @@ import com.elementalweapons.spell.Fx;
 import com.elementalweapons.world.ModBlocks;
 
 /**
- * 원소 무기 강화 (+1 ~ +15) — 7층 천상의 정상 '강화의 제단'에서.
+ * 원소 무기 강화 (+1 ~ +30) — 7층 천상의 정상 '강화의 제단'에서.
  *  재료: 강화석 · 무기 속성의 수정 · 원소 가루 (+6부터 원소 정수)
- *  확률: +1~3 100% → +15 10%. 실패할 때마다 그 무기의 다음 확률 +5% (최대 +30%)
+ *  확률: +1~3 100% → +15 40% → +30 10%. 실패할 때마다 그 무기의 다음 확률 +5% (최대 +30%)
  *  +8 이상에 도전하다 실패하면 한 단계 내려감 — 천상의 가호석을 쓰면 내려가지 않음
  *  효과: 단계마다 공격력 +0.6, 기술 피해 +5%, 보스 피해 +40%
  */
 public final class Enhancement {
 	private Enhancement() {}
 
-	public static final int MAX = 15;
+	public static final int MAX = 30;
 	private static final String KEY = "ew_level", FAIL = "ew_fail";
-	private static final int[] CHANCE = {100, 100, 100, 95, 90, 80, 70, 60, 50, 40, 30, 25, 20, 15, 10};
+	private static final int[] CHANCE = {100, 100, 100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10};
 	private static final Identifier MOD_ID = ElementalWeaponsMod.id("enhance");
 
 	public record Cost(int stones, int crystals, int essence, int dust) {}
@@ -68,8 +68,8 @@ public final class Enhancement {
 
 	/** n단계로 올리는 비용 */
 	public static Cost cost(int n) {
-		int stones = n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 + (n - 10) : 6 + (n - 12) * 2;
-		int essence = n < 6 ? 0 : n <= 10 ? n - 5 : 5 + (n - 10) * 2;
+		int stones = n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 + (n - 10) : 6 + (n - 12);
+		int essence = n < 6 ? 0 : n <= 10 ? n - 5 : 5 + (n - 10);
 		return new Cost(stones, n + 1, essence, 4 * n);
 	}
 	public static int chance(ItemStack w) {
@@ -105,7 +105,7 @@ public final class Enhancement {
 	}
 
 	public static ChatFormatting color(int lv) {
-		return lv >= 15 ? ChatFormatting.LIGHT_PURPLE : lv >= 10 ? ChatFormatting.GOLD : lv >= 5 ? ChatFormatting.AQUA : ChatFormatting.WHITE;
+		return lv >= 25 ? ChatFormatting.RED : lv >= 15 ? ChatFormatting.LIGHT_PURPLE : lv >= 10 ? ChatFormatting.GOLD : lv >= 5 ? ChatFormatting.AQUA : ChatFormatting.WHITE;
 	}
 
 	/** 단계·실패 기록을 무기에 새김 (이름, 설명, 공격력) */

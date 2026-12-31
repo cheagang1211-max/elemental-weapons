@@ -95,7 +95,7 @@ public final class Summit {
 	}
 
 	private static void labels(MinecraftServer server, ServerLevel ow) {
-		BossGate.label(server, ow, ALTAR.offset(0, 5, 0), "ew_label_forge", "⚒ 강화의 제단", "#FFD34D", "무기를 들고 우클릭: 강화 (+15까지)");
+		BossGate.label(server, ow, ALTAR.offset(0, 5, 0), "ew_label_forge", "⚒ 강화의 제단", "#FFD34D", "무기를 들고 우클릭: 강화 (+30까지)");
 		BossGate.label(server, ow, BELL.offset(0, 5, 0), "ew_label_bell", "♪ 천상의 종", "#9FE7FF", "하루 한 번 우클릭: 천상의 하사품");
 		BossGate.label(server, ow, new BlockPos(0, Annex.Y7 + 12, -27), "ew_label_spring", "✦ 천상의 샘", "#FFFFFF", "성문의 빛에 들어서면 회복");
 	}

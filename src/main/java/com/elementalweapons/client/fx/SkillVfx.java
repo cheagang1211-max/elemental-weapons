@@ -72,9 +72,9 @@ public final class SkillVfx {
 	static void quad(List<float[]> out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, float aa, float ab, float ac, float ad) {
 		float r = (rgb >> 16 & 255) / 255F, g = (rgb >> 8 & 255) / 255F, bl = (rgb & 255) / 255F;
 		Vec3[] v = {a, b, c, d}; float[] al = {aa, ab, ac, ad};
-		float[] q = new float[28], q2 = new float[28];
-		for (int i = 0; i < 4; i++) { put(q, i, v[i], r, g, bl, al[i]); put(q2, i, v[3 - i], r, g, bl, al[3 - i]); }
-		out.add(q); out.add(q2);
+		float[] q = new float[29];   // 29 = 앞뒤 두 면 (CombatFx.both)
+		for (int i = 0; i < 4; i++) put(q, i, v[i], r, g, bl, al[i]);
+		out.add(q);
 	}
 	static void quad(List<float[]> out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, float al) { quad(out, a, b, c, d, rgb, al, al, al, al); }
 	private static void put(float[] q, int i, Vec3 v, float r, float g, float b, float a) {

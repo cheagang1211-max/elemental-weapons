@@ -127,7 +127,7 @@ public class EnhanceScreen extends Screen {
 		}
 	}
 
-	private static int tier(int n) { return n >= 15 ? 0xFFFF9AFF : n >= 10 ? 0xFFFFC84A : n >= 5 ? 0xFF7AE8FF : 0xFFFFFFFF; }
+	private static int tier(int n) { return n >= 25 ? 0xFFFF6A5A : n >= 15 ? 0xFFFF9AFF : n >= 10 ? 0xFFFFC84A : n >= 5 ? 0xFF7AE8FF : 0xFFFFFFFF; }
 
 	private void stats(GuiGraphicsExtractor g, int a, int b, int x, int y) {
 		g.text(font, String.format("공격력    +%.1f → +%.1f", Enhancement.attackBonus(a), Enhancement.attackBonus(b)), x, y, 0xFFE0D8F0, false);

@@ -161,6 +161,7 @@ public final class ModGrowth {
 		com.elementalweapons.trial.TrialTower.initialize();
 		com.elementalweapons.trial.DailyQuests.initialize();
 		com.elementalweapons.chronos.TimeLife.initialize();
+		com.elementalweapons.world.sky.ArenaSweep.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(GrowthPayloads.TutorialSkip.TYPE, GrowthPayloads.TutorialSkip.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GrowthPayloads.TutorialSkip.TYPE, (payload, ctx) -> Tutorial.set(ctx.player(), payload.restart() ? 1 : Tutorial.DONE));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -282,8 +283,11 @@ public final class ModGrowth {
 		var rnd = level.getRandom();
 		java.util.List<ItemStack> drops = new java.util.ArrayList<>();
 		String crystal = region < REGION_CRYSTAL.length ? REGION_CRYSTAL[region] : REGION_CRYSTAL[rnd.nextInt(REGION_CRYSTAL.length)];
+		int mine = Evolution.element(p);
+		boolean own = com.elementalweapons.item.OwnCrystal.allowed(p, new ItemStack(com.elementalweapons.world.ModBlocks.item(crystal)));
+		if (region >= REGION_CRYSTAL.length && mine >= 0 && !get(p).playerClass().special()) { crystal = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(com.elementalweapons.item.Enhancement.crystalFor(com.elementalweapons.item.Element.values()[mine])).getPath(); own = true; }   // 심연에서는 잡은 사람의 속성 결정
 		float bonus = region >= REGION_CRYSTAL.length ? 2F : 1F; // 심연은 더 잘 나옴
-		if (rnd.nextFloat() < 0.22F * bonus) drops.add(new ItemStack(com.elementalweapons.world.ModBlocks.item(crystal), 1 + rnd.nextInt(2)));
+		if (own && rnd.nextFloat() < 0.22F * bonus) drops.add(new ItemStack(com.elementalweapons.world.ModBlocks.item(crystal), 1 + rnd.nextInt(2)));
 		if (rnd.nextFloat() < 0.08F * bonus) drops.add(new ItemStack(com.elementalweapons.world.ModBlocks.item("raw_aether")));
 		if (rnd.nextFloat() < 0.02F * bonus) drops.add(new ItemStack(com.elementalweapons.world.ModBlocks.item("orichalcum_chunk")));
 		if (rnd.nextFloat() < 0.04F * bonus) drops.add(new ItemStack(com.elementalweapons.item.ModItems.ENHANCE_STONE));

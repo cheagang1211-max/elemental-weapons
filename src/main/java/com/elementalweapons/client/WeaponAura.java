@@ -36,7 +36,7 @@ public final class WeaponAura {
 			ItemStack held = p.getMainHandItem();
 			if (!(held.getItem() instanceof ElementalWeaponItem w)) continue;
 			boolean self = p == mc.player;
-			int lv = Enhancement.level(held);
+			int lv = Math.min(20, Enhancement.level(held));
 			int count = 1 + lv / 5;
 			if (self && mc.options.getCameraType().isFirstPerson() && tick % 2 == 0) continue;
 			for (int i = 0; i < count; i++) spawn(level, p, w.element(), w.type(), lv, self && mc.options.getCameraType().isFirstPerson());

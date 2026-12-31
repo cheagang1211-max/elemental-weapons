@@ -296,16 +296,21 @@ public final class CombatFx {
 		SkillVfx.render(c, mc.level.getGameTime() + partial, quads, SOLID);
 		if (!SOLID.isEmpty()) {
 			List<float[]> solid = new ArrayList<>(SOLID);
-			out.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, vc) -> { for (float[] q : solid) for (int i = 0; i < 4; i++) vtx(vc, pose, q, i); });
+			out.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, vc) -> { for (float[] q : solid) both(vc, pose, q); });
 		}
 		if (quads.isEmpty()) return;
 		out.submitCustomGeometry(ps, DEBUG_TYPE ? RenderTypes.debugQuads() : RenderTypes.lightning(), (pose, vc) -> {
-			for (float[] q : quads)
-				for (int i = 0; i < 4; i++) vtx(vc, pose, q, i);
+			for (float[] q : quads) both(vc, pose, q);
 		});
 	}
 
 	private static final List<float[]> SOLID = new ArrayList<>();
+
+	/** 길이가 29면 앞뒤 두 면을 한 배열로 (메모리 절반) */
+	private static void both(VertexConsumer vc, PoseStack.Pose pose, float[] q) {
+		for (int i = 0; i < 4; i++) vtx(vc, pose, q, i);
+		if (q.length == 29) for (int i = 3; i >= 0; i--) vtx(vc, pose, q, i);
+	}
 
 	private static void vtx(VertexConsumer vc, PoseStack.Pose pose, float[] q, int i) {
 		int o = i * 7;
