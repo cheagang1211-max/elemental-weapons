@@ -424,6 +424,13 @@ public final class ModGrowth {
 		mod(p, Attributes.MOVEMENT_SPEED, id("core_speed"), CoreForge.value(p, 4) + CoreForge.value(p, 12), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		mod(p, Attributes.ARMOR_TOUGHNESS, id("core_toughness"), CoreForge.value(p, 7), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.KNOCKBACK_RESISTANCE, id("core_knockback"), CoreForge.value(p, 9), AttributeModifier.Operation.ADD_VALUE);
+		// 레전더리 직업: 일반 직업보다 훨씬 높은 기본 능력치
+		boolean legend = Legend.is(p);
+		mod(p, Attributes.ATTACK_DAMAGE, id("legend_attack"), legend ? Legend.ATTACK : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		mod(p, Attributes.MAX_HEALTH, id("legend_health"), legend ? Legend.HEALTH : 0, AttributeModifier.Operation.ADD_VALUE);
+		mod(p, Attributes.ARMOR, id("legend_armor"), legend ? Legend.ARMOR : 0, AttributeModifier.Operation.ADD_VALUE);
+		mod(p, Attributes.ARMOR_TOUGHNESS, id("legend_toughness"), legend ? Legend.TOUGHNESS : 0, AttributeModifier.Operation.ADD_VALUE);
+		mod(p, Attributes.KNOCKBACK_RESISTANCE, id("legend_steady"), legend ? Legend.STEADY : 0, AttributeModifier.Operation.ADD_VALUE);
 		com.elementalweapons.chronos.TimeLife.apply(p);   // 태엽 각인 · 별의 축복
 		if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
 	}

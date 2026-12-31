@@ -105,7 +105,7 @@ public final class Fx {
 	/** 마법 피해 (시전자가 준 피해로 처리) */
 	public static void hurt(ServerLevel level, Player caster, LivingEntity target, float amount) {
 		if (target instanceof Player tp && (caster == null || !com.elementalweapons.world.sky.ArenaDuel.opponents(caster, tp))) return;   // 결투 상대만
-		float m = caster == null ? 1F : (float) com.elementalweapons.growth.ModGrowth.paragon(caster).spellMult() * com.elementalweapons.growth.Jobs.damageMult(caster) * (float) com.elementalweapons.growth.CoreForge.spellMult(caster);
+		float m = caster == null ? 1F : (float) com.elementalweapons.growth.ModGrowth.paragon(caster).spellMult() * com.elementalweapons.growth.Jobs.damageMult(caster) * (float) com.elementalweapons.growth.CoreForge.spellMult(caster) * com.elementalweapons.growth.Legend.skill(caster);
 		if (caster != null && caster.getMainHandItem().getItem() instanceof com.elementalweapons.item.ElementalWeaponItem) m *= (float) com.elementalweapons.item.Enhancement.skillMult(caster.getMainHandItem());
 		// 기술 피해는 직전 공격의 피해 대기 시간(26.x: damageCooldownTime)에 막히지 않게 — 평타 직후·연속 타격 기술이 소리만 나고 안 들어가던 문제
 		if (caster != null) target.damageCooldownTime = 0;

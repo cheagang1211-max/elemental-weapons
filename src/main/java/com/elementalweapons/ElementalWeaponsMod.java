@@ -34,6 +34,7 @@ public class ElementalWeaponsMod implements ModInitializer {
 		com.elementalweapons.item.Enhancement.initialize();
 		com.elementalweapons.growth.Evolution.initialize();
 		com.elementalweapons.growth.Balance.initialize();
+		com.elementalweapons.growth.Legend.initialize();
 		com.elementalweapons.skill.SkillNet.initialize();
 		com.elementalweapons.world.town.ModTowns.initialize();
 		com.elementalweapons.world.sky.ModSky.initialize();

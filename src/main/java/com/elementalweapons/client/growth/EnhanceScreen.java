@@ -51,7 +51,7 @@ public class EnhanceScreen extends Screen {
 	@Override public boolean isPauseScreen() { return false; }
 
 	private int color(ItemStack w) {
-		return w.getItem() instanceof ElementalWeaponItem ew ? 0xFF000000 | ElementFx.color(ew.element()) : 0xFFFFD34D;
+		return w.getItem() instanceof ElementalWeaponItem ew ? 0xFF000000 | ew.hue() : 0xFFFFD34D;
 	}
 
 	@Override

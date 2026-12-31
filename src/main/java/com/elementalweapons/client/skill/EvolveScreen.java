@@ -21,7 +21,7 @@ public class EvolveScreen extends Screen {
 			"돌풍 · 띄우기와 이동", "그림자 · 약화와 흡수", "성스러운 빛 · 기둥과 정화"};
 	private static final String[] CLASS_DESC = {"",
 			"원거리 마법 · 강한 한 방", "넓게 베기 · 높은 체력", "찌르기 · 방패로 막기", "돌진 · 빠른 연타",
-			"치유 · 아군 지원", "주변 베기 · 흡수", "멀리서 화살 · 집중 사격", "땅 내리치기 · 가장 단단함", "질주 · 꿰뚫는 돌격", "발도 · 베기 결계", "연속 주먹 · 투기 폭발", "원거리 사격 · 마지막 한 발", "속성 없음 · 정지와 되감기"};
+			"치유 · 아군 지원", "주변 베기 · 흡수", "멀리서 화살 · 집중 사격", "땅 내리치기 · 가장 단단함", "질주 · 꿰뚫는 돌격", "발도 · 베기 결계", "연속 주먹 · 투기 폭발", "원거리 사격 · 마지막 한 발", "속성 없음 · 정지와 되감기", "속성 없음 · 발톱과 불꽃"};
 	private int CW = 56, CH = 128, cols = 7; private static final int GAP = 4;
 	private int left, top;
 	/** 0이면 직업 고르는 단계 */
@@ -54,7 +54,7 @@ public class EvolveScreen extends Screen {
 	}
 
 	/** 아직 열지 않은 특수 직업인지 */
-	private boolean locked(int i) { return cls == 0 && PlayerClass.of(i + 1).special() && !com.elementalweapons.chronos.TimeLife.chrono(minecraft.player); }
+	private boolean locked(int i) { return cls == 0 && PlayerClass.of(i + 1).special() && !com.elementalweapons.chronos.TimeLife.open(minecraft.player, PlayerClass.of(i + 1)); }
 
 	private int cx(int i) { return left + i % cols * (CW + GAP); }
 	private int cy(int i) { return top + i / cols * (CH + GAP); }
@@ -107,7 +107,7 @@ public class EvolveScreen extends Screen {
 			if (cls == 0) {
 				PlayerClass c = PlayerClass.of(i + 1);
 				name = c.koName; icon = new ItemStack(ModItems.get(Element.values()[i % Element.values().length], mainType(c))); desc = (i + 1 < CLASS_DESC.length ? CLASS_DESC[i + 1] : "") + " · " + c.weapons;
-				if (locked(i)) desc = "크로노스의 · '멈춘 시계'를 · 되살리면 열려요";
+				if (locked(i)) desc = c == PlayerClass.DRAGONLORD ? "용의 무덤에서 · 잠든 수호룡을 · 쓰러뜨리면 열려요" : "크로노스의 · '멈춘 시계'를 · 되살리면 열려요";
 			} else {
 				Element e = Element.values()[i];
 				name = e.koName; icon = new ItemStack(ModItems.get(e, mainType(PlayerClass.of(cls)))); desc = DESC[e.ordinal()];

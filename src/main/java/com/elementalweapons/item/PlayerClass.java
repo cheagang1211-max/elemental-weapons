@@ -16,12 +16,14 @@ public enum PlayerClass {
 	BRAWLER("격투가", "Brawler", "권갑", 0xFFFF9A3C),
 	GUNNER("총사", "Gunner", "마총", 0xFFE8C46A),
 	/** 특수 직업: 속성이 없고, 크로노스에서 열어야 고를 수 있음 */
-	CHRONOMANCER("시간술사", "Chronomancer", "시계바늘", 0xFF74F2CE);
+	CHRONOMANCER("시간술사", "Chronomancer", "시계바늘", 0xFF74F2CE),
+	/** 레전더리 직업: 속성이 없고, '용의 무덤'에서 열어야 고를 수 있음 */
+	DRAGONLORD("용제", "Dragonlord", "용아검", 0xFFFF7A3C);
 
 	/** 속성에 매이지 않는 특수 직업인지 */
-	public boolean special() { return this == CHRONOMANCER; }
-	/** 화면에 보일 속성 이름 (특수 직업은 '시간') */
-	public static String elementName(int cls, int el) { return of(cls).special() ? "시간" : el >= 0 && el < Element.values().length ? Element.values()[el].koName : ""; }
+	public boolean special() { return this == CHRONOMANCER || this == DRAGONLORD; }
+	/** 화면에 보일 속성 이름 (특수 직업은 '시간'·'용') */
+	public static String elementName(int cls, int el) { return of(cls).special() ? of(cls) == DRAGONLORD ? "용" : "시간" : el >= 0 && el < Element.values().length ? Element.values()[el].koName : ""; }
 	/** 화면에 쓸 속성 색 (속성이 없으면 fallback) */
 	public static int elementColor(int cls, int el, int fallback) { return of(cls).special() ? of(cls).color & 0xFFFFFF : el >= 0 && el < Element.values().length ? Element.values()[el].color : fallback; }
 

@@ -58,6 +58,13 @@ public final class SkillNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 용제: 끓어오른 피(0~10)와 남은 각성 시간 */
+	public record Blood(int stacks, int awake) implements CustomPacketPayload {
+		public static final Type<Blood> TYPE = new Type<>(ElementalWeaponsMod.id("dragon_blood"));
+		public static final StreamCodec<ByteBuf, Blood> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Blood::stacks, ByteBufCodecs.VAR_INT, Blood::awake, Blood::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public record Cooldown(int slot, int ticks) implements CustomPacketPayload {
 		public static final Type<Cooldown> TYPE = new Type<>(ElementalWeaponsMod.id("skill_cooldown"));
 		public static final StreamCodec<ByteBuf, Cooldown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Cooldown::slot, ByteBufCodecs.VAR_INT, Cooldown::ticks, Cooldown::new);
@@ -98,7 +105,9 @@ public final class SkillNet {
 		GunnerArts.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(Hour.TYPE, Hour.CODEC);
 		ChronoArts.initialize();
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
+		PayloadTypeRegistry.clientboundPlay().register(Blood.TYPE, Blood.CODEC);
+		DragonArts.initialize();
+		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); DragonArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
 	}
 
 	public static void sendCooldown(ServerPlayer p, int slot, int ticks) {

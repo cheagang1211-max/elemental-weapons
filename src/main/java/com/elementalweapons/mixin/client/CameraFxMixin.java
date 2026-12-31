@@ -38,7 +38,8 @@ public abstract class CameraFxMixin {
 	private float elementalweapons$zoom(float far) {
 		var mc = net.minecraft.client.Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || ((Camera) (Object) this).entity() != mc.player) return far;
-		return far + com.elementalweapons.client.fx.ChronoFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		return far + com.elementalweapons.client.fx.ChronoFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))
+				+ com.elementalweapons.client.fx.DragonFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 	}
 
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true, require = 0)

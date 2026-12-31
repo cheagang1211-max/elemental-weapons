@@ -62,7 +62,7 @@ public final class ChronoArts {
 
 	private record Snap(Vec3 pos, float hp) {}
 	private static final class St {
-		int hour; long spent = -99, echoEnd; int echoes;
+		int hour; long spent = -99, echoEnd, heart; int echoes;
 		final java.util.ArrayDeque<Snap> past = new java.util.ArrayDeque<>();   // 2틱마다, 최근 4초
 		net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim;
 	}
@@ -222,6 +222,26 @@ public final class ChronoArts {
 			face(l, q.add(0, .1, 0), 2.4F, GOLD, 16, FLAT); Fx.sound(l, q, SoundEvents.BELL_BLOCK, .8F, 1.7F);
 			return true;
 		});
+		return true;
+	}
+
+	/** 패시브 「멈춘 심장」: 쓰러지는 순간 4초 전으로. 되돌렸으면 true */
+	public static final int HEART = 2400;
+	public static boolean heart(ServerPlayer p) {
+		St s = st(p); ServerLevel l = (ServerLevel) p.level(); long now = l.getGameTime();
+		if (s.heart > now) return false;
+		s.heart = now + HEART;
+		Vec3 left = p.position(); float best = p.getMaxHealth() * .4F; Snap to = null;
+		for (Snap q : s.past) { if (to == null) to = q; best = Math.max(best, q.hp); }
+		p.setHealth(Math.min(p.getMaxHealth(), Math.max(1, best))); p.clearFire(); p.resetFallDistance();
+		p.setInvulnerableTime(40); p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 4, false, false));
+		face(l, left.add(0, 1.2, 0), 3.4F, MINT, 30, BACK); send(l, SHARDS, left.add(0, 1, 0), Vec3.ZERO, 5, MINT, 26, 0);
+		for (LivingEntity e : foes(l, p, left, 8)) slow(e, 60, 4);
+		if (to != null && !p.isPassenger() && to.pos.distanceToSqr(left) < 60 * 60) { p.teleportTo(to.pos.x, to.pos.y, to.pos.z); p.setDeltaMovement(Vec3.ZERO); p.syncVelocity = true; }
+		s.past.clear();
+		face(l, p.position().add(0, .1, 0), 3.6F, GOLD, 40, FLAT | BACK);
+		Fx.sound(l, p.position(), SoundEvents.BELL_RESONATE, 1.6F, .5F); Fx.sound(l, p.position(), SoundEvents.TOTEM_USE, .8F, 1.5F); Fx.sound(l, left, SoundEvents.GLASS_BREAK, 1.2F, .7F);
+		p.sendOverlayMessage(Component.literal("⌛ 멈춘 심장: 쓰러지기 전으로 돌아왔습니다 (다시 쓰려면 2분)").withStyle(st -> st.withColor(MINT).withBold(true)));
 		return true;
 	}
 

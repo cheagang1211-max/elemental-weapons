@@ -263,6 +263,9 @@ public final class TimeLife {
 	public static final int WAKE = 12;
 	/** 시간술사를 고를 수 있는지 (한 번 열면 모든 캐릭터에 열림) */
 	public static boolean chrono(Player p) { return get(p, "chronomancer") != 0; }
+	/** 용제를 고를 수 있는지 (용의 무덤의 수호룡을 쓰러뜨리면 모든 캐릭터에 열림) */
+	public static boolean dragon(Player p) { return get(p, "dragonlord") != 0; }
+	public static boolean open(Player p, com.elementalweapons.item.PlayerClass c) { return !c.special() || (c == com.elementalweapons.item.PlayerClass.DRAGONLORD ? dragon(p) : chrono(p)); }
 	static void awaken(ServerPlayer p) {
 		if (chrono(p) || !take(p, shard(), WAKE)) return;
 		set(p, "chronomancer", 1); Achieve.grant(p, "time/chronomancer");

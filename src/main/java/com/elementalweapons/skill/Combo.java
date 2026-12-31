@@ -41,14 +41,14 @@ public final class Combo {
 
 	private static int interval(WeaponType t) {
 		return switch (t) {
-			case DAGGER, GAUNTLET -> 6; case GUN -> 7; case KATANA -> 8; case SWORD, BOW, SPEAR -> 9; case STAFF, BOOK, CLOCK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
+			case DAGGER, GAUNTLET -> 6; case GUN -> 7; case KATANA -> 8; case SWORD, BOW, SPEAR, FANG -> 9; case STAFF, BOOK, CLOCK -> 10; case SCYTHE, SHIELD -> 11; case GREATSWORD -> 13; case HAMMER -> 15;
 		};
 	}
 
 	public static String finisherName(WeaponType t) {
 		return switch (t) {
 			case SWORD -> "회전 베기"; case DAGGER -> "난도질"; case GREATSWORD -> "대지 가르기"; case HAMMER -> "땅 울림";
-			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기"; case KATANA -> "천참 결계"; case GAUNTLET -> "승천권"; case GUN -> "마지막 한 발"; case CLOCK -> "열두 시의 종";
+			case SCYTHE -> "사신의 원무"; case SHIELD -> "방패 강타"; case STAFF -> "원소 폭발탄"; case BOOK -> "축복의 파동"; case BOW -> "삼연사"; case SPEAR -> "낙뢰 내리치기"; case KATANA -> "천참 결계"; case GAUNTLET -> "승천권"; case GUN -> "마지막 한 발"; case CLOCK -> "열두 시의 종"; case FANG -> "용의 발톱";
 		};
 	}
 
@@ -82,6 +82,7 @@ public final class Combo {
 		Runnable act = () -> { try {
 			switch (ft) {
 				case STAFF -> staff(l, p, fel, rgb, m, fin);
+				case FANG -> DragonArts.basic(l, p, stepNo, m, fin);
 				case CLOCK -> ChronoArts.basic(l, p, stepNo, m, fin);
 				case BOOK -> book(l, p, fel, rgb, m, fin);
 				case BOW -> bow(l, p, m, fin);

@@ -43,6 +43,7 @@ public final class SkillClient {
 		});
 		GunClient.initialize();
 		ChronoClient.initialize();
+		DragonClient.initialize();
 		SlideClient.initialize();
 		int[] codes = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V};
 		for (int i = 0; i < 4; i++)
@@ -65,7 +66,7 @@ public final class SkillClient {
 		if (mc.player == null) return;
 		ItemStack held = mc.player.getMainHandItem();
 		SkillInfo.Info[] infos; int color;
-		if (held.getItem() instanceof ElementalWeaponItem w) { infos = SkillInfo.of(w.type()); color = 0xFF000000 | ElementFx.color(w.element()); }
+		if (held.getItem() instanceof ElementalWeaponItem w) { infos = SkillInfo.of(w.type()); color = 0xFF000000 | w.hue(); }
 		else if (held.getItem() instanceof TrainingWeaponItem) { infos = SkillInfo.WOOD; color = 0xFFD8B27A; }
 		else return;
 		Font font = mc.font;

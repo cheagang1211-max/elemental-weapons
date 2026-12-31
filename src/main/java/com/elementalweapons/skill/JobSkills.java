@@ -66,8 +66,8 @@ public final class JobSkills {
 		if (cls == 13) cd = ChronoArts.cut(p, cd);
 		READY.put(p.getUUID(), now + cd);
 		SkillNet.sendCooldown(p, SLOT, cd);
-		p.sendOverlayMessage(Component.literal("✦ " + Jobs.skill(cls, d.branch(), d.stage())).withStyle(st -> st.withColor(ElementFx.color(e)).withBold(true)));
-		com.elementalweapons.spell.WeaponVisual.announce(p, cls == 13 ? 453 : 200 + (cls + d.branch()) % 4);
+		p.sendOverlayMessage(Component.literal("✦ " + Jobs.skill(cls, d.branch(), d.stage())).withStyle(st -> st.withColor(com.elementalweapons.item.PlayerClass.elementColor(cls, el, 0xFFFFFF)).withBold(true)));
+		com.elementalweapons.spell.WeaponVisual.announce(p, cls == 13 ? 453 : cls == 14 ? 463 : 200 + (cls + d.branch()) % 4);
 	}
 
 	/** 남은 대기시간을 k배로 줄임 (시간 가속) */
@@ -93,6 +93,7 @@ public final class JobSkills {
 		Vec3 pos = p.position(), look = Fx.flatLook(p), chest = pos.add(0, 1, 0);
 		int c1 = ElementFx.color(e);
 		switch (cls * 10 + b) {
+			case 141, 142 -> { return DragonArts.job(l, p, b, awake, m); }
 			case 131, 132 -> { return ChronoArts.job(l, p, b, awake, m); }
 			case 11 -> {   // 원소술사: 원소 폭격 — 하늘에서 원소 덩어리가 연달아 떨어짐
 				Vec3 tg = Fx.lookPoint(p, 30);

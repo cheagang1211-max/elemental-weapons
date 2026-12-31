@@ -48,7 +48,7 @@ public final class BigDamage {
 				mult *= com.elementalweapons.growth.CoreForge.bossMult(p);
 				mult *= com.elementalweapons.skill.SkillInfo.tierMult(com.elementalweapons.skill.SkillInfo.tier(g.level()));
 				el = w.element();
-				boolean time = w.type() == com.elementalweapons.item.WeaponType.CLOCK;   // 시간은 어떤 속성과도 상성이 없음
+				boolean time = w.type().plain();   // 시간은 어떤 속성과도 상성이 없음
 				aff = time ? 1.0 : affinity(el, boss.element());
 				Element second = time ? null : boss.secondaryElement();
 				if (second != null) {

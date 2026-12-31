@@ -44,12 +44,18 @@ public class ModItems {
 			swing(WeaponType.CLOCK, stats(WeaponType.CLOCK, new Item.Properties().rarity(Rarity.EPIC).fireResistant()))
 					.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
 
+	/** 용제의 무기: 속성이 없어 한 자루뿐 */
+	public static final Item DRAGONFANG = register(key("dragon_fangblade"), p -> new ElementalWeaponItem(p, Element.LIGHT, WeaponType.FANG),
+			swing(WeaponType.FANG, stats(WeaponType.FANG, new Item.Properties().rarity(Rarity.EPIC).fireResistant()))
+					.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
+
 	static {
 		// 7속성 x 4종류 = 28개 자동 등록 (아이디 예: fire_greatsword)
 		for (Element element : Element.values()) {
 			Map<WeaponType, Item> byType = new EnumMap<>(WeaponType.class);
 			for (WeaponType type : WeaponType.values()) {
 				if (type == WeaponType.CLOCK) { byType.put(type, CLOCKHAND); continue; }
+				if (type == WeaponType.FANG) { byType.put(type, DRAGONFANG); continue; }
 				Item.Properties props = swing(type, stats(type, new Item.Properties().rarity(Rarity.EPIC).fireResistant()))
 						.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);   // 내구도 무한
 				Item item = register(key(element.id + "_" + type.id),
@@ -65,7 +71,7 @@ public class ModItems {
 
 	static {
 		for (WeaponType type : WeaponType.values()) {
-			if (type == WeaponType.CLOCK) continue;
+			if (type.plain()) continue;
 			Item.Properties props = swing(type, woodStats(type, new Item.Properties()))
 					.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
 			WOODEN.put(type, register(key("wooden_" + type.id), p -> new TrainingWeaponItem(p, type), props));
@@ -76,7 +82,7 @@ public class ModItems {
 	static Item.Properties swing(WeaponType type, Item.Properties props) {
 		int d = switch (type) {
 			case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; case SCYTHE -> 13;
-			case STAFF -> 11; case BOOK -> 11; case BOW -> 9; case SPEAR -> 9; case KATANA -> 8; case GAUNTLET -> 7; case GUN -> 7; case CLOCK -> 11; default -> 0;
+			case STAFF -> 11; case BOOK -> 11; case BOW -> 9; case SPEAR -> 9; case KATANA -> 8; case GAUNTLET -> 7; case GUN -> 7; case CLOCK -> 11; case FANG -> 10; default -> 0;
 		};
 		if (d == 0) return props;
 		return props.component(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION,
@@ -149,6 +155,7 @@ public class ModItems {
 			case KATANA -> props.sword(ELEMENTAL_MATERIAL, 4.0F, -2.0F);     // 빠르고 날카로운 외날 곡도 (사무라이: 거둔 칼을 뽑으며 일섬)
 			case GAUNTLET -> props.sword(ELEMENTAL_MATERIAL, 2.5F, -1.1F);   // 가장 빠른 맨손 연타 (격투가: 때릴수록 투기가 쌓임)
 			case GUN -> props.stacksTo(1);                                    // 원거리 (좌클릭마다 한 발, 여섯 발마다 장전)
+			case FANG -> props.sword(ELEMENTAL_MATERIAL, 7.0F, -2.3F);       // 묵직하고 빠른 용의 송곳니 (용제: 세 줄기 발톱으로 벰)
 			case CLOCK -> props.stacksTo(1);                                  // 시간 마법 전용
 			case SPEAR -> props.sword(ELEMENTAL_MATERIAL, 5.0F, -2.1F);      // 빠르고 길게 찌르는 창 (기동전사: 달릴수록 강해짐)
 			case HAMMER -> props.sword(ELEMENTAL_MATERIAL, 9.0F, -3.3F);     // 가장 강하고 가장 느림
@@ -195,10 +202,11 @@ public class ModItems {
 					output.accept(com.elementalweapons.rift.RiftItems.RIFT_KEY);
 					for (Element element : Element.values()) {
 						for (WeaponType type : WeaponType.values()) {
-							if (type != WeaponType.CLOCK) output.accept(get(element, type));
+							if (!type.plain()) output.accept(get(element, type));
 						}
 					}
 					output.accept(CLOCKHAND);
+					output.accept(DRAGONFANG);
 				})
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, tab);

@@ -32,8 +32,9 @@ public final class Balance {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (reducing || !(entity instanceof ServerPlayer p)) return true;
 			Entity atk = source.getEntity();
-			if (!(atk instanceof Enemy) || atk instanceof Player) return true;
-			float cut = Math.max(0.5F, amount - MONSTER_DAMAGE_CUT);
+			float cut = amount;
+			if (atk instanceof Enemy && !(atk instanceof Player)) cut = Math.max(0.5F, amount - MONSTER_DAMAGE_CUT);
+			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) cut *= Legend.taken(p);   // 레전더리 직업은 덜 아픔
 			if (cut >= amount) return true;
 			reducing = true;
 			try { p.hurtServer((ServerLevel) p.level(), source, cut); } finally { reducing = false; }

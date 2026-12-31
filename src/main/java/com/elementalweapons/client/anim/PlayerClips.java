@@ -129,11 +129,21 @@ public final class PlayerClips {
 		"황금 시계|S|18|rx -2.6 -2.9 -1.6;lx -2.2 -2.4 -2;bx -.2 -.3 .1",
 		"크로노스의 종언|R|186|rx -1.2 -2.6 -1;lx -1.2 -2.4 -.8;bx 0 -.2 .3",
 		"과거의 나|S|18|rx -.8 -1.3 -1.2;lx -.8 -1.3 -1.2;bx .2 -.2 0",
+		// ---- 용아검(용제) 92~97
+		"비룡 강하|R|34|rx -2.6 -2.4 -.8;lx -.6 -.6 -.5;bx -.3 .2 .6",
+		"용혈 각성|H|30|rx -.5 -.6 -.5;lx -.5 -.6 -.5;bx .7 -.4 -.3",
+		"용아 폭풍|H|44|rx -2.6 -.8 -.8;lx -2.2 -.5 -.5;bx -.2 .5 .3",
+		"용의 숨결|H|36|rx -.4 .5 .5;lx -.4 .5 .5;bx -.3 .4 .4",
+		"용제 강림|R|132|rx -2.8 -.8 -2.8;lx -2.6 -.5 -2.8;bx -.3 .4 -.3",
+		"용의 부름|S|24|rx -.6 -2.9 -2.8;lx -.5 -1.2 -2.4;bx .3 -.4 -.2",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server >= 460) return server == 463 ? 97 : 92 + Math.min(2, server - 460);   // 용아검 Z·X·C·V
+		if (server == 114) return 95;                                 // 용아검 우클릭
+		if (server == 314) return 96;                                 // 용아검 궁극기
 		if (server == 453) return 91;                                 // 시계바늘 V
 		if (server >= 450) return 86 + Math.min(2, server - 450);   // 시계바늘 Z·X·C
 		if (server == 113) return 89;                                 // 시계바늘 우클릭

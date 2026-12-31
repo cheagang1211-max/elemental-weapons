@@ -95,6 +95,7 @@ public final class CombatFx {
 
 	static boolean melee(WeaponType t) { return t != WeaponType.BOW && t != WeaponType.BOOK && t != WeaponType.SHIELD && t != WeaponType.GUN && t != WeaponType.CLOCK; }
 
+	static int hue(Held h) { return h.type() == WeaponType.FANG ? com.elementalweapons.skill.DragonArts.EMBER : color(h.el()); }
 	static int color(Element el) { return el == null ? 0xFFF6E0 : el.color; }
 
 	// ---------------------------------------------------------------- ③ 히트스톱
@@ -201,7 +202,7 @@ public final class CombatFx {
 			if (prev == null || p.isPassenger() || p.isSpectator()) continue;
 			double d = cur.distanceTo(prev);
 			Held h = held(p);
-			int col = h == null ? 0xBFE8FF : color(h.el());
+			int col = h == null ? 0xBFE8FF : hue(h);
 			if (d > 2.2 && d < 40) {   // 순간 이동: 떠난 자리부터 도착 직전까지 잔상 여러 개
 				int n = Math.min(5, (int) (d / 1.6));
 				for (int i = 0; i < n; i++) GHOSTS.add(new Ghost(prev.lerp(cur, i / (double) (n + 0.5)), p.yBodyRot, col, now, 9 + i));
@@ -346,6 +347,7 @@ public final class CombatFx {
 			case STAFF -> new float[]{24, 30.5F, 8};
 			case SPEAR -> new float[]{22, 31.5F, 8};
 			case KATANA -> new float[]{11.5F, 30F, 8};
+			case FANG -> new float[]{11, 30F, 8};
 			default -> null;
 		};
 	}
@@ -409,7 +411,7 @@ public final class CombatFx {
 		List<Sample> ss = new ArrayList<>();
 		for (Sample s0 : q) if (now - s0.nano < 240_000_000L && s0.t > 0.2F && s0.t < 0.92F) ss.add(s0);
 		if (ss.size() < 2) return ss.size() == 1 || !q.isEmpty() && now - q.peekLast().nano < 100_000_000L;
-		int col = color(h.el());
+		int col = hue(h);
 		List<Vec3> bs = new ArrayList<>(), ts = new ArrayList<>(); List<Float> al = new ArrayList<>();
 		for (int i = 0; i < ss.size() - 1; i++) {
 			Sample a0 = ss.get(Math.max(0, i - 1)), a1 = ss.get(i), a2 = ss.get(i + 1), a3 = ss.get(Math.min(ss.size() - 1, i + 2));
@@ -474,6 +476,7 @@ public final class CombatFx {
 			case SCYTHE -> step == 1 ? new Arc(0, -35, 215, 16, 2.7F, 0.85F) : step == 2 ? new Arc(0, 200, -20, -42, 2.5F, 1.2F) : new Arc(0, -90, 270, 5, 2.7F, 0.95F);
 			case STAFF -> step == 1 ? new Arc(2, 0.4F, 2.0F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 25, 155, 14, 1.7F, 1.2F) : new Arc(1, 115, -25, 0, 1.9F, 1.3F);
 			case SPEAR -> step == 1 ? new Arc(2, 0.5F, 2.8F, 0, 0, 1.3F) : step == 2 ? new Arc(1, -60, 115, 0, 2.5F, 1.2F) : new Arc(2, 0.4F, 3.2F, 0, 0, 1.3F);
+			case FANG -> step == 1 ? new Arc(0, -10, 195, 42, 2.1F, 1.2F) : step == 2 ? new Arc(0, 195, -10, 34, 2.1F, 1.15F) : new Arc(1, 125, -50, 0, 2.5F, 1.3F);
 			case KATANA -> step == 1 ? new Arc(0, 15, 172, 52, 1.9F, 1.3F) : step == 2 ? new Arc(0, 190, -15, -8, 2.1F, 1.1F) : new Arc(0, -90, 630, 6, 2.2F, 1.0F);
 			default -> null;
 		};
@@ -520,7 +523,7 @@ public final class CombatFx {
 		double yr = Math.toRadians(yaw);
 		Vec3 fwd = new Vec3(-Math.sin(yr), 0, Math.cos(yr)), right = new Vec3(-Math.cos(yr), 0, -Math.sin(yr));
 		Vec3 base = new Vec3(Mth.lerp(partial, p.xo, p.getX()), Mth.lerp(partial, p.yo, p.getY()), Mth.lerp(partial, p.zo, p.getZ())).subtract(cam);
-		int col = color(h.el());
+		int col = hue(h);
 		float heavy = h.type() == WeaponType.GREATSWORD || h.type() == WeaponType.HAMMER || h.type() == WeaponType.SCYTHE ? 1.15F : 1F;
 		int n = 24;
 		Vec3 pi = null, po = null, pt = null;

@@ -64,6 +64,7 @@ final class WorldBlockList {
 		ModBlocks.material("orichalcum_chunk");
 		ModBlocks.material("orichalcum_ingot");
 		ModBlocks.material("time_shard");
+		ModBlocks.material("dragon_scale");
 		ModBlocks.material("element_dust");
 	}
 }

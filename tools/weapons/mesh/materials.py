@@ -10,10 +10,11 @@ def mix(a, b, t): return a * (1 - t) + b * t
 def lum(c): return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 
 # 시간술사 무기: 상앗빛 + 금 + 민트빛
-PAL = dict(PAL, chrono=dict(blade=0xF4EAD0, blade2=0x2A7A70, metal=0xEFE4C8, metal2=0xE8B848, dark=0x12302E, glow=0x8CFFD8, gem=0x3CE8B8, grip=0x1E4A48))
+PAL = dict(PAL, dragon=dict(blade=0xF6E2C0, blade2=0xC23A1C, metal=0x8A2A22, metal2=0xE8A83C, dark=0x2A0C10, glow=0xFF9A3C, gem=0xFF4A2A, grip=0x3A1A1C),
+           chrono=dict(blade=0xF4EAD0, blade2=0x2A7A70, metal=0xEFE4C8, metal2=0xE8B848, dark=0x12302E, glow=0x8CFFD8, gem=0x3CE8B8, grip=0x1E4A48))
 
 # 속성별 칼날 강철 색 (실제 금속 느낌: 대부분 은회색에 속성 기운이 살짝)
-STEEL = {"electric": 0xB8C8DC, "fire": 0x8E7672, "water": 0xD4E0EA, "grass": 0xB0B89A, "wind": 0xE2E8EA, "dark": 0x3A3444, "light": 0xE8E4D8, "wood": 0xB08A5A, "chrono": 0xF2E8D2}
+STEEL = {"electric": 0xB8C8DC, "fire": 0x8E7672, "water": 0xD4E0EA, "grass": 0xB0B89A, "wind": 0xE2E8EA, "dark": 0x3A3444, "light": 0xE8E4D8, "wood": 0xB08A5A, "chrono": 0xF2E8D2, "dragon": 0xEFDCB8}
 
 class Palette:
     def __init__(self, el, tier):
