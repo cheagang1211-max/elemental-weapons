@@ -152,8 +152,8 @@ public class CharacterSelectScreen extends Screen {
 			} else {
 				g.centeredText(font, "Lv." + f.level(), px, ty, 0xFFFFFFFF);
 				String job = f.cls() <= 0 ? "직업 없음" : (f.job().isEmpty() ? PlayerClass.of(f.cls()).koName : f.job());
-				String el = f.elem() >= 0 && f.elem() < Element.values().length ? " · " + Element.values()[f.elem()].koName : "";
-				int ec = f.elem() >= 0 && f.elem() < Element.values().length ? (0xFF000000 | Element.values()[f.elem()].color) : accent;
+				String el = f.elem() >= 0 && !PlayerClass.of(f.cls()).special() && f.elem() < Element.values().length ? " · " + PlayerClass.elementName(f.cls(), f.elem()) : "";
+				int ec = f.elem() >= 0 && f.elem() < Element.values().length ? (0xFF000000 | PlayerClass.elementColor(f.cls(), f.elem(), 0xFFFFFF)) : accent;
 				small(g, job + el, px, ty + 9, ec, cw - 4);
 			}
 			if (i == data.active()) small(g, "▼ 마지막 플레이", px, y + 3, 0xFF7CFF8A, cw - 4);

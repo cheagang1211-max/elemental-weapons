@@ -79,14 +79,22 @@ public final class Skills {
 			ok = false;
 		}
 		if (!ok) return;
-		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
+		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type == WeaponType.CLOCK ? 450 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
 		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
+		if (type == WeaponType.CLOCK) cd = ChronoArts.cut(p, cd);
 		ready[key] = now + cd;
 		SkillNet.sendCooldown(p, slot, cd);
 		Tutorial.skillUsed(p, slot);
 		com.elementalweapons.trial.DailyQuests.add(p, com.elementalweapons.trial.DailyQuests.Kind.SKILL, -1, 1);
 		if (!wood) com.elementalweapons.growth.Achieve.grant(p, "journey/skill");
 		if (!wood) com.elementalweapons.growth.Jobs.flourish(p, el, slot == 2);
+	}
+
+	/** 이 무기의 남은 대기시간을 k배로 줄임 (시간 가속). except 칸은 그대로 */
+	static void hasten(ServerPlayer p, WeaponType type, int except, float k) {
+		long[] r = READY.get(p.getUUID()); if (r == null) return;
+		long now = p.level().getGameTime();
+		for (int s = 0; s < 3; s++) { int i = type.ordinal() * 3 + s; long left = r[i] - now; if (s != except && left > 0) { r[i] = now + Math.round(left * k); SkillNet.sendCooldown(p, s, (int) Math.round(left * k)); } }
 	}
 
 	public static void forget(UUID id) { READY.remove(id); }
@@ -425,6 +433,7 @@ public final class Skills {
 			}
 			case GAUNTLET -> BrawlerArts.skill(l, p, el, s, m);
 			case GUN -> GunnerArts.skill(l, p, el, s, m);
+			case CLOCK -> { return ChronoArts.skill(l, p, s, m); }
 			case KATANA -> {
 				float iai = SamuraiArts.iai(p);
 				int cut = Combo.edge(c1);

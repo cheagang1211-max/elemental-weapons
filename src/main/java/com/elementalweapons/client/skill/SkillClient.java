@@ -42,6 +42,7 @@ public final class SkillClient {
 			return false;
 		});
 		GunClient.initialize();
+		ChronoClient.initialize();
 		SlideClient.initialize();
 		int[] codes = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V};
 		for (int i = 0; i < 4; i++)

@@ -26,19 +26,22 @@ public final class SkillVfx {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		if (LIVE.size() > 600) LIVE.remove(0);
+		if (v.kind() >= com.elementalweapons.skill.ChronoArts.HAND) { ChronoFx.receive(v, mc.level.getGameTime()); return; }
 		LIVE.add(new Shape(v.kind(), new Vec3(v.ax(), v.ay(), v.az()), new Vec3(v.bx(), v.by(), v.bz()), v.size(), v.color(), Math.max(1, v.life()), v.flags(), mc.level.getGameTime() + v.delay()));
 	}
 
 	static void tick(Minecraft mc) {
-		if (mc.level == null) { LIVE.clear(); return; }
+		if (mc.level == null) { LIVE.clear(); ChronoFx.clear(); return; }
 		long now = mc.level.getGameTime();
+		ChronoFx.tick(mc, now);
 		LIVE.removeIf(s -> now > s.born + s.life + 1 || now < s.born - 200);
 	}
 
-	private static float smooth(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
-	private static float outCubic(float x) { x = Mth.clamp(x, 0, 1); float u = 1 - x; return 1 - u * u * u; }
+	static float smooth(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+	static float outCubic(float x) { x = Mth.clamp(x, 0, 1); float u = 1 - x; return 1 - u * u * u; }
 
 	static void render(Vec3 cam, float now, List<float[]> glow, List<float[]> solid) {
+		ChronoFx.render(cam, now, glow, solid);
 		for (Iterator<Shape> it = LIVE.iterator(); it.hasNext(); ) {
 			Shape s = it.next();
 			float ticks = now - s.born;
@@ -66,14 +69,14 @@ public final class SkillVfx {
 	}
 
 	// ---------------------------------------------------------------- 그리기 도우미
-	private static void quad(List<float[]> out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, float aa, float ab, float ac, float ad) {
+	static void quad(List<float[]> out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, float aa, float ab, float ac, float ad) {
 		float r = (rgb >> 16 & 255) / 255F, g = (rgb >> 8 & 255) / 255F, bl = (rgb & 255) / 255F;
 		Vec3[] v = {a, b, c, d}; float[] al = {aa, ab, ac, ad};
 		float[] q = new float[28], q2 = new float[28];
 		for (int i = 0; i < 4; i++) { put(q, i, v[i], r, g, bl, al[i]); put(q2, i, v[3 - i], r, g, bl, al[3 - i]); }
 		out.add(q); out.add(q2);
 	}
-	private static void quad(List<float[]> out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, float al) { quad(out, a, b, c, d, rgb, al, al, al, al); }
+	static void quad(List<float[]> out, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int rgb, float al) { quad(out, a, b, c, d, rgb, al, al, al, al); }
 	private static void put(float[] q, int i, Vec3 v, float r, float g, float b, float a) {
 		int o = i * 7;
 		q[o] = (float) v.x; q[o + 1] = (float) v.y; q[o + 2] = (float) v.z; q[o + 3] = r; q[o + 4] = g; q[o + 5] = b; q[o + 6] = Mth.clamp(a, 0, 1);
@@ -83,7 +86,7 @@ public final class SkillVfx {
 		return r << 16 | g << 8 | b;
 	}
 	/** 화면을 향한 띠 (a→b, 폭 wa→wb) */
-	private static void strip(List<float[]> out, Vec3 a, Vec3 b, float wa, float wb, int rgb, float alA, float alB) {
+	static void strip(List<float[]> out, Vec3 a, Vec3 b, float wa, float wb, int rgb, float alA, float alB) {
 		Vec3 dir = b.subtract(a);
 		Vec3 mid = a.add(b).scale(0.5);
 		Vec3 side = dir.cross(mid);
@@ -93,7 +96,7 @@ public final class SkillVfx {
 		quad(out, a.subtract(sa), a.add(sa), b.add(sb), b.subtract(sb), rgb, alA, alA, alB, alB);
 	}
 	/** 빛줄기 한 겹: 바깥 색 번짐 + 하얀 심 */
-	private static void glowLine(List<float[]> glow, Vec3 a, Vec3 b, float w, int col, float al, boolean taperB, boolean diamond) {
+	static void glowLine(List<float[]> glow, Vec3 a, Vec3 b, float w, int col, float al, boolean taperB, boolean diamond) {
 		if (diamond) {
 			Vec3 m = a.add(b).scale(0.5);
 			strip(glow, a, m, 0.02F, w, col, al * 0.55F, al * 0.55F); strip(glow, m, b, w, 0.02F, col, al * 0.55F, al * 0.55F);
@@ -180,7 +183,7 @@ public final class SkillVfx {
 			flatLine(glow, p0, p1, eu, ev, R * 0.03F, core, al * 0.85F, c);
 		}
 	}
-	private static void annulus(List<float[]> out, Vec3 c, Vec3 eu, Vec3 ev, float r0, float r1, int col, float al, int seg) {
+	static void annulus(List<float[]> out, Vec3 c, Vec3 eu, Vec3 ev, float r0, float r1, int col, float al, int seg) {
 		for (int i = 0; i < seg; i++) {
 			double a0 = i * Math.PI * 2 / seg, a1 = (i + 1) * Math.PI * 2 / seg;
 			Vec3 d0 = eu.scale(Math.cos(a0)).add(ev.scale(Math.sin(a0))), d1 = eu.scale(Math.cos(a1)).add(ev.scale(Math.sin(a1)));
@@ -406,7 +409,7 @@ public final class SkillVfx {
 	}
 
 	// ---------------------------------------------------------------- 벚나무
-	private static void box(List<float[]> out, Vec3 c, float hx, float hy, float hz, int col, float al) {
+	static void box(List<float[]> out, Vec3 c, float hx, float hy, float hz, int col, float al) {
 		Vec3 x = new Vec3(hx, 0, 0), y = new Vec3(0, hy, 0), z = new Vec3(0, 0, hz);
 		int top = mix(col, 0xFFFFFF, 0.12F), side1 = mix(col, 0x000000, 0.12F), side2 = mix(col, 0x000000, 0.25F), bot = mix(col, 0x000000, 0.4F);
 		Vec3 p = c;
@@ -524,7 +527,7 @@ public final class SkillVfx {
 	}
 
 	// ---------------------------------------------------------------- 태양 구슬 (화면을 보는 빛 + 십자 빛번짐)
-	private static void gradRing(List<float[]> out, Vec3 c, Vec3 eu, Vec3 ev, float r0, float r1, int col, float a0, float a1, int seg) {
+	static void gradRing(List<float[]> out, Vec3 c, Vec3 eu, Vec3 ev, float r0, float r1, int col, float a0, float a1, int seg) {
 		for (int i = 0; i < seg; i++) {
 			double t0 = i * Math.PI * 2 / seg, t1 = (i + 1) * Math.PI * 2 / seg;
 			Vec3 d0 = eu.scale(Math.cos(t0)).add(ev.scale(Math.sin(t0))), d1 = eu.scale(Math.cos(t1)).add(ev.scale(Math.sin(t1)));

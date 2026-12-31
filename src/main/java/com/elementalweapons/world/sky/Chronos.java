@@ -59,7 +59,7 @@ public final class Chronos {
 			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("chronos_gate"));
 
 	/** 놀이 장치(별자리·온실·각인·도서관·경주·심장)를 놓았는지 */
-	private static final int LIFE_VERSION = 1;
+	private static final int LIFE_VERSION = 2;   // 2: 멈춘 시계
 	private static final AttachmentType<Integer> LIFE_BUILT = AttachmentRegistry.<Integer>builder()
 			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("chronos_life_built"));
 

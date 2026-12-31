@@ -226,6 +226,8 @@ public final class Joints {
 			case GAUNTLET -> new Stance(-0.95F, -0.2F, 0.05F, -1.2F, 0.3F, -0.05F, -1.7F, -1.5F, 0.14F, 0.2F, 0.4F, -0.35F, 0.25F, -0.08F, 0, 0);
 			// 마총: 허리께에서 총구를 비스듬히 아래로
 			case GUN -> new Stance(-0.5F, -0.1F, 0.1F, -0.15F, 0.1F, -0.12F, -0.75F, -0.35F, 0.02F, 0.12F, 0.14F, -0.16F, 0.12F, 0, 1.2F, 0);
+			// 시계바늘: 오른손으로 옆에 곧게 세워 짚고, 왼손은 가볍게 든 채 섬
+			case CLOCK -> new Stance(-0.62F, 0.1F, 0.2F, -0.25F, 0.25F, -0.1F, -0.75F, -0.95F, 0, 0.05F, 0.06F, -0.08F, 0.06F, 0.03F, 0, 0);
 			case KATANA -> new Stance(-0.85F, 0.3F, 0, -0.95F, -0.45F, 0, -0.55F, -0.6F, 0.12F, 0.15F, 0.35F, -0.3F, 0.2F, 0, -0.75F, 0);
 		};
 	}
@@ -249,8 +251,8 @@ public final class Joints {
 		ItemStack held = s.rightHandItemStack;
 		if (held != null && held.getItem() instanceof ElementalWeaponItem w) { type = w.type(); el = w.element(); }
 		else if (held != null && held.getItem() instanceof TrainingWeaponItem w) type = w.type();
-		boolean melee = type != null && type != WeaponType.BOW && type != WeaponType.BOOK;
-		boolean caster = type == WeaponType.STAFF || type == WeaponType.BOOK;
+		boolean melee = type != null && type != WeaponType.BOW && type != WeaponType.BOOK && type != WeaponType.CLOCK;
+		boolean caster = type == WeaponType.STAFF || type == WeaponType.BOOK || type == WeaponType.CLOCK;
 
 		float rE = 0, lE = 0, rK = 0, lK = 0, rTw = 0, lTw = 0;
 		float amt = Mth.clamp(s.walkAnimationSpeed, 0F, 1F), ph = s.walkAnimationPos * 0.6662F;

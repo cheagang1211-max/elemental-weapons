@@ -116,6 +116,10 @@ final class MotionBook {
 		"STAFF1|11|1|0 N0 T0 aG oG;.18 LD cR aCH oRE;.3 LD2 cR aCH oRE;.4 SR oL aTH oBK wx .6;.55 SR oL2 aTH oBK wx .7;1 SR oL aFW oG wx .5",
 		"STAFF2|11|.5|0 SR oL aFW oG wx .5;.16 LD cR aRO oG;.28 LD oR2 aUR2 oWD;.4 SL T0 aMD oRE;.55 SL oL2 aCL oWD;.7 SL oL2 aCL oWD;1 N0 oL aCL oWD",
 		"STAFF3|11|.5|0 N0 T0 aG oG;.16 UP bk aTP oUP;.3 UP bk2 aUPR oUP py 2;.4 WD fd aSM oDN wx .9;.5 WDD fd2 aSM oDN wx .8;.7 WDD fd aSM oWD wx .8;1 WD T0 aSM oWD wx .6",
+		// 시계바늘: 왼쪽 아래에서 그어 올림 → 되돌려 가로 긋기 → 한 바퀴 돌려 내려찍기
+		"CLOCK1|11|.8|0 N0 T0 aG oG;.16 LD cL aCL oRE;.3 LD cL2 aLC oRE;.4 SR oR aFW oBK wx .9;.55 SR oR2 aRO oBK wx .8;.75 SR oR2 aUR oBK wx .6;1 SR oR aRO oG wx .5",
+		"CLOCK2|11|.6|0 SR oR aRO oG wx .5;.16 LD cR aHR oRE;.3 LD cR2 aHR2 oRE;.4 SL T0 aMD oWD;.55 SL oL2 aLL oWD;.75 SL oL2 aCL oWD;1 N0 oL aCL oG",
+		"CLOCK3|11|.4|0 N0 T0 aG oG oy 0;.14 CR fd aCR oCH oy .5;.28 UP bk2 aUPR oWD oy -3.1 py 4;.38 UP bk aUPR oWD oy -6.283 py 5;.47 WD fd aSM oWD oy -6.283 py 0;.6 WDD fd2 aSM oWD wx .8 oy -6.283;.8 WDD fd aSM oUP wx .8 oy -6.283;1 WD T0 aSM oUP wx .6 oy -6.283",
 		// 마법서: 손바닥 밀기 → 쓸어내기 → 두 팔로 불러내기
 		"BOOK1|11|1|0 N0 T0 aG oG;.18 LDL cL aG oCH;.3 LDL cL2 aG oCH lx .2;.4 SL oR aG oRE;.55 DL oR2 aG oRE rx -.5;1 SL oR aG oRE",
 		"BOOK2|11|.6|0 SL oR aG oRE;.18 LD cL2 aG oCH ly 1.1;.3 LD cL2 aG oCH ly 1.2;.4 SL T0 aG oRE;.56 SL oR2 aG oWD lx -1.5;1 N0 oR aG oWD",
@@ -220,6 +224,13 @@ final class MotionBook {
 		s(82, "마총 속성탄|16|1|0 N0 T0 pH oDN;.14 LD cR pH oRE;.28 SR oL pA oBK;.36 SR bk pR rx -1.85 oBK pz -2;.6 SR bk pR oBK;1 SR T0 pA oDN");
 		s(84, "마총 장전|17|.2|0 SR oL pA oDN;.14 WD bx .16 by -.1 bz 0 rx -1.15 ry -.35 rz 0 re -.9 rt -.7 wx 1.0 lx -.9 ly .5 lz 0 le -1.5;.32 WD bx .22 by -.1 bz 0 hx .25 rx -1.1 ry -.4 re -1.0 rt -.9 wx .9 lx .2 ly .2 lz -.2 le -1.6;.55 WD bx .2 by -.15 bz 0 hx .3 rx -1.1 ry -.4 re -1.0 rt -.9 wx .9 lx -1.15 ly .65 lz 0 le -1.2;.72 WD bx .12 by .1 bz 0 hx .1 rx -1.3 ry -.1 re -.8 rt .4 wx 1.2 lx -1.2 ly .7 le -1.2;.84 SR bx -.05 by -.25 bz 0 hx 0 rx -1.75 ry 0 re -.4 rt .1 wx 1.5 oBK;1 SR oL pA oDN");
 		s(85, "마총 슬라이딩|17|1|0 SR fd pA oDN air 1 ox 0 py 0;.16 bx .55 by -.1 bz 0 hx .15 pR rx -1.32 oBK rl -.85 ro .08 rk .15 ll -1.0 lo -.35 lk 1.9 wy -.2 air 1 ox -.7 oz .08 py -6;.75 bx .5 by -.1 bz 0 hx .15 pA rx -1.22 lx .9 ly 0 lz -.6 le -.35 lt 0 rl -.9 ro .08 rk .05 ll -1.05 lo -.35 lk 1.95 wy -.2 air 1 ox -.75 oz .08 py -6.5;1 KN T0 pA oDN air 1 ox 0 oz 0 py -3");
+		// ---- 시계바늘 (시간술사)
+		s(86, "시간 되감기|16|0|0 N0 T0 aG oG oy 0;.2 CR bk aCR oUP oy 1.2;.45 TK bk rx -1.2 rz .9 ry 0 re -.4 wx .3 lx -1.2 lz -.9 ly 0 le -.4 oy 3.6 py 4;.7 TK bk rx -1.2 rz 1.0 re -.3 wx .3 lx -1.2 lz -1.0 le -.3 oy 6.283 py 4;.85 WD fd aSM oWD oy 6.283 py 0;1 N0 T0 aG oG oy 6.283");
+		s(87, "시간 가속|18|0|0 N0 T0 aG oG;.18 CR bx .4 by 0 bz 0 aCR oCH;.4 UP bk2 aUPR oUP py 3;.55 UP bk2 aUPR oUP lz -.7 rt 3.1 py 4;.75 UP bk aUPR oWD rt 6.283 py 2;1 N0 T0 aG oG rt 6.283 py 0");
+		s(88, "시간 정지|24|.2|0 N0 T0 aG oG;.16 LD cL2 aLC oCH;.32 LD2 cL2 aLC oCH;.42 DL oR2 rx -1.5 ry .5 rz .3 re -.1 wx 1.2 lx -1.55 ly .1 lz 0 le 0;.75 SL oR rx -1.5 ry .6 rz .3 re -.1 wx 1.2 lx -1.6 ly .1 lz 0 le 0;1 N0 T0 aG oRE");
+		s(89, "황금 시계|18|.4|0 N0 T0 aG oG;.2 LD bk aTP oUP;.38 UP bk2 aUPR oUP py 3;.5 SR fd rx -1.7 ry .1 rz 0 re -.1 rt 0 wx 1.3 lx -2.2 lz -.5 le -.2 py 0;.75 SR oL rx -1.6 ry .1 re -.1 wx 1.3 lx -2.0 lz -.7 le -.2;1 N0 T0 aG oG");
+		s(90, "크로노스의 종언|186|0|0 N0 T0 aG oG oy 0;.03 CR fd aCR oCH oy .4;.1 WD fd rx -1.2 rz .9 ry .2 re -.05 wx 1.4 oWD oy -6.283 py 0;.14 WD T0 rx -1.2 rz .9 re -.05 wx 1.4 oWD oy -6.283;.2 UP bk aUPR oWD oy -6.283 py 8;.3 UP bk2 rx -2.3 rz .9 ry 0 re -.1 wx .2 lx -2.3 lz -.9 ly 0 le -.1 oy -6.283 py 14;.5 UP bk rx -2.0 rz 1.1 re -.1 wx .2 lx -2.0 lz -1.1 le -.1 oy -6.283 py 16;.58 UP bk rx -2.1 rz .3 re -.1 wx .3 lx -1.6 lz -1.1 le -.1 oy -6.283 py 16;.7 UP bk2 aUPR oUP oy -6.283 py 18;.77 UP bk2 rx -2.9 rz .1 re -.6 wx -.4 lx -2.8 lz -.2 le -.6 oy -6.283 py 19;.8 WD fd2 aSM oWD oy -6.283 py 3;.84 WDD fd2 aSM oDN wx .9 oy -6.283 py 0;.94 WDD fd aSM oDN wx .8 oy -6.283;1 N0 T0 aG oG oy -6.283");
+		s(91, "과거의 나|18|0|0 N0 T0 aG oG;.2 CR bx .35 by 0 bz 0 aCR oCH;.45 WD bk2 rx -1.3 rz 1.1 ry 0 re -.1 wx .3 lx -1.3 lz -1.1 ly 0 le -.1 py 3;.75 WD bk rx -1.2 rz 1.0 re -.1 wx .3 lx -1.2 lz -1.0 le -.1 py 1;1 N0 T0 aG oG py 0");
 		s(83, "마총 궁극기|36|1|0 N0 T0 pH oDN;.16 WD T0 pH rt 3.1 oCH;.3 WD T0 pH rt 6.283 oCH;.42 WDD fd bx .2 pB rt 6.283;.7 WDD bx .2 by -.15 bz 0 pB rt 6.283;.84 WDD bk pBR rt 6.283 pz -3;1 WD T0 pB rt 6.283");
 	}
 
@@ -243,7 +254,7 @@ final class MotionBook {
 
 	static Motion.Move swing(WeaponType t, int step) {
 		if (step == 4) {   // 우클릭 특수 동작
-			int id = switch (t) { case SWORD -> 28; case GREATSWORD -> 29; case HAMMER -> 31; case SCYTHE -> 34; case BOOK -> 33; case STAFF -> 30; case SPEAR -> 67; case KATANA -> 72; case GAUNTLET -> 77; case GUN -> 82; case DAGGER -> 27; case BOW -> 35; case SHIELD -> 32; };
+			int id = switch (t) { case SWORD -> 28; case GREATSWORD -> 29; case HAMMER -> 31; case SCYTHE -> 34; case BOOK -> 33; case STAFF -> 30; case SPEAR -> 67; case KATANA -> 72; case GAUNTLET -> 77; case GUN -> 82; case CLOCK -> 89; case DAGGER -> 27; case BOW -> 35; case SHIELD -> 32; };
 			return SKILL.get(id);
 		}
 		Motion.Move m = SWING.get(t.name() + step);

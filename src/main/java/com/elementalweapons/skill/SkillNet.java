@@ -51,6 +51,13 @@ public final class SkillNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 시간술사: 지금 몇 시인지 (12 = 정각, 다음 기술 강화) */
+	public record Hour(int hour) implements CustomPacketPayload {
+		public static final Type<Hour> TYPE = new Type<>(ElementalWeaponsMod.id("chrono_hour"));
+		public static final StreamCodec<ByteBuf, Hour> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Hour::hour, Hour::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	public record Cooldown(int slot, int ticks) implements CustomPacketPayload {
 		public static final Type<Cooldown> TYPE = new Type<>(ElementalWeaponsMod.id("skill_cooldown"));
 		public static final StreamCodec<ByteBuf, Cooldown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Cooldown::slot, ByteBufCodecs.VAR_INT, Cooldown::ticks, Cooldown::new);
@@ -89,7 +96,9 @@ public final class SkillNet {
 		SamuraiArts.initialize();
 		BrawlerArts.initialize();
 		GunnerArts.initialize();
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
+		PayloadTypeRegistry.clientboundPlay().register(Hour.TYPE, Hour.CODEC);
+		ChronoArts.initialize();
+		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
 	}
 
 	public static void sendCooldown(ServerPlayer p, int slot, int ticks) {

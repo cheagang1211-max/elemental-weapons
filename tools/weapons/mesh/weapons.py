@@ -578,6 +578,8 @@ def wood(m, pal, wt, pull=-1):
 
 BUILD = {"sword": sword, "dagger": dagger, "greatsword": greatsword, "spear": spear, "katana": katana, "hammer": hammer, "staff": staff,
          "scythe": scythe, "bow": bow, "shield": shield, "book": book, "gauntlet": gauntlet, "gun": gun, "gun_drum": gun_drum}
+from timearms import clockhand
+BUILD["clockhand"] = clockhand
 ELS = ["electric", "fire", "water", "grass", "wind", "dark", "light"]
 
 def make(el, wt, tier, pull=-1):
@@ -604,6 +606,9 @@ if __name__ == "__main__":
     jobs = []
     for wt in BUILD:
         if only and not (wt == only or only == "gun" and wt == "gun_drum"): continue
+        if wt == "clockhand":
+            for tier in (1, 2, 3, 4): jobs.append((f"chronos_clockhand_t{tier}", "chrono", wt, tier, -1))
+            continue
         for el in ELS:
             for tier in (1, 2, 3, 4):
                 jobs.append((f"{el}_{wt}_t{tier}", el, wt, tier, -1))

@@ -93,7 +93,7 @@ public final class CombatFx {
 		return null;
 	}
 
-	static boolean melee(WeaponType t) { return t != WeaponType.BOW && t != WeaponType.BOOK && t != WeaponType.SHIELD && t != WeaponType.GUN; }
+	static boolean melee(WeaponType t) { return t != WeaponType.BOW && t != WeaponType.BOOK && t != WeaponType.SHIELD && t != WeaponType.GUN && t != WeaponType.CLOCK; }
 
 	static int color(Element el) { return el == null ? 0xFFF6E0 : el.color; }
 
@@ -559,7 +559,7 @@ public final class CombatFx {
 			{-0.25F, 0F, -0.125F, 0F, 0.75F, 0.125F},        // 다리
 			{0F, 0F, -0.125F, 0.25F, 0.75F, 0.125F}};
 
-	private static void ghost(Vec3 at, float yaw, int col, float alpha, List<float[]> out) {
+	static void ghost(Vec3 at, float yaw, int col, float alpha, List<float[]> out) {
 		double yr = Math.toRadians(yaw);
 		Vec3 fwd = new Vec3(-Math.sin(yr), 0, Math.cos(yr)), right = new Vec3(-Math.cos(yr), 0, -Math.sin(yr));
 		for (float[] b : BOXES) {

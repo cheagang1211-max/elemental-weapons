@@ -42,14 +42,15 @@ public final class BigDamage {
 			if (held.getItem() instanceof ElementalWeaponItem w) {
 				mult = ELEMENTAL_WEAPON * com.elementalweapons.item.Enhancement.multiplier(held);
 				com.elementalweapons.growth.Growth g = com.elementalweapons.growth.ModGrowth.get(p);
-				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF ? g.staffBossBonus() : g.meleeBossBonus();
+				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF ? g.staffBossBonus() : w.type() == com.elementalweapons.item.WeaponType.CLOCK ? g.staffBossBonus() : g.meleeBossBonus();
 				com.elementalweapons.growth.Paragon pg = com.elementalweapons.growth.ModGrowth.paragon(p);
-				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF ? pg.spellMult() : pg.damageMult();
+				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF ? pg.spellMult() : w.type() == com.elementalweapons.item.WeaponType.CLOCK ? pg.spellMult() : pg.damageMult();
 				mult *= com.elementalweapons.growth.CoreForge.bossMult(p);
 				mult *= com.elementalweapons.skill.SkillInfo.tierMult(com.elementalweapons.skill.SkillInfo.tier(g.level()));
 				el = w.element();
-				aff = affinity(el, boss.element());
-				Element second = boss.secondaryElement();
+				boolean time = w.type() == com.elementalweapons.item.WeaponType.CLOCK;   // 시간은 어떤 속성과도 상성이 없음
+				aff = time ? 1.0 : affinity(el, boss.element());
+				Element second = time ? null : boss.secondaryElement();
 				if (second != null) {
 					double a2 = affinity(el, second);
 					// 두 속성 중 하나라도 약점이면 약점, 하나라도 같으면 저항

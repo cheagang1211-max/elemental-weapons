@@ -22,7 +22,7 @@ import com.elementalweapons.world.ModBlocks;
 
 /** 크로노스 장치 창들: 별자리 · 화분 · 각인 · 열두 시각의 책 · 경주 · 심장 · 카드 고르기 */
 public final class TimeScreen extends Screen {
-	private static final int[] ACCENT = {0xFFA8C8FF, 0xFF9CF08A, 0xFFFFB060, 0xFFE8C8FF, 0xFF8FE8FF, 0xFFFF8A7A, 0xFFFFD37A};
+	private static final int[] ACCENT = {0xFFA8C8FF, 0xFF9CF08A, 0xFFFFB060, 0xFFE8C8FF, 0xFF8FE8FF, 0xFFFF8A7A, 0xFF74F2CE, 0xFFFFD37A};
 	private final TimeLife.Open data; private final int kind, accent;
 	private int left, top, w, h, tick, pick;
 
@@ -50,6 +50,7 @@ public final class TimeScreen extends Screen {
 			case TimeLife.RACE -> { for (int i = 0; i < 3; i++) { int k = i; addRenderableWidget(new GameButton(left + 12, top + 30 + i * 22, 118, 20, SkyRace.NAME[i], () -> pick = k).accent(accent)); }
 				addRenderableWidget(new GameButton(left + 12, top + h - 34, 118, 22, "출발", () -> { send(pick, 0); onClose(); }).accent(0xFFD34D)); }
 			case TimeLife.HEART -> addRenderableWidget(new GameButton(left + 12, top + h - 34, 130, 22, "지키러 가기", () -> { send(0, 0); onClose(); }).accent(accent));
+			case TimeLife.CLOCK -> { if (!TimeLife.chrono(minecraft.player)) addRenderableWidget(new GameButton(left + w - 176, top + h - 34, 164, 22, "되살리기 · 시간의 파편 " + TimeLife.WAKE, () -> { send(0, 0); onClose(); }).accent(accent)); }
 			case TimeLife.CARDS -> { int cw = (w - 40) / 3; for (int i = 0; i < 3; i++) { int k = i; addRenderableWidget(new GameButton(left + 12 + i * (cw + 8), top + h - 44, cw, 20, "고르기", () -> { send(k, 0); onClose(); }).accent(HeartDefense.TINT[data.nums().get(i)])); } }
 			default -> { }
 		}
@@ -87,7 +88,7 @@ public final class TimeScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		super.extractRenderState(g, mx, my, pt);
 		if (minecraft.player == null) return;
-		switch (kind) { case TimeLife.STAR -> star(g, mx, my); case TimeLife.GARDEN -> garden(g); case TimeLife.WORKSHOP -> workshop(g); case TimeLife.LIBRARY -> library(g, mx, my); case TimeLife.RACE -> race(g); case TimeLife.HEART -> heart(g); default -> cards(g); }
+		switch (kind) { case TimeLife.STAR -> star(g, mx, my); case TimeLife.GARDEN -> garden(g); case TimeLife.WORKSHOP -> workshop(g); case TimeLife.LIBRARY -> library(g, mx, my); case TimeLife.RACE -> race(g); case TimeLife.CLOCK -> stopped(g); case TimeLife.HEART -> heart(g); default -> cards(g); }
 	}
 
 	// ---------------- 별자리: 반짝인 차례대로 누르기 ----------------
@@ -204,6 +205,25 @@ public final class TimeScreen extends Screen {
 		y = Math.max(y + 5, top + 138); text(g, "♛ 가장 오래 지킨 사람", x + 2, y, 0xFFFFD37A, rw, 1); int n = 0; for (String s : data.lines()) { if (y + 12 + n * 11 > top + h - 22) break; String[] q = s.split("\\|"); text(g, (n + 1) + ". " + q[0], x + 2, y + 12 + n * 11, 0xFFE8D0D0, rw - 60, .9F); text(g, q[1] + "물결", x + rw - 46, y + 12 + n++ * 11, 0xFFFF9A8A, 40, .9F); }
 		if (n == 0) text(g, "아직 아무도 지키지 못했어요", x + 2, y + 13, 0xFFA88A8A, rw, .85F);
 	}
+
+	// ---------------- 멈춘 시계 ----------------
+	private static final String[] ART = {"좌클릭|시계바늘을 쏘고, 열두 번 맞히면 다음 기술이 강해져요", "우클릭|황금 시계가 다섯 번 울리며 적을 때려요", "Z|4초 전의 자리와 체력으로 되감아요", "X|내 시간이 빨라지고 다른 기술이 빨리 돌아와요", "C|둥근 막 안의 적과 화살을 멈춰요", "Shift+우|크로노스의 종언: 거대한 시계를 불러 시간을 부숴요"};
+	private void stopped(GuiGraphicsExtractor g) {
+		boolean on = TimeLife.chrono(minecraft.player); int cx = left + 80, cy = top + 104, R = 56; double k = on ? tick * .05 : 0;
+		for (int q = 0; q < 12; q++) { double a = q * Math.PI / 6 + tick * (on ? .02 : 0); disc(g, cx + (int) Math.round(Math.cos(a) * (R + 6)), cy + (int) Math.round(Math.sin(a) * (R + 6)), 4, on ? 0xFFE0B060 : 0xFF6A6458); }
+		disc(g, cx, cy, R + 5, on ? 0xFFE0B060 : 0xFF6A6458); disc(g, cx, cy, R + 1, 0xFF0E2426); disc(g, cx, cy, R - 2, on ? 0xFF164444 : 0xFF1C2A2C);
+		for (int i = 0; i < 60; i++) { double a = i * Math.PI / 30; for (int q = 0; q < (i % 5 == 0 ? 7 : 2); q++) { int x = cx + (int) Math.round(Math.sin(a) * (R - 5 - q)), y = cy - (int) Math.round(Math.cos(a) * (R - 5 - q)); g.fill(x, y, x + 1, y + 1, on ? 0xFFBFFBE8 : 0xFF8A9A98); } }
+		int hc = on ? 0xFFFFF4DC : 0xFFA8A498; line(g, cx, cy, cx + Math.sin(k * .1 - 1) * 28, cy - Math.cos(k * .1 - 1) * 28, hc, 3); line(g, cx, cy, cx + Math.sin(k + .7) * 42, cy - Math.cos(k + .7) * 42, hc, 2); disc(g, cx, cy, 4, on ? 0xFF74F2CE : 0xFF8A8478);
+		if (!on) { line(g, cx + 12, cy - 50, cx + 20, cy - 22, 0xFF081416, 1); line(g, cx + 20, cy - 22, cx + 8, cy - 4, 0xFF081416, 1); line(g, cx + 20, cy - 22, cx + 44, cy - 14, 0xFF081416, 1); }
+		mid(g, on ? "다시 움직이고 있어요" : "오래전에 멈춘 시계", cx, top + h0(), on ? 0xFF74F2CE : 0xFFA8B8B4, 140, 1);
+		int x = left + 162, rw = w - 174, y = top + 62; g.fillGradient(x - 6, top + 30, left + w - 10, top + h1(), 0x60204848, 0x60101C28);
+		text(g, "특수 직업 · 시간술사", x, top + 36, 0xFF74F2CE, rw, 1.15F); text(g, "불·물 같은 속성에 매이지 않아요", x, top + 50, 0xFFD8F0E8, rw, 1);
+		for (String s : ART) { String[] q = s.split("\\|"); text(g, q[0], x, y, 0xFFFFD98A, 34, 1); for (var l : font.split(Component.literal(q[1]), rw - 38)) { g.text(font, l, x + 38, y, 0xFFC8D8D8, false); y += 10; } y += 4; }
+		if (on) mid(g, "10레벨 전직 때 고를 수 있어요 · 이미 직업이 있으면 운명의 현자에게 초기화", left + w / 2F, top + h - 20, 0xFFFFE9B0, w - 20, 1);
+		else mid(g, "가진 파편 " + shards(), left + 80, top + h - 26, shards() >= TimeLife.WAKE ? 0xFF8AF08A : 0xFFFF9A8A, 140, 1);
+	}
+	private int h0() { return 172; }
+	private int h1() { return h - 38; }
 
 	// ---------------- 카드 ----------------
 	private void cards(GuiGraphicsExtractor g) {

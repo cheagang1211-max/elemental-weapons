@@ -122,7 +122,7 @@ public class GameMenuScreen extends Screen {
 		int el = element(p), ty = foot + 8;
 		String job = gr.cls() <= 0 ? "견습 모험가" : d == null ? PlayerClass.of(gr.cls()).koName : Jobs.title(gr.cls(), d.branch(), d.stage());
 		Ui.fit(g, p.getGameProfile().name(), cx, ty, 0xFFFFFFFF, CARD - 12, 1F, true);
-		Ui.fit(g, "Lv " + gr.level() + " · " + (el >= 0 ? Element.values()[el].koName + " " : "") + job, cx, ty + 11, accent, CARD - 10, 0.85F, true);
+		Ui.fit(g, "Lv " + gr.level() + " · " + (el >= 0 && !PlayerClass.of(gr.cls()).special() ? PlayerClass.elementName(gr.cls(), el) + " " : "") + job, cx, ty + 11, accent, CARD - 10, 0.85F, true);
 		boolean max = gr.level() >= Growth.MAX_LEVEL;
 		float k = max ? 1 : Math.min(1, gr.xp() / (float) Growth.need(gr.level()));
 		g.fill(x + 8, ty + 22, x + CARD - 8, ty + 27, 0xFF0A0A16);

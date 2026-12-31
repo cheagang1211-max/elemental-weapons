@@ -67,7 +67,7 @@ public final class Tutorial {
 	private static String weapon(PlayerClass c) {
 		return switch (c) {
 			case MAGE -> "나무 지팡이"; case WARRIOR -> "나무 대검"; case BREAKER -> "나무 망치"; case KNIGHT -> "나무 검"; case ASSASSIN -> "나무 단검";
-			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; case SAMURAI -> "목검"; case BRAWLER -> "나무 권갑"; case GUNNER -> "나무 마총"; default -> "무기";
+			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; case SAMURAI -> "목검"; case BRAWLER -> "나무 권갑"; case GUNNER -> "나무 마총"; case CHRONOMANCER -> "시계바늘"; default -> "무기";
 		};
 	}
 
@@ -108,7 +108,7 @@ public final class Tutorial {
 			case 2 -> "Z: 바라보는 쪽으로 구르며 잠깐 무적";
 			case 3 -> "1층 남쪽 용의 둥지에서 용을 우클릭해 타세요 (대교로 걸어가도 돼요)";
 			case 4 -> switch (c) {
-				case MAGE, SUPPORT, RANGER, GUNNER -> "거리를 벌리고 싸우세요 · 밤에 몹이 더 많아요";
+				case MAGE, SUPPORT, RANGER, GUNNER, CHRONOMANCER -> "거리를 벌리고 싸우세요 · 밤에 몹이 더 많아요";
 				default -> "좌클릭을 이어 치면 콤보 · 밤에 몹이 더 많아요";
 			};
 			case 5 -> "레벨마다 포인트 2개 · 200레벨에 4스탯 모두 100 · 힘/마력/체력/민첩";
@@ -251,7 +251,7 @@ public final class Tutorial {
 	/** 직업의 나무 무기 (직업이 쓰는 종류 전부) */
 	private static ItemStack[] kit(PlayerClass c) {
 		java.util.List<ItemStack> out = new java.util.ArrayList<>();
-		for (WeaponType t : WeaponType.values()) if (t.playerClass() == c) out.add(new ItemStack(ModItems.WOODEN.get(t)));
+		for (WeaponType t : WeaponType.values()) if (t.playerClass() == c && ModItems.WOODEN.get(t) != null) out.add(new ItemStack(ModItems.WOODEN.get(t)));
 		return out.toArray(new ItemStack[0]);
 	}
 

@@ -301,6 +301,7 @@ public final class ModGrowth {
 	/** 직업 선택 (처음은 무료, 변경은 원소 정수 3개) */
 	public static void chooseClass(ServerPlayer p, int cls) {
 		if (cls <= 0 || cls >= com.elementalweapons.item.PlayerClass.values().length) return;
+		if (com.elementalweapons.item.PlayerClass.of(cls).special()) return;   // 특수 직업은 10레벨 전직에서만
 		Growth g = get(p);
 		if (g.cls() == cls) return;
 		if (g.cls() != 0) {

@@ -81,6 +81,7 @@ public final class ElementUlt extends Spell {
 			case KATANA -> switch (e) { case ELECTRIC -> "뇌광 일섬"; case FIRE -> "염천참"; case GRASS -> "벚꽃 난무"; case WIND -> "풍신 삼연참"; case LIGHT -> "월광 천참"; default -> null; };
 			case SHIELD -> switch (e) { case ELECTRIC -> "뇌전 결계"; case FIRE -> "화염 방벽"; case WATER -> "물의 장막"; case GRASS -> "가시 성벽"; case WIND -> "폭풍 방패"; case DARK -> "그림자 반격"; case LIGHT -> "성역의 방패"; };
 			case GAUNTLET -> switch (e) { case ELECTRIC -> "뇌신 연권"; case FIRE -> "염룡 승천권"; case WATER -> "해신의 권"; case GRASS -> "대지모신의 주먹"; case WIND -> "천풍 백보신권"; case DARK -> "나락 붕권"; case LIGHT -> "여래신장"; };
+			case CLOCK -> null;   // 시간술사는 GrandSkill.CHRONO
 			case GUN -> switch (e) { case ELECTRIC -> "초전자포"; case FIRE -> "유성 포격"; case WATER -> "절대영도 저격"; case GRASS -> "세계수의 씨앗"; case WIND -> "폭풍 개틀링"; case DARK -> "종말의 흑탄"; case LIGHT -> "성좌 일제사격"; };
 			default -> null;
 		};

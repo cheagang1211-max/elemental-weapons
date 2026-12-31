@@ -62,13 +62,13 @@ import com.elementalweapons.world.sky.Chronos;
 public final class TimeLife {
 	private TimeLife() {}
 
-	public static final int STAR = 0, GARDEN = 1, WORKSHOP = 2, LIBRARY = 3, RACE = 4, HEART = 5, CARDS = 6;
+	public static final int STAR = 0, GARDEN = 1, WORKSHOP = 2, LIBRARY = 3, RACE = 4, HEART = 5, CLOCK = 6, CARDS = 7;
 	/** 도시 중심 기준 장치 자리 (받침돌) */
-	public static final int[][] POST = {{36, 1, -36}, {-32, 1, -32}, {36, 2, 36}, {-36, 1, 41}, {12, 1, 24}, {0, Chronos.CAVE + 1, 15}};
-	public static final String[] TOP = {"lodestone", "flowering_azalea", "smithing_table", "lectern", "target", "beacon"};
-	public static final String[] NAME = {"별자리 관측대", "시간의 화분", "태엽 각인대", "열두 시각의 책", "시간 경주", "태엽 심장 지키기"};
-	private static final String[] SUB = {"우클릭: 별자리를 이으면 하루 한 번 별의 축복", "우클릭: 게임을 꺼도 자라는 시간 작물", "우클릭: 시간의 파편으로 몸에 새기는 능력", "우클릭: 도시에 숨은 열두 조각 찾기", "우클릭: 경주 셋 · 서버 순위", "우클릭: 몰려오는 적에게서 심장 지키기"};
-	private static final String[] COLOR = {"#A8C8FF", "#9CF08A", "#FFB060", "#E8C8FF", "#8FE8FF", "#FF8A7A"};
+	public static final int[][] POST = {{36, 1, -36}, {-32, 1, -32}, {36, 2, 36}, {-36, 1, 41}, {12, 1, 24}, {0, Chronos.CAVE + 1, 15}, {-12, 1, 24}};
+	public static final String[] TOP = {"lodestone", "flowering_azalea", "smithing_table", "lectern", "target", "beacon", "end_portal_frame"};
+	public static final String[] NAME = {"별자리 관측대", "시간의 화분", "태엽 각인대", "열두 시각의 책", "시간 경주", "태엽 심장 지키기", "멈춘 시계"};
+	private static final String[] SUB = {"우클릭: 별자리를 이으면 하루 한 번 별의 축복", "우클릭: 게임을 꺼도 자라는 시간 작물", "우클릭: 시간의 파편으로 몸에 새기는 능력", "우클릭: 도시에 숨은 열두 조각 찾기", "우클릭: 경주 셋 · 서버 순위", "우클릭: 몰려오는 적에게서 심장 지키기", "우클릭: 되살리면 특수 직업 시간술사가 열려요"};
+	private static final String[] COLOR = {"#A8C8FF", "#9CF08A", "#FFB060", "#E8C8FF", "#8FE8FF", "#FF8A7A", "#74F2CE"};
 
 	// ---------------- 저장 ----------------
 	private static final Codec<Map<String, Long>> CODEC = Codec.unboundedMap(Codec.STRING, Codec.LONG);
@@ -116,6 +116,7 @@ public final class TimeLife {
 			int t = server.getTickCount();
 			if (t % 40 == 13) for (ServerPlayer p : server.getPlayerList().getPlayers()) apply(p);
 			if (Chronos.done && t % 5 == 1) for (ServerPlayer p : server.overworld().players()) if (!p.isSpectator() && Chronos.inside(p.getX(), p.getZ())) pieces((ServerLevel) p.level(), p, t);
+			if (Chronos.done && t % 60 == 21) { Vec3 c = Vec3.atCenterOf(post(CLOCK)).add(0, 4.6, 0); if (server.overworld().getNearestPlayer(c.x, c.y, c.z, 40, false) != null) com.elementalweapons.skill.ChronoArts.face(server.overworld(), c, 1.5F, 0x74F2CE, 66, com.elementalweapons.skill.ChronoArts.STILL); }
 			if (Chronos.done && t % 30 == 11) for (int i = 0; i < POST.length; i++) {
 				Vec3 c = Vec3.atCenterOf(post(i)).add(0, 1.4, 0);
 				if (server.overworld().getNearestPlayer(c.x, c.y, c.z, 30, false) != null) Fx.burst(server.overworld(), Fx.dust(Integer.parseInt(COLOR[i].substring(1), 16), 1.1F), c, 4, .35, .015);
@@ -129,7 +130,7 @@ public final class TimeLife {
 		ClockEvents.initialize(); SkyRace.initialize(); HeartDefense.initialize();
 	}
 
-	/** 받침돌 여섯 개 놓기 (이미 지어진 도시에도) */
+	/** 받침돌 일곱 개 놓기 (이미 지어진 도시에도) */
 	public static void build(ServerLevel l) {
 		for (int i = 0; i < POST.length; i++) {
 			BlockPos b = post(i); l.getChunk(b);
@@ -179,6 +180,7 @@ public final class TimeLife {
 			case WORKSHOP -> engrave(p, a.a);
 			case RACE -> SkyRace.start(p, a.a);
 			case HEART -> HeartDefense.start(p);
+			case CLOCK -> awaken(p);
 			default -> { }
 		}
 	}
@@ -257,6 +259,21 @@ public final class TimeLife {
 		if (v == 0) { if (cur != null) i.removeModifier(key); } else if (cur == null || cur.amount() != v) i.addOrUpdateTransientModifier(new AttributeModifier(key, v, op));
 	}
 
+	// ---------------- 멈춘 시계: 특수 직업 시간술사 ----------------
+	public static final int WAKE = 12;
+	/** 시간술사를 고를 수 있는지 (한 번 열면 모든 캐릭터에 열림) */
+	public static boolean chrono(Player p) { return get(p, "chronomancer") != 0; }
+	static void awaken(ServerPlayer p) {
+		if (chrono(p) || !take(p, shard(), WAKE)) return;
+		set(p, "chronomancer", 1); Achieve.grant(p, "time/chronomancer");
+		ServerLevel l = (ServerLevel) p.level(); Vec3 c = Vec3.atCenterOf(post(CLOCK));
+		com.elementalweapons.skill.ChronoArts.face(l, c.add(0, 4.6, 0), 2.6F, 0x74F2CE, 70, 0); com.elementalweapons.skill.ChronoArts.face(l, c.add(0, -.4, 0), 6, 0xFFC860, 60, com.elementalweapons.skill.ChronoArts.FLAT);
+		com.elementalweapons.spell.Vfx.beam(l, c, c.add(0, 24, 0), 1.4F, 0x74F2CE, 40, com.elementalweapons.spell.Vfx.GROW);
+		Fx.sound(l, c, SoundEvents.BELL_BLOCK, 2, .6F); Fx.sound(l, c, SoundEvents.BEACON_ACTIVATE, 1.4F, 1.4F); Fx.sound(l, c, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
+		p.sendSystemMessage(Component.literal("⌛ 멈춘 시계가 다시 움직입니다! 특수 직업 「시간술사」가 열렸습니다.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		p.sendSystemMessage(Component.literal(ModGrowth.get(p).cls() > 0 ? "이미 직업이 있다면 운명의 현자에게 초기화를 받은 뒤 다시 전직할 때 고를 수 있어요. (새 캐릭터도 가능)" : "10레벨 전직 때 고를 수 있어요.").withStyle(ChatFormatting.GRAY));
+	}
+
 	// ---------------- 도서관: 열두 시각의 조각 ----------------
 	private static final int TOPY = 9999;
 	/** 도시 중심 기준 자리. TOPY = 그 자리의 가장 높은 곳 */
@@ -316,6 +333,8 @@ public final class TimeLife {
 		// 조각
 		for (int i = 0; i < 12; i++) found(p, i);
 		if (get(p, "hours") != 4095) bad.append(" 조각");
+		// 멈춘 시계
+		p.getInventory().clearContent(); awaken(p); if (chrono(p)) bad.append(" 공짜시계"); p.getInventory().add(new ItemStack(shard(), WAKE)); awaken(p); if (!chrono(p) || count(p, shard()) != 0) bad.append(" 시계");
 		p.setAttached(DATA, keep); apply(p); p.getInventory().clearContent();
 		return bad + HeartDefense.trial(l, p) + SkyRace.trial(l, p) + ClockEvents.trial(l, p);
 	}

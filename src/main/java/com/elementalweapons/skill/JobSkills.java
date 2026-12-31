@@ -63,10 +63,17 @@ public final class JobSkills {
 		catch (Throwable t) { com.elementalweapons.ElementalWeaponsMod.LOGGER.error("[JOB] 기술 오류", t); ok = false; }
 		if (!ok) return;
 		int cd = (int) Math.round(cooldown(d.stage()) * (1 - ModGrowth.paragon(p).cooldownCut()));
+		if (cls == 13) cd = ChronoArts.cut(p, cd);
 		READY.put(p.getUUID(), now + cd);
 		SkillNet.sendCooldown(p, SLOT, cd);
 		p.sendOverlayMessage(Component.literal("✦ " + Jobs.skill(cls, d.branch(), d.stage())).withStyle(st -> st.withColor(ElementFx.color(e)).withBold(true)));
-		com.elementalweapons.spell.WeaponVisual.announce(p, 200 + (cls + d.branch()) % 4);
+		com.elementalweapons.spell.WeaponVisual.announce(p, cls == 13 ? 453 : 200 + (cls + d.branch()) % 4);
+	}
+
+	/** 남은 대기시간을 k배로 줄임 (시간 가속) */
+	static void hasten(ServerPlayer p, float k) {
+		Long r = READY.get(p.getUUID()); long now = p.level().getGameTime();
+		if (r != null && r > now) { int left = Math.round((r - now) * k); READY.put(p.getUUID(), now + left); SkillNet.sendCooldown(p, SLOT, left); }
 	}
 
 	private static void hurt(ServerLevel l, Player p, LivingEntity e, float dmg) { Fx.hurt(l, p, e, dmg); e.damageCooldownTime = 0; }
@@ -86,6 +93,7 @@ public final class JobSkills {
 		Vec3 pos = p.position(), look = Fx.flatLook(p), chest = pos.add(0, 1, 0);
 		int c1 = ElementFx.color(e);
 		switch (cls * 10 + b) {
+			case 131, 132 -> { return ChronoArts.job(l, p, b, awake, m); }
 			case 11 -> {   // 원소술사: 원소 폭격 — 하늘에서 원소 덩어리가 연달아 떨어짐
 				Vec3 tg = Fx.lookPoint(p, 30);
 				SpellManager.add(new MagicCircle(l, p, e, tg.add(0, 12, 0), awake ? 8 : 6, 60, false));

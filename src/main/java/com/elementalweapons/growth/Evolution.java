@@ -67,6 +67,10 @@ public final class Evolution {
 		if (!pending(p) || el < 0 || el >= Element.values().length) return;
 		if (cls <= 0 || cls >= PlayerClass.values().length) cls = ModGrowth.get(p).cls();
 		if (cls <= 0) return;
+		if (PlayerClass.of(cls).special()) {
+			if (!com.elementalweapons.chronos.TimeLife.chrono(p)) { p.sendOverlayMessage(Component.literal("시간술사는 크로노스의 '멈춘 시계'를 되살려야 고를 수 있습니다").withStyle(ChatFormatting.RED)); return; }
+			el = Element.LIGHT.ordinal();   // 속성이 없는 직업: 자리만 빌림
+		}
 		Element e = Element.values()[el];
 		ModGrowth.set(p, ModGrowth.get(p).withClass(cls));
 		PlayerClass c = PlayerClass.of(cls);
@@ -109,7 +113,7 @@ public final class Evolution {
 		ElementFx.rune(l, ElementFx.color(e), p.position(), 3, 40, 6F);
 		for (double y = 0; y < 8; y += 0.6) Fx.at(l, ElementFx.particle(e), p.position().add(0, y, 0));
 		Fx.sound(l, p.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1.2F);
-		p.sendSystemMessage(Component.literal("✦ 전직! " + e.koName + " 속성의 " + c.koName + "이(가) 되었습니다. (사용 무기: " + c.weapons + ") X·C 스킬이 열렸습니다.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		p.sendSystemMessage(Component.literal("✦ 전직! " + (c.special() ? "속성에 매이지 않는 " : e.koName + " 속성의 ") + c.koName + "이(가) 되었습니다. (사용 무기: " + c.weapons + ") X·C 스킬이 열렸습니다.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		Tutorial.evolved(p);
 	}
 

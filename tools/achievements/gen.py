@@ -111,6 +111,7 @@ adv(f"{T}/tower", f"{T}/arrive", "minecraft:lodestone", "첫 계단", "시련의
 adv(f"{T}/tower10", f"{T}/tower", "minecraft:copper_block", "얼어붙은 문 앞", "시련의 탑 10층을 넘는다", frame="goal")
 adv(f"{T}/tower20", f"{T}/tower10", "minecraft:lightning_rod", "구름 위의 계단", "시련의 탑 20층을 넘는다", frame="goal")
 adv(f"{T}/star", f"{T}/arrive", "minecraft:spyglass", "별을 잇는 손", "천문대에서 별자리를 완성한다", frame="task")
+adv(f"{T}/chronomancer", f"{T}/shard", "chronos_clockhand", "시간의 주인", "멈춘 시계를 되살려 시간술사의 길을 연다", frame="goal")
 adv(f"{T}/garden", f"{T}/arrive", "minecraft:flowering_azalea", "기다림의 열매", "시간의 화분에서 작물을 거둔다", frame="task")
 adv(f"{T}/engrave", f"{T}/shard", "minecraft:smithing_table", "몸에 새긴 태엽", "태엽 각인 하나를 끝까지 새긴다", frame="goal")
 adv(f"{T}/hours", f"{T}/arrive", "minecraft:lectern", "열두 시각의 이야기", "도시에 숨은 시각의 조각 열둘을 모두 찾는다", frame="challenge")

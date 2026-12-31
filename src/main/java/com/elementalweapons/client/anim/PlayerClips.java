@@ -122,11 +122,22 @@ public final class PlayerClips {
 		"마총 포격|H|38|rx -1.2 -1.57 -1.5;lx -1.1 -1.5 -1.45;ly .3 .4 .4;bx 0 .12 .08;dip .3 1.4 1.2;rl 0 -.7 -.6;ll 0 .6 .5",
 		"마총 속성탄|S|16|rx -1 -1.57 -1.9;lx -.4 -.6 -.5;by .3 -.3 -.1;dip 0 .8 .5;rl 0 -.4 -.3;ll 0 .4 .3",
 		"마총 궁극기|R|36|rx -1 -1.57 -1.6;lx -1 -1.5 -1.45;ly .3 .4 .4;bx 0 .15 .1;dip .4 1.5 1.3;rl 0 -.7 -.6;ll 0 .6 .5",
+		// ---- 시계바늘(시간술사) 86~91
+		"시간 되감기|S|16|dip 0 1 .5;rx -1.2 -1.2 -1;lx -1.2 -1.2 -1;bx -.2 -.1 0",
+		"시간 가속|S|18|rx -1 -2.9 -2.4;lx -.8 -2.6 -2;bx .2 -.3 -.1",
+		"시간 정지|S|24|rx -.6 -1.5 -1.4;lx -.6 -1.55 -1.5;by -.6 .6 .4",
+		"황금 시계|S|18|rx -2.6 -2.9 -1.6;lx -2.2 -2.4 -2;bx -.2 -.3 .1",
+		"크로노스의 종언|R|186|rx -1.2 -2.6 -1;lx -1.2 -2.4 -.8;bx 0 -.2 .3",
+		"과거의 나|S|18|rx -.8 -1.3 -1.2;lx -.8 -1.3 -1.2;bx .2 -.2 0",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server == 453) return 91;                                 // 시계바늘 V
+		if (server >= 450) return 86 + Math.min(2, server - 450);   // 시계바늘 Z·X·C
+		if (server == 113) return 89;                                 // 시계바늘 우클릭
+		if (server == 313) return 90;                                 // 시계바늘 궁극기
 		if (server == 441) return 85;                                 // 마총 슬라이딩
 		if (server == 440) return 84;                                 // 마총 장전
 		if (server >= 430) return 79 + Math.min(2, server - 430);   // 마총 Z·X·C

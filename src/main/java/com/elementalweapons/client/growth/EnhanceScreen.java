@@ -108,7 +108,7 @@ public class EnhanceScreen extends Screen {
 		g.text(font, "필요한 재료", left + 14, y - 12, 0xFFFFD34D, false);
 		int col = 0;
 		col = mat(g, ModItems.ENHANCE_STONE, cost.stones(), col, y);
-		col = mat(g, Enhancement.crystalFor(ew.element()), cost.crystals(), col, y);
+		col = mat(g, Enhancement.crystalFor(ew), Enhancement.crystals(ew, cost), col, y);
 		col = mat(g, Enhancement.dust(), cost.dust(), col, y);
 		if (cost.essence() > 0) col = mat(g, ModItems.ELEMENT_ESSENCE, cost.essence(), col, y);
 		String why = Enhancement.problem(p, protect);

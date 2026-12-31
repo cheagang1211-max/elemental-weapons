@@ -14,7 +14,16 @@ public enum PlayerClass {
 	LANCER("기동전사", "Lancer", "창", 0xFF4FE3FF),
 	SAMURAI("사무라이", "Samurai", "카타나", 0xFFFF5A6E),
 	BRAWLER("격투가", "Brawler", "권갑", 0xFFFF9A3C),
-	GUNNER("총사", "Gunner", "마총", 0xFFE8C46A);
+	GUNNER("총사", "Gunner", "마총", 0xFFE8C46A),
+	/** 특수 직업: 속성이 없고, 크로노스에서 열어야 고를 수 있음 */
+	CHRONOMANCER("시간술사", "Chronomancer", "시계바늘", 0xFF74F2CE);
+
+	/** 속성에 매이지 않는 특수 직업인지 */
+	public boolean special() { return this == CHRONOMANCER; }
+	/** 화면에 보일 속성 이름 (특수 직업은 '시간') */
+	public static String elementName(int cls, int el) { return of(cls).special() ? "시간" : el >= 0 && el < Element.values().length ? Element.values()[el].koName : ""; }
+	/** 화면에 쓸 속성 색 (속성이 없으면 fallback) */
+	public static int elementColor(int cls, int el, int fallback) { return of(cls).special() ? of(cls).color & 0xFFFFFF : el >= 0 && el < Element.values().length ? Element.values()[el].color : fallback; }
 
 	public final String koName, enName, weapons;
 	public final int color;

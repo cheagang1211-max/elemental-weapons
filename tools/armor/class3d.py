@@ -2,7 +2,7 @@
 상자마다 텍스처 자리를 따로 잡아(겹치지 않게) 면마다 음영·테두리·재질 무늬를 2배 해상도로 직접 그림.
 출력: ClassArmorMesh.java (직업별 LayerDefinition), armor_deco/class/<직업>_<속성>(.png/_glow.png), 평면 갑옷 텍스처, 장비 JSON
 """
-import json, math, os, random
+import json, math, os, random, sys
 from PIL import Image
 
 HERE = os.path.dirname(__file__)
@@ -26,7 +26,7 @@ EL = {   # 주색, 짙은색, 빛
 }
 GOLD = (226, 178, 64)
 SILVER = (196, 202, 214)
-CLOTH_CLASSES = {"mage", "assassin", "support", "reaper", "ranger", "brawler", "gunner"}
+CLOTH_CLASSES = {"mage", "assassin", "support", "reaper", "ranger", "brawler", "gunner", "chronomancer"}
 
 def mix(a, b, t): return tuple(max(0, min(255, int(round(a[i] + (b[i] - a[i]) * t)))) for i in range(3))
 def mul(c, f): return tuple(max(0, min(255, int(v * f))) for v in c)
@@ -56,6 +56,8 @@ def palette(cls, el):
         P.update(cloth=mix(m, (226, 120, 40), 0.22), cloth2=mix(m, (250, 244, 230), 0.72), dark=mix(d, (30, 24, 24), 0.4), trim=GOLD, bone=(236, 226, 204), leather=(92, 58, 38), metal=mix((150, 146, 150), m, 0.2))
     elif cls == "gunner":
         P.update(cloth=mix((62, 46, 40), m, 0.28), cloth2=m, dark=(34, 26, 26), trim=mix(GOLD, m, 0.1), leather=(104, 64, 38), metal=mix((150, 152, 164), m, 0.15), feather=mix((240, 236, 226), g, 0.4))
+    elif cls == "chronomancer":   # 속성 없음: 늘 같은 색 (짙은 청록 · 상아 · 금 · 민트빛)
+        P.update(cloth=(24, 74, 76), cloth2=(238, 228, 204), dark=(14, 34, 42), trim=GOLD, leather=(84, 58, 44), metal=(206, 178, 116), glow=(140, 255, 216), gem=(70, 236, 190), feather=(238, 228, 204))
     elif cls == "warrior":
         P.update(cloth=mix(m, (100, 40, 20), 0.4), cloth2=mix(m, (60, 40, 30), 0.5), dark=(54, 34, 20), trim=(160, 118, 64), metal=(140, 140, 148))
     return P
@@ -612,6 +614,70 @@ def build():
         o.add(bone, (-2.6, 6.6, -2.6, 5.2, 5.0, 5.2), "dark", slot="f")
         for k in range(2): o.add(bone, (-2.75, 7.6 + k * 1.8, -2.75, 5.5, 0.6, 5.5), "trim", slot="f")
     outfits["gunner"] = o
+
+    # ===================== 시간술사: 크로노스의 시간술사 (속성 없음) =====================
+    o = Outfit("chronomancer")
+    # 머리: 뒤에 세운 시계 문자판 관 + 이마 톱니 + 외알 안경
+    o.add("head", (-4.8, -7.6, -4.8, 9.6, 1.3, 9.6), "gold", slot="h")
+    g0 = o.add("head", (-1.5, -1.5, -0.4, 3.0, 3.0, 0.8), "gold", (0, -7.6, -5.0), (0, 0, 0), slot="h")
+    o.add("head", (-1.5, -1.5, -0.35, 3.0, 3.0, 0.7), "gold", (0, 0, 0), (0, 0, 0.785), parent=g0)
+    o.add("head", (-0.8, -0.8, -0.7, 1.6, 1.6, 0.6), "gem", (0, 0, 0), (0, 0, 0.785), parent=g0)
+    o.add("head", (-1.3, -1.3, -0.25, 2.6, 2.6, 0.5), "gold", (2.0, -3.9, -4.6), (0, 0, 0.785), slot="h")
+    o.add("head", (-0.8, -0.8, -0.35, 1.6, 1.6, 0.5), "glow", (2.0, -3.9, -4.7), (0, 0, 0.785), slot="h")
+    o.add("head", (-0.12, 0, -0.12, 0.25, 4.0, 0.25), "gold", (3.6, -3.2, -4.6), (0, 0, -0.25), slot="h", anim="t")
+    crown = o.add("head", (0, 0, 0, 0, 0, 0), "none", (0, -9.4, 4.9), (-0.12, 0, 0), slot="h")
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        o.add("head", (-1.0, -0.45, -0.35, 2.0, 0.9, 0.7), "gold", (math.cos(a) * 6.0, math.sin(a) * 6.0, 0), (0, 0, a + math.pi / 2), parent=crown)
+    for k in range(12):
+        a = 2 * math.pi * k / 12; b = k % 3 == 0
+        o.add("head", (-0.3 if not b else -0.45, -0.6 if not b else -1.0, -0.3, 0.6 if not b else 0.9, 1.2 if not b else 2.0, 0.6), "glow" if b else "cloth2", (math.cos(a) * 4.7, math.sin(a) * 4.7, 0), (0, 0, a + math.pi / 2), parent=crown)
+        if b: o.add("head", (-0.6, -1.6, -0.3, 1.2, 3.2, 0.6), "gold", (math.cos(a) * 7.6, math.sin(a) * 7.6, 0), (0, 0, a + math.pi / 2), parent=crown)
+    o.add("head", (-0.35, -4.2, -0.45, 0.7, 4.6, 0.5), "glow", (0, 0, 0), (0, 0, -0.5), parent=crown)
+    o.add("head", (-0.45, -3.0, -0.6, 0.9, 3.3, 0.5), "cloth2", (0, 0, 0), (0, 0, 0.95), parent=crown)
+    # 높은 깃 + 두 겹 어깨 망토 + 목 회중시계
+    o.add("body", (-4.7, -3.6, 0, 9.4, 4.0, 0.9), "cloth", (0, 0.4, 2.0), (-0.24, 0, 0), bands="edge")
+    for s in (-1, 1):
+        o.add("body", (-0.45, -3.0, -2.0, 0.9, 3.4, 4.0), "cloth", (4.4 * s, 0.2, 0.2), (0, 0, 0.26 * s), bands="edge")
+    o.add("body", (-5.7, -0.8, -3.3, 11.4, 3.2, 6.6), "cloth2", bands="bottom")
+    o.add("body", (-5.3, 1.6, -3.15, 10.6, 2.6, 6.3), "cloth", bands="bottom")
+    for s in (-1, 1):
+        o.add("body", (-0.15, 0, -0.15, 0.3, 4.4, 0.3), "gold", (1.9 * s, 0.8, -3.6), (0, 0, 0.42 * s))
+    w = o.add("body", (-1.6, -1.6, -0.5, 3.2, 3.2, 0.9), "gold", (0, 6.0, -3.5), (0, 0, 0))
+    o.add("body", (-1.6, -1.6, -0.45, 3.2, 3.2, 0.8), "gold", (0, 0, 0), (0, 0, 0.785), parent=w)
+    o.add("body", (-1.2, -1.2, -0.75, 2.4, 2.4, 0.5), "cloth2", (0, 0, 0), (0, 0, 0.785), parent=w, bands="none")
+    o.add("body", (-0.2, -1.2, -0.95, 0.4, 1.3, 0.3), "dark", parent=w); o.add("body", (-0.2, -0.9, -0.95, 0.4, 1.0, 0.3), "glow", (0, 0, 0), (0, 0, 1.9), parent=w)
+    # 어깨 톱니바퀴 (왼쪽 큰 것, 오른쪽 작은 것) + 넓은 소매
+    for bone, x, n, r in (("left_arm", 1.4, 10, 3.2), ("right_arm", -1.4, 8, 2.4)):
+        s = 1 if x > 0 else -1
+        hub = o.add(bone, (-0.6, -1.3, -1.3, 1.2, 2.6, 2.6), "gem", (x + s * 2.6, -1.6, 0), (0, 0, 0.35 * s))
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            o.add(bone, (-0.5, -0.8, -1.05, 1.0, 1.6, 2.1), "gold", (0, math.sin(a) * r * 0.72, math.cos(a) * r * 0.72), (a, 0, 0), parent=hub)
+            o.add(bone, (-0.4, -0.45, -0.5, 0.8, 0.9, 1.0), "trim", (0, math.sin(a) * r, math.cos(a) * r), (-a, 0, 0), parent=hub)
+    sleeve(o, "cloth", "trim", flare=0.9, glow_ring=True)
+    # 허리: 넓은 띠 + 톱니 버클 + 모래시계
+    o.add("body", (-5.0, 8.6, -3.1, 10.0, 2.4, 6.2), "cloth2", bands="edge")
+    b = o.add("body", (-1.3, -1.3, -0.5, 2.6, 2.6, 0.8), "gold", (0, 9.8, -3.4)); o.add("body", (-1.3, -1.3, -0.45, 2.6, 2.6, 0.7), "gold", (0, 0, 0), (0, 0, 0.785), parent=b); o.add("body", (-0.6, -0.6, -0.8, 1.2, 1.2, 0.5), "gem", parent=b)
+    hg = o.add("body", (-1.1, 0, -1.1, 2.2, 0.6, 2.2), "gold", (-5.7, 10.4, -0.6), (0, 0, 0.1), anim="t")
+    for y, r in ((0.6, 0.9), (1.4, 0.55), (2.0, 0.55), (2.6, 0.9)): o.add("body", (-r, y, -r, 2 * r, 0.8, 2 * r), "glow", parent=hg)
+    o.add("body", (-1.1, 3.4, -1.1, 2.2, 0.6, 2.2), "gold", parent=hg)
+    # 외투 자락 (앞 트임, 상앗빛 안감) + 등 망토에 시계 고리
+    robe_skirt(o, "cloth", "trim", 11.4, open_front=True, inner="cloth2")
+    cape = o.add("body", (-5.0, 0, 0, 10.0, 21, 0.8), "cloth", (0, 0.4, 3.3), anim="c", bands="bottom")
+    o.add("body", (-5.1, 0, -0.1, 10.2, 1.4, 1.0), "trim", parent=cape)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        o.add("body", (-0.8, -0.35, 0, 1.6, 0.7, 0.4), "gold", (math.cos(a) * 3.7, 9.0 + math.sin(a) * 3.7, 0.8), (0, 0, a + math.pi / 2), parent=cape)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        o.add("body", (-0.2, -0.5, 0, 0.4, 1.0, 0.35), "glow", (math.cos(a) * 2.7, 9.0 + math.sin(a) * 2.7, 0.8), (0, 0, a + math.pi / 2), parent=cape)
+    o.add("body", (-0.25, -2.4, 0, 0.5, 2.6, 0.4), "glow", (0, 9.0, 0.85), (0, 0, -0.5), parent=cape)
+    o.add("body", (-0.3, -1.7, 0, 0.6, 1.9, 0.4), "cloth2", (0, 9.0, 0.85), (0, 0, 1.1), parent=cape)
+    # 등 뒤에서 도는 시각 고리
+    ring(o, "body", 12, 9.0, (0, 5, 7.4), (0.7, 2.0, 0.5), "glow", "c", "r")
+    boots(o, "dark", "trim")
+    outfits["chronomancer"] = o
     return outfits
 
 # ------------------------------------------------------------------ 텍스처 자리 배정
@@ -842,6 +908,8 @@ def main():
     os.makedirs(f"{T}/armor_deco/class", exist_ok=True)
     for cls, o in outfits.items():
         for el in ELS:
+            if cls == "chronomancer" and el not in ("light", "neutral"): continue   # 속성이 없는 직업
+            if len(sys.argv) > 1 and cls != sys.argv[1]: continue
             P = palette(cls, el)
             img, gl = textures(o, P)
             img.save(f"{T}/armor_deco/class/{cls}_{el}.png", optimize=True); gl.save(f"{T}/armor_deco/class/{cls}_{el}_glow.png", optimize=True)

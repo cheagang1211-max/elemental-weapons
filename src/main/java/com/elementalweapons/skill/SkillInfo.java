@@ -26,6 +26,7 @@ public final class SkillInfo {
 			case KATANA -> new Info[]{new Info("섬광 발도", 100), new Info("천 개의 칼날", 200), new Info("월하 일섬", 480)};
 			case GAUNTLET -> new Info[]{new Info("순보 붕권", 100), new Info("백열권", 180), new Info("유성각", 480)};
 			case GUN -> new Info[]{new Info("전술 구르기", 120), new Info("산탄 폭격", 160), new Info("마탄 포격", 500)};
+			case CLOCK -> new Info[]{new Info("시간 되감기", 240), new Info("시간 가속", 440), new Info("시간 정지", 640)};
 		};
 	}
 

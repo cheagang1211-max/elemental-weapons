@@ -86,6 +86,9 @@ public final class Enhancement {
 			case WIND -> "gale_crystal"; case DARK -> "umbral_crystal"; case LIGHT -> "radiant_crystal";
 		});
 	}
+	/** 시간술사의 시계바늘은 속성 수정 대신 시간의 파편을 절반만 씀 */
+	public static Item crystalFor(ElementalWeaponItem w) { return w.type() == WeaponType.CLOCK ? ModBlocks.item("time_shard") : crystalFor(w.element()); }
+	public static int crystals(ElementalWeaponItem w, Cost c) { return w.type() == WeaponType.CLOCK ? (c.crystals + 1) / 2 : c.crystals; }
 	public static Item dust() { return ModBlocks.item("element_dust"); }
 
 	public static int count(Inventory inv, Item item) {
@@ -133,7 +136,7 @@ public final class Enhancement {
 		Cost c = cost(n);
 		Inventory inv = p.getInventory();
 		if (count(inv, ModItems.ENHANCE_STONE) < c.stones) return "강화석이 부족합니다";
-		if (count(inv, crystalFor(ew.element())) < c.crystals) return "속성 수정이 부족합니다";
+		if (count(inv, crystalFor(ew)) < crystals(ew, c)) return ew.type() == WeaponType.CLOCK ? "시간의 파편이 부족합니다" : "속성 수정이 부족합니다";
 		if (count(inv, dust()) < c.dust) return "원소 가루가 부족합니다";
 		if (count(inv, ModItems.ELEMENT_ESSENCE) < c.essence) return "원소 정수가 부족합니다";
 		if (protect && count(inv, ModItems.BLESS_STONE) < 1) return "천상의 가호석이 없습니다";
@@ -187,7 +190,7 @@ public final class Enhancement {
 		Cost c = cost(n);
 		Inventory inv = p.getInventory();
 		take(inv, ModItems.ENHANCE_STONE, c.stones);
-		take(inv, crystalFor(ew.element()), c.crystals);
+		take(inv, crystalFor(ew), crystals(ew, c));
 		take(inv, dust(), c.dust);
 		take(inv, ModItems.ELEMENT_ESSENCE, c.essence);
 		var pos = p.position().add(0, 1.1, 0);

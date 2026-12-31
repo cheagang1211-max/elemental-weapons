@@ -62,6 +62,7 @@ public final class DevSelfTest {
 			if (tick == 21) for (int rg = 0; rg < 7; rg++) com.elementalweapons.world.sky.TownMines.trialAt(level, rg);
 			if (tick == 450) checkMines(level);
 			if (tick == 451) checkTime(level);
+			if (tick >= 20 && tick <= 440) checkChrono(level, tick - 20);
 			if (tick >= 20 && tick <= 420) checkKatana(level, tick - 20);
 			int idx = (tick - 20) / PER_BOSS;
 			int k = (tick - 20) % PER_BOSS;
@@ -122,6 +123,9 @@ public final class DevSelfTest {
 			var other = t == com.elementalweapons.item.WeaponType.STAFF ? com.elementalweapons.item.WeaponType.BOW : com.elementalweapons.item.WeaponType.STAFF;
 			com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(20, 0, 0, 0, 0, 0, 0, 0));
 			com.elementalweapons.growth.Evolution.reset(p);
+			boolean time = t == com.elementalweapons.item.WeaponType.CLOCK;   // 시간술사: 열지 않으면 고를 수 없고, 열면 속성 없이(빛 자리)
+			var want = time ? com.elementalweapons.item.Element.LIGHT : el[2];
+			if (time) { com.elementalweapons.chronos.TimeLife.set(p, "chronomancer", 0); com.elementalweapons.growth.Evolution.choose(p, cls, 2); if (com.elementalweapons.growth.ModGrowth.get(p).cls() == cls) { bad++; out.append(" 잠긴 시간술사가 골라짐"); } com.elementalweapons.chronos.TimeLife.set(p, "chronomancer", 1); }
 			var strong = new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[1], t));
 			com.elementalweapons.item.Enhancement.apply(strong, 7, 2);
 			inv.setItem(3, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[0], t)));
@@ -133,7 +137,7 @@ public final class DevSelfTest {
 			for (int i = 0; i < inv.getContainerSize(); i++) {
 				var s = inv.getItem(i);
 				if (!(s.getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w)) continue;
-				if (w.element() != el[2] || w.type().playerClass() != t.playerClass()) wrong++;
+				if (w.element() != want || w.type().playerClass() != t.playerClass()) wrong++;
 				else if (w.type() == t) { same++; lv = com.elementalweapons.item.Enhancement.level(s); }
 			}
 			boolean ok = same == 1 && wrong == 0 && lv == 7 && inv.countItem(net.minecraft.world.item.Items.DIAMOND) == 9;
@@ -224,6 +228,46 @@ public final class DevSelfTest {
 	private static final ItemEntity[] PULL = new ItemEntity[4];
 	private static final StringBuilder DM = new StringBuilder();
 	/** 용: 내리면 바로 둥지로. 자력: 가까운 것만 끌려와 주워지고, 먼 것·내가 버린 것·가방이 가득 찬 때는 그대로 */
+	// ---------------- 시간술사
+	private static net.minecraft.server.level.ServerPlayer CP; private static final StringBuilder CHRONO = new StringBuilder(); private static final List<net.minecraft.world.entity.Mob> CM = new ArrayList<>(); private static net.minecraft.world.entity.projectile.arrow.Arrow CA; private static float chp;
+	private static void cwant(String what, boolean ok) { if (!ok) CHRONO.append(' ').append(what); }
+	private static float csum() { float s = 0; for (var m : CM) s += m.getHealth(); return s; }
+	private static void cmobs(ServerLevel l) {
+		for (var m : CM) m.discard(); CM.clear();
+		for (int i = -1; i <= 1; i++) { var m = EntityTypes.HUSK.create(l, EntitySpawnReason.COMMAND); m.addTag(com.elementalweapons.world.VanillaPurge.ALLOWED); m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000); m.setHealth(1000); m.setPersistenceRequired(); m.snapTo(40.5 + i * 1.5, 291, 47.5); l.addFreshEntity(m); CM.add(m); }
+		chp = csum();
+	}
+	/** 해금·평타·황금 시계·정지·모래시계·되감기·궁극기가 실제로 맞고, 멈춘 적이 다시 풀리는지 */
+	private static void checkChrono(ServerLevel l, int t) {
+		if (t == 0) {
+			for (int x = 24; x <= 56; x++) for (int z = 30; z <= 62; z++) l.setBlock(new net.minecraft.core.BlockPos(x, 290, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+			CP = net.fabricmc.fabric.api.entity.FakePlayer.get(l, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-chrono".getBytes()), "ew_chrono"));
+			CP.setPos(40.5, 291, 40.5); CP.setYRot(0); CP.setXRot(4); CP.setOnGround(true);
+			com.elementalweapons.growth.ModGrowth.set(CP, new com.elementalweapons.growth.Growth(60, 0, 0, 0, 0, 0, 0, 0)); com.elementalweapons.growth.Evolution.reset(CP); CP.getInventory().clearContent(); com.elementalweapons.chronos.TimeLife.set(CP, "chronomancer", 1);
+			com.elementalweapons.growth.Evolution.choose(CP, 13, 2); cwant("전직", com.elementalweapons.growth.ModGrowth.get(CP).cls() == 13);
+			CP.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.CLOCKHAND)); cmobs(l);
+		}
+		if (t > 420 || CP == null) return;
+		if (t % 2 == 0 && t < 412) com.elementalweapons.skill.ChronoArts.remember(CP);
+		if (t >= 4 && t < 60 && t % 11 == 4) com.elementalweapons.skill.Combo.swing(CP);
+		if (t == 64) { cwant("평타(시각 " + com.elementalweapons.skill.ChronoArts.hour(CP) + ")", com.elementalweapons.skill.ChronoArts.hour(CP) >= 4 && csum() < chp); cmobs(l); com.elementalweapons.spell.ElementSkills.cast(com.elementalweapons.item.WeaponType.CLOCK, com.elementalweapons.item.Element.LIGHT, l, CP); }
+		if (t == 152) {
+			cwant("황금 시계", csum() < chp - 60); cmobs(l); CA = new net.minecraft.world.entity.projectile.arrow.Arrow(l, 40.5, 293, 48.5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null); CA.setDeltaMovement(.05, 0, 0); l.addFreshEntity(CA);
+			com.elementalweapons.skill.Skills.cast(CP, 2);
+		}
+		if (t == 166) cwant("정지(멈춤 " + com.elementalweapons.skill.ChronoArts.held() + ")", com.elementalweapons.skill.ChronoArts.held() == 3 && CM.stream().allMatch(net.minecraft.world.entity.Mob::isNoAi) && CA.isAlive() && CA.getDeltaMovement().lengthSqr() < 1e-6);
+		if (t == 212) { for (var m : CM) m.discard(); CM.clear(); }                 // 멈춘 채 사라져도 문제없는지 (보스 점검이 이때 몹을 치움)
+		if (t == 240) { cwant("정지 풀림 " + com.elementalweapons.skill.ChronoArts.held(), com.elementalweapons.skill.ChronoArts.held() == 0 && !CA.isAlive()); cmobs(l); com.elementalweapons.spell.GrandSkill.cast(l, CP, com.elementalweapons.item.Element.LIGHT, com.elementalweapons.spell.GrandSkill.CHRONO); }
+		if (t == 300) cwant("궁극기 붙잡기", CM.stream().allMatch(net.minecraft.world.entity.Mob::isNoAi));
+		if (t == 408) { cwant("궁극기 피해 " + (chp - csum()), csum() < chp - 300); CP.setHealth(6); com.elementalweapons.skill.Skills.cast(CP, 0); }
+		if (t == 419) { cwant("되감기 회복 " + CP.getHealth(), CP.getHealth() > 8); com.elementalweapons.skill.Skills.cast(CP, 1); cwant("가속", CP.hasEffect(net.minecraft.world.effect.MobEffects.SPEED)); }
+		if (t == 420) {
+			boolean ok = CHRONO.isEmpty(); if (!ok) failures++;
+			ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} CHRONO 시간술사 해금·평타·황금 시계·정지·궁극기·되감기·가속{}", ok ? "OK  " : "FAIL", ok ? "" : " 문제:" + CHRONO);
+			for (var m : CM) m.discard(); for (int x = 24; x <= 56; x++) for (int z = 30; z <= 62; z++) l.removeBlock(new net.minecraft.core.BlockPos(x, 290, z), false);
+		}
+	}
+
 	private static void checkDragonMagnet(ServerLevel level, int t) {
 		var p = net.fabricmc.fabric.api.entity.FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ew-magnet".getBytes()), "ew_magnet"));
 		var nest = new net.minecraft.core.BlockPos(-30, 220, -30);
