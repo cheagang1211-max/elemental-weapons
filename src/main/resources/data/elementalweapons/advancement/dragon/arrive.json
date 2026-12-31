@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:bone_block"
+		},
+		"title": "뼈가 이룬 산",
+		"description": "용의 문을 지나 용의 무덤에 닿는다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:dragon/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}
