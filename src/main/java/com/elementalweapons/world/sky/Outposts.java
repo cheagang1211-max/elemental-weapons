@@ -247,6 +247,8 @@ public final class Outposts {
 	}
 	private static final Object[] LOCKS = {new Object(), new Object(), new Object(), new Object(), new Object(), new Object(), new Object()};
 
+	/** 지역 마을 중심 {x, y, z} (없으면 null) */
+	static int[] village(int rg) { if (VILLAGES[rg] == null) return null; Poi v = VILLAGES[rg].pois.get(0); return new int[]{v.x, v.y, v.z}; }
 	private static boolean near(int rg, int minX, int minZ) {
 		if (VILLAGES[rg] == null) return false;
 		Poi v = VILLAGES[rg].pois.get(0);

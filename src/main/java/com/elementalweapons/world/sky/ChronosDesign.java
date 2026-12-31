@@ -1,9 +1,7 @@
 package com.elementalweapons.world.sky;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -12,43 +10,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * 커다란 톱니바퀴 위에 얹힌 섬: 가운데 시계탑 → 광장 → 관공서 넷 → 고리 수로 → 집들 → 열두 시각의 탑이 선 성벽 → 멈춘 시간의 들판.
  * 땅 밑에는 태엽 기관실.
  */
-public final class ChronosDesign extends TownKit {
+public final class ChronosDesign extends IsleKit {
+	public ChronosDesign() { super(HALF, BOT, TOP); }
 	static final int HALF = 232, BOT = -96, TOP = 180;
 	static final double R = 196, WALL = 114.5, PLAZA = 34;
 	/** 탑 시계판: 가운데 높이, 중심에서 거리, 반지름 */
 	static final int DIAL_Y = 92, DIAL_D = 13, DIAL_R = 9;
 	public static final int CAVE_Y = -58, CAVE_R = 58, BELFRY = 108;
-
-	private final Map<Integer, short[]> secs = new HashMap<>();
-	private final List<BlockState> palette = new ArrayList<>();
-	private final Map<BlockState, Short> ids = new HashMap<>();
-	private final int[] height = new int[(2 * HALF) * (2 * HALF)];
-	/** 광맥 자리 (다시 자람) */
-	final List<int[]> ores = new ArrayList<>();
-
-	public ChronosDesign() { super(null); palette.add(null); }
-
-	private static boolean ok(int x, int y, int z) { return x >= -HALF && x < HALF && z >= -HALF && z < HALF && y >= BOT && y < TOP; }
-	private static int key(int x, int y, int z) { return (x + HALF >> 4) << 12 | (z + HALF >> 4) << 6 | (y - BOT >> 4); }
-	private static int in(int x, int y, int z) { return (x + HALF & 15) << 8 | (z + HALF & 15) << 4 | (y - BOT & 15); }
-
-	BlockState get(int x, int y, int z) {
-		if (!ok(x, y, z)) return null;
-		short[] s = secs.get(key(x, y, z));
-		return s == null ? null : palette.get(s[in(x, y, z)]);
-	}
-	void set(int x, int y, int z, BlockState s) {
-		if (!ok(x, y, z)) return;
-		Short id = ids.get(s);
-		if (id == null) { id = (short) palette.size(); palette.add(s); ids.put(s, id); }
-		secs.computeIfAbsent(key(x, y, z), k -> new short[4096])[in(x, y, z)] = id;
-	}
-	@Override void set(int x, int y, int z, String s) { set(x, y, z, TownModel.st(s)); }
-	private boolean empty(int x, int y, int z) { BlockState s = get(x, y, z); return s == null || s.isAir(); }
-	private void soft(int x, int y, int z, String s) { if (empty(x, y, z)) set(x, y, z, s); }
-	@Override int g(int x, int z) { return x >= -HALF && x < HALF && z >= -HALF && z < HALF ? height[(x + HALF) * 2 * HALF + z + HALF] : -999; }
-
-	@Override void design(List<int[]> keep, List<int[]> gone) { build(); }
 
 	public void build() {
 		terrain();
@@ -102,36 +70,6 @@ public final class ChronosDesign extends TownKit {
 	}
 
 	// ================================================================ 톱니바퀴
-	private static final String[] BRASS = {"waxed_cut_copper", "waxed_cut_copper", "waxed_copper_block", "waxed_exposed_cut_copper"};
-	/** 섬을 받치는 눕힌 톱니바퀴 */
-	private void mountGear(int y, double out, double in, int teeth, int tooth, int thick) {
-		int q = (int) Math.ceil(out + tooth + 1);
-		for (int x = -q; x <= q; x++) for (int z = -q; z <= q; z++) {
-			double d = r(x, z), a = Math.atan2(z, x), t = (a / (Math.PI * 2) * teeth % 1 + 1) % 1;
-			boolean body = d <= out && d >= in, tt = d > out && d <= out + tooth && t > .22 && t < .78;
-			if (!body && !tt) continue;
-			for (int k = 0; k < thick; k++) {
-				if (tt && (k == 0 || k == thick - 1)) continue;
-				boolean edge = k == 0 || k == thick - 1, band = Math.abs(d - (out - 3)) < .8;
-				String s = band && edge ? "gold_block" : band && Math.floorMod(ri(a * 180 / Math.PI), 10) < 2 ? "sea_lantern" : tt && d > out + tooth - 1.2 ? "waxed_oxidized_cut_copper" : pick(h(x, k, z) >> 3, BRASS);
-				soft(x, y + k, z, s);
-			}
-		}
-	}
-	/** 세운(axis x/z) 또는 눕힌(axis y) 톱니바퀴 */
-	private void gear(int cx, int cy, int cz, char axis, double rad, int thick, String rim, String body, String hub, boolean spokes) {
-		int q = (int) Math.ceil(rad + 2), n = Math.max(8, ri(rad * 1.5));
-		for (int a = -q; a <= q; a++) for (int b = -q; b <= q; b++) {
-			double d = r(a, b), t = (Math.atan2(b, a) / (Math.PI * 2) * n % 1 + 1) % 1;
-			String s = null;
-			if (d <= 1.6) s = hub;
-			else if (d > rad && d <= rad + 1.7 && t < .5) s = rim;
-			else if (d <= rad && d > rad - 2.2) s = rim;
-			else if (d <= rad - 2.2) { double w = (Math.atan2(b, a) / (Math.PI / 3) % 1 + 1) % 1 * (Math.PI / 3); boolean sp = Math.min(w, Math.PI / 3 - w) * d < 1.1; if (!spokes || sp || d < rad * .32) s = body; }
-			if (s == null) continue;
-			for (int k = 0; k < thick; k++) switch (axis) { case 'x' -> set(cx + k, cy + a, cz + b, s); case 'z' -> set(cx + a, cy + b, cz + k, s); default -> set(cx + a, cy + k, cz + b, s); }
-		}
-	}
 
 	// ================================================================ 길 · 수로
 	private static boolean avenue(int x, int z) { return Math.abs(x) <= 4 || Math.abs(z) <= 4; }
@@ -239,10 +177,6 @@ public final class ChronosDesign extends TownKit {
 		gear(0, 22, 0, 'y', 8, 1, "gold_block", "waxed_cut_copper", "ochre_froglight", true); col(0, 23, 25, 0, "iron_chain");
 		for (int c = -1; c <= 1; c += 2) for (int d = -1; d <= 1; d += 2) { col(c * 5, 19, 21, d * 5, "iron_chain"); set(c * 5, 18, d * 5, "lantern[hanging=true]"); }
 	}
-	/** 톱니 승강기 발판 */
-	private void pad(int x, int y, int z, String light) {
-		for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) set(x + a, y, z + b, a == 0 && b == 0 ? light : a == 0 || b == 0 ? "gold_block" : "waxed_cut_copper");
-	}
 
 	// ================================================================ 관공서 넷
 	private void civic() {
@@ -289,16 +223,6 @@ public final class ChronosDesign extends TownKit {
 		double q = r(x, z), ux = -x / q, uz = -z / q;
 		for (double t = rad - 2; t <= rad + 2; t += .4) for (double w = -1.6; w <= 1.6; w += .4) for (int y = 1; y <= 4; y++) set(ri(x + ux * t - uz * w), y, ri(z + uz * t + ux * w), "air");
 		for (double t = rad; t <= 26; t += .4) for (double w = -1.6; w <= 1.6; w += .4) { int a = ri(x + ux * t - uz * w), b = ri(z + uz * t + ux * w); if (r(a, b) > PLAZA) { set(a, 0, b, "polished_deepslate"); set(a, 1, b, "air"); } }
-	}
-	private void tree2(int x, int y, int z, int tall, double rad, String log, String... lv) {
-		for (int i = 0; i < 5; i++) { double a = i * 1.26 + h(x, 1, z) % 7; puff(x + Math.cos(a) * rad * .5, y + tall - 1 + i % 2, z + Math.sin(a) * rad * .5, rad * .72, rad * .55, lv); }
-		puff(x, y + tall + rad * .35, z, rad * .8, rad * .65, lv); col(x, y + 1, y + tall, z, log);
-	}
-	private void puff(double x, double y, double z, double rx, double ry, String... s) {
-		for (int a = (int) Math.floor(x - rx); a <= Math.ceil(x + rx); a++) for (int b = (int) Math.floor(z - rx); b <= Math.ceil(z + rx); b++) for (int c = (int) Math.floor(y - ry); c <= Math.ceil(y + ry); c++) {
-			double d = ((a - x) * (a - x) + (b - z) * (b - z)) / (rx * rx) + (c - y) * (c - y) / (ry * ry);
-			if (d <= 1 - (h(a, c, b) % 5) * .08) soft(a, c, b, pick(h(a, c + 50, b) >> 4, s));
-		}
 	}
 
 	// ================================================================ 집
@@ -404,11 +328,6 @@ public final class ChronosDesign extends TownKit {
 			for (int a = -5; a <= 5; a++) for (int y = 1; y <= 13; y++) { double q = y <= 8 ? Math.abs(a) : r(a, y - 8); if (q <= 5.4) for (int d = -5; d <= 5; d++) f.b(a, y, d, "air"); }
 		}
 	}
-	/** 탑 안 돌림 계단 */
-	private void spiral(int x, int z, int y0, int y1, double rad) {
-		for (int i = 0; y0 + i / 2 <= y1; i++) { double a = i * .42; for (double q = 1; q <= rad; q += .5) { int px = ri(x + Math.cos(a) * q), pz = ri(z + Math.sin(a) * q), y = y0 + i / 2; set(px, y, pz, "spruce_slab" + (i % 2 == 0 ? "[type=bottom]" : "[type=top]")); for (int u = 1; u <= 3; u++) set(px, y + u, pz, "air"); } }
-		col(x, y0, y1 - 1, z, "polished_deepslate");
-	}
 
 	// ================================================================ 장터 · 관문
 	static final int[][] SHOPS = {{22, 12}, {-22, 12}, {22, -12}, {-22, -12}};
@@ -461,7 +380,6 @@ public final class ChronosDesign extends TownKit {
 			for (double t = -1; t <= hh; t += .5) { double w = (i == 0 ? 1.7 : 1.1) * (1 - t / (hh + 1.5)); ball(x + Math.cos(a) * (i == 0 ? 0 : 1.4 + t * lean), y + t, z + Math.sin(a) * (i == 0 ? 0 : 1.4 + t * lean), Math.max(.55, w), Math.max(.55, w), t < hh * .3 ? "sea_lantern" : "light_blue_stained_glass", "light_blue_stained_glass", "cyan_stained_glass"); } }
 		for (int i = 0; i < 7; i++) { int a = x + h(seed, i, 5) % 7 - 3, b = z + h(seed, i, 6) % 7 - 3; if (g(a, b) > -90) ore(a, g(a, b), b); }
 	}
-	private void ore(int x, int y, int z) { set(x, y, z, "ew:chrono_ore"); ores.add(new int[]{x, y, z}); }
 	private void copperTree(int x, int y, int z, int tall, int seed) {
 		String log = seed % 3 == 0 ? "stripped_dark_oak_log" : "stripped_pale_oak_log"; col(x, y + 1, y + tall + 1, z, log);
 		for (int i = 0; i < 3; i++) { double a = i * 2.1 + seed; line(x, y + tall - 2, z, x + Math.cos(a) * 2.6, y + tall + 1, z + Math.sin(a) * 2.6, .5, log); }
@@ -516,17 +434,5 @@ public final class ChronosDesign extends TownKit {
 			switch (i % 4) { case 0 -> gear(x, (int) y + 5, z, i % 8 == 0 ? 'x' : 'z', 4, 1, "gold_block", "waxed_cut_copper", "sea_lantern", true); case 1 -> crystal2(x, (int) y, z); case 2 -> copperTree(x, (int) y, z, 5, i * 3); default -> { col(x, (int) y + 1, (int) y + 5, z, "quartz_pillar"); set(x, (int) y + 6, z, "sea_lantern"); } }
 		}
 	}
-	private void crystal2(int x, int y, int z) { for (double t = 0; t <= 6; t += .5) { double w = 1.5 * (1 - t / 7.5); ball(x, y + 1 + t, z, Math.max(.55, w), Math.max(.55, w), "light_blue_stained_glass", "cyan_stained_glass"); } set(x, y + 1, z, "sea_lantern"); }
 
-	private void joinAll() {
-		for (var e : secs.entrySet()) { int bx = (e.getKey() >> 12) * 16 - HALF, bz = (e.getKey() >> 6 & 63) * 16 - HALF, by = (e.getKey() & 63) * 16 + BOT; short[] s = e.getValue();
-			for (int i = 0; i < 4096; i++) { if (s[i] == 0) continue; BlockState b = palette.get(s[i]), n = TownModel.join(this::get, b, bx + (i >> 8), by + (i & 15), bz + (i >> 4 & 15)); if (n != b) set(bx + (i >> 8), by + (i & 15), bz + (i >> 4 & 15), n); } }
-	}
-
-	interface Out { void at(int x, int y, int z, BlockState s); }
-	/** 청크 하나(왼쪽 위 모서리, 모형 좌표)에 든 블록을 아래에서 위로 */
-	void chunk(int x0, int z0, Out out) {
-		for (int y0 = BOT; y0 < TOP; y0 += 16) { short[] s = secs.get(key(x0, y0, z0)); if (s == null) continue; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) { BlockState b = palette.get(s[x << 8 | z << 4 | y]); if (b != null) out.at(x0 + x, y0 + y, z0 + z, b); } }
-	}
-	boolean any(int x0, int z0) { for (int y0 = BOT; y0 < TOP; y0 += 16) if (secs.containsKey(key(x0, y0, z0))) return true; return false; }
 }

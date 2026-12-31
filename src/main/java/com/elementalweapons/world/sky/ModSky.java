@@ -86,6 +86,7 @@ public final class ModSky {
 				for (net.minecraft.core.BlockPos pad : Capital.DRAGON_PADS) keepDragon(ow, pad);
 				for (net.minecraft.core.BlockPos pad : Outposts.PADS) keepDragon(ow, pad);
 				if (Chronos.done) { for (Capital.Npc n : Chronos.NPCS) keepNpc(ow, n); if (Chronos.pad != null) keepDragon(ow, Chronos.pad); }
+				if (Chronos.isles) for (Capital.Npc n : Chronos.ISLE_NPCS) keepNpc(ow, n);
 			} catch (Throwable t) { ElementalWeaponsMod.LOGGER.error("[SKY] 주민 유지 오류", t); }
 		});
 		// 가운데 탑 승강기: 빛 기둥 안에서 위로 떠오름, Shift를 누르면 천천히 내려감
@@ -180,7 +181,7 @@ public final class ModSky {
 		var m = type.create(ow, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
 		if (m == null) return;
 		var at = freeSpot(ow, pos);
-		m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(Chronos.isKeeper(pos) ? Math.atan2(pos.getX() - Chronos.CX, Chronos.CZ - pos.getZ()) : Math.atan2(pos.getX(), -pos.getZ())), 0);
+		m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(Chronos.isKeeper(pos) ? Chronos.facing(pos) : Math.atan2(pos.getX(), -pos.getZ())), 0);
 		m.setPost(at);
 		ow.addFreshEntity(m);
 	}

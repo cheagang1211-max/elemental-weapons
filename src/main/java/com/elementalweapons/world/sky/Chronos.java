@@ -76,7 +76,10 @@ public final class Chronos {
 	public static BlockPos pad;
 	public static volatile boolean done;
 
-	private static volatile ChronosDesign design;
+	/** 지을 섬 하나: 설계도와 놓을 자리 */
+	record Site(IsleKit kit, int dx, int dy, int dz, int index) {}
+	static final java.util.concurrent.ConcurrentLinkedQueue<Site> SITES = new java.util.concurrent.ConcurrentLinkedQueue<>();
+	private static volatile Site design;
 	private static volatile List<int[]> ores = List.of();
 	private static ArrayDeque<int[]> queue;
 	private static int total;
@@ -85,24 +88,48 @@ public final class Chronos {
 
 	private static BlockPos at(int x, int y, int z) { return new BlockPos(CX + x, Y + y, CZ + z); }
 	/** 크로노스 섬 안인지 */
-	public static boolean inside(double x, double z) { return Math.hypot(x - CX, z - CZ) < ChronosDesign.R + 30; }
+	public static boolean inside(double x, double z) { return main(x, z) || isle(x, z) >= 0; }
+	/** 가운데 시계 도시 섬 */
+	public static boolean main(double x, double z) { return Math.hypot(x - CX, z - CZ) < ChronosDesign.R + 30; }
+	/** 테마 섬 번호 (0 에오스, 1 헤스페리아, 2 닉스), 아니면 -1 */
+	public static int isle(double x, double z) { for (int i = 0; i < 3; i++) if (Math.hypot(x - CX - ThemeIsle.AT[i][0], z - CZ - ThemeIsle.AT[i][2]) < 143) return i; return -1; }
+	public static final String[] ISLE_KO = {"새벽 마을 에오스", "황혼 마을 헤스페리아", "자정 마을 닉스"}, ISLE_COLOR = {"#FFB7D0", "#FFB060", "#C9A6FF"};
+	private static final String[] ISLE_SUB = {"해가 가장 먼저 닿는 곳", "저물녘에 멈춘 단풍 마을", "초승달이 지지 않는 밤"};
+	private static final int ISLE_VERSION = 1;
+	private static final AttachmentType<Integer> ISLES_BUILT = AttachmentRegistry.<Integer>builder()
+			.persistent(com.mojang.serialization.Codec.INT).buildAndRegister(ElementalWeaponsMod.id("chronos_isles"));
+	/** 테마 섬 셋이 다 지어졌는지 */
+	public static volatile boolean isles;
+	/** 테마 섬 i의 (a, d) 자리 → 세계 좌표 */
+	public static BlockPos onIsle(int i, int a, int y, int d) { int[] q = ThemeIsle.spot(i, a, d); return at(ThemeIsle.AT[i][0] + q[0], ThemeIsle.AT[i][1] + y, ThemeIsle.AT[i][2] + q[1]); }
+	public static final List<Capital.Npc> ISLE_NPCS = new ArrayList<>();
+	static { for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) ISLE_NPCS.add(new Capital.Npc(k == 0 ? "merchant" : "blacksmith", onIsle(i, ThemeIsle.STALL[k][0], 1, ThemeIsle.STALL[k][1]))); }
+	/** 가게 주인은 자기 마을 광장을 봄 */
+	static double facing(BlockPos p) { int i = isle(p.getX(), p.getZ()), x = CX + (i < 0 ? 0 : ThemeIsle.AT[i][0]), z = CZ + (i < 0 ? 0 : ThemeIsle.AT[i][2]); return Math.atan2(p.getX() - x, z - p.getZ()); }
 	public static boolean isKeeper(BlockPos post) { return post != null && inside(post.getX(), post.getZ()); }
 	public static int percent() { return done ? 100 : total == 0 || queue == null ? 0 : 100 - queue.size() * 100 / total; }
 
 	public static void initialize() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ServerLevel ow = server.overworld();
-			done = false; design = null; queue = null; pad = null; ores = List.of();
+			done = false; isles = false; design = null; SITES.clear(); queue = null; pad = null; ores = List.of();
 			if (!ModSky.active(ow) || ModSky.OLD_WORLD) return;
 			boolean built = ow.getAttachedOrElse(BUILT, 0) >= VERSION;
-			done = built;
+			boolean had = ow.getAttachedOrElse(ISLES_BUILT, 0) >= ISLE_VERSION;
+			done = built; isles = had;
 			Thread t = new Thread(() -> {
 				long t0 = System.nanoTime();
 				try {
 					ChronosDesign d = new ChronosDesign(); d.build();
 					pad = at(0, d.g(0, 180) + 1, 180);
-					ores = List.copyOf(d.ores);
-					if (!built) design = d;
+					List<int[]> all = new ArrayList<>(d.ores);
+					if (!built) SITES.add(new Site(d, 0, 0, 0, -1));
+					for (int i = 0; i < 3; i++) {
+						ThemeIsle v = new ThemeIsle(i, d::g); v.build(); int[] c = ThemeIsle.AT[i];
+						for (int[] o : v.ores) all.add(new int[]{o[0] + c[0], o[1] + c[1], o[2] + c[2]});
+						if (!had) SITES.add(new Site(v, c[0], c[1], c[2], i));
+					}
+					ores = List.copyOf(all);
 					ElementalWeaponsMod.LOGGER.info("[CHRONOS] 설계 준비 {}ms (광맥 {}곳)", (System.nanoTime() - t0) / 1_000_000, d.ores.size());
 					if (!TownModel.UNKNOWN.isEmpty()) ElementalWeaponsMod.LOGGER.warn("[CHRONOS] 모르는 블록 {}", TownModel.UNKNOWN);
 				} catch (Throwable e) { ElementalWeaponsMod.LOGGER.error("[CHRONOS] 설계 오류", e); }
@@ -114,6 +141,7 @@ public final class Chronos {
 			if (!ModSky.active(ow) || ModSky.OLD_WORLD) return;
 			int t = server.getTickCount();
 			try {
+				if (design == null) design = SITES.poll();
 				if (design != null) for (int i = 0; i < Math.max(1, RUSH) && design != null; i++) if (RUSH > 0 || t % 4 == 1) step(ow);
 				if (t % 40 == 29 && Annex.done) homeGate(ow);
 				if (t % 4 == 2) portals(ow, t);
@@ -130,27 +158,43 @@ public final class Chronos {
 
 	// ---------------- 짓기 ----------------
 	private static void step(ServerLevel ow) {
-		ChronosDesign d = design;
+		Site site = design; IsleKit d = site.kit;
 		if (queue == null) {
 			queue = new ArrayDeque<>();
 			List<int[]> all = new ArrayList<>();
-			for (int x = -ChronosDesign.HALF; x < ChronosDesign.HALF; x += 16) for (int z = -ChronosDesign.HALF; z < ChronosDesign.HALF; z += 16) if (d.any(x, z)) all.add(new int[]{x, z});
+			for (int x = -d.HALF; x < d.HALF; x += 16) for (int z = -d.HALF; z < d.HALF; z += 16) if (d.any(x, z)) all.add(new int[]{x, z});
 			all.sort(java.util.Comparator.comparingDouble(c -> Math.hypot(c[0] + 8, c[1] + 8)));
 			queue.addAll(all); total = all.size();
 			ElementalWeaponsMod.LOGGER.info("[CHRONOS] 짓기 시작 (청크 {}개)", total);
 		}
 		int[] c = queue.poll();
 		if (c != null) {
-			ow.getChunk(CX + c[0] >> 4, CZ + c[1] >> 4);
+			int X = CX + site.dx, H = Y + site.dy, Z = CZ + site.dz;
+			ow.getChunk(X + c[0] >> 4, Z + c[1] >> 4);
 			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-			d.chunk(c[0], c[1], (x, y, z, s) -> { p.set(CX + x, Y + y, CZ + z); if (!s.isAir() || !ow.isEmptyBlock(p)) ow.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE); });
+			d.chunk(c[0], c[1], (x, y, z, s) -> { p.set(X + x, H + y, Z + z); if (!s.isAir() || !ow.isEmptyBlock(p)) ow.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE); });
 		}
 		if (queue.isEmpty()) {
+			design = null; queue = null;
+			if (site.index >= 0) { islesDone(ow, site.index); return; }
 			ow.setAttached(BUILT, VERSION);
-			design = null; done = true;
+			done = true;
 			ElementalWeaponsMod.LOGGER.info("[CHRONOS] 크로노스 완성");
 			for (ServerPlayer p : ow.players()) p.sendSystemMessage(Component.literal("⌛ 하늘 끝에 시계 도시 '크로노스'가 나타났습니다. 천공성 7층 동쪽 '시간의 문'으로 갈 수 있어요.").withStyle(ChatFormatting.GOLD));
 		}
+	}
+
+	private static void islesDone(ServerLevel ow, int i) {
+		ElementalWeaponsMod.LOGGER.info("[CHRONOS] 테마 섬 {} 완성", i);
+		if (i < 2) return;
+		// 시계 도시 광장에 세 섬으로 가는 발판
+		for (int k = 0; k < 3; k++) for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+			BlockPos p = at(LIFT[4 + k * 2][0] + a, 0, LIFT[4 + k * 2][2] + b); ow.getChunk(p);
+			ow.setBlock(p, TownModel.st(a == 0 && b == 0 ? new String[]{"ochre_froglight", "shroomlight", "pearlescent_froglight"}[k] : a == 0 || b == 0 ? "gold_block" : "waxed_cut_copper"), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+			for (int y = 1; y <= 2; y++) if (!ow.isEmptyBlock(p.above(y))) ow.setBlock(p.above(y), TownModel.st("air"), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		}
+		ow.setAttached(ISLES_BUILT, ISLE_VERSION); isles = true;
+		for (ServerPlayer p : ow.players()) p.sendSystemMessage(Component.literal("⌛ 크로노스에 새벽 마을 '에오스', 황혼 마을 '헤스페리아', 자정 마을 '닉스'가 이어졌습니다. 성문 밖 다리를 건너거나 광장의 발판을 밟아 보세요.").withStyle(ChatFormatting.GOLD));
 	}
 
 	private static void homeGate(ServerLevel ow) {
@@ -204,14 +248,16 @@ public final class Chronos {
 	}
 
 	// ---------------- 톱니 승강기 ----------------
-	private static final int[][] LIFT = {{-8, 0, -8, 1}, {-8, ChronosDesign.BELFRY - 1, -6, 0}, {8, 0, -8, 3}, {8, ChronosDesign.CAVE_Y, 30, 2}};
-	private static final String[] LIFT_KO = {"종루", "1층", "지하 태엽 기관실", "1층"};
+	private static final int[][] LIFT = {{-8, 0, -8, 1}, {-8, ChronosDesign.BELFRY - 1, -6, 0}, {8, 0, -8, 3}, {8, ChronosDesign.CAVE_Y, 30, 2},
+			{28, 0, -7, 5}, pad(0, 4), {-28, 0, 7, 7}, pad(1, 6), {7, 0, -28, 9}, pad(2, 8)};
+	private static int[] pad(int i, int to) { int[] q = ThemeIsle.spot(i, ThemeIsle.PAD[0], ThemeIsle.PAD[1]); return new int[]{ThemeIsle.AT[i][0] + q[0], ThemeIsle.AT[i][1], ThemeIsle.AT[i][2] + q[1], to}; }
+	private static final String[] LIFT_KO = {"종루", "1층", "지하 태엽 기관실", "1층", "새벽 마을 에오스", "크로노스 광장", "황혼 마을 헤스페리아", "크로노스 광장", "자정 마을 닉스", "크로노스 광장"};
 	private static final Map<UUID, int[]> ON = new HashMap<>();
 
 	private static void lifts(ServerLevel ow) {
 		for (ServerPlayer p : ow.players()) {
 			int on = -1;
-			if (inside(p.getX(), p.getZ()) && p.onGround()) for (int i = 0; i < 4; i++) if (Math.abs(p.getX() - CX - LIFT[i][0] - .5) < 1.5 && Math.abs(p.getZ() - CZ - LIFT[i][2] - .5) < 1.5 && Math.abs(p.getY() - Y - LIFT[i][1] - 1) < .6) on = i;
+			if (inside(p.getX(), p.getZ()) && p.onGround()) for (int i = 0; i < (isles ? LIFT.length : 4); i++) if (Math.abs(p.getX() - CX - LIFT[i][0] - .5) < 1.5 && Math.abs(p.getZ() - CZ - LIFT[i][2] - .5) < 1.5 && Math.abs(p.getY() - Y - LIFT[i][1] - 1) < .6) on = i;
 			int[] s = ON.get(p.getUUID());
 			if (on < 0) { if (s != null) ON.remove(p.getUUID()); continue; }
 			if (s == null || s[0] != on) { ON.put(p.getUUID(), s = new int[]{on, s == null ? 0 : -999}); }   // 막 도착한 발판에서는 다시 떠나지 않음
@@ -226,7 +272,15 @@ public final class Chronos {
 	// ---------------- 이름표 ----------------
 	private static void labels(MinecraftServer server, ServerLevel ow) {
 		BossGate.label(server, ow, HOME_GATE.offset(0, 13, 0), "ew_label_chronos", "⌛ 시간의 문", "#FFD37A", "하늘 끝의 시계 도시 '크로노스'");
+		if (isles) for (int i = 0; i < 3; i++) {
+			BlockPos c = onIsle(i, 0, 0, 0); if (ow.getNearestPlayer(c.getX(), c.getY(), c.getZ(), 200, false) == null) continue;
+			BossGate.label(server, ow, onIsle(i, 0, 20, 65), "ew_label_isle_g" + i, ISLE_KO[i], ISLE_COLOR[i], ISLE_SUB[i]);
+			BossGate.label(server, ow, onIsle(i, 0, 9, 0), "ew_label_isle_r" + i, com.elementalweapons.chronos.IsleRest.NAME[i], ISLE_COLOR[i], com.elementalweapons.chronos.IsleRest.SUB[i]);
+			BossGate.label(server, ow, onIsle(i, ThemeIsle.PAD[0], 4, ThemeIsle.PAD[1]), "ew_label_isle_p" + i, "⌛ 크로노스 광장으로", "#8FE8FF", "발판에 서 있으면 이동");
+			for (int k = 0; k < 2; k++) BossGate.label(server, ow, onIsle(i, ThemeIsle.STALL[k][0], 8, ThemeIsle.STALL[k][1]), "ew_label_isle_s" + i + k, com.elementalweapons.chronos.IsleRest.SHOP[i][k], ISLE_COLOR[i], k == 0 ? "시간의 파편으로 특산품 바꾸기" : "장비 · 강화 재료");
+		}
 		if (ow.getNearestPlayer(CX, Y, CZ, 260, false) == null) return;
+		if (isles) for (int i = 0; i < 3; i++) BossGate.label(server, ow, at(LIFT[4 + i * 2][0], 4, LIFT[4 + i * 2][2]), "ew_label_chr_i" + i, "⌛ " + ISLE_KO[i], ISLE_COLOR[i], "발판에 서 있으면 이동");
 		BossGate.label(server, ow, at(0, 13, 28), "ew_label_chr_gate", "⌛ 천공성으로", "#8FE8FF", "문을 지나면 천공성 7층");
 		BossGate.label(server, ow, ALTAR.offset(0, 4, 0), "ew_label_chr_tower", "⚔ 시련의 탑", "#FFD37A", "가운데 돌을 우클릭: 도전 · 30층");
 		BossGate.label(server, ow, at(-8, 4, -8), "ew_label_chr_l1", "▲ 종루", "#8FE8FF", "발판에 서 있으면 올라감");
@@ -263,23 +317,28 @@ public final class Chronos {
 	private static double seg(double x, double y, double ex, double ey) { double t = Math.max(0, Math.min(1, (x * ex + y * ey) / (ex * ex + ey * ey))); return Math.hypot(x - ex * t, y - ey * t); }
 
 	// ---------------- 시간의 몬스터 ----------------
+	private static final String[][] ISLE_MOB = {{"light_sentinel", "gale_hawk"}, {"magma_brute", "thorn_beast"}, {"shadow_stalker", "spark_wisp"}};
 	private static void spawn(ServerLevel l, ServerPlayer p) {
 		double d = Math.hypot(p.getX() - CX, p.getZ() - CZ);
-		if (d > ChronosDesign.R + 10) return;
-		boolean cave = p.getY() < Y - 20;
+		int isle = isles ? isle(p.getX(), p.getZ()) : -1;
+		if (isle < 0 && d > ChronosDesign.R + 10) return;
+		boolean cave = isle < 0 && p.getY() < Y - 20;
 		if (!cave && d < 100) return;   // 도시는 안전 지대
+		if (isle >= 0) { d = Math.hypot(p.getX() - CX - ThemeIsle.AT[isle][0], p.getZ() - CZ - ThemeIsle.AT[isle][2]); if (d < 48 || p.getY() < Y + ThemeIsle.AT[isle][1] - 20) return; }
 		if (l.getEntitiesOfClass(ElementalMob.class, p.getBoundingBox().inflate(48, 24, 48)).size() >= (cave ? 12 : 9)) return;
 		RandomSource r = l.getRandom();
 		for (int i = 0; i < 4; i++) {
 			double a = r.nextDouble() * Math.PI * 2, q = 14 + r.nextDouble() * 24;
 			int x = (int) Math.floor(p.getX() + Math.cos(a) * q), z = (int) Math.floor(p.getZ() + Math.sin(a) * q), y;
 			double c = Math.hypot(x - CX, z - CZ);
-			if (cave) { if (c < 14 || c > 48) continue; y = Y + ChronosDesign.CAVE_Y + 1; }
+			if (isle >= 0) { double w = Math.hypot(x - CX - ThemeIsle.AT[isle][0], z - CZ - ThemeIsle.AT[isle][2]); if (w < 71 || w > ThemeIsle.R - 8 || !l.hasChunkAt(new BlockPos(x, 0, z))) continue; y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z); if (Math.abs(y - Y - ThemeIsle.AT[isle][1]) > 14) continue; }
+			else if (cave) { if (c < 14 || c > 48) continue; y = Y + ChronosDesign.CAVE_Y + 1; }
 			else { if (c < 122 || c > ChronosDesign.R - 6 || !l.hasChunkAt(new BlockPos(x, 0, z)) || pad != null && Math.hypot(x - pad.getX(), z - pad.getZ()) < 18) continue; y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z); if (Math.abs(y - Y) > 14) continue; }
 			BlockPos b = new BlockPos(x, y, z);
 			if (!l.hasChunkAt(b) || !l.getBlockState(b.below()).isSolid() || !l.isEmptyBlock(b) || !l.isEmptyBlock(b.above())) continue;
 			var def = ModMobs.TIME.get(r.nextInt(ModMobs.TIME.size()));
-			if (!(ModMobs.MOBS.get(def.id()).create(l, EntitySpawnReason.NATURAL) instanceof Mob m)) continue;
+			var kind = isle >= 0 && r.nextInt(5) < 2 ? ModMobs.sameElement(ISLE_MOB[isle][r.nextInt(2)], r) : ModMobs.MOBS.get(def.id());   // 섬마다 어울리는 몬스터도 섞임
+			if (!(kind.create(l, EntitySpawnReason.NATURAL) instanceof Mob m)) continue;
 			m.snapTo(x + .5, y, z + .5, r.nextFloat() * 360, 0);
 			if (l.noCollision(m)) { l.addFreshEntity(m); return; }
 		}
@@ -287,13 +346,13 @@ public final class Chronos {
 
 	/** 점검: 모르는 블록, 광맥 수, 도착·승강기·상인 자리에 설 수 있는지 */
 	public static String check(ChronosDesign d) {
-		StringBuilder bad = new StringBuilder();
+		StringBuilder bad = new StringBuilder(checkIsles(d));
 		if (!TownModel.UNKNOWN.isEmpty()) bad.append(" 모르는블록").append(TownModel.UNKNOWN);
 		if (d.ores.size() < 60) bad.append(" 광맥").append(d.ores.size());
 		Map<BlockPos, BlockState> m = new HashMap<>();
 		for (int x = -ChronosDesign.HALF; x < ChronosDesign.HALF; x += 16) for (int z = -ChronosDesign.HALF; z < ChronosDesign.HALF; z += 16) if (Math.abs(x) < 64 && Math.abs(z) < 64) d.chunk(x, z, (a, y, c, s) -> { if (y > -62 && y < 125) m.put(new BlockPos(a, y, c), s); });
 		List<int[]> stand = new ArrayList<>(List.of(new int[]{0, 0, 22}, new int[]{0, 0, 6}));
-		for (int[] q : LIFT) stand.add(new int[]{q[0], q[1], q[2]});
+		for (int i = 0; i < 4; i++) stand.add(new int[]{LIFT[i][0], LIFT[i][1], LIFT[i][2]});
 		for (int[] q : ChronosDesign.SHOPS) stand.add(new int[]{q[0], 0, q[1]});
 		for (int[] q : stand) {
 			BlockPos b = new BlockPos(q[0], q[1], q[2]); BlockState f = m.get(b), u = m.get(b.above()), h = m.get(b.above(2));
@@ -302,9 +361,25 @@ public final class Chronos {
 		return bad.toString();
 	}
 
+	/** 테마 섬 점검: 발판·가게·문 앞에 설 수 있는지, 다리가 끊기지 않고 걸어서 오를 만한지, 양 끝이 땅과 이어지는지 */
+	private static String checkIsles(ChronosDesign d) {
+		StringBuilder bad = new StringBuilder();
+		for (int i = 0; i < 3; i++) {
+			ThemeIsle v = new ThemeIsle(i, d::g); v.build(); int before = bad.length();
+			if (v.ores.size() < 60) bad.append(" 광맥").append(v.ores.size());
+			for (int[] q : new int[][]{ThemeIsle.PAD, ThemeIsle.STALL[0], ThemeIsle.STALL[1], {0, 30}, {0, 64}}) { int[] s = ThemeIsle.spot(i, q[0], q[1]); int g = v.g(s[0], s[1]); if (!solid(v, s[0], g, s[1]) || solid(v, s[0], g + 1, s[1]) || solid(v, s[0], g + 2, s[1])) bad.append(" 자리").append(q[0]).append(',').append(q[1]); }
+			double last = 0; int[] s = ThemeIsle.spot(i, 0, ThemeIsle.B0 - 1); last = v.g(s[0], s[1]);
+			for (int q = ThemeIsle.B0; q <= ThemeIsle.B1; q++) { s = ThemeIsle.spot(i, 0, q); double top = -99; for (int y = 40; y > -30 && top < -90; y--) { BlockState b = v.get(s[0], y, s[1]); if (b != null && !b.isAir()) top = b.getBlock() instanceof net.minecraft.world.level.block.SlabBlock ? y - .5 : y; } if (Math.abs(top - last) > 1.01) bad.append(" 다리").append(q).append(':').append(top - last); last = top; }
+			double c = d.g(ThemeIsle.AT[i][0] + s[0], ThemeIsle.AT[i][2] + s[1]) - ThemeIsle.AT[i][1]; if (Math.abs(c - last) > 1.01) bad.append(" 끝").append(c - last);
+			if (bad.length() > before) bad.append(" @").append(ISLE_KO[i]);
+		}
+		return bad.toString();
+	}
+	private static boolean solid(IsleKit v, int x, int y, int z) { BlockState b = v.get(x, y, z); return b != null && b.isSolid(); }
+
 	/** 5분마다 캐낸 광맥이 다시 자람 */
 	private static void regrow(ServerLevel l) {
-		if (l.getNearestPlayer(CX, Y, CZ, 300, false) == null) return;
+		if (l.getNearestPlayer(CX, Y, CZ, 560, false) == null) return;
 		int n = 0;
 		for (int[] o : ores) {
 			BlockPos p = at(o[0], o[1], o[2]);

@@ -73,7 +73,7 @@ public final class ClockEvents {
 		if (last < 0) k = l.getRandom().nextInt(Kind.values().length);
 		begin(l, Kind.values()[k], in.get(l.getRandom().nextInt(in.size())));
 	}
-	private static List<ServerPlayer> visitors(ServerLevel l) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator() && Chronos.inside(p.getX(), p.getZ())) r.add(p); return r; }
+	private static List<ServerPlayer> visitors(ServerLevel l) { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator() && Chronos.main(p.getX(), p.getZ())) r.add(p); return r; }
 
 	public static boolean begin(ServerLevel l, Kind k, ServerPlayer near) {
 		if (cur != null || !Chronos.done) return false;

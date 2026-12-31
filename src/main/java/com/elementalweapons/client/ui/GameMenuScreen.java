@@ -96,7 +96,7 @@ public class GameMenuScreen extends Screen {
 	private String place() {
 		var p = minecraft.player;
 		if (p.getX() > 20000) return "봉인된 전투의 방";
-		if (Chronos.inside(p.getX(), p.getZ()) && p.getY() > 100) return "크로노스";
+		if (Chronos.inside(p.getX(), p.getZ()) && p.getY() > 100) { int i = Chronos.isle(p.getX(), p.getZ()); return i < 0 ? "크로노스" : Chronos.ISLE_KO[i]; }
 		return minecraft.level.getBiome(p.blockPosition()).unwrapKey().map(k -> Component.translatable(k.identifier().toLanguageKey("biome")).getString()).orElse("알 수 없는 땅");
 	}
 

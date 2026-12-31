@@ -81,6 +81,7 @@ public final class SkyMobSpawner {
 		BlockPos pos = new BlockPos(x, y, z);
 		if (!level.getBlockState(pos.below()).isSolid() || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return false;
 		if (Arenas.near(x, z, Arenas.R + 8) != null) return false;                // 보스방 안 제외
+		if (SafeTown.in(x, y, z)) return false;                                   // 마을 안 제외
 		if (!(type.create(level, EntitySpawnReason.NATURAL) instanceof Mob m)) return false;
 		m.snapTo(x + 0.5, y, z + 0.5, r.nextFloat() * 360, 0);
 		if (!level.noCollision(m)) return false;

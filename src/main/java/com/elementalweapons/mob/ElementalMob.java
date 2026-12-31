@@ -106,6 +106,7 @@ public class ElementalMob extends Monster implements PosedEntity {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (this.getTarget() != null && this.tickCount % 5 == 0 && com.elementalweapons.world.sky.SafeTown.in(this.getTarget())) this.setTarget(null);   // 마을로 들어간 상대는 쫓지 않음
 		LivingEntity target = this.getTarget();
 		if (cooldown > 0) cooldown--;
 		if (this.tickCount % 10 == 0) this.entityData.set(POSE, 0);
@@ -254,6 +255,7 @@ public class ElementalMob extends Monster implements PosedEntity {
 	public void tick() {
 		super.tick();
 		if (!(this.level() instanceof ServerLevel level)) return;
+		if (this.tickCount % 4 == 0 && this.isAlive()) { com.elementalweapons.world.sky.SafeTown.repel(this); if (this.isRemoved()) return; }
 		// 블록에 끼었으면 (소환 위치·순간이동·블록 설치 등) 가까운 빈 자리로 빼냄
 		if (this.tickCount % 5 == 0 && this.isAlive()) {
 			stuckTicks = SafeSpawn.stuck(level, this) ? stuckTicks + 5 : 0;

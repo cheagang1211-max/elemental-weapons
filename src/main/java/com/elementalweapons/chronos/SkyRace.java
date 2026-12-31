@@ -96,7 +96,7 @@ public final class SkyRace {
 		boolean tick() {
 			p = l.getServer().getPlayerList().getPlayer(id);
 			if (p == null || p.level() != l || !p.isAlive() || p.isSpectator()) return true;
-			if (!Chronos.inside(p.getX(), p.getZ())) return quit("크로노스를 벗어났습니다");
+			if (!Chronos.main(p.getX(), p.getZ())) return quit("크로노스를 벗어났습니다");
 			marks();
 			if (c < 2 && count > 0) {
 				if (count % 20 == 0) { int k = count / 20; say(k > 0 ? "" + k : "출발!"); Fx.sound(l, p.position(), SoundEvents.NOTE_BLOCK_PLING, 1, k == 0 ? 1.6F : .9F); }
