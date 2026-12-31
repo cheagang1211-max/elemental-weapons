@@ -40,7 +40,8 @@ public abstract class CameraFxMixin {
 		if (mc.player == null || mc.level == null || ((Camera) (Object) this).entity() != mc.player) return far;
 		return far + com.elementalweapons.client.fx.ChronoFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))
 				+ com.elementalweapons.client.fx.DragonFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))
-				+ com.elementalweapons.client.fx.SpaceFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+				+ com.elementalweapons.client.fx.SpaceFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))
+				+ com.elementalweapons.client.fx.AeonFx.zoom(mc.player.getId(), mc.level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 	}
 
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true, require = 0)

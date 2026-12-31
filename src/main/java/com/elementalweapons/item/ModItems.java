@@ -54,6 +54,11 @@ public class ModItems {
 			swing(WeaponType.TESSERACT, stats(WeaponType.TESSERACT, new Item.Properties().rarity(Rarity.EPIC).fireResistant()))
 					.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
 
+	/** 시공술사의 무기: 속성이 없어 한 자루뿐 */
+	public static final Item AEON_KEY = register(key("aeon_key"), p -> new ElementalWeaponItem(p, Element.LIGHT, WeaponType.KEY),
+			swing(WeaponType.KEY, stats(WeaponType.KEY, new Item.Properties().rarity(Rarity.EPIC).fireResistant()))
+					.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE));
+
 	static {
 		// 7속성 x 4종류 = 28개 자동 등록 (아이디 예: fire_greatsword)
 		for (Element element : Element.values()) {
@@ -62,6 +67,7 @@ public class ModItems {
 				if (type == WeaponType.CLOCK) { byType.put(type, CLOCKHAND); continue; }
 				if (type == WeaponType.FANG) { byType.put(type, DRAGONFANG); continue; }
 				if (type == WeaponType.TESSERACT) { byType.put(type, TOPOS); continue; }
+				if (type == WeaponType.KEY) { byType.put(type, AEON_KEY); continue; }
 				Item.Properties props = swing(type, stats(type, new Item.Properties().rarity(Rarity.EPIC).fireResistant()))
 						.component(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);   // 내구도 무한
 				Item item = register(key(element.id + "_" + type.id),
@@ -88,7 +94,7 @@ public class ModItems {
 	static Item.Properties swing(WeaponType type, Item.Properties props) {
 		int d = switch (type) {
 			case DAGGER -> 7; case SWORD -> 10; case GREATSWORD -> 14; case HAMMER -> 15; case SCYTHE -> 13;
-			case STAFF -> 11; case BOOK -> 11; case BOW -> 9; case SPEAR -> 9; case KATANA -> 8; case GAUNTLET -> 7; case GUN -> 7; case CLOCK -> 11; case FANG -> 10; case TESSERACT -> 10; default -> 0;
+			case STAFF -> 11; case BOOK -> 11; case BOW -> 9; case SPEAR -> 9; case KATANA -> 8; case GAUNTLET -> 7; case GUN -> 7; case CLOCK -> 11; case FANG -> 10; case TESSERACT -> 10; case KEY -> 10; default -> 0;
 		};
 		if (d == 0) return props;
 		return props.component(net.minecraft.core.component.DataComponents.ATTACK_ANIMATION,
@@ -161,9 +167,10 @@ public class ModItems {
 			case KATANA -> props.sword(ELEMENTAL_MATERIAL, 4.0F, -2.0F);     // 빠르고 날카로운 외날 곡도 (사무라이: 거둔 칼을 뽑으며 일섬)
 			case GAUNTLET -> props.sword(ELEMENTAL_MATERIAL, 2.5F, -1.1F);   // 가장 빠른 맨손 연타 (격투가: 때릴수록 투기가 쌓임)
 			case GUN -> props.stacksTo(1);                                    // 원거리 (좌클릭마다 한 발, 여섯 발마다 장전)
-			case TESSERACT -> props.sword(ELEMENTAL_MATERIAL, 6.0F, -2.4F);  // 허공을 가르는 지팡이 (공간술사: 피해는 대부분 멀리서 나감)
+			case KEY -> props.sword(ELEMENTAL_MATERIAL, 8.0F, -2.3F).delayedHolderComponent(net.minecraft.core.component.DataComponents.DAMAGE_TYPE, net.minecraft.world.damagesource.DamageTypes.MAGIC);   // 시공을 여는 열쇠검 (시공술사: 베는 것도 마법으로 판정)
+			case TESSERACT -> props.sword(ELEMENTAL_MATERIAL, 6.0F, -2.4F).delayedHolderComponent(net.minecraft.core.component.DataComponents.DAMAGE_TYPE, net.minecraft.world.damagesource.DamageTypes.MAGIC);  // 허공을 가르는 지팡이 (공간술사: 피해는 대부분 멀리서 나감)
 			case FANG -> props.sword(ELEMENTAL_MATERIAL, 7.0F, -2.3F);       // 묵직하고 빠른 용의 송곳니 (용제: 세 줄기 발톱으로 벰)
-			case CLOCK -> props.stacksTo(1);                                  // 시간 마법 전용
+			case CLOCK -> props.stacksTo(1).delayedHolderComponent(net.minecraft.core.component.DataComponents.DAMAGE_TYPE, net.minecraft.world.damagesource.DamageTypes.MAGIC);                                  // 시간 마법 전용
 			case SPEAR -> props.sword(ELEMENTAL_MATERIAL, 5.0F, -2.1F);      // 빠르고 길게 찌르는 창 (기동전사: 달릴수록 강해짐)
 			case HAMMER -> props.sword(ELEMENTAL_MATERIAL, 9.0F, -3.3F);     // 가장 강하고 가장 느림
 			case SHIELD -> props.durability(3000).component(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS,
@@ -215,6 +222,7 @@ public class ModItems {
 					output.accept(CLOCKHAND);
 					output.accept(DRAGONFANG);
 					output.accept(TOPOS);
+					output.accept(AEON_KEY);
 				})
 				.build();
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, tab);

@@ -267,7 +267,9 @@ public final class TimeLife {
 	public static boolean dragon(Player p) { return get(p, "dragonlord") != 0; }
 	/** 공간술사를 고를 수 있는지 (토포스의 파수자를 쓰러뜨리면 모든 캐릭터에 열림) */
 	public static boolean space(Player p) { return get(p, "spatialist") != 0; }
-	public static boolean open(Player p, com.elementalweapons.item.PlayerClass c) { return !c.special() || (c == com.elementalweapons.item.PlayerClass.DRAGONLORD ? dragon(p) : c == com.elementalweapons.item.PlayerClass.SPATIALIST ? space(p) : chrono(p)); }
+	/** 시공술사가 된 적이 있는 캐릭터인지 (두 캐릭터를 합쳐야만 켜짐, 이 캐릭터에만) */
+	public static boolean aeon(Player p) { return get(p, "aeonist") != 0; }
+	public static boolean open(Player p, com.elementalweapons.item.PlayerClass c) { return !c.special() || (c == com.elementalweapons.item.PlayerClass.DRAGONLORD ? dragon(p) : c == com.elementalweapons.item.PlayerClass.SPATIALIST ? space(p) : c == com.elementalweapons.item.PlayerClass.AEONIST ? aeon(p) : chrono(p)); }
 	static void awaken(ServerPlayer p) {
 		if (chrono(p) || !take(p, shard(), WAKE)) return;
 		set(p, "chronomancer", 1); Achieve.grant(p, "time/chronomancer");

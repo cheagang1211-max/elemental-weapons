@@ -80,7 +80,7 @@ public final class Trinkets {
 			return true;
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> {
-			if (blocked || taken <= 0 || !(src.getEntity() instanceof ServerPlayer p) || src.getDirectEntity() != p || !src.is(DamageTypes.PLAYER_ATTACK)) return;
+			if (blocked || taken <= 0 || !(src.getEntity() instanceof ServerPlayer p) || src.getDirectEntity() != p || !src.is(DamageTypes.PLAYER_ATTACK) && !src.is(DamageTypes.MAGIC)) return;   // 마법으로 판정되는 평타도 포함
 			if (has(p, 4)) e.igniteForSeconds(4);
 			if (has(p, 2) && p.getRandom().nextFloat() < 0.2F) chain((ServerLevel) p.level(), p, e, taken * 0.5F);
 		});

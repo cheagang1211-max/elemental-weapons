@@ -61,7 +61,7 @@ public final class SpaceFx {
 
 	// ================================================================ 그리기 도구
 	/** 앞(f) · 위(u) · 오른쪽(r) 을 가진 자리 */
-	private record Fr(Vec3 c, Vec3 f, Vec3 u, Vec3 r) {
+	record Fr(Vec3 c, Vec3 f, Vec3 u, Vec3 r) {
 		static Fr of(Vec3 c, Vec3 f) { f = f.lengthSqr() < 1e-8 ? Z : f.normalize(); Vec3 r = f.cross(Y); r = r.lengthSqr() < 1e-5 ? X : r.normalize(); return new Fr(c, f, r.cross(f), r); }
 		static Fr look(Vec3 c, float yaw, float pitch) { double q = Math.toRadians(yaw), w = Math.toRadians(pitch); return of(c, new Vec3(-Math.sin(q) * Math.cos(w), -Math.sin(w), Math.cos(q) * Math.cos(w))); }
 		Vec3 at(double x, double y, double z) { return new Vec3(c.x + r.x * x + u.x * y + f.x * z, c.y + r.y * x + u.y * y + f.y * z, c.z + r.z * x + u.z * y + f.z * z); }
@@ -70,22 +70,22 @@ public final class SpaceFx {
 		Fr pitch(double a) { double s = Math.sin(a), k = Math.cos(a); return new Fr(c, f.scale(k).subtract(u.scale(s)), u.scale(k).add(f.scale(s)), r); }
 		Fr spin(double a) { double s = Math.sin(a), k = Math.cos(a); return new Fr(c, f.scale(k).add(r.scale(s)), u, r.scale(k).subtract(f.scale(s))); }
 	}
-	private static float h(int i, int k) { int n = i * 374761393 + k * 668265263; n = (n ^ n >>> 13) * 1274126177; return ((n ^ n >>> 16) & 0xFFFF) / 65535F; }
-	private static void puff(List<float[]> out, Vec3 c, float r, int col, float al) {
+	static float h(int i, int k) { int n = i * 374761393 + k * 668265263; n = (n ^ n >>> 13) * 1274126177; return ((n ^ n >>> 16) & 0xFFFF) / 65535F; }
+	static void puff(List<float[]> out, Vec3 c, float r, int col, float al) {
 		if (al <= .01F) return; Vec3 n = c.lengthSqr() < 1e-6 ? Z : c.normalize(), u = Y.cross(n); u = u.lengthSqr() < 1e-6 ? X : u.normalize(); Vec3 v = n.cross(u), p = null;
 		for (int i = 0; i <= 8; i += 2) { double a = i * Math.PI / 4; Vec3 q = c.add(u.scale(Math.cos(a) * r)).add(v.scale(Math.sin(a) * r)); if (p != null) { double b = (i - 1) * Math.PI / 4; quad(out, c, p, c.add(u.scale(Math.cos(b) * r)).add(v.scale(Math.sin(b) * r)), q, col, al, 0, 0, 0); } p = q; }
 	}
-	private static final int[][] CORNER = {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1}, {-1, -1, 1}, {1, -1, 1}, {1, 1, 1}, {-1, 1, 1}};
-	private static final int[][] EDGE = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-	private static final int[][] FACE = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {3, 2, 6, 7}, {0, 3, 7, 4}, {1, 2, 6, 5}};
+	static final int[][] CORNER = {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1}, {-1, -1, 1}, {1, -1, 1}, {1, 1, 1}, {-1, 1, 1}};
+	static final int[][] EDGE = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+	static final int[][] FACE = {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {3, 2, 6, 7}, {0, 3, 7, 4}, {1, 2, 6, 5}};
 	/** 빛나는 입방체 틀 + 유리 벽 */
-	private static void cube(Fr q, double hs, float w, int col, float al, int glass, float ga, List<float[]> glow, List<float[]> solid) {
+	static void cube(Fr q, double hs, float w, int col, float al, int glass, float ga, List<float[]> glow, List<float[]> solid) {
 		Vec3[] v = new Vec3[8]; for (int i = 0; i < 8; i++) v[i] = q.at(CORNER[i][0] * hs, CORNER[i][1] * hs, CORNER[i][2] * hs);
 		if (al > .01F) for (int[] e : EDGE) { strip(solid, v[e[0]], v[e[1]], w * .5F, w * .5F, mix(col, 0xFFFFFF, .55F), al * .9F, al * .9F); glowLine(glow, v[e[0]], v[e[1]], w, col, al * .8F, false, false); }
 		if (ga > .01F) for (int[] f : FACE) { quad(solid, v[f[0]], v[f[1]], v[f[2]], v[f[3]], glass, ga, ga * .5F, ga, ga * .5F); quad(glow, v[f[0]], v[f[1]], v[f[2]], v[f[3]], col, ga * .5F, ga * .1F, ga * .5F, ga * .1F); }
 	}
 	/** 네 번째 축까지 도는 진짜 테서랙트 (열여섯 꼭짓점) */
-	private static void tesseract(Vec3 c, double hs, double turn, float w, float al, int c0, int c1, List<float[]> glow, List<float[]> solid) {
+	static void tesseract(Vec3 c, double hs, double turn, float w, float al, int c0, int c1, List<float[]> glow, List<float[]> solid) {
 		if (al <= .01F) return; Vec3[] v = new Vec3[16]; double a = turn, b = turn * .6 + .5, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
 		for (int i = 0; i < 16; i++) {
 			double x = (i & 1) == 0 ? -1 : 1, y = (i & 2) == 0 ? -1 : 1, z = (i & 4) == 0 ? -1 : 1, q = (i & 8) == 0 ? -1 : 1;
@@ -95,20 +95,20 @@ public final class SpaceFx {
 		for (Vec3 p : v) puff(glow, p, w * 2.6F, c1, al);
 	}
 	/** 돌며 날아가는 유리 조각 하나 */
-	private static void shard(List<float[]> glow, List<float[]> solid, Vec3 c, float r, int seed, float turn, int col, float al) {
+	static void shard(List<float[]> glow, List<float[]> solid, Vec3 c, float r, int seed, float turn, int col, float al) {
 		if (al <= .01F) return; Fr q = Fr.look(c, h(seed, 1) * 360 + turn * 9 * (h(seed, 2) - .3F), h(seed, 3) * 160 - 80 + turn * 7 * (h(seed, 4) - .5F)).roll(h(seed, 5) * 6 + turn * .1);
 		Vec3 a = q.at(-r * (.6 + .4 * h(seed, 6)), -r * .5, 0), b = q.at(r * .4, -r * (.7 + .3 * h(seed, 7)), 0), d = q.at(r * (.6 + .4 * h(seed, 8)), r * .5, 0), e = q.at(-r * .3, r * (.6 + .4 * h(seed, 9)), 0);
 		int g = mix(DEEP, col, .55F); quad(solid, a, b, d, e, g, .62F * al, .3F * al, .7F * al, .3F * al); quad(glow, a, b, d, e, col, .5F * al, .05F * al, .3F * al, .05F * al);
 		float w = Math.max(.02F, r * .07F); strip(glow, a, b, w, w, WHITE, al, al * .5F); strip(glow, d, e, w, w, col, al, al * .6F); strip(glow, b, d, w, w, col, al * .5F, al); strip(glow, e, a, w, w, WHITE, al * .4F, al * .8F);
 	}
-	private static void shatter(Vec3 c, float R, int n, float t, float life, int seed, int col, List<float[]> glow, List<float[]> solid) {
+	static void shatter(Vec3 c, float R, int n, float t, float life, int seed, int col, List<float[]> glow, List<float[]> solid) {
 		float u = t / life, al = 1 - smooth((u - .45F) / .55F);
 		for (int i = 0; i < n; i++) { double a = h(i, seed) * TAU, e = (h(i, seed + 1) - .4) * 2.4, r = R * (.25 + .9 * outCubic(u * 1.3F) * (.4 + .6 * h(i, seed + 2))); shard(glow, solid, c.add(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r - t * t * .006, Math.sin(a) * Math.cos(e) * r), (.1F + .16F * h(i, seed + 3)) * (float) Math.sqrt(R), i + seed, t, i % 3 == 0 ? PINK : i % 3 == 1 ? col : CYAN, al); }
 		if (t < 5) puff(glow, c, R * (.4F + t * .1F), WHITE, .8F * (1 - t / 5));
 	}
 
 	// ================================================================ 공간 절단: 허공이 갈라져 속이 비침
-	private static void cut(Vec3 c, Fr q, float len, float t, float life, int col, List<float[]> glow, List<float[]> solid) {
+	static void cut(Vec3 c, Fr q, float len, float t, float life, int col, List<float[]> glow, List<float[]> solid) {
 		float open = outCubic(t / 2.2F), shut = smooth((t - 5) / (life - 6)), w = len * .085F * (1 - shut) * (t < 2 ? 1.5F : 1), L = len * .5F * open; int seg = 8; Vec3 lu = null, ld = null, lm = null, llu = null, lld = null; float al = 1 - smooth((t - life + 4) / 4F);
 		for (int i = 0; i <= seg; i++) {   // 가운데가 넓은 틈. 안쪽은 별이 뜬 밤하늘
 			double x = (i / (double) seg * 2 - 1), k = 1 - x * x, bend = .12 * len * (1 - x * x) * .5; Vec3 up = q.at(x * L, bend + w * k, 0), dn = q.at(x * L, bend - w * k, 0), m = q.at(x * L, bend, 0);
@@ -164,10 +164,10 @@ public final class SpaceFx {
 		}
 		Vec3 g = c.add(0, .06, 0); for (int k = 0; k < 2; k++) { double a = now * .03 * (k == 0 ? 1 : -1); Vec3 last = null; for (int j = 0; j <= 4; j++) { Vec3 p = g.add(Math.cos(a + j * TAU / 4) * 2.7 * in, 0, Math.sin(a + j * TAU / 4) * 2.7 * in); if (last != null) flat(glow, last, p, .09F, k == 0 ? VIOLET : CYAN, .8F * in); last = p; } }
 	}
-	private static void flat(List<float[]> o, Vec3 a, Vec3 b, float w, int col, float al) { Vec3 d = b.subtract(a), s = new Vec3(-d.z, 0, d.x); if (s.lengthSqr() < 1e-8) return; s = s.normalize().scale(w / 2); quad(o, a.subtract(s), a.add(s), b.add(s), b.subtract(s), col, al); }
+	static void flat(List<float[]> o, Vec3 a, Vec3 b, float w, int col, float al) { Vec3 d = b.subtract(a), s = new Vec3(-d.z, 0, d.x); if (s.lengthSqr() < 1e-8) return; s = s.normalize().scale(w / 2); quad(o, a.subtract(s), a.add(s), b.add(s), b.subtract(s), col, al); }
 
 	// ================================================================ 문: 겹겹의 네모 틀 속 밤하늘
-	private static void portal(Vec3 c, Vec3 dir, float R, float t, float life, int col, List<float[]> glow, List<float[]> solid) {
+	static void portal(Vec3 c, Vec3 dir, float R, float t, float life, int col, List<float[]> glow, List<float[]> solid) {
 		float in = Math.min(outCubic(t / 5), Mth.clamp((life - t) / 5, 0, 1)); if (in <= .01F) return; Fr q = Fr.of(c, dir); double r = R * in;
 		for (int k = 0; k < 3; k++) { Fr f = q.roll(t * .05 + k * .22).move(q.at(0, 0, -.16 * k)); double w = r * (1 - k * .24); if (k == 0) quad(solid, f.at(-w, -w, 0), f.at(w, -w, 0), f.at(w, w, 0), f.at(-w, w, 0), VOID, .94F * in, .8F * in, .94F * in, .8F * in); Vec3 last = f.at(-w, w, .02); for (int j = 0; j < 4; j++) { Vec3 p = f.at(j < 2 ? -w * (j == 0 ? 1 : -1) : w * (j == 2 ? 1 : -1), j < 2 ? -w : w, .02); glowLine(glow, last, p, .16F - k * .04F, k % 2 == 0 ? col : CYAN, in, false, false); last = p; } }
 		for (int i = 0; i < 9; i++) { double a = h(i, 60) * TAU + t * .04, d = r * .75 * h(i, 61); puff(glow, q.at(Math.cos(a) * d, Math.sin(a) * d, .04), .07F * R, i % 2 == 0 ? WHITE : col, in * (.4F + .6F * h(i, (int) (t / 3)))); }
@@ -185,7 +185,7 @@ public final class SpaceFx {
 	}
 
 	// ================================================================ 특이점: 검은 구멍
-	private static void ball(Vec3 c, float r, float al, List<float[]> glow, List<float[]> solid) {   // 어느 쪽에서 봐도 새까만 공 + 빛 고리
+	static void ball(Vec3 c, float r, float al, List<float[]> glow, List<float[]> solid) {   // 어느 쪽에서 봐도 새까만 공 + 빛 고리
 		Vec3 n = c.normalize(), u = Y.cross(n).normalize(), v = n.cross(u), front = c.subtract(n.scale(r * .9));
 		annulus(solid, front, u, v, 0, r, 0x020108, al, 28); gradRing(glow, front, u, v, r * .94F, r * 1.12F, WHITE, al, .5F * al, 40); gradRing(glow, front, u, v, r * 1.1F, r * 1.75F, VIOLET, .6F * al, 0, 40);
 	}
@@ -243,5 +243,5 @@ public final class SpaceFx {
 			for (int i = 0; i < 46; i++) { float y = 13 - (burst * (.18F + .16F * h(i, 91)) + h(i, 92) * 5); if (y < .2F) y = .2F; double an = h(i, 93) * TAU, d = R * Math.sqrt(h(i, 94)); shard(glow, solid, a.add(Math.cos(an) * d, y, Math.sin(an) * d), .22F + .3F * h(i, 95), i + 300, y <= .2F ? 0 : burst, i % 2 == 0 ? CYAN : VIOLET, Math.min(1, burst / 5) * out); }
 		}
 	}
-	private static Vec3 dome(Vec3 a, double R, double an, double e) { return a.add(Math.cos(an) * Math.cos(e) * R, Math.sin(e) * R * .95, Math.sin(an) * Math.cos(e) * R); }
+	static Vec3 dome(Vec3 a, double R, double an, double e) { return a.add(Math.cos(an) * Math.cos(e) * R, Math.sin(e) * R * .95, Math.sin(an) * Math.cos(e) * R); }
 }

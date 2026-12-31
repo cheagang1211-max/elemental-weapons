@@ -86,28 +86,28 @@ public final class SpaceArts {
 	}
 
 	// ================================================================ 도움
-	private static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, float size, int color, int life, int flags) { send(l, kind, a, b, size, color, life, flags, 0); }
-	private static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, float size, int color, int life, int flags, int delay) {
+	static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, float size, int color, int life, int flags) { send(l, kind, a, b, size, color, life, flags, 0); }
+	static void send(ServerLevel l, int kind, Vec3 a, Vec3 b, float size, int color, int life, int flags, int delay) {
 		CombatFxNet.vfx(l, new CombatFxNet.Vfx(kind, (float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z, size, color, life, flags, delay));
 	}
-	private static List<LivingEntity> foes(ServerLevel l, Player p, Vec3 c, double r) { List<LivingEntity> f = new ArrayList<>(Fx.enemies(l, c, r)); f.remove(p); return f; }
-	private static Vec3 mid(LivingEntity e) { return e.position().add(0, e.getBbHeight() * .55, 0); }
-	private static void hit(ServerLevel l, Player p, LivingEntity e, float dmg) { Fx.hurt(l, p, e, dmg); }
-	private static void slow(LivingEntity e, int t, int k) { e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, t, k, false, false)); }
-	private static void away(LivingEntity e, Vec3 c, double out, double up) { if (e instanceof ElementalBoss) return; Vec3 d = e.position().subtract(c).multiply(1, 0, 1); d = d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize(); Fx.launch(e, d.x * out, up, d.z * out); }
+	static List<LivingEntity> foes(ServerLevel l, Player p, Vec3 c, double r) { List<LivingEntity> f = new ArrayList<>(Fx.enemies(l, c, r)); f.remove(p); return f; }
+	static Vec3 mid(LivingEntity e) { return e.position().add(0, e.getBbHeight() * .55, 0); }
+	static void hit(ServerLevel l, Player p, LivingEntity e, float dmg) { Fx.hurt(l, p, e, dmg); }
+	static void slow(LivingEntity e, int t, int k) { e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, t, k, false, false)); }
+	static void away(LivingEntity e, Vec3 c, double out, double up) { if (e instanceof ElementalBoss) return; Vec3 d = e.position().subtract(c).multiply(1, 0, 1); d = d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize(); Fx.launch(e, d.x * out, up, d.z * out); }
 	/** c로 끌어당김 (보스는 안 끌림) */
-	private static void pull(LivingEntity e, Vec3 c, double k, double max) { if (e instanceof ElementalBoss) return; Vec3 d = c.subtract(mid(e)); double q = d.length(); if (q < .4) { Fx.launch(e, 0, .04, 0); return; } d = d.scale(Math.min(max, q * k) / q); Fx.launch(e, d.x, d.y + .06, d.z); }
-	private static float yaw(Vec3 d) { return (float) Math.toDegrees(Math.atan2(-d.x, d.z)); }
-	private static Vec3 ground(ServerLevel l, Vec3 v) {
+	static void pull(LivingEntity e, Vec3 c, double k, double max) { if (e instanceof ElementalBoss) return; Vec3 d = c.subtract(mid(e)); double q = d.length(); if (q < .4) { Fx.launch(e, 0, .04, 0); return; } d = d.scale(Math.min(max, q * k) / q); Fx.launch(e, d.x, d.y + .06, d.z); }
+	static float yaw(Vec3 d) { return (float) Math.toDegrees(Math.atan2(-d.x, d.z)); }
+	static Vec3 ground(ServerLevel l, Vec3 v) {
 		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(Mth.floor(v.x), Mth.floor(v.y) + 2, Mth.floor(v.z));
 		for (int i = 0; i < 24; i++) { if (!l.getBlockState(m).getCollisionShape(l, m).isEmpty() && l.getBlockState(m.above()).getCollisionShape(l, m.above()).isEmpty()) return new Vec3(v.x, m.getY() + 1, v.z); m.move(0, -1, 0); }
 		return v;
 	}
-	private static Vec3 aim(ServerLevel l, ServerPlayer p, double range) { Vec3 end = Fx.lookPoint(p, range); var f = foes(l, p, end, 4); return ground(l, f.isEmpty() ? end : f.get(0).position()); }
+	static Vec3 aim(ServerLevel l, ServerPlayer p, double range) { Vec3 end = Fx.lookPoint(p, range); var f = foes(l, p, end, 4); return ground(l, f.isEmpty() ? end : f.get(0).position()); }
 	/** 공간이 갈라진 자국. 바라보는 방향에 수직인 면에서 roll만큼 기울어짐 */
-	private static void cut(ServerLevel l, Vec3 c, float yaw, float pitch, float roll, float len, int delay) { send(l, CUT, c, new Vec3(yaw, pitch, roll), len, VIOLET, 15, 0, delay); }
+	static void cut(ServerLevel l, Vec3 c, float yaw, float pitch, float roll, float len, int delay) { send(l, CUT, c, new Vec3(yaw, pitch, roll), len, VIOLET, 15, 0, delay); }
 	/** 바라보는 쪽에서 가장 가까운 적 */
-	private static LivingEntity seen(ServerLevel l, ServerPlayer p, double range) {
+	static LivingEntity seen(ServerLevel l, ServerPlayer p, double range) {
 		Vec3 eye = p.getEyePosition(), d = p.getLookAngle(); LivingEntity best = null; double bd = 1e9;
 		for (LivingEntity e : foes(l, p, eye.add(d.scale(range / 2)), range / 2 + 2)) {
 			Vec3 v = mid(e).subtract(eye); double q = v.dot(d), off = v.subtract(d.scale(q)).length() - e.getBbWidth() * .5;
@@ -178,7 +178,7 @@ public final class SpaceArts {
 		});
 		return true;
 	}
-	private static Vec3 land(ServerLevel l, ServerPlayer p, Vec3 d, double range) {
+	static Vec3 land(ServerLevel l, ServerPlayer p, Vec3 d, double range) {
 		Vec3 from = p.position(), ok = null;
 		for (double q = .5; q <= range; q += .5) {
 			Vec3 v = from.add(d.scale(q)); if (!l.noCollision(p, p.getBoundingBox().move(d.scale(q)))) { Vec3 u = v.add(0, .6, 0); if (d.y > -.35 && l.noCollision(p, p.getBoundingBox().move(d.scale(q)).move(0, .6, 0))) { ok = u; continue; } break; }

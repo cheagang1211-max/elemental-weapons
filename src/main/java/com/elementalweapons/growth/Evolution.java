@@ -68,7 +68,7 @@ public final class Evolution {
 		if (cls <= 0 || cls >= PlayerClass.values().length) cls = ModGrowth.get(p).cls();
 		if (cls <= 0) return;
 		if (PlayerClass.of(cls).special()) {
-			if (!com.elementalweapons.chronos.TimeLife.open(p, PlayerClass.of(cls))) { p.sendOverlayMessage(Component.literal(PlayerClass.of(cls) == PlayerClass.DRAGONLORD ? "용제는 용의 무덤의 수호룡을 쓰러뜨려야 고를 수 있습니다" : PlayerClass.of(cls) == PlayerClass.SPATIALIST ? "공간술사는 토포스의 파수자를 쓰러뜨려야 고를 수 있습니다" : "시간술사는 크로노스의 '멈춘 시계'를 되살려야 고를 수 있습니다").withStyle(ChatFormatting.RED)); return; }
+			if (!com.elementalweapons.chronos.TimeLife.open(p, PlayerClass.of(cls))) { p.sendOverlayMessage(Component.literal(PlayerClass.of(cls) == PlayerClass.DRAGONLORD ? "용제는 용의 무덤의 수호룡을 쓰러뜨려야 고를 수 있습니다" : PlayerClass.of(cls) == PlayerClass.SPATIALIST ? "공간술사는 토포스의 파수자를 쓰러뜨려야 고를 수 있습니다" : PlayerClass.of(cls) == PlayerClass.AEONIST ? "시공술사는 시간술사와 공간술사 캐릭터를 하나로 합쳐야 될 수 있습니다" : "시간술사는 크로노스의 '멈춘 시계'를 되살려야 고를 수 있습니다").withStyle(ChatFormatting.RED)); return; }
 			el = Element.LIGHT.ordinal();   // 속성이 없는 직업: 자리만 빌림
 		}
 		Element e = Element.values()[el];

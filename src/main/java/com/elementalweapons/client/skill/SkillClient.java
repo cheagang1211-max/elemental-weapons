@@ -24,10 +24,10 @@ import com.elementalweapons.skill.SkillNet;
 public final class SkillClient {
 	private SkillClient() {}
 
-	public static final KeyMapping[] KEYS = new KeyMapping[4];
-	private static final String[] LABEL = {"Z", "X", "C", "V"};
-	private static final long[] READY = new long[4];
-	private static final int[] TOTAL = new int[4];
+	public static final KeyMapping[] KEYS = new KeyMapping[5];
+	private static final String[] LABEL = {"Z", "X", "C", "V", "R"};
+	private static final long[] READY = new long[5];
+	private static final int[] TOTAL = new int[5];
 	private static long clock;
 
 	public static void initialize() {
@@ -45,14 +45,15 @@ public final class SkillClient {
 		ChronoClient.initialize();
 		DragonClient.initialize();
 		SpaceClient.initialize();
+		AeonClient.initialize();
 		SlideClient.initialize();
-		int[] codes = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V};
-		for (int i = 0; i < 4; i++)
+		int[] codes = {InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V, InputConstants.KEY_R};
+		for (int i = 0; i < 5; i++)
 			KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.elementalweapons.skill" + (i + 1), codes[i], KeyMapping.Category.GAMEPLAY));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			clock++;
 			if (mc.player == null) return;
-			for (int i = 0; i < 4; i++) while (KEYS[i].consumeClick()) if (mc.gui.screen() == null) ClientPlayNetworking.send(new SkillNet.Cast(i));
+			for (int i = 0; i < 5; i++) while (KEYS[i].consumeClick()) if (mc.gui.screen() == null) ClientPlayNetworking.send(new SkillNet.Cast(i));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.Cooldown.TYPE, (p, ctx) -> { READY[p.slot()] = clock + p.ticks(); TOTAL[p.slot()] = Math.max(1, p.ticks()); });
 		ClientPlayNetworking.registerGlobalReceiver(SkillNet.OpenEvolve.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new EvolveScreen()));
@@ -75,14 +76,18 @@ public final class SkillClient {
 		int x0 = g.guiWidth() / 2 + 96, y0 = g.guiHeight() - size - 4;
 		var jd = mc.player.getAttached(com.elementalweapons.growth.Jobs.DATA);
 		boolean job = jd != null && jd.stage() >= 2 && held.getItem() instanceof ElementalWeaponItem;
-		int slots = job ? 4 : 3;
+		int own = infos.length, slots = own > 3 ? own : job ? 4 : 3;   // 시공술사는 다섯 칸
 		for (int i = 0; i < slots; i++) {
 			int x = x0 + i * (size + gap);
-			String nm = i < 3 ? infos[i].name() : com.elementalweapons.growth.Jobs.skill(com.elementalweapons.growth.ModGrowth.get(mc.player).cls(), jd.branch(), jd.stage());
-			boolean locked = i < 3 && infos[i].cooldown() == 0;
+			String nm = i < own ? infos[i].name() : com.elementalweapons.growth.Jobs.skill(com.elementalweapons.growth.ModGrowth.get(mc.player).cls(), jd.branch(), jd.stage());
+			boolean locked = i < own && infos[i].cooldown() == 0;
 			g.fillGradient(x, y0, x + size, y0 + size, 0xE0202438, 0xE0141626);
 			g.outline(x, y0, size, size, locked ? 0xFF505468 : color);
 			long left = READY[i] - clock;
+			float back = i == 0 && own > 3 ? AeonClient.leap(mc.level.getGameTime()) : 0;
+			if (back > 0) {   // 시공 도약: 한 번 더 누르면 되돌아옴
+				g.fill(x + 1, y0 + size - 3, x + 1 + Math.round((size - 2) * back), y0 + size - 1, 0xFFFFC860); g.outline(x, y0, size, size, 0xFFFFC860); nm = "되돌아가기"; left = 0;
+			}
 			if (left > 0) {
 				int h = (int) Math.ceil(size * left / (double) TOTAL[i]);
 				g.fill(x + 1, y0 + size - h, x + size - 1, y0 + size - 1, 0xA0000000);

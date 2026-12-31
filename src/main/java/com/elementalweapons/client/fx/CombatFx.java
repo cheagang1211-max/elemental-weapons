@@ -95,7 +95,7 @@ public final class CombatFx {
 
 	static boolean melee(WeaponType t) { return t != WeaponType.BOW && t != WeaponType.BOOK && t != WeaponType.SHIELD && t != WeaponType.GUN && t != WeaponType.CLOCK; }
 
-	static int hue(Held h) { return h.type() == WeaponType.TESSERACT ? com.elementalweapons.skill.SpaceArts.VIOLET : h.type() == WeaponType.FANG ? com.elementalweapons.skill.DragonArts.EMBER : color(h.el()); }
+	static int hue(Held h) { return h.type() == WeaponType.KEY ? com.elementalweapons.skill.AeonArts.TEAL : h.type() == WeaponType.TESSERACT ? com.elementalweapons.skill.SpaceArts.VIOLET : h.type() == WeaponType.FANG ? com.elementalweapons.skill.DragonArts.EMBER : color(h.el()); }
 	static int color(Element el) { return el == null ? 0xFFF6E0 : el.color; }
 
 	// ---------------------------------------------------------------- ③ 히트스톱
@@ -349,6 +349,7 @@ public final class CombatFx {
 			case KATANA -> new float[]{11.5F, 30F, 8};
 			case FANG -> new float[]{11, 30F, 8};
 			case TESSERACT -> new float[]{20, 28F, 8};
+			case KEY -> new float[]{12, 32F, 9};
 			default -> null;
 		};
 	}
@@ -477,6 +478,7 @@ public final class CombatFx {
 			case SCYTHE -> step == 1 ? new Arc(0, -35, 215, 16, 2.7F, 0.85F) : step == 2 ? new Arc(0, 200, -20, -42, 2.5F, 1.2F) : new Arc(0, -90, 270, 5, 2.7F, 0.95F);
 			case STAFF -> step == 1 ? new Arc(2, 0.4F, 2.0F, 0, 0, 1.3F) : step == 2 ? new Arc(0, 25, 155, 14, 1.7F, 1.2F) : new Arc(1, 115, -25, 0, 1.9F, 1.3F);
 			case SPEAR -> step == 1 ? new Arc(2, 0.5F, 2.8F, 0, 0, 1.3F) : step == 2 ? new Arc(1, -60, 115, 0, 2.5F, 1.2F) : new Arc(2, 0.4F, 3.2F, 0, 0, 1.3F);
+			case KEY -> step == 1 ? new Arc(0, 150, -20, 40, 2.4F, 1.1F) : step == 2 ? new Arc(0, -30, 165, -18, 2.5F, 1.1F) : new Arc(0, 100, -80, 88, 2.8F, 1.1F);
 			case TESSERACT -> step == 1 ? new Arc(0, 10, 165, 24, 1.7F, 1.2F) : step == 2 ? new Arc(0, 170, 15, -28, 1.7F, 1.2F) : new Arc(0, -60, 240, 0, 1.9F, 1.2F);
 			case FANG -> step == 1 ? new Arc(0, -10, 195, 42, 2.1F, 1.2F) : step == 2 ? new Arc(0, 195, -10, 34, 2.1F, 1.15F) : new Arc(1, 125, -50, 0, 2.5F, 1.3F);
 			case KATANA -> step == 1 ? new Arc(0, 15, 172, 52, 1.9F, 1.3F) : step == 2 ? new Arc(0, 190, -15, -8, 2.1F, 1.1F) : new Arc(0, -90, 630, 6, 2.2F, 1.0F);

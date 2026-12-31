@@ -83,7 +83,7 @@ public final class ChronoFx {
 
 	// ================================================================ 그리기 도구
 	/** 평면: 가운데 c, 오른쪽 u, 위(12시) v, 앞면 방향 n */
-	private record Pl(Vec3 c, Vec3 u, Vec3 v, Vec3 n) {
+	record Pl(Vec3 c, Vec3 u, Vec3 v, Vec3 n) {
 		static Pl flat(Vec3 c, float yaw) { double r = Math.toRadians(yaw); Vec3 f = new Vec3(-Math.sin(r), 0, Math.cos(r)); return new Pl(c, new Vec3(-f.z, 0, f.x), f, Y); }
 		static Pl wall(Vec3 c, float yaw) { double r = Math.toRadians(yaw); Vec3 f = new Vec3(-Math.sin(r), 0, Math.cos(r)); return new Pl(c, new Vec3(-f.z, 0, f.x), Y, f.scale(-1)); }
 		static Pl board(Vec3 c) { Vec3 n = c.lengthSqr() < 1e-6 ? Z : c.scale(-1).normalize(); Vec3 u = Y.cross(n); u = u.lengthSqr() < 1e-6 ? X : u.normalize(); return new Pl(c, u, n.cross(u).normalize(), n); }
@@ -95,21 +95,21 @@ public final class ChronoFx {
 		/** u축으로 기울임 */
 		Pl tilt(double a) { double cs = Math.cos(a), sn = Math.sin(a); return new Pl(c, u, v.scale(cs).add(n.scale(sn)), n.scale(cs).subtract(v.scale(sn))); }
 	}
-	private static float hash(int i) { double s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (float) (s - Math.floor(s)); }
-	private static float back(float x) { x = Mth.clamp(x, 0, 1); float u = x - 1; return 1 + 2.4F * u * u * u + 1.4F * u * u; }
+	static float hash(int i) { double s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (float) (s - Math.floor(s)); }
+	static float back(float x) { x = Mth.clamp(x, 0, 1); float u = x - 1; return 1 + 2.4F * u * u * u + 1.4F * u * u; }
 
 	/** 평면 위 선분 (폭 w0→w1) */
-	private static void line(List<float[]> o, Pl p, double x0, double y0, double x1, double y1, double w0, double w1, double z, int col, float a0, float a1) {
+	static void line(List<float[]> o, Pl p, double x0, double y0, double x1, double y1, double w0, double w1, double z, int col, float a0, float a1) {
 		double dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 1e-5) return;
 		double px = -dy / L / 2, py = dx / L / 2;
 		quad(o, p.at(x0 - px * w0, y0 - py * w0, z), p.at(x0 + px * w0, y0 + py * w0, z), p.at(x1 + px * w1, y1 + py * w1, z), p.at(x1 - px * w1, y1 - py * w1, z), col, a0, a0, a1, a1);
 	}
 	/** 12시에서 시계 방향 각도의 살 (r0→r1) */
-	private static void ray(List<float[]> o, Pl p, double ang, double r0, double r1, double w0, double w1, double z, int col, float a0, float a1) {
+	static void ray(List<float[]> o, Pl p, double ang, double r0, double r1, double w0, double w1, double z, int col, float a0, float a1) {
 		double s = Math.sin(ang), c = Math.cos(ang); line(o, p, s * r0, c * r0, s * r1, c * r1, w0, w1, z, col, a0, a1);
 	}
 	/** 고리 (일부만도 가능: from→to 라디안) */
-	private static void ring(List<float[]> o, Pl p, double r0, double r1, double z, int col, float a0, float a1, double from, double to, int seg) {
+	static void ring(List<float[]> o, Pl p, double r0, double r1, double z, int col, float a0, float a1, double from, double to, int seg) {
 		double px0 = 0, py0 = 0;
 		for (int i = 0; i <= seg; i++) {
 			double a = from + (to - from) * i / seg, s = Math.sin(a), c = Math.cos(a);
@@ -117,13 +117,13 @@ public final class ChronoFx {
 			px0 = s; py0 = c;
 		}
 	}
-	private static void ring(List<float[]> o, Pl p, double r0, double r1, double z, int col, float al, int seg) { ring(o, p, r0, r1, z, col, al, al, 0, Math.PI * 2, seg); }
+	static void ring(List<float[]> o, Pl p, double r0, double r1, double z, int col, float al, int seg) { ring(o, p, r0, r1, z, col, al, al, 0, Math.PI * 2, seg); }
 	private static final double TAU = Math.PI * 2;
 
 	// ---------------- 로마 숫자 (획으로)
 	private static final String[] ROMAN = {"XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"};
 	/** (ang, r) 자리에 바깥을 위로 하는 숫자. h = 글자 높이 */
-	private static void roman(List<float[]> o, Pl p, int n, double ang, double r, double h, double z, int col, float al) {
+	static void roman(List<float[]> o, Pl p, int n, double ang, double r, double h, double z, int col, float al) {
 		String s = ROMAN[n]; double wI = .34, wX = .72, tot = 0; for (char ch : s.toCharArray()) tot += ch == 'I' ? wI : wX;
 		Pl q = p.spin(ang).move(0, r, z); double x = -tot / 2 * h, t = h * .13;
 		for (char ch : s.toCharArray()) {
@@ -139,7 +139,7 @@ public final class ChronoFx {
 	// ---------------- 장식 시계바늘: 길이 1 기준 [거리, 반폭]
 	private static final double[][] LEAF = {{-.16, .012}, {-.13, .045}, {-.09, .018}, {0, .03}, {.06, .022}, {.30, .02}, {.36, .05}, {.42, .02}, {.52, .03}, {.60, .085}, {.68, .10}, {.76, .06}, {.86, .02}, {1, 0}};
 	/** 0시 방향으로 뻗은 바늘. solid면 테두리·속 두 겹 + 두께, 아니면 빛 */
-	private static void hand(List<float[]> glow, List<float[]> solid, Pl p, double L, double wide, int in, int rim, float al, float shine) {
+	static void hand(List<float[]> glow, List<float[]> solid, Pl p, double L, double wide, int in, int rim, float al, float shine) {
 		for (int k = 0; k < LEAF.length - 1; k++) {
 			double y0 = LEAF[k][0] * L, y1 = LEAF[k + 1][0] * L, w0 = LEAF[k][1] * L * wide, w1 = LEAF[k + 1][1] * L * wide, b = .014 * L, z = .02 * L;
 			if (solid != null) for (int sd = -1; sd <= 1; sd += 2) {
@@ -157,8 +157,8 @@ public final class ChronoFx {
 
 	// ---------------- 톱니바퀴 (두께 있음)
 	/** 금속처럼 보이게 각도에 따라 밝기를 바꿈 */
-	private static int metal(int col, double a, int hi) { double k = .5 + .5 * Math.sin(a * 2 + .7); return mix(mix(col, 0x000000, (float) (.38 * (1 - k))), hi, (float) (.42 * k * k)); }
-	private static void gear(List<float[]> o, Pl p, double r, int teeth, double hole, double th, int spokes, int col, int hi, float al) {
+	static int metal(int col, double a, int hi) { double k = .5 + .5 * Math.sin(a * 2 + .7); return mix(mix(col, 0x000000, (float) (.38 * (1 - k))), hi, (float) (.42 * k * k)); }
+	static void gear(List<float[]> o, Pl p, double r, int teeth, double hole, double th, int spokes, int col, int hi, float al) {
 		int seg = teeth * 4; double in = r * .74;
 		for (int i = 0; i < seg; i++) {
 			double a0 = TAU * i / seg, a1 = TAU * (i + 1) / seg; int q = i & 3;
@@ -176,7 +176,7 @@ public final class ChronoFx {
 		for (int sd = -1; sd <= 1; sd += 2) { ring(o, p, hole * .55, hole * 1.6, sd * th * .62, mix(col, hi, .3F), al, 14); ring(o, p, 0, hole * .55, sd * th * .55, mix(col, 0, .6F), al, 8); }
 	}
 
-	private static void rock(List<float[]> o, Vec3 c, double s, double rot, int col, float al) {
+	static void rock(List<float[]> o, Vec3 c, double s, double rot, int col, float al) {
 		Vec3 x = new Vec3(Math.cos(rot), .35 * Math.sin(rot * 1.3), Math.sin(rot)).normalize().scale(s), z = x.cross(new Vec3(.2, 1, .1)).normalize().scale(s * .8), y = z.cross(x).normalize().scale(s * .65);
 		Vec3[] v = new Vec3[8]; for (int i = 0; i < 8; i++) v[i] = c.add(x.scale((i & 1) == 0 ? -1 : 1)).add(y.scale((i & 2) == 0 ? -1 : 1)).add(z.scale((i & 4) == 0 ? -1 : 1));
 		int[][] f = {{0, 1, 3, 2}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 3, 7, 6}, {0, 2, 6, 4}, {1, 3, 7, 5}}; float[] k = {.25F, .3F, .5F, 0, .15F, .35F};
@@ -184,7 +184,7 @@ public final class ChronoFx {
 	}
 
 	/** 깨져 흩어지는 조각들 */
-	private static void shards(Vec3 c, float t, float life, float R, int col, int n, int seed, List<float[]> glow, List<float[]> solid) {
+	static void shards(Vec3 c, float t, float life, float R, int col, int n, int seed, List<float[]> glow, List<float[]> solid) {
 		float u = t / life, fade = 1 - smooth((u - .55F) / .45F), go = outCubic(u * 1.15F);
 		for (int i = 0; i < n; i++) {
 			double a = hash(i * 7 + seed) * TAU, e = (hash(i * 11 + seed) - .3) * 2.1, d = R * (.35 + .95 * hash(i * 13 + seed)) * go, s = R * (.02 + .05 * hash(i * 17 + seed)) * (1 - .5F * u);
@@ -267,9 +267,9 @@ public final class ChronoFx {
 		if (back) for (int i = 0; i < 26; i++) { float f = (t / 14F + hash(i)) % 1F; double a = i * 1.7 - f * 2.6, r = R * (2.1 - 1.8 * f); line(glow, p, Math.sin(a) * r, Math.cos(a) * r, Math.sin(a + .22) * (r + .28), Math.cos(a + .22) * (r + .28), .07, .005, .02, i % 3 == 0 ? GOLD : s.color, al * f, 0); }
 	}
 	/** 밝은 곳에서도 빛이 보이게 까는 어두운 바탕 */
-	private static void shade(List<float[]> solid, Pl p, double r, int col, float al) { ring(solid, p, 0, r * .8, -.03, col, al, al, 0, TAU, 40); ring(solid, p, r * .8, r * 1.06, -.03, col, al, 0, 0, TAU, 40); }
+	static void shade(List<float[]> solid, Pl p, double r, int col, float al) { ring(solid, p, 0, r * .8, -.03, col, al, al, 0, TAU, 40); ring(solid, p, r * .8, r * 1.06, -.03, col, al, 0, 0, TAU, 40); }
 	/** 눈금·숫자·고리로 된 빛 시계판 */
-	private static void dial(List<float[]> glow, Pl p, double R, double rot, int col, float al, float bright) {
+	static void dial(List<float[]> glow, Pl p, double R, double rot, int col, float al, float bright) {
 		int pale = mix(col, 0xFFFFFF, .6F); float b = al * bright;
 		ring(glow, p, R * .965, R, 0, pale, b, 56); ring(glow, p, R * .90, R * .915, 0, col, b, 56); ring(glow, p, R * .60, R * .615, 0, col, b, 44); ring(glow, p, R * .28, R * .30, 0, col, b, 28); ring(glow, p, R * .30, R, 0, col, .02F * b, .26F * b, 0, TAU, 44);
 		for (int i = 0; i < 60; i++) ray(glow, p, i * TAU / 60, R * (i % 5 == 0 ? .84 : .88), R * .96, R * (i % 5 == 0 ? .022 : .009), R * (i % 5 == 0 ? .022 : .009), .005, pale, b, b);
@@ -296,7 +296,7 @@ public final class ChronoFx {
 	}
 
 	// ================================================================ X: 몸을 도는 빠른 시계
-	private static Vec3 pos(int id, float now) { Minecraft mc = Minecraft.getInstance(); Entity e = mc.level.getEntity(id); return e == null || e == mc.player && mc.options.getCameraType().isFirstPerson() && false ? null : e.getPosition(now - (float) Math.floor(now)); }
+	static Vec3 pos(int id, float now) { Minecraft mc = Minecraft.getInstance(); Entity e = mc.level.getEntity(id); return e == null || e == mc.player && mc.options.getCameraType().isFirstPerson() && false ? null : e.getPosition(now - (float) Math.floor(now)); }
 	private static void haste(Fx1 s, Vec3 cam, float t, List<float[]> glow, List<float[]> solid) {
 		Vec3 at = pos(s.flags, s.born + t); if (at == null) return; Vec3 c = at.subtract(cam); float al = Math.min(1, t / 6F) * Math.min(1, (s.life - t) / 14F), R = 1.15F * s.size; boolean mine = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == s.flags && Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		Pl g = Pl.flat(c.add(0, .06, 0), 0); shade(solid, g, R, 0x062024, .6F * al); ring(glow, g, R * .95, R, 0, s.color, al, 32); for (int i = 0; i < 12; i++) ray(glow, g, i * TAU / 12, R * .78, R * .93, .05, .05, 0, PALE, al, al);

@@ -20,12 +20,16 @@ public enum PlayerClass {
 	/** 레전더리 직업: 속성이 없고, '용의 무덤'에서 열어야 고를 수 있음 */
 	DRAGONLORD("용제", "Dragonlord", "용아검", 0xFFFF7A3C),
 	/** 레전더리 직업: 속성이 없고, '토포스'에서 열어야 고를 수 있음 */
-	SPATIALIST("공간술사", "Spatialist", "테서랙트", 0xFF9A6CFF);
+	SPATIALIST("공간술사", "Spatialist", "테서랙트", 0xFF9A6CFF),
+	/** 레전더리 직업: 시간술사와 공간술사를 하나로 합쳐야만 될 수 있음 (growth/Fusion) */
+	AEONIST("시공술사", "Aeonist", "시공의 열쇠", 0xFF7FE0E8);
 
 	/** 속성에 매이지 않는 특수 직업인지 */
-	public boolean special() { return this == CHRONOMANCER || this == DRAGONLORD || this == SPATIALIST; }
-	/** 화면에 보일 속성 이름 (특수 직업은 '시간'·'용'·'공간') */
-	public static String elementName(int cls, int el) { return of(cls).special() ? of(cls) == DRAGONLORD ? "용" : of(cls) == SPATIALIST ? "공간" : "시간" : el >= 0 && el < Element.values().length ? Element.values()[el].koName : ""; }
+	public boolean special() { return this == CHRONOMANCER || this == DRAGONLORD || this == SPATIALIST || this == AEONIST; }
+	/** 마법형 공격이면서 마법·물리 계수를 모두 받는 직업 (시간술사·공간술사·시공술사) */
+	public boolean arcane() { return this == CHRONOMANCER || this == SPATIALIST || this == AEONIST; }
+	/** 화면에 보일 속성 이름 (특수 직업은 '시간'·'용'·'공간'·'시공') */
+	public static String elementName(int cls, int el) { return of(cls).special() ? of(cls) == DRAGONLORD ? "용" : of(cls) == SPATIALIST ? "공간" : of(cls) == AEONIST ? "시공" : "시간" : el >= 0 && el < Element.values().length ? Element.values()[el].koName : ""; }
 	/** 화면에 쓸 속성 색 (속성이 없으면 fallback) */
 	public static int elementColor(int cls, int el, int fallback) { return of(cls).special() ? of(cls).color & 0xFFFFFF : el >= 0 && el < Element.values().length ? Element.values()[el].color : fallback; }
 

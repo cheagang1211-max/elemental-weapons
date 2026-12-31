@@ -33,6 +33,7 @@ public final class Balance {
 			if (reducing || !(entity instanceof ServerPlayer p)) return true;
 			Entity atk = source.getEntity();
 			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && com.elementalweapons.skill.SpaceArts.refract(p, atk, amount)) return false;   // 공간술사 「굴절」
+			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && com.elementalweapons.skill.AeonArts.recur(p, atk, amount)) return false;   // 시공술사 「영원회귀」
 			float cut = amount;
 			if (atk instanceof Enemy && !(atk instanceof Player)) cut = Math.max(0.5F, amount - MONSTER_DAMAGE_CUT);
 			if (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) cut *= Legend.taken(p);   // 레전더리 직업은 덜 아픔

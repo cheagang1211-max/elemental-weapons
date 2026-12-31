@@ -76,7 +76,7 @@ public final class ChronoArts {
 	public static void initialize() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 2 != 0) return;
-			for (ServerPlayer p : server.getPlayerList().getPlayers()) if (holds(p)) remember(p);
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) if (holds(p) || AeonArts.holds(p)) remember(p);
 		});
 		// 멈춰 둔 채로 저장된 몬스터는 다시 불러올 때 풀어 줌
 		ServerEntityEvents.ENTITY_LOAD.register((e, l) -> { if (e instanceof Mob m && m.entityTags().contains(FROZEN) && !HELD.contains(m.getUUID())) { m.setNoAi(false); m.removeTag(FROZEN); } });
@@ -90,6 +90,9 @@ public final class ChronoArts {
 		s.past.addLast(new Snap(p.position(), p.getHealth()));
 		while (s.past.size() > 41) s.past.removeFirst();
 	}
+
+	/** 최근 4초의 자리와 체력 (오래된 것부터: x, y, z, 체력). 시공술사가 같이 씀 */
+	static List<double[]> road(Player p, boolean clear) { St s = st(p); List<double[]> r = new ArrayList<>(); for (Snap q : s.past) r.add(new double[]{q.pos.x, q.pos.y, q.pos.z, q.hp}); if (clear) s.past.clear(); return r; }
 
 	// ================================================================ 시각 (열두 번 맞히면 정각)
 	private static void tell(ServerPlayer p, St s) { if (ServerPlayNetworking.canSend(p, SkillNet.Hour.TYPE)) ServerPlayNetworking.send(p, new SkillNet.Hour(s.hour)); }
@@ -262,7 +265,7 @@ public final class ChronoArts {
 
 	// ---------------- 붙잡아 멈추기 (시간 정지·궁극기가 같이 씀) ----------------
 	private static final Set<UUID> HELD = new HashSet<>();
-	private static final class Hold {
+	static final class Hold {
 		private record One(LivingEntity e, Vec3 at, float hp, boolean ai) {}
 		private final Map<UUID, One> in = new HashMap<>();
 		/** 이 적을 멈춤. 보스와 사람은 느려지기만 함 */

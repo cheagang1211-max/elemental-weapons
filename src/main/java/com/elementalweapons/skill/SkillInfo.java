@@ -28,6 +28,7 @@ public final class SkillInfo {
 			case GUN -> new Info[]{new Info("전술 구르기", 120), new Info("산탄 폭격", 160), new Info("마탄 포격", 500)};
 			case FANG -> new Info[]{new Info("비룡 강하", 200), new Info("용혈 각성", 560), new Info("용아 폭풍", 520)};
 			case TESSERACT -> new Info[]{new Info("점멸", 130), new Info("거울 차원", 560), new Info("특이점", 520)};
+			case KEY -> new Info[]{new Info("시공 도약", 150), new Info("정지된 차원", 560), new Info("영겁의 특이점", 520), new Info("평행세계의 나", 480), new Info("천 개의 시곗바늘", 600)};   // Z·X·C·V·R
 			case CLOCK -> new Info[]{new Info("시간 되감기", 240), new Info("시간 가속", 440), new Info("시간 정지", 640)};
 		};
 	}

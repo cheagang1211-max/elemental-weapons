@@ -47,6 +47,7 @@ public final class ArmorStyle {
 			{-3, 1, 0.05, 0.05},   // 시간술사: 시계 장식 예복 — 가볍고 흐름을 탐
 			{4, 3, 0.2, 0.04},     // 용제: 용비늘 갑주 — 단단하고 거침없음
 			{4, 3, 0.1, 0.07},     // 공간술사: 접힌 공간의 겉옷 — 가볍고 잡히지 않음
+			{5, 4, 0.2, 0.08},     // 시공술사: 시공의 예복 — 시간과 공간이 몸을 감쌈
 	};
 	private static final net.minecraft.resources.Identifier DEF = ElementalWeaponsMod.id("class_armor"), TOUGH = ElementalWeaponsMod.id("class_armor_tough"),
 			KB = ElementalWeaponsMod.id("class_armor_kb"), SPEED = ElementalWeaponsMod.id("class_armor_speed");

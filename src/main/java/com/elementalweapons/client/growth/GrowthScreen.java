@@ -120,8 +120,9 @@ public class GrowthScreen extends Screen {
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, left + 10, top + 32, left + 90, top + 112, 32, 0.0625F, mx, my, minecraft.player);
 		}
 		int sy = top + 118;
-		line(g, "보스 피해", "+" + pct(gr.meleeBossBonus() - 1), sy);
-		line(g, "지팡이 피해", "+" + pct(gr.staffBossBonus() - 1), sy + 10);
+		boolean arcane = gr.playerClass().arcane();   // 마법형 직업: 두 계수를 더해서 받음
+		line(g, arcane ? "힘+마력 보스" : "보스 피해", "+" + pct((arcane ? com.elementalweapons.growth.Legend.bossGrowth(gr) : gr.meleeBossBonus()) - 1), sy);
+		line(g, arcane ? "힘+마력 기술" : "지팡이 피해", "+" + pct(arcane ? .005 * (gr.str() + gr.mag()) : gr.staffBossBonus() - 1), sy + 10);
 		line(g, "지팡이 쿨타임", "-" + pct(1 - gr.staffCooldownFactor()), sy + 20);
 		line(g, "최대 체력", "+" + (int) gr.bonusHealth(), sy + 30);
 		line(g, "이동 속도", "+" + pct(gr.speedBonus()), sy + 40);

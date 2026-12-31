@@ -143,11 +143,22 @@ public final class PlayerClips {
 		"공간 붕괴|S|28|rx -1.6 -1.5 -1.35;lx -1.6 -1.5 -1.35;bx -.2 .2 .4",
 		"차원 붕괴|R|128|rx -2.8 -2.3 -1.4;lx -2.6 -2.3 -1.4;bx -.3 -.2 .4",
 		"차원의 문|S|24|rx -1.3 -2.2 -2.1;lx -.4 -.5 -.5;bx .2 -.2 -.2",
+		// ---- 시공의 열쇠(시공술사) 104~110
+		"시공 도약|S|16|rx -.6 -1.4 -1.2;lx -.4 .6 .3;bx .3 .5 .2",
+		"정지된 차원|S|30|rx -.6 -2.9 -.9;lx -.6 -2.7 -.8;bx .2 -.3 .4",
+		"영겁의 특이점|H|42|rx -2.6 -1.6 -1.5;lx -2.4 -1.6 -1.5;bx -.2 .3 .4",
+		"평행세계의 나|R|24|rx -.6 -1.5 -1.4;lx -.6 -1.5 -1.4;bx .3 -.2 -.1",
+		"천 개의 시곗바늘|H|62|rx -.6 -2.9 -1.6;lx -.6 -1.6 -1.3;bx .2 -.2 .1",
+		"시공 파열|S|28|rx -1.5 -1.5 -1.4;lx -.6 -.6 -1.2;bx .1 .1 -.1",
+		"영원의 종언|R|200|rx -2.8 -2.3 -1.4;lx -2.6 -2.3 -1.4;bx -.3 -.2 .4",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server >= 480) return 104 + Math.min(4, server - 480);   // 시공의 열쇠 Z·X·C·V·R
+		if (server == 116) return 109;                                // 시공의 열쇠 우클릭
+		if (server == 316) return 110;                                // 시공의 열쇠 궁극기
 		if (server >= 470) return server == 473 ? 103 : 98 + Math.min(2, server - 470);   // 테서랙트 Z·X·C·V
 		if (server == 115) return 101;                                // 테서랙트 우클릭
 		if (server == 315) return 102;                                // 테서랙트 궁극기

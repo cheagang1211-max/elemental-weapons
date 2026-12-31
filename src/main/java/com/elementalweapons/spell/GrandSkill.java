@@ -36,7 +36,7 @@ import com.elementalweapons.mob.ModMobs;
 public class GrandSkill extends Spell {
 	public static final int SWORD = 0, AXE = 1, DAGGER = 2, BOW = 3, ARROW = 4, REAPER = 5, GODDESS = 6, TITAN = 7, LEVIATHAN = 8, TREE = 9, ROC = 10, ABYSS = 11, SHOCK_V = 15, BEAM_V = 20, GIANT_HAMMER = 21, THUNDER = 22, LANCE = 23, EXCALIBUR = 24, SYMPHONY = 25, MUSOU = 26, FROST_BLOOM = 27, GLACIER = 28, FROST_LANCE = 29;
 	private static final Map<UUID, Long> COOL = new HashMap<>();
-	public static final int COOLDOWN = 600, CHRONO = 60, DRAGON = 61, SPACE = 62;
+	public static final int COOLDOWN = 600, CHRONO = 60, DRAGON = 61, SPACE = 62, AEON = 63;
 	/** 남은 대기시간을 k배로 줄임 (시간 가속) */
 	public static void hasten(ServerPlayer p, float k) { long now = p.level().getGameTime(); COOL.computeIfPresent(p.getUUID(), (id, r) -> r > now ? now + Math.round((r - now) * k) : r); }
 
@@ -63,6 +63,7 @@ public class GrandSkill extends Spell {
 		if (t == WeaponType.CLOCK) return CHRONO;
 		if (t == WeaponType.FANG) return DRAGON;
 		if (t == WeaponType.TESSERACT) return SPACE;
+		if (t == WeaponType.KEY) return AEON;
 		int u = ElementUlt.kindFor(t, e);   // 무기×속성마다 다른 궁극기
 		if (u > 0) return u;
 		return switch (t) {
@@ -84,7 +85,7 @@ public class GrandSkill extends Spell {
 	public static String name(int kind, Element e) {
 		if (kind >= ElementUlt.BASE) return ElementUlt.name(kind);
 		return switch (kind) {
-			case SPACE -> "차원 붕괴"; case DRAGON -> "용제 강림"; case CHRONO -> "크로노스의 종언"; case FROST_BLOOM -> "빙화 만개"; case GLACIER -> "빙하 절단"; case FROST_LANCE -> "빙창 낙하";
+			case AEON -> "영원의 종언"; case SPACE -> "차원 붕괴"; case DRAGON -> "용제 강림"; case CHRONO -> "크로노스의 종언"; case FROST_BLOOM -> "빙화 만개"; case GLACIER -> "빙하 절단"; case FROST_LANCE -> "빙창 낙하";
 			case MUSOU -> "무쌍 천참"; case SYMPHONY -> "심연의 협주곡"; case EXCALIBUR -> "엑스칼리버"; case LANCE -> "천공 질주"; case SWORD -> "비전 분쇄"; case AXE -> "단죄의 대검"; case DAGGER -> "천인참"; case BOW -> "천궁"; case REAPER -> "명계의 대낫"; case GODDESS -> "벚꽃 성역";
 			case TITAN -> "염제 강림"; case GIANT_HAMMER -> "천붕 폭격"; case THUNDER -> "천뢰의 심판"; case LEVIATHAN -> "심해의 군주"; case TREE -> "세계수"; case ROC -> "폭풍의 대붕"; case ABYSS -> "심연의 문";
 			default -> "천국의 문";
@@ -102,7 +103,7 @@ public class GrandSkill extends Spell {
 			return true;
 		}
 		double cut = com.elementalweapons.growth.ModGrowth.get(p).staffCooldownFactor() * (1 - com.elementalweapons.growth.ModGrowth.paragon(p).cooldownCut()) * com.elementalweapons.growth.CoreForge.cooldownFactor(p);
-		COOL.put(p.getUUID(), now + Math.round(COOLDOWN * cut));
+		COOL.put(p.getUUID(), now + Math.round(COOLDOWN * cut * (kind == AEON && com.elementalweapons.skill.AeonArts.full(p) ? .5 : 1)));
 		cast(level, p, el, kind);
 		com.elementalweapons.trial.DailyQuests.add(p, com.elementalweapons.trial.DailyQuests.Kind.GRAND, -1, 1);
 		com.elementalweapons.growth.Achieve.grant(p, "journey/grand");
@@ -110,11 +111,11 @@ public class GrandSkill extends Spell {
 	}
 
 	public static void cast(ServerLevel level, Player p, Element el, int kind) {
-		SpellManager.add(kind == CHRONO ? new com.elementalweapons.skill.ChronoArts.Doom(level, p) : kind == SPACE ? new com.elementalweapons.skill.SpaceArts.Collapse(level, p) : kind == DRAGON ? new com.elementalweapons.skill.DragonArts.Descent(level, p) : kind >= ElementUlt.BASE ? new ElementUlt(level, p, el, kind) : new GrandSkill(level, p, el, kind));
+		SpellManager.add(kind == CHRONO ? new com.elementalweapons.skill.ChronoArts.Doom(level, p) : kind == AEON ? new com.elementalweapons.skill.AeonArts.End(level, p) : kind == SPACE ? new com.elementalweapons.skill.SpaceArts.Collapse(level, p) : kind == DRAGON ? new com.elementalweapons.skill.DragonArts.Descent(level, p) : kind >= ElementUlt.BASE ? new ElementUlt(level, p, el, kind) : new GrandSkill(level, p, el, kind));
 		if (p.getMainHandItem().getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w) WeaponVisual.announce(p, 300 + w.type().ordinal());
 		if (p instanceof ServerPlayer sp) {
-			int hue = kind == CHRONO ? com.elementalweapons.skill.ChronoArts.MINT : kind == SPACE ? com.elementalweapons.skill.SpaceArts.VIOLET : kind == DRAGON ? com.elementalweapons.skill.DragonArts.EMBER : ElementFx.color(el);
-			CombatFxNet.cine(sp, kind == CHRONO ? com.elementalweapons.skill.ChronoArts.DOOM : kind == SPACE ? com.elementalweapons.skill.SpaceArts.DIM : kind == DRAGON ? com.elementalweapons.skill.DragonArts.DESCENT : 70, hue);
+			int hue = kind == CHRONO ? com.elementalweapons.skill.ChronoArts.MINT : kind == AEON ? com.elementalweapons.skill.AeonArts.TEAL : kind == SPACE ? com.elementalweapons.skill.SpaceArts.VIOLET : kind == DRAGON ? com.elementalweapons.skill.DragonArts.EMBER : ElementFx.color(el);
+			CombatFxNet.cine(sp, kind == CHRONO ? com.elementalweapons.skill.ChronoArts.DOOM : kind == AEON ? com.elementalweapons.skill.AeonArts.DUR : kind == SPACE ? com.elementalweapons.skill.SpaceArts.DIM : kind == DRAGON ? com.elementalweapons.skill.DragonArts.DESCENT : 70, hue);
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(2, 24, 8));
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.literal("")));
 			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.literal("✦ " + name(kind, el) + " ✦").withStyle(s -> s.withColor(hue).withBold(true))));

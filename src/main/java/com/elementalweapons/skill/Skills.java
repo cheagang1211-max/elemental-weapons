@@ -51,8 +51,9 @@ public final class Skills {
 	static void run(ServerLevel level, Player p, IntPredicate step) { SpellManager.add(new Timed(level, p, step)); }
 
 	public static void cast(ServerPlayer p, int slot) {
-		if (slot == JobSkills.SLOT && p.isAlive() && !p.isSpectator()) { JobSkills.cast(p); return; }
-		if (slot < 0 || slot > 2 || !p.isAlive() || p.isSpectator()) return;
+		boolean aeon = p.getMainHandItem().getItem() instanceof ElementalWeaponItem kw && kw.type() == WeaponType.KEY;   // 시공술사는 V·R까지 무기 기술
+		if (!aeon && slot == JobSkills.SLOT && p.isAlive() && !p.isSpectator()) { JobSkills.cast(p); return; }
+		if (slot < 0 || slot > (aeon ? 4 : 2) || !p.isAlive() || p.isSpectator()) return;
 		ServerLevel level = (ServerLevel) p.level();
 		ItemStack held = p.getMainHandItem();
 		WeaponType type; Element el = null; boolean wood = false;
@@ -63,8 +64,9 @@ public final class Skills {
 		SkillInfo.Info[] infos = wood ? SkillInfo.WOOD : SkillInfo.of(type);
 		if (wood && slot > 0) { p.sendOverlayMessage(Component.literal("X·C 스킬은 10레벨 속성 진화 후에 열립니다").withStyle(ChatFormatting.GOLD)); return; }
 		long now = level.getGameTime();
-		long[] ready = READY.computeIfAbsent(p.getUUID(), k -> new long[WeaponType.values().length * 3 + 3]);
-		int key = wood ? WeaponType.values().length * 3 + slot : type.ordinal() * 3 + slot;   // 무기 종류마다 따로
+		long[] ready = READY.computeIfAbsent(p.getUUID(), k -> new long[WeaponType.values().length * 3 + 5]);
+		int key = wood || slot > 2 ? WeaponType.values().length * 3 + slot : type.ordinal() * 3 + slot;   // 무기 종류마다 따로 (시공술사의 V·R은 끝 두 칸)
+		if (aeon && slot == 0 && AeonArts.comeBack(level, p)) return;   // 시공 도약을 한 번 더: 떠난 자리로
 		if (ready[key] > now) {
 			p.sendOverlayMessage(Component.literal(infos[slot].name() + " 대기 " + String.format("%.1f", (ready[key] - now) / 20.0) + "초").withStyle(ChatFormatting.GRAY));
 			return;
@@ -79,9 +81,10 @@ public final class Skills {
 			ok = false;
 		}
 		if (!ok) return;
-		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type == WeaponType.CLOCK ? 450 + slot : type == WeaponType.FANG ? 460 + slot : type == WeaponType.TESSERACT ? 470 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
+		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type == WeaponType.CLOCK ? 450 + slot : type == WeaponType.FANG ? 460 + slot : type == WeaponType.TESSERACT ? 470 + slot : type == WeaponType.KEY ? 480 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
 		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
 		if (type == WeaponType.CLOCK) cd = ChronoArts.cut(p, cd);
+		if (type == WeaponType.KEY) cd = AeonArts.cut(p, cd);
 		ready[key] = now + cd;
 		SkillNet.sendCooldown(p, slot, cd);
 		Tutorial.skillUsed(p, slot);
@@ -95,6 +98,7 @@ public final class Skills {
 		long[] r = READY.get(p.getUUID()); if (r == null) return;
 		long now = p.level().getGameTime();
 		for (int s = 0; s < 3; s++) { int i = type.ordinal() * 3 + s; long left = r[i] - now; if (s != except && left > 0) { r[i] = now + Math.round(left * k); SkillNet.sendCooldown(p, s, (int) Math.round(left * k)); } }
+		if (type == WeaponType.KEY) for (int s = 3; s < 5; s++) { int i = WeaponType.values().length * 3 + s; long left = r[i] - now; if (s != except && left > 0) { r[i] = now + Math.round(left * k); SkillNet.sendCooldown(p, s, (int) Math.round(left * k)); } }
 	}
 
 	public static void forget(UUID id) { READY.remove(id); }
@@ -435,6 +439,7 @@ public final class Skills {
 			case GUN -> GunnerArts.skill(l, p, el, s, m);
 			case FANG -> { return DragonArts.skill(l, p, s, m); }
 			case TESSERACT -> { return SpaceArts.skill(l, p, s, m); }
+			case KEY -> { return AeonArts.skill(l, p, s, m); }
 			case CLOCK -> { return ChronoArts.skill(l, p, s, m); }
 			case KATANA -> {
 				float iai = SamuraiArts.iai(p);

@@ -87,7 +87,9 @@ public final class Enhancement {
 		});
 	}
 	/** 시간술사의 시계바늘은 시간의 파편을, 용제의 용아검은 용의 비늘을, 공간술사의 테서랙트는 공간의 조각을 속성 수정의 절반만큼 씀 */
-	public static Item crystalFor(ElementalWeaponItem w) { return w.type() == WeaponType.CLOCK ? ModBlocks.item("time_shard") : w.type() == WeaponType.FANG ? ModBlocks.item("dragon_scale") : w.type() == WeaponType.TESSERACT ? ModBlocks.item("space_shard") : crystalFor(w.element()); }
+	public static Item crystalFor(ElementalWeaponItem w) { return w.type() == WeaponType.CLOCK ? ModBlocks.item("time_shard") : w.type() == WeaponType.FANG ? ModBlocks.item("dragon_scale") : w.type() == WeaponType.TESSERACT ? ModBlocks.item("space_shard") : w.type() == WeaponType.KEY ? ModBlocks.item("time_shard") : crystalFor(w.element()); }
+	/** 시공의 열쇠는 시간의 파편과 공간의 조각 가운데 많이 가진 쪽을 씀 */
+	public static Item crystalFor(ElementalWeaponItem w, Inventory inv) { Item space = ModBlocks.item("space_shard"); return w.type() == WeaponType.KEY && count(inv, space) > count(inv, crystalFor(w)) ? space : crystalFor(w); }
 	public static int crystals(ElementalWeaponItem w, Cost c) { return w.type().plain() ? (c.crystals + 1) / 2 : c.crystals; }
 	public static Item dust() { return ModBlocks.item("element_dust"); }
 
@@ -136,7 +138,7 @@ public final class Enhancement {
 		Cost c = cost(n);
 		Inventory inv = p.getInventory();
 		if (count(inv, ModItems.ENHANCE_STONE) < c.stones) return "강화석이 부족합니다";
-		if (count(inv, crystalFor(ew)) < crystals(ew, c)) return ew.type() == WeaponType.CLOCK ? "시간의 파편이 부족합니다" : ew.type() == WeaponType.FANG ? "용의 비늘이 부족합니다" : ew.type() == WeaponType.TESSERACT ? "공간의 조각이 부족합니다" : "속성 수정이 부족합니다";
+		if (count(inv, crystalFor(ew, inv)) < crystals(ew, c)) return ew.type() == WeaponType.CLOCK ? "시간의 파편이 부족합니다" : ew.type() == WeaponType.FANG ? "용의 비늘이 부족합니다" : ew.type() == WeaponType.TESSERACT ? "공간의 조각이 부족합니다" : ew.type() == WeaponType.KEY ? "시간의 파편(또는 공간의 조각)이 부족합니다" : "속성 수정이 부족합니다";
 		if (count(inv, dust()) < c.dust) return "원소 가루가 부족합니다";
 		if (count(inv, ModItems.ELEMENT_ESSENCE) < c.essence) return "원소 정수가 부족합니다";
 		if (protect && count(inv, ModItems.BLESS_STONE) < 1) return "천상의 가호석이 없습니다";
@@ -190,7 +192,7 @@ public final class Enhancement {
 		Cost c = cost(n);
 		Inventory inv = p.getInventory();
 		take(inv, ModItems.ENHANCE_STONE, c.stones);
-		take(inv, crystalFor(ew), crystals(ew, c));
+		take(inv, crystalFor(ew, inv), crystals(ew, c));
 		take(inv, dust(), c.dust);
 		take(inv, ModItems.ELEMENT_ESSENCE, c.essence);
 		var pos = p.position().add(0, 1.1, 0);

@@ -42,9 +42,9 @@ public final class BigDamage {
 			if (held.getItem() instanceof ElementalWeaponItem w) {
 				mult = ELEMENTAL_WEAPON * com.elementalweapons.item.Enhancement.multiplier(held);
 				com.elementalweapons.growth.Growth g = com.elementalweapons.growth.ModGrowth.get(p);
-				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF ? g.staffBossBonus() : w.type() == com.elementalweapons.item.WeaponType.CLOCK ? g.staffBossBonus() : g.meleeBossBonus();
+				mult *= w.type().arcane() ? com.elementalweapons.growth.Legend.bossGrowth(g) : w.type() == com.elementalweapons.item.WeaponType.STAFF ? g.staffBossBonus() : g.meleeBossBonus();   // 시간·공간·시공술사는 두 계수를 더함
 				com.elementalweapons.growth.Paragon pg = com.elementalweapons.growth.ModGrowth.paragon(p);
-				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF ? pg.spellMult() : w.type() == com.elementalweapons.item.WeaponType.CLOCK ? pg.spellMult() : pg.damageMult();
+				mult *= w.type() == com.elementalweapons.item.WeaponType.STAFF || w.type().arcane() ? pg.spellMult() : pg.damageMult();   // spellMult = 초월 힘 + 초월 마력
 				mult *= com.elementalweapons.growth.CoreForge.bossMult(p);
 				mult *= com.elementalweapons.skill.SkillInfo.tierMult(com.elementalweapons.skill.SkillInfo.tier(g.level()));
 				el = w.element();

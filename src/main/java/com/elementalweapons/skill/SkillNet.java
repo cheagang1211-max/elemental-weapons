@@ -58,6 +58,13 @@ public final class SkillNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 시공술사: 영원회귀가 다시 차기까지, 되감기(쓰러질 때)가 다시 차기까지, 공명 겹, 평행세계의 나 남은 시간, 도약 복귀 남은 시간 (틱) */
+	public record Aeon(int echo, int heart, int resonance, int selves, int leap) implements CustomPacketPayload {
+		public static final Type<Aeon> TYPE = new Type<>(ElementalWeaponsMod.id("aeon_state"));
+		public static final StreamCodec<ByteBuf, Aeon> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Aeon::echo, ByteBufCodecs.VAR_INT, Aeon::heart, ByteBufCodecs.VAR_INT, Aeon::resonance, ByteBufCodecs.VAR_INT, Aeon::selves, ByteBufCodecs.VAR_INT, Aeon::leap, Aeon::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** 공간술사: 굴절이 다시 차기까지, 거울 차원이 남은 시간 (틱) */
 	public record Space(int refract, int mirror) implements CustomPacketPayload {
 		public static final Type<Space> TYPE = new Type<>(ElementalWeaponsMod.id("space_state"));
@@ -114,8 +121,9 @@ public final class SkillNet {
 		ChronoArts.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(Blood.TYPE, Blood.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Space.TYPE, Space.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Aeon.TYPE, Aeon.CODEC);
 		DragonArts.initialize();
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); DragonArts.forget(h.getPlayer().getUUID()); SpaceArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
+		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); DragonArts.forget(h.getPlayer().getUUID()); SpaceArts.forget(h.getPlayer().getUUID()); AeonArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
 	}
 
 	public static void sendCooldown(ServerPlayer p, int slot, int ticks) {

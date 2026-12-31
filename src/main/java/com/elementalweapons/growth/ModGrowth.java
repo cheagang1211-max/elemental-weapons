@@ -137,7 +137,7 @@ public final class ModGrowth {
 				Tutorial.event(p, 4);
 				Jobs.onKill(p);
 				oreDrop(p, entity);
-				boolean staff = p.getMainHandItem().getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w && w.type() == com.elementalweapons.item.WeaponType.STAFF;
+				boolean staff = p.getMainHandItem().getItem() instanceof com.elementalweapons.item.ElementalWeaponItem w && (w.type() == com.elementalweapons.item.WeaponType.STAFF || w.type().arcane());
 				boolean magic = source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC)
 						|| source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.getEntity() == null;
 				if (staff || magic) Tutorial.classEvent(p, "magic_kill");
@@ -424,6 +424,7 @@ public final class ModGrowth {
 		mod(p, Attributes.MOVEMENT_SPEED, id("core_speed"), CoreForge.value(p, 4) + CoreForge.value(p, 12), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		mod(p, Attributes.ARMOR_TOUGHNESS, id("core_toughness"), CoreForge.value(p, 7), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.KNOCKBACK_RESISTANCE, id("core_knockback"), CoreForge.value(p, 9), AttributeModifier.Operation.ADD_VALUE);
+		mod(p, Attributes.ATTACK_DAMAGE, id("arcane_attack"), Legend.magical(p), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);   // 시간·공간·시공술사의 평타는 마법 계수도 받음
 		// 레전더리 직업: 일반 직업보다 훨씬 높은 기본 능력치
 		boolean legend = Legend.is(p);
 		mod(p, Attributes.ATTACK_DAMAGE, id("legend_attack"), legend ? Legend.ATTACK : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

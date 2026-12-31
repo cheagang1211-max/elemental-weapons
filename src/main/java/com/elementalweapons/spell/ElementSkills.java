@@ -49,6 +49,7 @@ public final class ElementSkills {
 			case KATANA -> new String[]{"뇌광 발도", "염화 발도", "수월 발도", "낙엽 발도", "풍신 발도", "흑월 발도", "광명 발도"};
 			case GAUNTLET -> new String[]{"뇌진권", "폭염권", "파도밀치기", "대지울림", "선풍각", "흑영연타", "광명권"};
 			case GUN -> new String[]{"뇌전탄", "작열탄", "빙결탄", "포자탄", "관통 돌풍탄", "흑점탄", "섬광탄"};
+			case KEY -> new String[]{"시공 파열", "시공 파열", "시공 파열", "시공 파열", "시공 파열", "시공 파열", "시공 파열"};
 			case TESSERACT -> new String[]{"공간 붕괴", "공간 붕괴", "공간 붕괴", "공간 붕괴", "공간 붕괴", "공간 붕괴", "공간 붕괴"};
 			case FANG -> new String[]{"용의 숨결", "용의 숨결", "용의 숨결", "용의 숨결", "용의 숨결", "용의 숨결", "용의 숨결"};
 			case CLOCK -> new String[]{"황금 시계", "황금 시계", "황금 시계", "황금 시계", "황금 시계", "황금 시계", "황금 시계"};
@@ -76,6 +77,7 @@ public final class ElementSkills {
 			case KATANA -> katana(c);
 			case GAUNTLET -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.BrawlerArts.element(l, sp, e, c.m); }
 			case GUN -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.GunnerArts.element(l, sp, e, c.m); }
+			case KEY -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.AeonArts.burst(l, sp, c.m); }
 			case TESSERACT -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.SpaceArts.crush(l, sp, c.m); }
 			case FANG -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.DragonArts.breath(l, sp, c.m); }
 			case CLOCK -> { if (p instanceof ServerPlayer sp) com.elementalweapons.skill.ChronoArts.golden(l, sp, c.m); }
