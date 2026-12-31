@@ -47,11 +47,12 @@ class GuideScreen extends SubScreen {
 					{"강화", "대장장이 작업대에서 강화석과 내 속성 결정으로. 최고 +30까지 올릴 수 있어요"},
 					{"보스", "보스를 쓰러뜨려 얻은 핵으로 능력을 더 키워요"}};
 			case 2 -> {
-				String[][] r = new String[9][];
+				String[][] r = new String[10][];
 				Element[] e = {Element.GRASS, Element.WATER, Element.ELECTRIC, Element.WIND, Element.FIRE, Element.LIGHT, Element.DARK};
 				for (int i = 0; i < 7; i++) r[i] = new String[]{PlaceNames.REGION[i], e[i].koName + " 속성의 땅. 마을 '" + PlaceNames.TOWN[i] + "'에 광산과 특산품이 있어요"};
 				r[7] = new String[]{"크로노스", "하늘 끝의 시계 도시. 천공성 7층 동쪽 '시간의 문'으로 가요"};
 				r[8] = new String[]{"용의 무덤", "용왕의 뼈가 누운 잿빛 섬. 천공성 7층 서쪽 '용의 문'으로 가요"};
+				r[9] = new String[]{"토포스", "공간이 부서진 하늘. 천공성 7층 '공간의 문'으로 가요"};
 				yield r;
 			}
 			case 5 -> new String[][]{
@@ -61,8 +62,12 @@ class GuideScreen extends SubScreen {
 					{"패시브 「멈춘 심장」", com.elementalweapons.growth.Legend.passiveText(com.elementalweapons.item.PlayerClass.CHRONOMANCER)},
 					{"용제", "용의 무덤의 수호룡을 쓰러뜨리면 열려요. 강화 재료는 용의 비늘"},
 					{"패시브 「용혈」", com.elementalweapons.growth.Legend.passiveText(com.elementalweapons.item.PlayerClass.DRAGONLORD)},
+					{"공간술사", "토포스의 파수자 테세온을 쓰러뜨리면 열려요. 강화 재료는 공간의 조각"},
+					{"패시브 「굴절」", com.elementalweapons.growth.Legend.passiveText(com.elementalweapons.item.PlayerClass.SPATIALIST)},
 					{"용왕의 제단", "용의 무덤 갈비뼈 안. 용의 비늘 12개를 바치면 수호룡이 깨어나요"},
-					{"용의 비늘", "용의 무덤의 원석과 몬스터에게서. 야영지 상인이 물건으로 바꿔 줘요"}};
+					{"용의 비늘", "용의 무덤의 원석과 몬스터에게서. 야영지 상인이 물건으로 바꿔 줘요"},
+					{"공간의 제단", "토포스 한가운데. 공간의 조각 12개를 바치면 파수자가 깨어나요"},
+					{"공간의 조각", "토포스의 원석과 몬스터에게서. 전망대 상인이 물건으로 바꿔 줘요"}};
 			case 4 -> new String[][]{
 					{"테마 마을 셋", "광장 발판이나 성문 밖 다리로. 쉼터에서 10분 동안 힘을 얻어요"},
 					{"안전한 마을", "몬스터는 마을 안에 나타나지도, 들어오지도 못해요"},

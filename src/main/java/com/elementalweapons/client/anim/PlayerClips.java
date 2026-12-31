@@ -136,11 +136,21 @@ public final class PlayerClips {
 		"용의 숨결|H|36|rx -.4 .5 .5;lx -.4 .5 .5;bx -.3 .4 .4",
 		"용제 강림|R|132|rx -2.8 -.8 -2.8;lx -2.6 -.5 -2.8;bx -.3 .4 -.3",
 		"용의 부름|S|24|rx -.6 -2.9 -2.8;lx -.5 -1.2 -2.4;bx .3 -.4 -.2",
+		// ---- 테서랙트(공간술사) 98~103
+		"점멸|S|14|rx -.6 -1.4 -1.2;lx -.4 .6 .3;bx .3 .5 .2",
+		"거울 차원|R|26|rx -.6 -2.9 -1.5;lx -.6 -.6 -1.5;bx .3 -.3 -.2",
+		"특이점|H|40|rx -2.6 -1.6 -1.5;lx -2.4 -1.6 -1.5;bx -.2 .3 .4",
+		"공간 붕괴|S|28|rx -1.6 -1.5 -1.35;lx -1.6 -1.5 -1.35;bx -.2 .2 .4",
+		"차원 붕괴|R|128|rx -2.8 -2.3 -1.4;lx -2.6 -2.3 -1.4;bx -.3 -.2 .4",
+		"차원의 문|S|24|rx -1.3 -2.2 -2.1;lx -.4 -.5 -.5;bx .2 -.2 -.2",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
 	/** 서버 번호 → 동작 번호 */
 	public static int map(int server) {
+		if (server >= 470) return server == 473 ? 103 : 98 + Math.min(2, server - 470);   // 테서랙트 Z·X·C·V
+		if (server == 115) return 101;                                // 테서랙트 우클릭
+		if (server == 315) return 102;                                // 테서랙트 궁극기
 		if (server >= 460) return server == 463 ? 97 : 92 + Math.min(2, server - 460);   // 용아검 Z·X·C·V
 		if (server == 114) return 95;                                 // 용아검 우클릭
 		if (server == 314) return 96;                                 // 용아검 궁극기

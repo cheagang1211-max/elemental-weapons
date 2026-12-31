@@ -26,15 +26,16 @@ public final class SkillVfx {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		if (LIVE.size() > 600) LIVE.remove(0);
+		if (v.kind() >= com.elementalweapons.skill.SpaceArts.CUT) { SpaceFx.receive(v, mc.level.getGameTime()); return; }
 		if (v.kind() >= com.elementalweapons.skill.DragonArts.CLAW) { DragonFx.receive(v, mc.level.getGameTime()); return; }
 		if (v.kind() >= com.elementalweapons.skill.ChronoArts.HAND) { ChronoFx.receive(v, mc.level.getGameTime()); return; }
 		LIVE.add(new Shape(v.kind(), new Vec3(v.ax(), v.ay(), v.az()), new Vec3(v.bx(), v.by(), v.bz()), v.size(), v.color(), Math.max(1, v.life()), v.flags(), mc.level.getGameTime() + v.delay()));
 	}
 
 	static void tick(Minecraft mc) {
-		if (mc.level == null) { LIVE.clear(); ChronoFx.clear(); DragonFx.clear(); return; }
+		if (mc.level == null) { LIVE.clear(); ChronoFx.clear(); DragonFx.clear(); SpaceFx.clear(); return; }
 		long now = mc.level.getGameTime();
-		ChronoFx.tick(mc, now); DragonFx.tick(now);
+		ChronoFx.tick(mc, now); DragonFx.tick(now); SpaceFx.tick(now);
 		LIVE.removeIf(s -> now > s.born + s.life + 1 || now < s.born - 200);
 	}
 
@@ -42,7 +43,7 @@ public final class SkillVfx {
 	static float outCubic(float x) { x = Mth.clamp(x, 0, 1); float u = 1 - x; return 1 - u * u * u; }
 
 	static void render(Vec3 cam, float now, List<float[]> glow, List<float[]> solid) {
-		ChronoFx.render(cam, now, glow, solid); DragonFx.render(cam, now, glow, solid);
+		ChronoFx.render(cam, now, glow, solid); DragonFx.render(cam, now, glow, solid); SpaceFx.render(cam, now, glow, solid);
 		for (Iterator<Shape> it = LIVE.iterator(); it.hasNext(); ) {
 			Shape s = it.next();
 			float ticks = now - s.born;

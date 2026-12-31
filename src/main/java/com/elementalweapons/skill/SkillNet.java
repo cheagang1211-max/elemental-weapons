@@ -58,6 +58,13 @@ public final class SkillNet {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
+	/** 공간술사: 굴절이 다시 차기까지, 거울 차원이 남은 시간 (틱) */
+	public record Space(int refract, int mirror) implements CustomPacketPayload {
+		public static final Type<Space> TYPE = new Type<>(ElementalWeaponsMod.id("space_state"));
+		public static final StreamCodec<ByteBuf, Space> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Space::refract, ByteBufCodecs.VAR_INT, Space::mirror, Space::new);
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+	}
+
 	/** 용제: 끓어오른 피(0~10)와 남은 각성 시간 */
 	public record Blood(int stacks, int awake) implements CustomPacketPayload {
 		public static final Type<Blood> TYPE = new Type<>(ElementalWeaponsMod.id("dragon_blood"));
@@ -106,8 +113,9 @@ public final class SkillNet {
 		PayloadTypeRegistry.clientboundPlay().register(Hour.TYPE, Hour.CODEC);
 		ChronoArts.initialize();
 		PayloadTypeRegistry.clientboundPlay().register(Blood.TYPE, Blood.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Space.TYPE, Space.CODEC);
 		DragonArts.initialize();
-		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); DragonArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
+		ServerPlayConnectionEvents.DISCONNECT.register((h, server) -> { Skills.forget(h.getPlayer().getUUID()); Combo.forget(h.getPlayer().getUUID()); BrawlerArts.forget(h.getPlayer().getUUID()); ChronoArts.forget(h.getPlayer().getUUID()); DragonArts.forget(h.getPlayer().getUUID()); SpaceArts.forget(h.getPlayer().getUUID()); GunnerArts.forget(h.getPlayer().getUUID()); Slide.forget(h.getPlayer().getUUID()); });
 	}
 
 	public static void sendCooldown(ServerPlayer p, int slot, int ticks) {

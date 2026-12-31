@@ -79,7 +79,7 @@ public final class Skills {
 			ok = false;
 		}
 		if (!ok) return;
-		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type == WeaponType.CLOCK ? 450 + slot : type == WeaponType.FANG ? 460 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
+		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type == WeaponType.CLOCK ? 450 + slot : type == WeaponType.FANG ? 460 + slot : type == WeaponType.TESSERACT ? 470 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
 		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
 		if (type == WeaponType.CLOCK) cd = ChronoArts.cut(p, cd);
 		ready[key] = now + cd;
@@ -434,6 +434,7 @@ public final class Skills {
 			case GAUNTLET -> BrawlerArts.skill(l, p, el, s, m);
 			case GUN -> GunnerArts.skill(l, p, el, s, m);
 			case FANG -> { return DragonArts.skill(l, p, s, m); }
+			case TESSERACT -> { return SpaceArts.skill(l, p, s, m); }
 			case CLOCK -> { return ChronoArts.skill(l, p, s, m); }
 			case KATANA -> {
 				float iai = SamuraiArts.iai(p);

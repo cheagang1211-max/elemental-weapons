@@ -67,7 +67,7 @@ public final class Tutorial {
 	private static String weapon(PlayerClass c) {
 		return switch (c) {
 			case MAGE -> "나무 지팡이"; case WARRIOR -> "나무 대검"; case BREAKER -> "나무 망치"; case KNIGHT -> "나무 검"; case ASSASSIN -> "나무 단검";
-			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; case SAMURAI -> "목검"; case BRAWLER -> "나무 권갑"; case GUNNER -> "나무 마총"; case CHRONOMANCER -> "시계바늘"; case DRAGONLORD -> "용아검"; default -> "무기";
+			case SUPPORT -> "나무 마법서"; case REAPER -> "나무 낫"; case RANGER -> "나무 활"; case LANCER -> "나무 창"; case SAMURAI -> "목검"; case BRAWLER -> "나무 권갑"; case GUNNER -> "나무 마총"; case CHRONOMANCER -> "시계바늘"; case DRAGONLORD -> "용아검"; case SPATIALIST -> "테서랙트"; default -> "무기";
 		};
 	}
 

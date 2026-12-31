@@ -49,6 +49,7 @@ final class WorldBlockList {
 		ModBlocks.add("aether_ore", Kind.ORE, 0, 2, false);
 		ModBlocks.add("chrono_ore", Kind.ORE, 5, 10, true);
 		ModBlocks.add("dragon_ore", Kind.ORE, 5, 10, true);
+		ModBlocks.add("topos_ore", Kind.ORE, 5, 10, true);
 		ModBlocks.add("orichalcum_ore", Kind.DEEP_ORE, 4, 9, false);
 	}
 
@@ -66,6 +67,7 @@ final class WorldBlockList {
 		ModBlocks.material("orichalcum_ingot");
 		ModBlocks.material("time_shard");
 		ModBlocks.material("dragon_scale");
+		ModBlocks.material("space_shard");
 		ModBlocks.material("element_dust");
 	}
 }

@@ -13,6 +13,7 @@ import com.elementalweapons.skill.DragonArts;
  * 레전더리 직업(속성에 매이지 않는 직업) 공통: 일반 직업보다 훨씬 높은 능력치와, 저마다 하나씩 있는 패시브 기술.
  *  시간술사 「멈춘 심장」: 쓰러질 피해를 받으면 4초 전으로 돌아감 (2분에 한 번)
  *  용제 「용혈」: 때리고 맞을수록 피가 끓어 강해짐 (최대 열 겹)
+ *  공간술사 「굴절」: 8초마다 한 번, 맞을 공격을 다른 공간으로 흘려 되돌려줌
  */
 public final class Legend {
 	private Legend() {}
@@ -29,11 +30,12 @@ public final class Legend {
 	/** 받는 피해 배율 */
 	public static float taken(Player p) { return is(p) ? TAKEN * DragonArts.shell(p) : 1F; }
 
-	public static String passive(PlayerClass c) { return switch (c) { case CHRONOMANCER -> "멈춘 심장"; case DRAGONLORD -> "용혈"; default -> ""; }; }
+	public static String passive(PlayerClass c) { return switch (c) { case CHRONOMANCER -> "멈춘 심장"; case DRAGONLORD -> "용혈"; case SPATIALIST -> "굴절"; default -> ""; }; }
 	public static String passiveText(PlayerClass c) {
 		return switch (c) {
 			case CHRONOMANCER -> "쓰러질 피해를 받으면 4초 전의 자리와 체력으로 돌아가요 (2분에 한 번)";
 			case DRAGONLORD -> "때리고 맞을수록 강해져요. 한 겹마다 피해 +3%, 받는 피해 -1.5% (최대 열 겹)";
+			case SPATIALIST -> "8초마다 한 번, 맞을 공격을 다른 공간으로 흘려 피해 없이 넘기고 때린 적에게 되돌려줘요";
 			default -> "";
 		};
 	}

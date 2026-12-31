@@ -26,7 +26,7 @@ EL = {   # 주색, 짙은색, 빛
 }
 GOLD = (226, 178, 64)
 SILVER = (196, 202, 214)
-CLOTH_CLASSES = {"mage", "assassin", "support", "reaper", "ranger", "brawler", "gunner", "chronomancer", "dragonlord"}
+CLOTH_CLASSES = {"mage", "assassin", "support", "reaper", "ranger", "brawler", "gunner", "chronomancer", "dragonlord", "spatialist"}
 
 def mix(a, b, t): return tuple(max(0, min(255, int(round(a[i] + (b[i] - a[i]) * t)))) for i in range(3))
 def mul(c, f): return tuple(max(0, min(255, int(v * f))) for v in c)
@@ -58,6 +58,8 @@ def palette(cls, el):
         P.update(cloth=mix((62, 46, 40), m, 0.28), cloth2=m, dark=(34, 26, 26), trim=mix(GOLD, m, 0.1), leather=(104, 64, 38), metal=mix((150, 152, 164), m, 0.15), feather=mix((240, 236, 226), g, 0.4))
     elif cls == "chronomancer":   # 속성 없음: 늘 같은 색 (짙은 청록 · 상아 · 금 · 민트빛)
         P.update(cloth=(24, 74, 76), cloth2=(238, 228, 204), dark=(14, 34, 42), trim=GOLD, leather=(84, 58, 44), metal=(206, 178, 116), glow=(140, 255, 216), gem=(70, 236, 190), feather=(238, 228, 204))
+    elif cls == "spatialist":     # 속성 없음: 밤하늘 · 은빛 · 보랏빛 균열
+        P.update(cloth=(40, 32, 84), cloth2=(104, 74, 190), dark=(16, 13, 36), trim=(196, 192, 230), leather=(46, 40, 76), metal=(70, 62, 124), glow=(143, 228, 255), gem=(176, 108, 255), bone=(214, 210, 240), fur=(130, 96, 220), feather=(104, 74, 190))
     elif cls == "dragonlord":     # 속성 없음: 검붉은 비늘 · 뼈 · 금 · 잉걸불
         P.update(cloth=(112, 24, 26), cloth2=(196, 62, 34), dark=(38, 14, 20), trim=(222, 160, 66), leather=(66, 34, 30), metal=(94, 32, 34), glow=(255, 150, 52), gem=(255, 84, 40), bone=(238, 222, 190), fur=(214, 78, 34), feather=(178, 40, 30))
     elif cls == "warrior":
@@ -736,6 +738,47 @@ def build():
         o.add(bone, (-3.2, 7.2, -3.2, 6.4, 4.2, 6.4), "metal", slot="f", stitch=True); o.add(bone, (-3.3, 6.9, -3.3, 6.6, 0.8, 6.6), "trim", slot="f")
         for k in range(3): o.add(bone, (-0.45, -0.5, -1.9, 0.9, 1.0, 2.0), "bone", ((k - 1) * 1.7, 11.4, -3.0), (0.25, 0, 0), slot="f")
     outfits["dragonlord"] = o
+
+    # ===================== 공간술사: 접힌 공간을 두른 관측자 (속성 없음) =====================
+    o = Outfit("spatialist")
+    def cube(bone, c, h, w, mat, rot=(0, 0, 0), parent=None, slot="c", anim=None):   # 모서리만 남은 입방체
+        kw = dict(slot=slot) if parent is None else dict(parent=parent)
+        if anim and parent is None: kw["anim"] = anim
+        r = o.add(bone, (0, 0, 0, 0, 0, 0), "none", c, rot, **kw)
+        for s in (-1, 1):
+            for t in (-1, 1):
+                o.add(bone, (-h - w / 2, s * h - w / 2, t * h - w / 2, 2 * h + w, w, w), mat, parent=r); o.add(bone, (s * h - w / 2, -h - w / 2, t * h - w / 2, w, 2 * h + w, w), mat, parent=r); o.add(bone, (s * h - w / 2, t * h - w / 2, -h - w / 2, w, w, 2 * h + w), mat, parent=r)
+        return r
+    # 머리: 깊은 두건 + 한쪽 눈을 가린 각진 유리판 + 머리 뒤에 떠 있는 테서랙트 후광
+    o.add("head", (-4.9, -8.9, -4.3, 9.8, 9.4, 9.4), "cloth", slot="h", bands="edge"); o.add("head", (-5.2, -9.4, -5.0, 10.4, 2.2, 2.0), "cloth2", slot="h", bands="edge")
+    for s in (-1, 1): o.add("head", (-0.6, -7.4, -5.0, 1.2, 8.0, 2.0), "cloth2", (s * 4.8, 0, 0), (0, 0, 0.05 * s), slot="h")
+    o.add("head", (-1.6, -9.0, 4.0, 3.2, 3.0, 3.4), "cloth", (0, 0, 0), (0.25, 0, 0), slot="h")
+    o.add("head", (-1.9, -1.4, -0.3, 3.8, 2.8, 0.6), "glow", (-2.2, -4.2, -5.3), (0, 0, 0.0), slot="h"); o.add("head", (-2.2, -1.75, -0.2, 4.4, 0.5, 0.6), "trim", (-2.2, -4.2, -5.4), slot="h"); o.add("head", (-2.2, 1.25, -0.2, 4.4, 0.5, 0.6), "trim", (-2.2, -4.2, -5.4), slot="h")
+    o.add("head", (-1.0, -1.0, -0.5, 2.0, 2.0, 1.0), "gem", (0, -8.3, -5.4), (0, 0, 0.785), slot="h")
+    hl = cube("head", (0, -7.5, 9.2), 4.6, 0.7, "trim", (0.62, 0.785, 0), slot="h"); hi = cube("head", (0, 0, 0), 2.1, 0.6, "glow", (0.4, 0.4, 0), parent=hl); o.add("head", (-1.1, -1.1, -1.1, 2.2, 2.2, 2.2), "gem", parent=hi)
+    for k, (x, y, z, w) in enumerate(((-7.6, -12.0, 5.0, 1.6), (7.8, -10.4, 6.2, 1.3), (5.6, -14.2, 8.0, 1.0), (-5.0, -15.4, 9.0, 1.2))): o.add("head", (-w / 2, -w / 2, -w / 2, w, w, w), "glow" if k % 2 else "gem", (x, y, z), (0.5, 0.6 * k, 0.3), slot="h")
+    # 몸통: 비대칭으로 여민 긴 겉옷 + 별자리 가슴판 + 높은 깃
+    o.add("body", (-5.0, -0.5, -3.0, 10.0, 11.8, 6.0), "cloth", bands="edge"); o.add("body", (-1.0, -0.3, -0.5, 6.0, 11.4, 1.0), "cloth2", (0, 0, -3.3), (0, 0, 0.1), bands="edge", runes=True)
+    o.add("body", (-5.4, -0.9, -3.4, 10.8, 3.0, 6.8), "metal", bands="bottom", stitch=True)
+    for s in (-1, 1): o.add("body", (-2.8, -4.4, -0.5, 5.6, 5.2, 1.0), "cloth2", (s * 3.0, 0.4, 2.6), (-0.3, -0.35 * s, 0.1 * s), bands="edge"); o.add("body", (-0.5, -3.4, -2.4, 1.0, 4.0, 4.6), "cloth2", (s * 4.9, 0.0, 0.2), (0, 0, 0.32 * s), bands="edge")
+    b0 = cube("body", (0, 4.4, -4.2), 1.7, 0.55, "trim", (0.62, 0.785, 0)); o.add("body", (-0.9, -0.9, -0.9, 1.8, 1.8, 1.8), "glow", parent=b0)
+    for s in (-1, 1): o.add("body", (-0.2, 0, -0.2, 0.4, 5.0, 0.4), "trim", (s * 3.6, 0.6, -3.6), (0, 0, 0.62 * s))
+    # 어깨: 왼쪽 큰 테서랙트, 오른쪽 겹겹이 떠 있는 판
+    q0 = cube("left_arm", (3.6, -3.6, 0), 2.9, 0.75, "trim", (0.3, 0.5, 0.2)); q1 = cube("left_arm", (0, 0, 0), 1.35, 0.55, "glow", (0.5, 0.3, 0), parent=q0); o.add("left_arm", (-0.8, -0.8, -0.8, 1.6, 1.6, 1.6), "gem", parent=q1)
+    o.add("left_arm", (-1.6, -2.5, -2.8, 5.0, 2.4, 5.6), "metal", (0.2, 0, 0), (0, 0, 0.12), stitch=True)
+    for k in range(3): o.add("right_arm", (-3.4, -0.35, -3.0 + 0.3 * k, 5.4 - 0.7 * k, 0.8, 6.0 - 0.6 * k), "metal" if k % 2 == 0 else "cloth2", (-1.6 - 0.7 * k, -2.6 - 1.5 * k, 0), (0, 0, -0.28 - 0.1 * k), bands="edge")
+    o.add("right_arm", (-0.8, -0.8, -0.8, 1.6, 1.6, 1.6), "glow", (-4.4, -7.4, 0), (0.6, 0.6, 0))
+    sleeve(o, "cloth", "trim", flare=1.0, glow_ring=True)
+    # 허리와 자락: 네모 버클 띠 + 앞 드림 + 갈라진 뒷자락 (밑단에 떠 있는 조각)
+    o.add("body", (-5.2, 8.8, -3.2, 10.4, 2.2, 6.4), "leather", stitch=True); o.add("body", (-1.7, -1.7, -0.4, 3.4, 3.4, 0.8), "trim", (0, 9.9, -3.6)); o.add("body", (-0.9, -0.9, -0.7, 1.8, 1.8, 0.6), "gem", (0, 9.9, -3.7), (0, 0, 0.785))
+    o.add("body", (-1.7, 0, -0.35, 3.4, 11.0, 0.7), "cloth2", (-1.6, 11.0, -3.1), (0, 0, 0.05), slot="l", anim="f", bands="bottom", runes=True); o.add("body", (-1.6, 0, -0.35, 3.2, 8.0, 0.7), "cloth", (2.4, 11.0, -3.0), (0, 0, -0.06), slot="l", anim="f", bands="bottom")
+    for s in (-1, 1):
+        o.add("body", (-0.4, 0, -2.9, 0.8, 9.6, 5.8), "cloth", (s * 5.0, 11.0, 0), (0, 0, -0.07 * s), slot="l", bands="bottom"); cp = o.add("body", (-2.6, 0, 0, 5.2, 19.0, 0.7), "cloth", (s * 2.7, 1.0, 3.3), (0, 0, -0.06 * s), anim="c", bands="bottom")
+        for k in range(3): o.add("body", (-0.6 + 0.1 * k, 0, -0.1, 1.2 - 0.2 * k, 1.2 - 0.2 * k, 0.9), "glow" if k % 2 else "cloth2", (s * (-1.6 + 1.5 * k), 19.6 + 1.3 * k, 0), (0, 0, 0.3 * k), parent=cp)
+    for bone in ("right_leg", "left_leg"):
+        o.add(bone, (-2.7, 0.2, -2.7, 5.4, 6.0, 5.4), "dark", slot="l"); o.add(bone, (-1.5, 3.8, -3.1, 3.0, 2.6, 0.8), "metal", slot="l", stitch=True)
+        o.add(bone, (-2.9, 6.2, -2.9, 5.8, 5.2, 5.8), "leather", slot="f", stitch=True); o.add(bone, (-3.1, 6.0, -3.1, 6.2, 0.9, 6.2), "trim", slot="f"); o.add(bone, (-0.8, -0.8, -0.4, 1.6, 1.6, 0.8), "gem", (0, 7.9, -3.1), (0, 0, 0.785), slot="f")
+    outfits["spatialist"] = o
     return outfits
 
 # ------------------------------------------------------------------ 텍스처 자리 배정
@@ -966,7 +1009,7 @@ def main():
     os.makedirs(f"{T}/armor_deco/class", exist_ok=True)
     for cls, o in outfits.items():
         for el in ELS:
-            if cls in ("chronomancer", "dragonlord") and el not in ("light", "neutral"): continue   # 속성이 없는 직업
+            if cls in ("chronomancer", "dragonlord", "spatialist") and el not in ("light", "neutral"): continue   # 속성이 없는 직업
             if len(sys.argv) > 1 and cls != sys.argv[1]: continue
             P = palette(cls, el)
             img, gl = textures(o, P)

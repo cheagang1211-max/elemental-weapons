@@ -582,6 +582,8 @@ from timearms import clockhand
 BUILD["clockhand"] = clockhand
 from dragonarms import fangblade
 BUILD["fangblade"] = fangblade
+from spacearms import tesseract
+BUILD["tesseract"] = tesseract
 ELS = ["electric", "fire", "water", "grass", "wind", "dark", "light"]
 
 def make(el, wt, tier, pull=-1):
@@ -610,6 +612,9 @@ if __name__ == "__main__":
         if only and not (wt == only or only == "gun" and wt == "gun_drum"): continue
         if wt == "fangblade":
             for tier in (1, 2, 3, 4): jobs.append((f"dragon_fangblade_t{tier}", "dragon", wt, tier, -1))
+            continue
+        if wt == "tesseract":
+            for tier in (1, 2, 3, 4): jobs.append((f"topos_tesseract_t{tier}", "space", wt, tier, -1))
             continue
         if wt == "clockhand":
             for tier in (1, 2, 3, 4): jobs.append((f"chronos_clockhand_t{tier}", "chrono", wt, tier, -1))

@@ -28,6 +28,9 @@ final class ChronosModels {
 		mob("bone_drake", BoneDrakeModel::createBodyLayer, BoneDrakeModel::new);   // 용의 무덤 (tools/bossgen/dragons.py)
 		mob("scale_guard", ScaleGuardModel::createBodyLayer, ScaleGuardModel::new);
 		mob("grave_wyrm", GraveWyrmModel::createBodyLayer, GraveWyrmModel::new);
+		mob("fold_stalker", FoldStalkerModel::createBodyLayer, FoldStalkerModel::new);   // 토포스 (tools/bossgen/spacemobs.py)
+		mob("prism_eye", PrismEyeModel::createBodyLayer, PrismEyeModel::new);
+		mob("void_colossus", VoidColossusModel::createBodyLayer, VoidColossusModel::new);
 	}
 	private static ModelLayerLocation layer(String id, Supplier<LayerDefinition> body) {
 		var l = new ModelLayerLocation(ElementalWeaponsMod.id(id), "main");

@@ -1,6 +1,6 @@
 package com.elementalweapons.item;
 
-/** 15가지 무기 종류 */
+/** 16가지 무기 종류 */
 public enum WeaponType {
 	DAGGER("dagger", "단검", "Dagger"),
 	SWORD("sword", "검", "Sword"),
@@ -18,7 +18,9 @@ public enum WeaponType {
 	/** 시간술사 전용. 속성 없이 한 자루뿐 (코드에서는 빛 자리를 빌려 씀) */
 	CLOCK("clockhand", "시계바늘", "Clock Hand"),
 	/** 용제 전용. 속성 없이 한 자루뿐 (빛 자리를 빌려 씀) */
-	FANG("fangblade", "용아검", "Dragon Fang");
+	FANG("fangblade", "용아검", "Dragon Fang"),
+	/** 공간술사 전용. 속성 없이 한 자루뿐 (빛 자리를 빌려 씀) */
+	TESSERACT("tesseract", "테서랙트", "Tesseract");
 
 	public final String id;
 	public final String koName;
@@ -41,11 +43,12 @@ public enum WeaponType {
 			case GUN -> PlayerClass.GUNNER;
 			case CLOCK -> PlayerClass.CHRONOMANCER;
 			case FANG -> PlayerClass.DRAGONLORD;
+			case TESSERACT -> PlayerClass.SPATIALIST;
 		};
 	}
 
 	/** 속성이 없는 무기 (레전더리 직업) */
-	public boolean plain() { return this == CLOCK || this == FANG; }
+	public boolean plain() { return this == CLOCK || this == FANG || this == TESSERACT; }
 
 	WeaponType(String id, String koName, String enName) {
 		this.id = id;
