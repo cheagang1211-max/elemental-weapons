@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-/** 몬스터가 들어오지 못하는 곳: 천공성, 지역 마을 일곱 곳, 크로노스 시내, 테마 마을 셋, 용의 무덤 야영지. (땅속 광산과 기관실은 제외) */
+/** 몬스터가 들어오지 못하는 곳: 천공성, 지역 마을 일곱 곳, 크로노스 시내, 테마 마을 셋, 용의 무덤 야영지, 토포스 전망대. (땅속 광산과 기관실은 제외) */
 public final class SafeTown {
 	private SafeTown() {}
 
@@ -12,6 +12,7 @@ public final class SafeTown {
 	public static double[] at(double x, double y, double z) {
 		if (x > 20000) return null;   // 봉인된 전투의 방
 		if (x * x + z * z < 150 * 150) return y > 100 ? new double[]{0, 0, 150} : null;
+		if (Topos.camp(x, z)) return y > Topos.Y - 14 ? Topos.CAMP : null;
 		if (DragonGrave.camp(x, z)) return y > DragonGrave.Y - 14 ? DragonGrave.CAMP : null;
 		double q = Math.hypot(x - Chronos.CX, z - Chronos.CZ);
 		if (q < 600) {

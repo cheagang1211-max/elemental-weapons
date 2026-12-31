@@ -98,6 +98,7 @@ public class GameMenuScreen extends Screen {
 		if (p.getX() > 20000) return "봉인된 전투의 방";
 		if (Chronos.inside(p.getX(), p.getZ()) && p.getY() > 100) { int i = Chronos.isle(p.getX(), p.getZ()); return i < 0 ? "크로노스" : Chronos.ISLE_KO[i]; }
 		if (com.elementalweapons.world.sky.DragonGrave.inside(p.getX(), p.getZ()) && p.getY() > 100) return "용의 무덤";
+		if (com.elementalweapons.world.sky.Topos.inside(p.getX(), p.getZ()) && p.getY() > 100) return "토포스";
 		return minecraft.level.getBiome(p.blockPosition()).unwrapKey().map(k -> Component.translatable(k.identifier().toLanguageKey("biome")).getString()).orElse("알 수 없는 땅");
 	}
 

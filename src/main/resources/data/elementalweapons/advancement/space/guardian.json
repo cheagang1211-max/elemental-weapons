@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:lodestone"
+		},
+		"title": "부서진 하늘의 파수자",
+		"description": "공간의 파수자 테세온을 쓰러뜨린다\n§6보상: 원소 가루 24 · 강화석 6 · 가호석 1 · 경험치",
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:space/shard",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -124,7 +124,7 @@ public final class DevSelfTest {
 			var other = t == com.elementalweapons.item.WeaponType.STAFF ? com.elementalweapons.item.WeaponType.BOW : com.elementalweapons.item.WeaponType.STAFF;
 			com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(20, 0, 0, 0, 0, 0, 0, 0));
 			com.elementalweapons.growth.Evolution.reset(p);
-			boolean time = t.plain(); String flag = t == com.elementalweapons.item.WeaponType.FANG ? "dragonlord" : "chronomancer";   // 시간술사: 열지 않으면 고를 수 없고, 열면 속성 없이(빛 자리)
+			boolean time = t.plain(); String flag = t == com.elementalweapons.item.WeaponType.FANG ? "dragonlord" : t == com.elementalweapons.item.WeaponType.TESSERACT ? "spatialist" : "chronomancer";   // 시간술사: 열지 않으면 고를 수 없고, 열면 속성 없이(빛 자리)
 			var want = time ? com.elementalweapons.item.Element.LIGHT : el[2];
 			if (time) { com.elementalweapons.chronos.TimeLife.set(p, flag, 0); com.elementalweapons.growth.Evolution.choose(p, cls, 2); if (com.elementalweapons.growth.ModGrowth.get(p).cls() == cls) { bad++; out.append(" 잠긴 레전더리 직업이 골라짐"); } com.elementalweapons.chronos.TimeLife.set(p, flag, 1); }
 			var strong = new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[1], t));
@@ -155,12 +155,15 @@ public final class DevSelfTest {
 		StringBuilder bad = new StringBuilder(com.elementalweapons.world.sky.DragonGrave.check());
 		com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(60, 0, 0, 0, 0, 0, 0, 0)); com.elementalweapons.growth.Evolution.reset(p);
 		String al = com.elementalweapons.chronos.DragonAltar.trial(p); if (!al.isEmpty()) bad.append(" 제단:").append(al);
+		bad.append(com.elementalweapons.world.sky.Topos.check()); com.elementalweapons.growth.Evolution.reset(p); al = com.elementalweapons.chronos.SpaceAltar.trial(p); if (!al.isEmpty()) bad.append(" 공간제단:").append(al);
+		int tx = com.elementalweapons.world.sky.Topos.CX, tz = com.elementalweapons.world.sky.Topos.CZ;
+		for (var i : com.elementalweapons.world.sky.SkyLayout.ISLANDS) if (Math.hypot(i.x - tx, i.z - tz) < i.r + 150) bad.append(" 토포스가 섬과 겹침 ").append((int) i.x).append(',').append((int) i.z);
 		// 마을
 		int cx = com.elementalweapons.world.sky.Chronos.CX, cz = com.elementalweapons.world.sky.Chronos.CZ, gx = com.elementalweapons.world.sky.DragonGrave.CX, gz = com.elementalweapons.world.sky.DragonGrave.CZ;
-		double[][] in = {{0, 200, 0}, {cx, 172, cz}, {cx + 368, 180, cz}, {cx - 368, 168, cz}, {cx, 186, cz - 368}, {gx, 172, gz + 96}}, out = {{cx + 150, 172, cz}, {cx + 368, 180, cz + 90}, {gx, 172, gz - 14}, {500, 200, 500}};
+		double[][] in = {{0, 200, 0}, {cx, 172, cz}, {cx + 368, 180, cz}, {cx - 368, 168, cz}, {cx, 186, cz - 368}, {gx, 172, gz + 96}, {tx, 172, tz + 96}}, out = {{cx + 150, 172, cz}, {cx + 368, 180, cz + 90}, {gx, 172, gz - 14}, {tx, 172, tz - 14}, {500, 200, 500}};
 		for (double[] q : in) if (!com.elementalweapons.world.sky.SafeTown.in(q[0], q[1], q[2])) bad.append(" 마을아님").append((int) q[0]).append(',').append((int) q[2]);
 		for (double[] q : out) if (com.elementalweapons.world.sky.SafeTown.in(q[0], q[1], q[2])) bad.append(" 들판이마을").append((int) q[0]).append(',').append((int) q[2]);
-		for (int i = 0; i < 2; i++) { var m = com.elementalweapons.mob.ModMobs.MOBS.get("scale_guard").create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND); double[] q = i == 0 ? in[0] : out[3]; m.setPos(q[0], q[1], q[2]); com.elementalweapons.world.sky.SafeTown.repel(m); if (m.isRemoved() != (i == 0)) bad.append(i == 0 ? " 마을에 남은 몹" : " 들판에서 사라진 몹"); m.discard(); }
+		for (int i = 0; i < 2; i++) { var m = com.elementalweapons.mob.ModMobs.MOBS.get("scale_guard").create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND); double[] q = i == 0 ? in[0] : out[4]; m.setPos(q[0], q[1], q[2]); com.elementalweapons.world.sky.SafeTown.repel(m); if (m.isRemoved() != (i == 0)) bad.append(i == 0 ? " 마을에 남은 몹" : " 들판에서 사라진 몹"); m.discard(); }
 		// 결정
 		var all = com.elementalweapons.item.Element.values(); com.elementalweapons.growth.Evolution.choose(p, 1, 2); int see = 0;
 		for (var e : all) if (com.elementalweapons.item.OwnCrystal.allowed(p, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.Enhancement.crystalFor(e)))) { see++; if (e != all[2]) bad.append(" 남의결정").append(e); }
@@ -173,9 +176,12 @@ public final class DevSelfTest {
 		var w = new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.DRAGONFANG); com.elementalweapons.item.Enhancement.apply(w, com.elementalweapons.item.Enhancement.MAX);
 		if (com.elementalweapons.item.Enhancement.level(w) != 30 || com.elementalweapons.item.Enhancement.crystalFor((com.elementalweapons.item.ElementalWeaponItem) w.getItem()) != com.elementalweapons.world.ModBlocks.item("dragon_scale") || com.elementalweapons.item.Enhancement.crystalFor((com.elementalweapons.item.ElementalWeaponItem) com.elementalweapons.item.ModItems.CLOCKHAND) != com.elementalweapons.world.ModBlocks.item("time_shard")) bad.append(" 강화");
 		p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, w); float b0 = com.elementalweapons.skill.DragonArts.blood(p); for (int i = 0; i < 12; i++) com.elementalweapons.skill.DragonArts.boil(p, 5); if (com.elementalweapons.skill.DragonArts.blood(p) <= b0) bad.append(" 용혈 ").append(com.elementalweapons.skill.DragonArts.stacks(p));
+		com.elementalweapons.growth.Evolution.reset(p); com.elementalweapons.chronos.TimeLife.set(p, "spatialist", 1); com.elementalweapons.growth.Evolution.choose(p, 15, 2); com.elementalweapons.growth.ModGrowth.applyStats(p);
+		for (var e : all) if (com.elementalweapons.item.OwnCrystal.allowed(p, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.Enhancement.crystalFor(e)))) bad.append(" 공간술사결정").append(e);
+		if (com.elementalweapons.growth.ModGrowth.get(p).cls() != 15 || p.getMaxHealth() < hp + 39 || com.elementalweapons.item.Enhancement.crystalFor((com.elementalweapons.item.ElementalWeaponItem) com.elementalweapons.item.ModItems.TOPOS) != com.elementalweapons.world.ModBlocks.item("space_shard")) bad.append(" 공간술사 ").append(p.getMaxHealth());
 		bad.append(com.elementalweapons.world.sky.ArenaSweep.trial(l));
 		if (bad.length() > 0) failures++;
-		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} LEGEND 용의 무덤·수호룡·마을 출입·내 결정·+30·결투장·능력치{}", bad.length() == 0 ? "OK  " : "FAIL", bad);
+		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} LEGEND 용의 무덤·수호룡·토포스·파수자·마을 출입·내 결정·+30·결투장·능력치{}", bad.length() == 0 ? "OK  " : "FAIL", bad);
 	}
 
 	/** 크로노스 설계 · 오늘의 의뢰 · 회중시계 · 새 제작법 */

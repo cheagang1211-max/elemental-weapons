@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "minecraft:purpur_pillar"
+		},
+		"title": "거꾸로 선 도시",
+		"description": "공간의 문을 지나 토포스에 닿는다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:space/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

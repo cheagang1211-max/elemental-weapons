@@ -1,0 +1,26 @@
+{
+	"display": {
+		"icon": {
+			"id": "elementalweapons:space_shard"
+		},
+		"title": "모서리가 없는 조각",
+		"description": "공간의 조각을 얻는다\n§a보상: 원소 가루 8 · 강화석 2 · 경험치",
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:space/arrive",
+	"criteria": {
+		"v": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "elementalweapons:space_shard"
+					}
+				]
+			}
+		}
+	}
+}

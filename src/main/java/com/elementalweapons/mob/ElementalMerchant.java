@@ -35,6 +35,7 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		MerchantOffers offers = this.getOffers();
 		if (this.getClass() == ElementalMerchant.class && com.elementalweapons.world.sky.Chronos.isKeeper(post)) { timekeeper(offers); return; }
 		if (this.getClass() == ElementalMerchant.class && com.elementalweapons.world.sky.DragonGrave.isKeeper(post)) { scalemonger(offers); return; }
+		if (this.getClass() == ElementalMerchant.class && com.elementalweapons.world.sky.Topos.isKeeper(post)) { shardmonger(offers); return; }
 		int town = this.getClass() == ElementalMerchant.class ? com.elementalweapons.world.sky.TownMines.artisanAt(post) : -1;
 		if (town >= 0) { artisan(offers, town); return; }
 		Item aether = ModBlocks.item("aether_ingot");
@@ -79,6 +80,23 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		sellTwo(o, shard, 24, ModBlocks.item("orichalcum_ingot"), 12, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("escapel"));
 		sellTwo(o, shard, 40, com.elementalweapons.item.ModItems.BOSS_CORES.get("escapel"), 1, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("chrono"));
 		sellTwo(o, shard, 48, com.elementalweapons.item.ModItems.BOSS_CORES.get("escapel"), 1, com.elementalweapons.item.Trinkets.WATCH);
+	}
+
+	/** 토포스 전망대의 조각 상인: 공간의 조각으로 바꿔 줌 */
+	private void shardmonger(MerchantOffers o) {
+		Item shard = ModBlocks.item("space_shard");
+		this.setCustomName(net.minecraft.network.chat.Component.literal("조각 상인"));
+		sell(o, shard, 4, com.elementalweapons.item.ModItems.ENHANCE_STONE, 3);
+		sell(o, shard, 7, com.elementalweapons.item.ModItems.ELEMENT_ESSENCE, 1);
+		sell(o, shard, 12, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
+		sell(o, shard, 9, com.elementalweapons.rift.RiftItems.RIFT_KEY, 1);
+		sell(o, shard, 2, Items.EXPERIENCE_BOTTLE, 7);
+		sell(o, shard, 2, Items.ENDER_PEARL, 4);
+		sell(o, shard, 5, ModBlocks.item("orichalcum_ingot"), 2);
+		sell(o, ModBlocks.item("orichalcum_ingot"), 4, shard, 2);
+		sell(o, ModBlocks.item("time_shard"), 3, shard, 2);
+		sell(o, ModBlocks.item("dragon_scale"), 3, shard, 2);
+		sell(o, shard, 3, ModBlocks.item("dragon_scale"), 2);
 	}
 
 	/** 용의 무덤 야영지의 비늘 상인: 용의 비늘로 바꿔 줌 */

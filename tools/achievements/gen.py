@@ -134,5 +134,13 @@ adv(f"{D}/arrive", f"{D}/root", "minecraft:bone_block", "뼈가 이룬 산", "�
 adv(f"{D}/scale", f"{D}/arrive", "dragon_scale", "식지 않은 비늘", "용의 비늘을 얻는다", {"v": has("dragon_scale")})
 adv(f"{D}/guardian", f"{D}/scale", "minecraft:dragon_egg", "무덤지기", "수호룡 바르곤을 쓰러뜨린다", frame="goal")
 adv(f"{D}/dragonlord", f"{D}/guardian", "dragon_fangblade", "용왕의 피", "레전더리 직업 용제의 길을 연다", frame="challenge")
+
+# ================================ 8. 토포스 (공간술사)
+D = "space"
+adv(f"{D}/root", None, "topos_tesseract", "토포스", "위와 아래가 부서진 공간의 하늘", TICK, bg="minecraft:block/purpur_block", toast=False)
+adv(f"{D}/arrive", f"{D}/root", "minecraft:purpur_pillar", "거꾸로 선 도시", "공간의 문을 지나 토포스에 닿는다")
+adv(f"{D}/shard", f"{D}/arrive", "space_shard", "모서리가 없는 조각", "공간의 조각을 얻는다", {"v": has("space_shard")})
+adv(f"{D}/guardian", f"{D}/shard", "minecraft:lodestone", "부서진 하늘의 파수자", "공간의 파수자 테세온을 쓰러뜨린다", frame="goal")
+adv(f"{D}/spatialist", f"{D}/guardian", "topos_tesseract", "공간의 열쇠", "레전더리 직업 공간술사의 길을 연다", frame="challenge")
 n = sum(len(fs) for _, _, fs in os.walk(OUT))
 print("advancements", n)
