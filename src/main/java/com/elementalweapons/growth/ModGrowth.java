@@ -142,7 +142,7 @@ public final class ModGrowth {
 						|| source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || source.getEntity() == null;
 				if (staff || magic) Tutorial.classEvent(p, "magic_kill");
 			}
-			long xp = entity instanceof ElementalMob em && com.elementalweapons.mob.ModMobs.TIME.contains(em.def()) ? 70 : entity instanceof ElementalMob ? 25 : entity instanceof ElementalCreature ? 5 : entity instanceof net.minecraft.world.entity.monster.Enemy ? 10 : 0;
+			long xp = entity instanceof ElementalMob em && com.elementalweapons.mob.ModMobs.TIME.contains(em.def()) ? 70 : entity instanceof ElementalMob dm && com.elementalweapons.mob.ModMobs.DRAGON.contains(dm.def()) ? 95 : entity instanceof ElementalMob ? 25 : entity instanceof ElementalCreature ? 5 : entity instanceof net.minecraft.world.entity.monster.Enemy ? 10 : 0;
 			if (xp > 0) addXp(p, xp);
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {

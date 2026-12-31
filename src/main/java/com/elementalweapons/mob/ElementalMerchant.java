@@ -34,6 +34,7 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 	protected void updateTrades(ServerLevel level) {
 		MerchantOffers offers = this.getOffers();
 		if (this.getClass() == ElementalMerchant.class && com.elementalweapons.world.sky.Chronos.isKeeper(post)) { timekeeper(offers); return; }
+		if (this.getClass() == ElementalMerchant.class && com.elementalweapons.world.sky.DragonGrave.isKeeper(post)) { scalemonger(offers); return; }
 		int town = this.getClass() == ElementalMerchant.class ? com.elementalweapons.world.sky.TownMines.artisanAt(post) : -1;
 		if (town >= 0) { artisan(offers, town); return; }
 		Item aether = ModBlocks.item("aether_ingot");
@@ -78,6 +79,22 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		sellTwo(o, shard, 24, ModBlocks.item("orichalcum_ingot"), 12, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("escapel"));
 		sellTwo(o, shard, 40, com.elementalweapons.item.ModItems.BOSS_CORES.get("escapel"), 1, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("chrono"));
 		sellTwo(o, shard, 48, com.elementalweapons.item.ModItems.BOSS_CORES.get("escapel"), 1, com.elementalweapons.item.Trinkets.WATCH);
+	}
+
+	/** 용의 무덤 야영지의 비늘 상인: 용의 비늘로 바꿔 줌 */
+	private void scalemonger(MerchantOffers o) {
+		Item scale = ModBlocks.item("dragon_scale");
+		this.setCustomName(net.minecraft.network.chat.Component.literal("비늘 상인"));
+		sell(o, scale, 4, com.elementalweapons.item.ModItems.ENHANCE_STONE, 3);
+		sell(o, scale, 7, com.elementalweapons.item.ModItems.ELEMENT_ESSENCE, 1);
+		sell(o, scale, 12, com.elementalweapons.item.ModItems.BLESS_STONE, 1);
+		sell(o, scale, 9, com.elementalweapons.rift.RiftItems.RIFT_KEY, 1);
+		sell(o, scale, 2, Items.EXPERIENCE_BOTTLE, 7);
+		sell(o, scale, 5, ModBlocks.item("orichalcum_ingot"), 2);
+		sell(o, scale, 1, Items.COOKED_BEEF, 6);
+		sell(o, ModBlocks.item("orichalcum_ingot"), 4, scale, 2);
+		sell(o, ModBlocks.item("time_shard"), 3, scale, 2);
+		sell(o, scale, 3, ModBlocks.item("time_shard"), 2);
 	}
 
 	/** 마을 특산품 장인: 그 마을 광산의 특산 광물을 받아 음식·강화 재료로 바꿔 줌 */

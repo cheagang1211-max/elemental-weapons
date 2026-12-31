@@ -31,7 +31,7 @@ def bone_drake():
 @mob
 def scale_guard():
     """비늘 파수병: 용의 피를 이은 창기병. 뿔 투구, 비늘 갑주, 언월도, 용꼬리"""
-    m = {"scale": M(0x7A2226, "scale", trim=0xD8963C), "dark": M(0x34141A, "scale"), "gold": M(0xD8963C, "metal"), "horn": M(0xEBDCC0, "bone"), "cloth": M(0xB03A24, "cloth", trim=0xE8B050), "iron": M(0x4A3C44, "metal"), "blade": M(0xF0DEC0, "metal"), "fire": M(0xFF9A3C, glow_all=True)}
+    m = {"scale": M(0x8A2428, "scale", trim=0x5A1A1C), "dark": M(0x34141A, "scale"), "gold": M(0xD8963C, "metal"), "horn": M(0xEBDCC0, "bone"), "cloth": M(0xB03A24, "cloth", trim=0xE8B050), "iron": M(0x4A3C44, "metal"), "blade": M(0xF0DEC0, "metal"), "fire": M(0xFF9A3C, glow_all=True)}
     m["face"] = FACE(m["dark"], 0xFFB040, mode="two")
     head = P("head", (0, -10, 0), (0, 0, 0), [C(0, -3.4, 0, 6.4, 6, 6, "dark", {"front": m["face"]}), C(0, -1.4, -4.4, 4, 2.6, 3.4, "scale"), C(0, -2.6, -5.6, 2, .8, 1, "gold"), C(0, -6.4, .2, 7.4, 2.2, 7.2, "scale"), C(0, -5.6, -3.8, 7.6, 1.2, .8, "gold"), C(0, -8.2, .6, 1, 2.4, 6, "cloth"),
                                                   *[C(s * (3.6 + i * .5), -7 - i * 1.5, 1.4 + i * 1.5, 1.7 - i * .4, 2.2, 1.7 - i * .4, "horn") for s in (-1, 1) for i in range(3)]])

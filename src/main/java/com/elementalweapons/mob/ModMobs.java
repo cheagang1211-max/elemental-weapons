@@ -57,6 +57,12 @@ public final class ModMobs {
 			new MobDef("gear_drone", "톱니 정찰기", Element.ELECTRIC, FLYING, 48, 8, 0.32, 1.0F, 1.0F, 1.0F, ""),
 			new MobDef("time_wraith", "시간의 망령", Element.DARK, CASTER, 60, 10, 0.26, 0.8F, 2.1F, 1.0F, ""));
 
+	/** 용의 무덤에만 사는 몬스터 (0 뼈 비룡, 1 비늘 파수병, 2 무덤 지룡) */
+	public static final List<MobDef> DRAGON = List.of(
+			new MobDef("bone_drake", "뼈 비룡", Element.FIRE, FLYING, 66, 11, 0.32, 1.3F, 1.1F, 1.0F, ""),
+			new MobDef("scale_guard", "비늘 파수병", Element.FIRE, CHARGER, 90, 11, 0.29, 0.8F, 2.2F, 1.0F, ""),
+			new MobDef("grave_wyrm", "무덤 지룡", Element.FIRE, SLAMMER, 120, 13, 0.23, 1.5F, 1.6F, 1.2F, ""));
+
 	/** 속성별 몹 id 목록 */
 	public static java.util.List<String> idsFor(Element e) {
 		java.util.List<String> r = new java.util.ArrayList<>();
@@ -98,7 +104,7 @@ public final class ModMobs {
 	}
 
 	public static void initialize() {
-		List<MobDef> all = new java.util.ArrayList<>(HOSTILE); all.addAll(TIME);
+		List<MobDef> all = new java.util.ArrayList<>(HOSTILE); all.addAll(TIME); all.addAll(DRAGON);
 		for (MobDef d : all) {
 			EntityType<ElementalMob> type = register(d.id(), FabricEntityType.Builder.<ElementalMob>createMob(ElementalMob::new, MobCategory.MONSTER,
 					mob -> mob.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules)

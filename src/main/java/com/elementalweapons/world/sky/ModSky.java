@@ -39,7 +39,7 @@ public final class ModSky {
 		ArenaDuel.initialize();
 		ShrineBlessing.initialize();
 		Summit.initialize();
-		Chronos.initialize();
+		Chronos.initialize(); DragonGrave.initialize();
 		SkyMobSpawner.initialize();
 		try { ElementalWeaponsMod.LOGGER.info("[SKY] 배치 준비: 섬 {}개 다리 {}개", SkyLayout.ISLANDS.size(), SkyLayout.BRIDGES.size()); }
 		catch (Throwable t) { ElementalWeaponsMod.LOGGER.error("[SKY] 배치 오류", t); }
@@ -86,6 +86,7 @@ public final class ModSky {
 				for (net.minecraft.core.BlockPos pad : Capital.DRAGON_PADS) keepDragon(ow, pad);
 				for (net.minecraft.core.BlockPos pad : Outposts.PADS) keepDragon(ow, pad);
 				if (Chronos.done) { for (Capital.Npc n : Chronos.NPCS) keepNpc(ow, n); if (Chronos.pad != null) keepDragon(ow, Chronos.pad); }
+				if (DragonGrave.done) for (Capital.Npc n : DragonGrave.NPCS) keepNpc(ow, n);
 				if (Chronos.isles) for (Capital.Npc n : Chronos.ISLE_NPCS) keepNpc(ow, n);
 			} catch (Throwable t) { ElementalWeaponsMod.LOGGER.error("[SKY] 주민 유지 오류", t); }
 		});
@@ -181,7 +182,7 @@ public final class ModSky {
 		var m = type.create(ow, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
 		if (m == null) return;
 		var at = freeSpot(ow, pos);
-		m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(Chronos.isKeeper(pos) ? Chronos.facing(pos) : Math.atan2(pos.getX(), -pos.getZ())), 0);
+		m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, (float) Math.toDegrees(DragonGrave.isKeeper(pos) ? DragonGrave.facing(pos) : Chronos.isKeeper(pos) ? Chronos.facing(pos) : Math.atan2(pos.getX(), -pos.getZ())), 0);
 		m.setPost(at);
 		ow.addFreshEntity(m);
 	}

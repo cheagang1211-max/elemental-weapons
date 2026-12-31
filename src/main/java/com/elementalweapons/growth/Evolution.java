@@ -114,6 +114,7 @@ public final class Evolution {
 		for (double y = 0; y < 8; y += 0.6) Fx.at(l, ElementFx.particle(e), p.position().add(0, y, 0));
 		Fx.sound(l, p.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1F, 1.2F);
 		p.sendSystemMessage(Component.literal("✦ 전직! " + (c.special() ? "속성에 매이지 않는 " : e.koName + " 속성의 ") + c.koName + "이(가) 되었습니다. (사용 무기: " + c.weapons + ") X·C 스킬이 열렸습니다.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		if (c.special()) { p.sendSystemMessage(Component.literal("★ 레전더리 직업 · " + Legend.STATS).withStyle(ChatFormatting.GOLD)); p.sendSystemMessage(Component.literal("★ 패시브 「" + Legend.passive(c) + "」 " + Legend.passiveText(c)).withStyle(ChatFormatting.YELLOW)); }
 		Tutorial.evolved(p);
 	}
 

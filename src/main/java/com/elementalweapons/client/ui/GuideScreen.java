@@ -12,7 +12,7 @@ import com.elementalweapons.world.sky.PlaceNames;
 
 /** 모험 안내: 조작법 · 성장 순서 · 지역 · 도전 */
 class GuideScreen extends SubScreen {
-	private static final String[] TABS = {"조작법", "성장 순서", "지역", "도전", "크로노스"};
+	private static final String[] TABS = {"조작법", "성장 순서", "지역", "도전", "크로노스", "레전더리"};
 	private static int tab;
 
 	GuideScreen(Screen back) { super("모험 안내", back); }
@@ -21,8 +21,8 @@ class GuideScreen extends SubScreen {
 
 	@Override
 	void build() {
-		int bw = (w - 20 - 12) / 5;
-		for (int i = 0; i < 5; i++) { int k = i; addRenderableWidget(new GameButton(left + 10 + i * (bw + 3), top + 28, bw, 17, TABS[i], () -> { tab = k; rebuildWidgets(); }).accent(accent).on(i == tab)); }
+		int bw = (w - 20 - 15) / 6;
+		for (int i = 0; i < 6; i++) { int k = i; addRenderableWidget(new GameButton(left + 10 + i * (bw + 3), top + 28, bw, 17, TABS[i], () -> { tab = k; rebuildWidgets(); }).accent(accent).on(i == tab)); }
 	}
 
 	private String[][] rows() {
@@ -44,16 +44,27 @@ class GuideScreen extends SubScreen {
 					{Jobs.LV2 + "레벨", "천공성 1층 훈련장의 전직 교관에게 2차 전직 시련을 받아요"},
 					{Jobs.LV3 + "레벨", "마지막 3차 전직 시련"},
 					{"장비", "에테르 → 오리하르콘 순서로 도구와 갑옷을 만들어요"},
-					{"강화", "대장장이 작업대에서 강화석으로 무기를 강화해요"},
+					{"강화", "대장장이 작업대에서 강화석과 내 속성 결정으로. 최고 +30까지 올릴 수 있어요"},
 					{"보스", "보스를 쓰러뜨려 얻은 핵으로 능력을 더 키워요"}};
 			case 2 -> {
-				String[][] r = new String[8][];
+				String[][] r = new String[9][];
 				Element[] e = {Element.GRASS, Element.WATER, Element.ELECTRIC, Element.WIND, Element.FIRE, Element.LIGHT, Element.DARK};
 				for (int i = 0; i < 7; i++) r[i] = new String[]{PlaceNames.REGION[i], e[i].koName + " 속성의 땅. 마을 '" + PlaceNames.TOWN[i] + "'에 광산과 특산품이 있어요"};
 				r[7] = new String[]{"크로노스", "하늘 끝의 시계 도시. 천공성 7층 동쪽 '시간의 문'으로 가요"};
+				r[8] = new String[]{"용의 무덤", "용왕의 뼈가 누운 잿빛 섬. 천공성 7층 서쪽 '용의 문'으로 가요"};
 				yield r;
 			}
+			case 5 -> new String[][]{
+					{"레전더리 직업", "속성에 매이지 않는 직업. 한 번 열면 계정의 모든 캐릭터가 고를 수 있어요"},
+					{"남다른 능력치", com.elementalweapons.growth.Legend.STATS},
+					{"시간술사", "크로노스 광장의 '멈춘 시계'를 시간의 파편 12개로 되살리면 열려요. 강화 재료도 시간의 파편"},
+					{"패시브 「멈춘 심장」", com.elementalweapons.growth.Legend.passiveText(com.elementalweapons.item.PlayerClass.CHRONOMANCER)},
+					{"용제", "용의 무덤 제단에 용의 비늘 12개를 바치고 수호룡을 쓰러뜨리면 열려요. 강화 재료는 용의 비늘"},
+					{"패시브 「용혈」", com.elementalweapons.growth.Legend.passiveText(com.elementalweapons.item.PlayerClass.DRAGONLORD)},
+					{"용의 비늘", "용의 무덤의 원석과 몬스터에게서. 야영지의 비늘 상인이 여러 물건으로 바꿔 줘요"}};
 			case 4 -> new String[][]{
+					{"테마 마을 셋", "에오스·헤스페리아·닉스. 광장의 발판이나 성문 밖 다리로. 가운데 쉼터에서 10분 동안 힘을 얻어요"},
+					{"안전한 마을", "몬스터는 마을 안에 나타나지도, 들어오지도 못해요"},
 					{"종이 부르는 일", "게임 시각 0·6·12·18시, 들판에 균열·황금 태엽병·별똥별·거신이 나타나요"},
 					{"태엽 심장 지키기", "지하 기관실. 열 물결을 막으며 물결마다 카드로 강해져요"},
 					{"시간 경주", "광장 남동쪽. 달리기 · 시계탑 오르기 · 용 비행, 메달과 서버 순위"},

@@ -48,6 +48,7 @@ final class WorldBlockList {
 		ModBlocks.add("radiant_ore", Kind.ORE, 3, 7, true);
 		ModBlocks.add("aether_ore", Kind.ORE, 0, 2, false);
 		ModBlocks.add("chrono_ore", Kind.ORE, 5, 10, true);
+		ModBlocks.add("dragon_ore", Kind.ORE, 5, 10, true);
 		ModBlocks.add("orichalcum_ore", Kind.DEEP_ORE, 4, 9, false);
 	}
 

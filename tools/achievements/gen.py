@@ -96,7 +96,8 @@ adv(f"{C}/orichalcum_armor", f"{C}/orichalcum", "orichalcum_chestplate", "오리
 adv(f"{C}/stone", f"{C}/root", "enhance_stone", "강화석", "강화석을 얻는다", {"v": has("enhance_stone")})
 adv(f"{C}/enh5", f"{C}/stone", "enhance_stone", "날이 서다", "무기를 +5까지 강화한다")
 adv(f"{C}/enh10", f"{C}/enh5", "bless_stone", "명검", "무기를 +10까지 강화한다", frame="goal")
-adv(f"{C}/enh15", f"{C}/enh10", "bless_stone", "신의 무기", "무기를 최대치 +15까지 강화한다", frame="challenge")
+adv(f"{C}/enh15", f"{C}/enh10", "bless_stone", "신의 무기", "무기를 +15까지 강화한다", frame="goal")
+adv(f"{C}/enh30", f"{C}/enh15", "minecraft:nether_star", "끝에 닿은 날", "무기를 최대치 +30까지 강화한다", frame="challenge")
 adv(f"{C}/core", f"{C}/stone", "nox_core", "핵의 힘", "보스의 핵으로 개인 강화를 처음 한다", frame="goal")
 adv(f"{C}/essence", f"{C}/core", "element_essence", "원소의 정수", "원소 정수를 얻는다", {"v": has("element_essence")}, frame="goal")
 adv(f"{C}/rift", f"{C}/root", "rift_key", "균열의 열쇠", "균열의 열쇠를 손에 넣는다", {"v": has("rift_key")})
@@ -122,7 +123,16 @@ adv(f"{T}/race_gold", f"{T}/race", "minecraft:gold_block", "시간보다 빠르�
 adv(f"{T}/heart", f"{T}/arrive", "minecraft:beacon", "뛰는 심장", "태엽 심장 지키기에서 한 물결을 막는다", frame="task")
 adv(f"{T}/heart10", f"{T}/heart", "minecraft:redstone_block", "멈추지 않는 도시", "태엽 심장을 열 물결 끝까지 지킨다", frame="challenge")
 adv(f"{T}/tower30", f"{T}/tower20", "minecraft:gold_block", "시간의 꼭대기", "시련의 탑 30층을 넘는다", frame="challenge")
+adv(f"{T}/isles", f"{T}/arrive", "minecraft:pink_petals", "새벽, 황혼, 자정", "크로노스에 이어진 테마 마을 셋을 모두 찾아간다", frame="goal")
 adv(f"{T}/quest", f"{T}/root", "minecraft:paper", "첫 의뢰", "오늘의 의뢰 하나를 끝내고 보상을 받는다")
 adv(f"{T}/quest7", f"{T}/quest", "minecraft:writable_book", "한결같은 사람", "이레 동안 날마다 의뢰를 모두 끝낸다", frame="challenge")
+
+# ───────────── 6. 용의 무덤 ─────────────
+D = "dragon"
+adv(f"{D}/root", None, "dragon_fangblade", "용의 무덤", "마지막 용왕의 뼈가 누운 잿빛 섬", TICK, bg="minecraft:block/blackstone", toast=False)
+adv(f"{D}/arrive", f"{D}/root", "minecraft:bone_block", "뼈가 이룬 산", "용의 문을 지나 용의 무덤에 닿는다")
+adv(f"{D}/scale", f"{D}/arrive", "dragon_scale", "식지 않은 비늘", "용의 비늘을 얻는다", {"v": has("dragon_scale")})
+adv(f"{D}/guardian", f"{D}/scale", "minecraft:dragon_egg", "무덤지기", "수호룡 바르곤을 쓰러뜨린다", frame="goal")
+adv(f"{D}/dragonlord", f"{D}/guardian", "dragon_fangblade", "용왕의 피", "레전더리 직업 용제의 길을 연다", frame="challenge")
 n = sum(len(fs) for _, _, fs in os.walk(OUT))
 print("advancements", n)
