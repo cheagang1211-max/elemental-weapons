@@ -285,7 +285,7 @@ public final class Characters {
 		var sp = com.elementalweapons.world.sky.SkyLayout.SPAWN;
 		p.teleportTo(ow, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, Set.of(), p.getYRot(), 0, false);
 		Tutorial.grantArmorIfMissing(p);
-		if (com.elementalweapons.chronos.TimeLife.aeon(p)) com.elementalweapons.chronos.TimeLife.set(p, "aeonist", 0);   // 시공술사는 합친 캐릭터만
+		for (String k : new String[]{"aeonist", "aeonWon"}) if (com.elementalweapons.chronos.TimeLife.get(p, k) != 0) com.elementalweapons.chronos.TimeLife.set(p, k, 0);   // 시공술사는 합친 캐릭터만
 	}
 
 	/** 저장본 불러오기 */
