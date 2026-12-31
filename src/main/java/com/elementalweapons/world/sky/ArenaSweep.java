@@ -57,6 +57,14 @@ public final class ArenaSweep {
 		}
 	}
 
+	/** 점검: 무대 위에 나뭇잎을 놓고 치워지는지 */
+	public static String trial(ServerLevel l) {
+		Arenas.Arena a = Arenas.near(SkyLayout.REGION_CENTER[0][0], SkyLayout.REGION_CENTER[0][1], 600); if (a == null) return " 결투장 없음";
+		BlockPos b = new BlockPos(a.x(), a.floor() + 6, a.z()); l.getChunk(b); SWEPT.remove((long) (b.getX() >> 4) << 32 | (b.getZ() >> 4) & 0xFFFFFFFFL);
+		l.setBlock(b, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), Block.UPDATE_CLIENTS); sweep(l, a, 99);
+		return l.getBlockState(b).isAir() ? "" : " 결투장 나뭇잎";
+	}
+
 	/** 불러온 청크마다 한 번씩만 (한 번에 max개) */
 	public static void sweep(ServerLevel ow, Arenas.Arena a, int max) {
 		int r = (int) Math.ceil(RAD);

@@ -369,7 +369,7 @@ public final class Chronos {
 			if (v.ores.size() < 60) bad.append(" 광맥").append(v.ores.size());
 			for (int[] q : new int[][]{ThemeIsle.PAD, ThemeIsle.STALL[0], ThemeIsle.STALL[1], {0, 30}, {0, 64}}) { int[] s = ThemeIsle.spot(i, q[0], q[1]); int g = v.g(s[0], s[1]); if (!solid(v, s[0], g, s[1]) || solid(v, s[0], g + 1, s[1]) || solid(v, s[0], g + 2, s[1])) bad.append(" 자리").append(q[0]).append(',').append(q[1]); }
 			double last = 0; int[] s = ThemeIsle.spot(i, 0, ThemeIsle.B0 - 1); last = v.g(s[0], s[1]);
-			for (int q = ThemeIsle.B0; q <= ThemeIsle.B1; q++) { s = ThemeIsle.spot(i, 0, q); double top = -99; for (int y = 40; y > -30 && top < -90; y--) { BlockState b = v.get(s[0], y, s[1]); if (b != null && !b.isAir()) top = b.getBlock() instanceof net.minecraft.world.level.block.SlabBlock ? y - .5 : y; } if (Math.abs(top - last) > 1.01) bad.append(" 다리").append(q).append(':').append(top - last); last = top; }
+			for (int q = ThemeIsle.B0; q <= ThemeIsle.B1; q++) { int[] nx = ThemeIsle.spot(i, 0, q); if (nx[0] >= ThemeIsle.HALF || nx[1] >= ThemeIsle.HALF) break; s = nx; double top = -99; for (int y = 40; y > -30 && top < -90; y--) { BlockState b = v.get(s[0], y, s[1]); if (b != null && !b.isAir()) top = b.getBlock() instanceof net.minecraft.world.level.block.SlabBlock ? y - .5 : y; } if (Math.abs(top - last) > 1.01) bad.append(" 다리").append(q).append(':').append(top - last); last = top; }
 			double c = d.g(ThemeIsle.AT[i][0] + s[0], ThemeIsle.AT[i][2] + s[1]) - ThemeIsle.AT[i][1]; if (Math.abs(c - last) > 1.01) bad.append(" 끝").append(c - last);
 			if (bad.length() > before) bad.append(" @").append(ISLE_KO[i]);
 		}

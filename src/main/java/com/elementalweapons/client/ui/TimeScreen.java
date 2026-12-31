@@ -217,7 +217,7 @@ public final class TimeScreen extends Screen {
 		if (!on) { line(g, cx + 12, cy - 50, cx + 20, cy - 22, 0xFF081416, 1); line(g, cx + 20, cy - 22, cx + 8, cy - 4, 0xFF081416, 1); line(g, cx + 20, cy - 22, cx + 44, cy - 14, 0xFF081416, 1); }
 		mid(g, on ? "다시 움직이고 있어요" : "오래전에 멈춘 시계", cx, top + h0(), on ? 0xFF74F2CE : 0xFFA8B8B4, 140, 1);
 		int x = left + 162, rw = w - 174, y = top + 62; g.fillGradient(x - 6, top + 30, left + w - 10, top + h1(), 0x60204848, 0x60101C28);
-		text(g, "특수 직업 · 시간술사", x, top + 36, 0xFF74F2CE, rw, 1.15F); text(g, "불·물 같은 속성에 매이지 않아요", x, top + 50, 0xFFD8F0E8, rw, 1);
+		text(g, "레전더리 직업 · 시간술사", x, top + 36, 0xFF74F2CE, rw, 1.15F); text(g, "불·물 같은 속성에 매이지 않아요", x, top + 50, 0xFFD8F0E8, rw, 1);
 		for (String s : ART) { String[] q = s.split("\\|"); text(g, q[0], x, y, 0xFFFFD98A, 34, 1); for (var l : font.split(Component.literal(q[1]), rw - 38)) { g.text(font, l, x + 38, y, 0xFFC8D8D8, false); y += 10; } y += 4; }
 		if (on) mid(g, "10레벨 전직 때 고를 수 있어요 · 이미 직업이 있으면 운명의 현자에게 초기화", left + w / 2F, top + h - 20, 0xFFFFE9B0, w - 20, 1);
 		else mid(g, "가진 파편 " + shards(), left + 80, top + h - 26, shards() >= TimeLife.WAKE ? 0xFF8AF08A : 0xFFFF9A8A, 140, 1);

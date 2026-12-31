@@ -33,7 +33,7 @@ public final class Legend {
 	public static String passiveText(PlayerClass c) {
 		return switch (c) {
 			case CHRONOMANCER -> "쓰러질 피해를 받으면 4초 전의 자리와 체력으로 돌아가요 (2분에 한 번)";
-			case DRAGONLORD -> "때리고 맞을수록 피가 끓어요. 한 겹마다 피해 +3%, 받는 피해 -1.5%, 열 겹이면 체력이 차올라요";
+			case DRAGONLORD -> "때리고 맞을수록 강해져요. 한 겹마다 피해 +3%, 받는 피해 -1.5% (최대 열 겹)";
 			default -> "";
 		};
 	}

@@ -139,12 +139,14 @@ public final class BossGate {
 	static void label(MinecraftServer server, ServerLevel ow, BlockPos at, String tag, String title, String color, String sub) {
 		if (!ow.isLoaded(at)) return;
 		var list = ow.getEntities((net.minecraft.world.entity.Entity) null, new AABB(at).inflate(3), e -> e.entityTags().contains(tag));
-		if (!list.isEmpty()) return;
+		String now = "ew_txt_" + Integer.toHexString((title + color + sub).hashCode());   // 글이 바뀌면 옛 표지판을 갈아 끼움
+		boolean ok = false; for (var e : list) if (!ok && e.entityTags().contains(now)) ok = true; else e.discard();
+		if (ok) return;
 		String cmd = String.format(java.util.Locale.ROOT,
-				"summon minecraft:text_display %d %d %d {Tags:[\"%s\"],billboard:\"center\",shadow:1b,background:1140850688,see_through:0b,"
+				"summon minecraft:text_display %d %d %d {Tags:[\"%s\",\"%s\"],billboard:\"center\",shadow:1b,background:1140850688,see_through:0b,"
 						+ "transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2.5f,2.5f,2.5f]},"
 						+ "text:[{text:\"%s\",color:\"%s\",bold:true},{text:\"\\n%s\",color:\"white\",bold:false}]}",
-				at.getX(), at.getY(), at.getZ(), tag, title, color, sub);
+				at.getX(), at.getY(), at.getZ(), tag, now, title, color, sub);
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
 	}
 

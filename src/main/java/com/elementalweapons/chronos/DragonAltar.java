@@ -52,6 +52,7 @@ public final class DragonAltar {
 	public static final int COST = 12, LIMIT = 20 * 300;
 	private static final String TAG = "ew_grave_guard";
 	private static Fight cur;
+	private static ServerPlayer guest;   // 점검용
 	public static boolean fighting() { return cur != null; }
 	public static Item scale() { return ModBlocks.item("dragon_scale"); }
 
@@ -93,7 +94,7 @@ public final class DragonAltar {
 			for (ServerPlayer q : in) { title(q, "무덤의 수호룡 바르곤", "잠든 용왕을 지키는 마지막 파수꾼", 0xFF5A3A); }
 			Vfx.circle(l, c.add(0, .1, 0), 13, 0xFF5A2A, 80, false); Vfx.beam(l, c, c.add(0, 60, 0), 4, 0xFF7A2E, 80, Vfx.GROW); Fx.sound(l, c, SoundEvents.ENDER_DRAGON_GROWL, 2F, .6F);
 		}
-		List<ServerPlayer> near() { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator() && p.position().distanceTo(c) < 60 && !DragonGrave.camp(p.getX(), p.getZ())) r.add(p); return r; }
+		List<ServerPlayer> near() { List<ServerPlayer> r = new ArrayList<>(); for (ServerPlayer p : l.players()) if (p.isAlive() && !p.isSpectator() && p.position().distanceTo(c) < 60 && !DragonGrave.camp(p.getX(), p.getZ())) r.add(p); if (guest != null) r.add(guest); return r; }
 		void tick() {
 			age++; List<ServerPlayer> in = near();
 			for (ServerPlayer p : l.players()) if (in.contains(p)) bar.addPlayer(p); else bar.removePlayer(p);
@@ -167,14 +168,14 @@ public final class DragonAltar {
 
 	/** 점검: 비늘이 모자라면 거절, 바치면 싸움이 시작되고, 쓰러뜨리면 용제가 열리는지 */
 	public static String trial(ServerPlayer p) {
-		StringBuilder bad = new StringBuilder(); TimeLife.set(p, "dragonlord", 0); p.getInventory().clearContent(); cur = null;
+		StringBuilder bad = new StringBuilder(); TimeLife.set(p, "dragonlord", 0); p.getInventory().clearContent(); cur = null; guest = p; ((ServerLevel) p.level()).getChunk(DragonGrave.ALTAR);
 		var mode = p.gameMode(); p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		p.getInventory().add(new ItemStack(scale(), COST - 1)); if (offer(p)) bar(bad, "공짜 도전");
 		p.getInventory().add(new ItemStack(scale(), 3)); if (!offer(p) || TimeLife.count(p, scale()) != 2) bar(bad, "바치기");
 		if (cur != null) { p.snapTo(DragonGrave.ALTAR.getX() + 6.5, DragonGrave.Y + 1, DragonGrave.ALTAR.getZ() + .5, 0, 0);
 			for (int i = 0; i < 62; i++) cur.tick(); Fight f = cur; if (f.boss == null) bar(bad, "수호룡 없음"); else { if (f.boss.getMaxHealth() < 800) bar(bad, "체력 " + f.boss.getMaxHealth()); for (int i = 0; i < 80; i++) f.tick(); f.boss.setHealth(0); f.tick(); if (!f.over) bar(bad, "안 끝남"); } cur = null; }
 		if (!TimeLife.dragon(p)) bar(bad, "용제 잠김"); if (TimeLife.count(p, scale()) < 20) bar(bad, "보상 " + TimeLife.count(p, scale()));
-		p.setGameMode(mode); p.getInventory().clearContent(); return bad.toString();
+		guest = null; p.setGameMode(mode); p.getInventory().clearContent(); return bad.toString();
 	}
 	private static void bar(StringBuilder b, String s) { b.append(' ').append(s); }
 }
