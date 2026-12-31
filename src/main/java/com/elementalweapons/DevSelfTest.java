@@ -124,7 +124,7 @@ public final class DevSelfTest {
 			var other = t == com.elementalweapons.item.WeaponType.STAFF ? com.elementalweapons.item.WeaponType.BOW : com.elementalweapons.item.WeaponType.STAFF;
 			com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(20, 0, 0, 0, 0, 0, 0, 0));
 			com.elementalweapons.growth.Evolution.reset(p);
-			boolean time = t.plain(); String flag = t == com.elementalweapons.item.WeaponType.FANG ? "dragonlord" : t == com.elementalweapons.item.WeaponType.TESSERACT ? "spatialist" : "chronomancer";   // 시간술사: 열지 않으면 고를 수 없고, 열면 속성 없이(빛 자리)
+			boolean time = t.plain(); String flag = t == com.elementalweapons.item.WeaponType.FANG ? "dragonlord" : t == com.elementalweapons.item.WeaponType.TESSERACT ? "spatialist" : t == com.elementalweapons.item.WeaponType.KEY ? "aeonist" : "chronomancer";   // 시간술사: 열지 않으면 고를 수 없고, 열면 속성 없이(빛 자리)
 			var want = time ? com.elementalweapons.item.Element.LIGHT : el[2];
 			if (time) { com.elementalweapons.chronos.TimeLife.set(p, flag, 0); com.elementalweapons.growth.Evolution.choose(p, cls, 2); if (com.elementalweapons.growth.ModGrowth.get(p).cls() == cls) { bad++; out.append(" 잠긴 레전더리 직업이 골라짐"); } com.elementalweapons.chronos.TimeLife.set(p, flag, 1); }
 			var strong = new net.minecraft.world.item.ItemStack(com.elementalweapons.item.ModItems.get(el[1], t));
@@ -179,6 +179,14 @@ public final class DevSelfTest {
 		com.elementalweapons.growth.Evolution.reset(p); com.elementalweapons.chronos.TimeLife.set(p, "spatialist", 1); com.elementalweapons.growth.Evolution.choose(p, 15, 2); com.elementalweapons.growth.ModGrowth.applyStats(p);
 		for (var e : all) if (com.elementalweapons.item.OwnCrystal.allowed(p, new net.minecraft.world.item.ItemStack(com.elementalweapons.item.Enhancement.crystalFor(e)))) bad.append(" 공간술사결정").append(e);
 		if (com.elementalweapons.growth.ModGrowth.get(p).cls() != 15 || p.getMaxHealth() < hp + 39 || com.elementalweapons.item.Enhancement.crystalFor((com.elementalweapons.item.ElementalWeaponItem) com.elementalweapons.item.ModItems.TOPOS) != com.elementalweapons.world.ModBlocks.item("space_shard")) bad.append(" 공간술사 ").append(p.getMaxHealth());
+		// 시공술사: 마법 판정, 힘·마력 두 계수를 모두 받음, 에온, 시험, 두 캐릭터 합치기
+		bad.append(com.elementalweapons.world.sky.Aeon.check()).append(com.elementalweapons.chronos.AeonTrial.trial(p)).append(com.elementalweapons.growth.Fusion.trial(p));
+		for (int c : new int[]{13, 15, 16}) {
+			com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(100, 0, 0, 0, 0, 0, 0, c)); float b1 = com.elementalweapons.growth.Legend.physical(p, false); double m1 = com.elementalweapons.growth.Legend.magical(p), g1 = com.elementalweapons.growth.Legend.bossGrowth(com.elementalweapons.growth.ModGrowth.get(p));
+			com.elementalweapons.growth.ModGrowth.set(p, new com.elementalweapons.growth.Growth(100, 0, 0, 100, 100, 0, 0, c)); var gr = com.elementalweapons.growth.ModGrowth.get(p);
+			if (!gr.playerClass().arcane() || com.elementalweapons.growth.Legend.physical(p, false) <= b1 || com.elementalweapons.growth.Legend.magical(p) <= m1 || Math.abs(com.elementalweapons.growth.Legend.bossGrowth(gr) - gr.meleeBossBonus() - gr.staffBossBonus()) > 1e-6 || Math.abs(g1 - 2) > 1e-6) bad.append(" 두계수").append(c);
+		}
+		for (var it : new net.minecraft.world.item.Item[]{com.elementalweapons.item.ModItems.CLOCKHAND, com.elementalweapons.item.ModItems.TOPOS, com.elementalweapons.item.ModItems.AEON_KEY}) { var dt = new net.minecraft.world.item.ItemStack(it).get(net.minecraft.core.component.DataComponents.DAMAGE_TYPE); if (dt == null) bad.append(" 물리판정 ").append(it); }
 		bad.append(com.elementalweapons.world.sky.ArenaSweep.trial(l));
 		if (bad.length() > 0) failures++;
 		ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} LEGEND 용의 무덤·수호룡·토포스·파수자·마을 출입·내 결정·+30·결투장·능력치{}", bad.length() == 0 ? "OK  " : "FAIL", bad);

@@ -62,19 +62,6 @@ final class ToposIsle extends IsleKit {
 	}
 	/** 떠 있는 등: 받침, 빈 허공, 빛나는 입방체 */
 	private void lamp(int x, int z) { int y = g(x, z); if (y < -90) return; set(x, y + 1, z, "chiseled_quartz_block"); set(x, y + 2, z, "purpur_pillar"); set(x, y + 3, z, "end_rod"); solid(x, y + 6, z, 1, "purple_stained_glass"); set(x, y + 6, z, "pearlescent_froglight"); }
-	private void solid(int x, int y, int z, int half, String... s) { for (int a = -half; a <= half; a++) for (int b = -half; b <= half; b++) for (int c = -half; c <= half; c++) set(x + a, y + b, z + c, pick(h(x + a, y + b, z + c) >> 2, s)); }
-
-	// ---------------- 기울어진 입방체 틀
-	private static double[] turn(double[] v, double ax, double ay, double az) {
-		double x = v[0], y = v[1], z = v[2], c = Math.cos(az), s = Math.sin(az), t = x * c - y * s; y = x * s + y * c; x = t;
-		c = Math.cos(ax); s = Math.sin(ax); t = y * c - z * s; z = y * s + z * c; y = t; c = Math.cos(ay); s = Math.sin(ay); t = x * c + z * s; z = -x * s + z * c; return new double[]{t, y, z};
-	}
-	private static final int[][] EDGE = {{0, 1}, {1, 3}, {3, 2}, {2, 0}, {4, 5}, {5, 7}, {7, 6}, {6, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-	private double[][] frame(double cx, double cy, double cz, double half, double w, double ax, double ay, double az, String... s) {
-		double[][] v = new double[8][]; for (int i = 0; i < 8; i++) { double[] q = turn(new double[]{(i & 1) == 0 ? -half : half, (i & 2) == 0 ? -half : half, (i & 4) == 0 ? -half : half}, ax, ay, az); v[i] = new double[]{cx + q[0], cy + q[1], cz + q[2]}; }
-		if (s.length > 0) for (int[] e : EDGE) bar(v[e[0]], v[e[1]], w, s); return v;
-	}
-	private void bar(double[] a, double[] b, double w, String... s) { double d = Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2])); int n = (int) Math.ceil(d * 1.5); for (int i = 0; i <= n; i++) { double t = i / (double) n; ball(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, w, w, s); } }
 
 	// ================================================================ 광장과 제단
 	private void plaza() {

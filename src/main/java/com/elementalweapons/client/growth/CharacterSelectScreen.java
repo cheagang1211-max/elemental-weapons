@@ -72,6 +72,13 @@ public class CharacterSelectScreen extends Screen {
 		addRenderableWidget(GameButton.builder(Component.literal("▶ 게임 시작"), b -> start()).bounds(width / 2 - 60, Math.min(by, height - 24), 120, 20).build());
 	}
 
+	/** 시간술사와 공간술사가 둘 다 있는지 */
+	private boolean pair() {
+		boolean a = false, b = false;
+		for (Characters.Info f : data.infos()) if (f.used() && f.elem() >= 0) { a |= f.cls() == PlayerClass.CHRONOMANCER.ordinal(); b |= f.cls() == PlayerClass.SPATIALIST.ordinal(); }
+		return a && b;
+	}
+
 	private int[] cell(int i) {
 		int row = i < TOP ? 0 : 1, col = i < TOP ? i : i - TOP;
 		int x = gx + col * (cw + gap) + (row == 1 ? (cw + gap) / 2 : 0);
@@ -125,6 +132,7 @@ public class CharacterSelectScreen extends Screen {
 		super.extractRenderState(g, mx, my, pt);
 		g.centeredText(font, "✦ 캐릭터 선택 ✦", width / 2, 10, 0xFFFFD34D);
 		g.centeredText(font, "캐릭터를 고르고 '게임 시작' (두 번 누르면 바로 시작) · 게임 중에는 ESC 메뉴에서 바꿀 수 있어요", width / 2, 21, 0xFF9A93B8);
+		if (pair()) g.centeredText(font, "∞ 시간술사와 공간술사가 모두 있어요! 전직 교관에게 가면 하나로 합쳐 시공술사가 될 수 있습니다", width / 2, height - 11 > gy + ch * 2 + gap + 28 ? height - 11 : 0, 0xFF7FE0E8);
 		if (shown < avatars.size()) shown++;
 		for (int i = 0; i < data.infos().size(); i++) {
 			Characters.Info f = data.infos().get(i);

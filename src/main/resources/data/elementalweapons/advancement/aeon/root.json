@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "elementalweapons:aeon_key"
+		},
+		"title": "에온",
+		"description": "시간과 공간이 맞닿은 곳",
+		"frame": "task",
+		"show_toast": false,
+		"announce_to_chat": false,
+		"hidden": false,
+		"background": "minecraft:block/waxed_cut_copper"
+	},
+	"criteria": {
+		"start": {
+			"trigger": "minecraft:tick"
+		}
+	}
+}

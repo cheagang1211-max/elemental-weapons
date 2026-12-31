@@ -57,6 +57,7 @@ public final class GrowthClient {
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.chronos.TimeLife.Open.TYPE, (p, ctx) -> com.elementalweapons.client.ui.TimeScreen.receive(p));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.trial.TrialTower.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new TowerScreen(p)));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Jobs.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new JobScreen()));
+		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.Fusion.State.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new FusionScreen(p)));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.item.Enhancement.Open.TYPE, (p, ctx) -> Minecraft.getInstance().gui.setScreen(new EnhanceScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.item.Enhancement.Result.TYPE, (p, ctx) -> EnhanceScreen.result(p.kind(), p.level()));
 		ClientPlayNetworking.registerGlobalReceiver(com.elementalweapons.growth.GrowthPayloads.OpenSage.TYPE,
@@ -77,9 +78,10 @@ public final class GrowthClient {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new GrowthScreen());
 		}
 		Growth g = current();
+		boolean fused = lastCls != g.cls() && g.playerClass() == com.elementalweapons.item.PlayerClass.AEONIST;   // 합칠 때는 따로 큰 제목이 뜸
 		lastCls = g.cls();
 		if (lastLevel >= 0) {
-			if (g.level() > lastLevel) {
+			if (g.level() > lastLevel && !fused) {
 				levelUpTicks = 70; levelUpFrom = lastLevel; levelUpTo = g.level();
 			}
 			long gain = g.level() > lastLevel ? -1 : g.xp() - lastXp;

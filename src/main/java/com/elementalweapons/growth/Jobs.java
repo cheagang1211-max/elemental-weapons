@@ -182,7 +182,7 @@ public final class Jobs {
 		int st = state(g.level(), evolved, d);
 		switch (action) {
 			case 1 -> {
-				if (st != 1) return;
+				if (st != 1 || g.playerClass() == PlayerClass.AEONIST) return;   // 시공술사는 에온에서만 (chronos/AeonTrial)
 				int next = d.stage() + 1;
 				p.setAttached(DATA, new Data(d.stage(), d.branch(), next, 0, 0));
 				p.sendSystemMessage(Component.literal("⚔ " + next + "차 전직 시험 시작! 원소 지역 몹 " + (next == 2 ? KILLS2 : KILLS3) + "마리와 보스 "
@@ -227,7 +227,7 @@ public final class Jobs {
 		ModGrowth.applyStats(p);
 	}
 
-	private static void advance(ServerPlayer p, int stage, int branch) {
+	public static void advance(ServerPlayer p, int stage, int branch) {
 		ServerLevel l = (ServerLevel) p.level();
 		p.setAttached(DATA, new Data(stage, branch, 0, 0, 0));
 		int cls = ModGrowth.get(p).cls();
@@ -297,7 +297,7 @@ public final class Jobs {
 	}
 
 	/** 이름 앞 칭호 (머리 위 이름표·탭 목록) */
-	private static void updateTeam(ServerPlayer p) {
+	static void updateTeam(ServerPlayer p) {
 		Scoreboard sb = p.level().getServer().getScoreboard();
 		Data d = get(p);
 		int cls = ModGrowth.get(p).cls();

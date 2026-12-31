@@ -47,7 +47,7 @@ public final class Characters {
 	private Characters() {}
 
 	public static final int SLOTS = 15;
-	private static final String ATTACH_KEY = "fabric:attachments";
+	static final String ATTACH_KEY = "fabric:attachments";
 	private static final String MY_KEY = ElementalWeaponsMod.MOD_ID + ":characters";
 
 	/** active: 지금 쓰는 슬롯, slots: 각 슬롯의 저장본 (빈 태그 = 아직 없는 캐릭터. 지금 슬롯은 비워 둠) */
@@ -121,6 +121,9 @@ public final class Characters {
 		return null;
 	}
 
+	/** 시험을 막 끝낸 때처럼 싸움이 확실히 끝났을 때 */
+	public static void calm(ServerPlayer p) { HURT.remove(p.getUUID()); }
+
 	static void change(ServerPlayer p) {
 		if (choosing(p)) { open(p); return; }
 		String no = cannot(p);
@@ -174,7 +177,7 @@ public final class Characters {
 		ServerPlayNetworking.send(p, new Open(r.active(), infos));
 	}
 
-	private static String job(int cls, Jobs.Data d) {
+	static String job(int cls, Jobs.Data d) {
 		try { return Jobs.title(cls, d.branch(), d.stage()); } catch (Throwable t) { return ""; }
 	}
 
@@ -282,10 +285,11 @@ public final class Characters {
 		var sp = com.elementalweapons.world.sky.SkyLayout.SPAWN;
 		p.teleportTo(ow, sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, Set.of(), p.getYRot(), 0, false);
 		Tutorial.grantArmorIfMissing(p);
+		if (com.elementalweapons.chronos.TimeLife.aeon(p)) com.elementalweapons.chronos.TimeLife.set(p, "aeonist", 0);   // 시공술사는 합친 캐릭터만
 	}
 
 	/** 저장본 불러오기 */
-	private static void restore(ServerPlayer p, CompoundTag data) {
+	static void restore(ServerPlayer p, CompoundTag data) {
 		clearPersonal(p);
 		CompoundTag d = data.copy();
 		for (String k : new String[]{"UUID", "playerGameType", "previousPlayerGameType", "active_effects", "RootVehicle", "ShoulderEntityLeft", "ShoulderEntityRight", "abilities"}) d.remove(k);
@@ -310,7 +314,7 @@ public final class Characters {
 	}
 
 	/** 바꾼 뒤 내 화면에 다시 보내기 */
-	private static void resync(ServerPlayer p) {
+	static void resync(ServerPlayer p) {
 		LevelSync.forget(p);
 		for (AttachmentType<?> t : List.<AttachmentType<?>>of(ModGrowth.GROWTH, ModGrowth.PARAGON, CoreForge.DATA, Evolution.ELEMENT, Jobs.DATA, Tutorial.DATA)) resyncOne(p, t);
 		p.inventoryMenu.sendAllDataToRemote();

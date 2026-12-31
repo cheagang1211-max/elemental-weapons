@@ -44,7 +44,10 @@ public class JobScreen extends Screen {
 		Growth g = GrowthClient.current();
 		Jobs.Data d = data();
 		int st = Jobs.state(g.level(), element() >= 0, d);
-		if (st == 1) addRenderableWidget(GameButton.builder(Component.literal("⚔ " + (d.stage() + 1) + "차 전직 시험 받기"), b -> send(1, 0))
+		PlayerClass now = g.playerClass(); boolean aeon = now == PlayerClass.AEONIST;
+		if (element() >= 0 && now.arcane()) addRenderableWidget(GameButton.builder(Component.literal(aeon ? "∞ 에온의 시험" : "∞ 시공술사 전직"), b -> ClientPlayNetworking.send(new com.elementalweapons.growth.Fusion.Act(0, 0)))
+				.bounds(left + W - 136, top + 6, 88, 14).build());   // 시간술사와 공간술사를 합치는 전용 전직
+		if (st == 1 && !aeon) addRenderableWidget(GameButton.builder(Component.literal("⚔ " + (d.stage() + 1) + "차 전직 시험 받기"), b -> send(1, 0))
 				.bounds(width / 2 - 70, top + H - 30, 140, 20).build());
 		if (st == 3 && d.trial() == 2) for (int b = 1; b <= 2; b++) {
 			final int br = b;
@@ -114,6 +117,11 @@ public class JobScreen extends Screen {
 			return;
 		}
 		int next = d.stage() + 1, need = next == 2 ? Jobs.LV2 : Jobs.LV3;
+		if (PlayerClass.of(cls) == PlayerClass.AEONIST) {
+			line(g, "시공술사는 제가 가르칠 수 없습니다. 에온의 제단에서 두 그림자의 시험을 넘어야 합니다.", y, 0xFFE0D8F0);
+			line(g, next + "차 전직 「" + Jobs.title(cls, 1, next) + "」 · Lv " + need + "부터", y + 26, c);
+			return;
+		}
 		int k = next == 2 ? Jobs.KILLS2 : Jobs.KILLS3, b = next == 2 ? Jobs.BOSSES2 : Jobs.BOSSES3;
 		switch (st) {
 			case 0 -> {

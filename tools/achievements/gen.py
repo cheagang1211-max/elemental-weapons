@@ -142,5 +142,11 @@ adv(f"{D}/arrive", f"{D}/root", "minecraft:purpur_pillar", "거꾸로 선 도시
 adv(f"{D}/shard", f"{D}/arrive", "space_shard", "모서리가 없는 조각", "공간의 조각을 얻는다", {"v": has("space_shard")})
 adv(f"{D}/guardian", f"{D}/shard", "minecraft:lodestone", "부서진 하늘의 파수자", "공간의 파수자 테세온을 쓰러뜨린다", frame="goal")
 adv(f"{D}/spatialist", f"{D}/guardian", "topos_tesseract", "공간의 열쇠", "레전더리 직업 공간술사의 길을 연다", frame="challenge")
+# ================================ 9. 에온 (시공술사)
+D = "aeon"
+adv(f"{D}/root", None, "aeon_key", "에온", "시간과 공간이 맞닿은 곳", TICK, bg="minecraft:block/waxed_cut_copper", toast=False)
+adv(f"{D}/shadows", f"{D}/root", "minecraft:lodestone", "두 그림자", "시간의 그림자와 공간의 그림자를 함께 쓰러뜨린다", frame="goal")
+adv(f"{D}/fusion", f"{D}/shadows", "aeon_key", "하나가 된 두 길", "시간술사와 공간술사를 합쳐 시공술사가 된다", frame="challenge")
+adv(f"{D}/eternal", f"{D}/fusion", "minecraft:nether_star", "영원의 끝", "시공술사로 마지막 전직을 마친다", frame="challenge")
 n = sum(len(fs) for _, _, fs in os.walk(OUT))
 print("advancements", n)
