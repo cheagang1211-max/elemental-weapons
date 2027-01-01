@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "mods/elementalweapons.pw.toml"
-hash = "a1a9be389a33df861cb77110ef815fb116003b4c5a49a46493e9043aebb6a1f0"
+hash = "5207fc37f72605eada5aed196b4909be9472c8fac59d36dae63b20ff37fed99a"
 metafile = true
 
 [[files]]
