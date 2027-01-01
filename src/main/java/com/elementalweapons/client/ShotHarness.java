@@ -1111,7 +1111,7 @@ public final class ShotHarness {
 	private static final boolean ICE_ONLY = false;
 	private static final int ULT_PART = -1;   // -1: 끔, 0/1: 속성 궁극기 앞/뒤 절반 촬영
 	private static final String[] BOSS_IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
-			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima", "escapel", "chrono"};
+			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima", "escapel", "chrono", "valkar", "ossarion", "mobius", "penrose", "aeterna"};
 	private static final int BOSS_PER = 70, BOSS_T = 20 + BOSS_IDS.length * BOSS_PER;
 	private static final double GX = 3000.5, GY = 230, GZ = 0.5;
 

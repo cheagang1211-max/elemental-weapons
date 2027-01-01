@@ -14,14 +14,17 @@ import net.minecraft.world.phys.Vec3;
 import com.elementalweapons.skill.DragonArts;
 import com.elementalweapons.spell.CombatFxNet;
 
-/** 용제 연출: 발톱 자국·숨결·날개·솟는 송곳니·하늘을 휘감는 용. 모두 색 사각형으로 그림 */
+/**
+ * 용제 연출. 흑요석 비늘 · 녹은 금빛 결 · 금→진홍→자줏빛으로 식는 용염. 모두 색 사각형으로 그림
+ *  도구: 불꽃 혀(tongue) · 뿔(horn) · 통 이어 붙이기(loft) · 날개(wing) · 용(dragon) · 용머리(head)
+ */
 public final class DragonFx {
 	private DragonFx() {}
 
 	private record Fx1(int kind, Vec3 a, Vec3 b, float size, int color, float life, int flags, long born) {}
 	private static final List<Fx1> LIVE = new ArrayList<>();
 	private static final Vec3 X = new Vec3(1, 0, 0), Y = new Vec3(0, 1, 0), Z = new Vec3(0, 0, 1);
-	private static final int SCALE = 0x5A1518, RIDGE = 0x2A0A10, BELLY = 0xE8B070, BONE = 0xF4E6C8, HORN = 0xFFE2A0, EMBER = 0xFF7A2E, CRIMSON = 0xFF3524, GOLD = 0xFFC94A, HOT = 0xFFF2C8, SMOKE = 0x2A1210;
+	private static final int SCALE = 0x2A1A20, RIDGE = 0x120A0E, BELLY = 0xC8803C, BONE = 0xE8D8B4, HORN = 0xFFE2A0, EMBER = 0xFF6A24, CRIMSON = 0xE8222C, GOLD = 0xFFC24A, HOT = 0xFFF4D0, VIOLET = 0x8E1A5E, SMOKE = 0x1C1016, EYE = 0xFFE27A;
 	private static final float TAU = (float) Math.PI * 2;
 
 	static void receive(CombatFxNet.Vfx v, long now) {
@@ -78,12 +81,6 @@ public final class DragonFx {
 		Vec3 p = null, f = null;
 		for (int i = 0; i <= 8; i += 2) { double a = i * Math.PI / 4; Vec3 q = c.add(u.scale(Math.cos(a) * r)).add(v.scale(Math.sin(a) * r)); if (p != null) { double b = (i - 1) * Math.PI / 4; quad(out, c, p, c.add(u.scale(Math.cos(b) * r)).add(v.scale(Math.sin(b) * r)), q, col, al, 0, 0, 0); } else f = q; p = q; }
 	}
-	/** 네모꼴 통: 뒤(z0) 단면 → 앞(z1) 단면. 단면은 {반폭, 아래 y, 위 y} */
-	private static void block(List<float[]> o, Fr q, double z0, double w0, double lo0, double hi0, double z1, double w1, double lo1, double hi1, int top, int side, int bot, float al) {
-		Vec3 a = q.at(-w0, lo0, z0), b = q.at(w0, lo0, z0), c = q.at(w0, hi0, z0), d = q.at(-w0, hi0, z0), e = q.at(-w1, lo1, z1), f = q.at(w1, lo1, z1), g = q.at(w1, hi1, z1), h = q.at(-w1, hi1, z1);
-		quad(o, d, c, g, h, top, al); quad(o, a, b, f, e, bot, al); quad(o, b, c, g, f, side, al); quad(o, a, d, h, e, side, al);
-		quad(o, e, f, g, h, shade(side, .9F), al); quad(o, a, b, c, d, shade(side, .7F), al);
-	}
 	/** 휘어진 뿔·송곳니: base에서 dir로 뻗으며 bend 쪽으로 휨 (밑동 어둡게, 끝 밝게) */
 	private static void horn(List<float[]> o, Vec3 base, Vec3 dir, Vec3 bend, double len, double r, int c0, int c1, float al, int seg) {
 		Vec3 p = base, d = dir.normalize(), w = d.cross(bend); w = w.lengthSqr() < 1e-6 ? d.cross(X) : w; w = w.normalize();
@@ -96,191 +93,291 @@ public final class DragonFx {
 		}
 	}
 
+	/** 용염의 색: 0 희게 달아오름 → 1 자줏빛으로 식음 */
+	private static int heat(float u) { u = Mth.clamp(u, 0, 1); return u < .25F ? mix(HOT, GOLD, u / .25F) : u < .5F ? mix(GOLD, EMBER, (u - .25F) / .25F) : u < .78F ? mix(EMBER, CRIMSON, (u - .5F) / .28F) : mix(CRIMSON, VIOLET, (u - .78F) / .22F); }
+	/** 가장자리로 갈수록 옅어지는 이음 띠. p = 지나는 점, w = 반폭, 화면을 향함 */
+	private static void ribbon(List<float[]> o, Vec3[] p, float[] w, int[] c, float[] al) {
+		Vec3 ls = null; for (int i = 0; i < p.length; i++) {
+			Vec3 d = p[Math.min(p.length - 1, i + 1)].subtract(p[Math.max(0, i - 1)]), sd = d.cross(p[i]); sd = sd.lengthSqr() < 1e-8 ? X : sd.normalize(); if (ls != null && sd.dot(ls) < 0) sd = sd.scale(-1);
+			if (ls != null) { Vec3 a = p[i - 1], b = p[i], sa = ls.scale(w[i - 1]), sb = sd.scale(w[i]); quad(o, a, a.add(sa), b.add(sb), b, c[i], al[i - 1], 0, 0, al[i]); quad(o, a.subtract(sa), a, b, b.subtract(sb), c[i], 0, al[i - 1], al[i], 0); }
+			ls = sd;
+		}
+	}
+	/** 불꽃 혀: 밑동이 넓고 끝이 가늘게 흔들리는 불길. 겉은 짙게, 속은 밝게 */
+	private static void tongue(List<float[]> o, Vec3 a, Vec3 dir, Vec3 side, double len, float w, float ph, float hot, float al) {
+		if (al <= .01F || len < .02) return; Vec3 d = dir.normalize(); final int N = 6; Vec3[] p = new Vec3[N + 1]; float[] w0 = new float[N + 1], w1 = new float[N + 1], a0 = new float[N + 1], a1 = new float[N + 1]; int[] c0 = new int[N + 1], c1 = new int[N + 1];
+		for (int i = 0; i <= N; i++) {
+			float u = i / (float) N; p[i] = a.add(d.scale(len * u)).add(side.scale(Mth.sin(ph + u * 5.2F) * u * .5F * w)); w0[i] = w * (u < .3F ? .45F + 1.7F * u : .96F * (float) Math.pow(Math.max(0, 1 - (u - .3F) / .7F), .8F)); w1[i] = w0[i] * .5F;
+			float in = Math.min(1, u * 3.5F + .25F); a0[i] = al * .75F * in * (1 - u * .8F); a1[i] = al * .85F * in * (1 - u); c0[i] = heat(hot + .22F + u * .6F); c1[i] = heat(hot * .7F + .08F + u * .5F);
+		}
+		ribbon(o, p, w0, c0, a0); ribbon(o, p, w1, c1, a1);
+	}
+	/** 모난 막대 */
+	private static void rod(List<float[]> o, Vec3 a, Vec3 b, double r0, double r1, int c0, int c1, float al) { Vec3 d = b.subtract(a); double L = d.length(); if (L < 1e-4) return; Vec3 w = d.cross(Y); w = w.lengthSqr() < 1e-6 ? X : w.normalize(); Vec3 v = w.cross(d).normalize();
+		Vec3[] p = {a.add(w.scale(r0)), a.add(v.scale(r0)), a.subtract(w.scale(r0)), a.subtract(v.scale(r0))}, q = {b.add(w.scale(r1)), b.add(v.scale(r1)), b.subtract(w.scale(r1)), b.subtract(v.scale(r1))};
+		for (int j = 0; j < 4; j++) quad(o, p[j], p[j + 1 & 3], q[j + 1 & 3], q[j], shade(j < 2 ? c1 : c0, j == 0 ? 1.08F : j == 1 ? .95F : .75F), al); }
+	/** 단면을 이어 붙인 통. 단면 = {앞뒤 z, 반폭, 아래 y, 위 y}. 윗면은 등빛, 아랫면은 배빛 */
+	private static void loft(List<float[]> o, Fr q, double[][] cut, float k, int top, int side, int bot, float al) {
+		final int M = 10; Vec3[] last = null;
+		for (int n = 0; n < cut.length; n++) {
+			double[] s = cut[n]; double cy = (s[2] + s[3]) / 2, hy = (s[3] - s[2]) / 2; Vec3[] c = new Vec3[M];
+			for (int j = 0; j < M; j++) { double a = (j + .5) * TAU / M, x = Math.cos(a), y = Math.sin(a), e = .72; c[j] = q.at(Math.signum(x) * Math.pow(Math.abs(x), e) * s[1] * k, (cy + Math.signum(y) * Math.pow(Math.abs(y), e) * hy) * k, s[0] * k); }
+			if (last != null) for (int j = 0; j < M; j++) { double y = Math.sin((j + 1) * TAU / M); int col = y > .5 ? shade(top, 1 + (float) (y - .5) * .16F) : y > -.4 ? shade(side, .82F + .2F * (float) y) : bot; quad(o, last[j], last[(j + 1) % M], c[(j + 1) % M], c[j], col, al); }
+			if (n == 0 || n == cut.length - 1) for (int j = 1; j < M - 1; j += 2) quad(o, c[0], c[j], c[j + 1], c[Math.min(M - 1, j + 2)], shade(side, n == 0 ? .6F : .9F), al);
+			last = c;
+		}
+	}
+
+	// ================================================================ 날개
+	/**
+	 * 용의 날개 한쪽. 어깨 → 팔꿈치 → 손목 → 다섯 손가락, 사이마다 부푸는 막
+	 * open 0 접힘 ~ 1 활짝, beat 퍼덕임(-1~1), lag 한 박자 늦은 퍼덕임(끝이 늦게 따라옴)
+	 */
+	private static void wing(Fr q, int sd, float k, float open, float beat, float lag, float al, float t, List<float[]> glow, List<float[]> solid) {
+		if (al <= .01F) return;
+		double up = Mth.lerp(open, 1.25, .62) + beat * .42, fo = Mth.lerp(open, .95, .5) + beat * .3 + lag * .12;
+		Vec3 sh = q.at(sd * .1 * k, 0, 0), el = sh.add(dir(q, sd, up, -.35)).scale(1), wr;
+		el = sh.add(dir(q, sd, up, -.35).scale(.82 * k)); wr = el.add(dir(q, sd, fo, .12).scale(Mth.lerp(open, .85F, 1.12F) * k));
+		double[] len = {2.75, 2.7, 2.35, 1.9, 1.45}; final int J = 5, F = 6; Vec3[][] f = new Vec3[F][J + 1];
+		for (int i = 0; i < 5; i++) {
+			double a = Mth.lerp(open, -1.15 - i * .1, .62 - i * .47) + beat * .22 + lag * .3, L = len[i] * k * Mth.lerp(open, .82F, 1F), back = Mth.lerp(open, -.5 - i * .1, -.16 - i * .09); Vec3 p = wr; f[i][0] = wr;
+			for (int j = 1; j <= J; j++) { double u = j / (double) J, b = a - (.1 + .2 * open) * (u - .3) - lag * .28 * u + .02 * Math.sin(t * .13 + i + u * 3); p = p.add(dir(q, sd, b, back - .22 * u).scale(L / J)); f[i][j] = p; }
+		}
+		Vec3 hip = q.at(sd * .12 * k, -.95 * k, -.12 * k); for (int j = 0; j <= J; j++) { double u = j / (double) J; f[5][j] = j < 3 ? wr.lerp(el, u / .6 * .999) : el.lerp(hip, (u - .6) / .4).add(q.f.scale(-.12 * k * Math.sin((u - .6) / .4 * Math.PI))); }
+		final int V = 4;
+		for (int i = 0; i < 5; i++) {
+			Vec3[] prev = null; double pull = i == 4 ? .3 : .24;
+			for (int v = 0; v <= V; v++) {
+				double x = v / (double) V, arch = Math.sin(Math.PI * x); Vec3[] c = new Vec3[J + 1];
+				for (int j = 0; j <= J; j++) { double u = j / (double) J, in = 1 - pull * arch * u * u; Vec3 a = f[i][j].lerp(f[i + 1][j], x); if (i < 4) a = wr.lerp(a, in); else a = a.lerp(wr.lerp(el, x), pull * arch * u * u); c[j] = a.add(q.f.scale(-(.2 + .1 * lag) * k * arch * u * (.5 + .5 * open) + .03 * k * Math.sin(t * .3 + i * 1.7 + u * 5) * arch * u)); }
+				if (prev != null) for (int j = 0; j < J; j++) {
+					float u0 = j / (float) J, u1 = (j + 1) / (float) J, fold = .82F + .18F * (float) Math.cos((x - .125) * Math.PI * 2); int col = shade(mix(0x3A0E1A, 0x8A1620, u0 * .85F), fold * (i % 2 == 0 ? 1 : .9F));
+					quad(solid, prev[j], prev[j + 1], c[j + 1], c[j], col, .96F * al, (.96F - .16F * u1) * al, (.96F - .16F * u1) * al, .96F * al);
+					if (j >= 2) quad(glow, prev[j], prev[j + 1], c[j + 1], c[j], j == J - 1 ? EMBER : CRIMSON, .2F * al * (u0 - .3F), .5F * al * (u1 - .3F), .5F * al * (u1 - .3F), .2F * al * (u0 - .3F));   // 가장자리로 갈수록 달아오른 막
+				}
+				if (prev != null) strip(glow, prev[J], c[J], .045F * k, .045F * k, GOLD, .85F * al, .85F * al);
+				if (v > 0 && v < V && v % 2 == 0) for (int j = 1; j < J; j++) strip(glow, c[j], c[j + 1], .03F * k, .015F * k, EMBER, .5F * al, .35F * al);   // 핏줄
+				prev = c;
+			}
+		}
+		for (int i = 0; i < 5; i++) { for (int j = 0; j < J; j++) rod(solid, f[i][j], f[i][j + 1], (.062 - j * .009) * k, (.053 - j * .009) * k, RIDGE, i == 0 ? 0x54303A : SCALE, al); Vec3 e = f[i][J].subtract(f[i][J - 1]); horn(solid, f[i][J], e, q.f.scale(.25), .3 * k, .04 * k, HORN, HOT, al, 2); }
+		rod(solid, sh, el, .15 * k, .11 * k, RIDGE, 0x4A2A34, al); rod(solid, el, wr, .115 * k, .08 * k, RIDGE, 0x4A2A34, al);
+		for (int i = 0; i < 5; i++) { Vec3 p = i < 2 ? sh.lerp(el, .4 + i * .4) : el.lerp(wr, .2 + (i - 2) * .3); horn(solid, p, q.u.scale(.8).add(q.f.scale(.5)).add(q.r.scale(sd * .3)), q.f.scale(-.5), (.3 - i * .025) * k, .055 * k, 0x6A4030, HORN, al, 2); }   // 팔등의 가시
+		horn(solid, wr, q.u.add(q.f.scale(.7)), q.r.scale(sd * .5).add(q.f.scale(.35)), .55 * k, .075 * k, 0x7A5636, HOT, al, 3); horn(solid, wr, q.u.scale(.4).add(q.f.scale(1)), q.u.scale(-.5), .34 * k, .055 * k, 0x7A5636, HOT, al, 2);   // 엄지 발톱
+		strip(glow, sh, el, .05F * k, .05F * k, GOLD, .5F * al, .5F * al); strip(glow, el, wr, .05F * k, .04F * k, GOLD, .5F * al, .6F * al);
+	}
+	private static Vec3 dir(Fr q, int sd, double a, double back) { return q.r.scale(sd * Math.cos(a)).add(q.u.scale(Math.sin(a))).add(q.f.scale(back)).normalize(); }
+
 	// ================================================================ 용
-	/** path(0) = 머리, path(i) = i번째 마디. 몸통·등지느러미·배 비늘·앞뒷발·꼬리 갈기 */
+	/** path(0) = 머리, path(i) = i번째 마디. 겹친 비늘 · 등뿔 · 배 비늘 · 앞뒷발 · 날개 · 꼬리 칼날 */
 	private static void dragon(DoubleFunction<Vec3> path, int n, float k, float jaw, float al, float time, List<float[]> glow, List<float[]> solid) {
 		Vec3[] p = new Vec3[n + 1]; for (int i = 0; i <= n; i++) p[i] = path.apply(i);
-		final int M = 6; Vec3[] last = null; Fr lf = null;
+		final int M = 8; Vec3[] last = null; Fr lf = null; boolean big = n > 20; int at = big ? n * 2 / 9 : n / 4;
 		for (int i = 0; i <= n; i++) {
 			Vec3 d = i == 0 ? p[0].subtract(p[1]) : i == n ? p[n - 1].subtract(p[n]) : p[i - 1].subtract(p[i + 1]); Fr q = Fr.of(p[i], d);
-			float t = i / (float) n, r = k * (t < .12F ? .62F + t * 3.2F : 1F * (float) Math.pow(1 - (t - .12F) / .88F, .62F)) * .95F; if (i == n) r = .02F;
-			Vec3[] c = new Vec3[M]; for (int j = 0; j < M; j++) { double a = j * TAU / M + Math.PI / 6; c[j] = q.at(Math.cos(a) * r * .92, Math.sin(a) * r, 0); }
+			float t = i / (float) n, r = k * (t < .14F ? .56F + t * 3.3F : (float) Math.pow(1 - (t - .14F) / .86F, .7F) * 1.02F); if (i == n) r = .02F;
+			Vec3[] c = new Vec3[M], w = new Vec3[M]; for (int j = 0; j < M; j++) { double a = (j + .5) * TAU / M; c[j] = q.at(Math.cos(a) * r * .9, Math.sin(a) * r, 0); w[j] = q.at(Math.cos(a) * r * 1.03, Math.sin(a) * r * 1.13, -.05 * r); }   // w = 다음 비늘 위로 벌어진 뒷자락
 			if (last != null) {
-				boolean band = i % 2 == 0;
-				for (int j = 0; j < M; j++) { int side = j == 0 || j == 1 ? shade(SCALE, band ? 1.12F : .9F) : j == 3 || j == 4 ? mix(BELLY, CRIMSON, band ? .12F : .34F) : shade(SCALE, band ? .72F : .56F); quad(solid, last[j], last[(j + 1) % M], c[(j + 1) % M], c[j], mix(side, EMBER, .12F * (1 - t)), al); }
-				// 등지느러미와 이글거리는 등줄기
-				double fh = r * (.75 + .35 * Math.sin(i * 1.9)); Vec3 b0 = lf.at(0, r * .92, 0), b1 = q.at(0, r * .92, 0), tip = b1.add(q.u.scale(fh * 1.25)).subtract(q.f.scale(r * .75));
-				quad(solid, b0, b1, tip, tip, band ? 0xC23A1C : 0x8E1E18, al); strip(glow, b1, tip, .1F * k, .02F, GOLD, .75F * al, .3F * al);
-				if (band) for (int sd = -1; sd <= 1; sd += 2) strip(glow, lf.at(sd * r * .86, -r * .32, 0), q.at(sd * r * .86, -r * .32, 0), .13F * k, .13F * k, EMBER, .55F * al, .55F * al);
-				if (n > 20 && (i == n * 2 / 9 || i == n * 5 / 9)) for (int sd = -1; sd <= 1; sd += 2) {   // 앞발·뒷발: 뒤로 젖힌 다리 + 갈고리 셋
-					Vec3 hip = q.at(sd * r * .8, -r * .4, 0), knee = q.at(sd * r * 1.9, -r * 1.1, -r * .9), paw = q.at(sd * r * 1.6, -r * 2.0, r * .2 + Math.sin(time * .2 + i) * r * .3);
-					horn(solid, hip, knee.subtract(hip), Vec3.ZERO, knee.distanceTo(hip) * 1.5, r * .42, SCALE, 0x7A2018, al, 2); horn(solid, knee, paw.subtract(knee), Vec3.ZERO, paw.distanceTo(knee) * 1.35, r * .3, SCALE, 0x7A2018, al, 2);
-					for (int f = -1; f <= 1; f++) horn(solid, paw, q.f.add(q.r.scale(f * .5)).add(q.u.scale(-.2)), q.u.scale(-.5), r * .85, r * .13, BONE, HOT, al, 2);
+				for (int j = 0; j < M; j++) { double y = Math.sin((j + 1) * TAU / M); boolean belly = y < -.6; int col = belly ? mix(BELLY, 0x7A2A1C, i % 2 * .4F + t * .3F) : shade(mix(SCALE, 0x4A1A22, i % 2 * .5F), .85F + .4F * (float) Math.max(0, y)); quad(solid, last[j], last[(j + 1) % M], w[(j + 1) % M], w[j], col, al); if (!belly && y > -.3 && (i + j) % 2 == 0) strip(glow, w[j], w[(j + 1) % M], .05F * k, .05F * k, GOLD, .55F * al * (1 - t * .6F), .55F * al * (1 - t * .6F)); }
+				Vec3 top = q.at(0, r * .95, 0); horn(solid, top, q.u.subtract(q.f.scale(.9)), q.f.scale(-.35), r * (i % 2 == 0 ? 1.45 : .95), r * .2, 0x3A1A20, i % 2 == 0 ? HORN : EMBER, al, 2);
+				if (i % 2 == 0 && i < n - 1) for (int s = -1; s <= 1; s += 2) strip(glow, lf.at(s * r * .8, -r * .45, 0), q.at(s * r * .8, -r * .45, 0), .11F * k, .11F * k, EMBER, .5F * al, .5F * al);
+				if (big && (i == at + 2 || i == n * 5 / 9)) for (int s = -1; s <= 1; s += 2) {   // 앞발·뒷발
+					Vec3 hip = q.at(s * r * .7, -r * .4, 0), knee = q.at(s * r * 1.9, -r * 1.2, -r * 1.0), paw = q.at(s * r * 1.6, -r * 2.2, r * .1 + Math.sin(time * .2 + i) * r * .3);
+					rod(solid, hip, knee, r * .46, r * .26, RIDGE, 0x4A2028, al); rod(solid, knee, paw, r * .27, r * .16, RIDGE, 0x4A2028, al); horn(solid, knee, q.f.scale(-1).add(q.u.scale(.4)), q.u.scale(.4), r * .9, r * .13, 0x7A5636, HORN, al, 2);
+					for (int f = -1; f <= 1; f++) horn(solid, paw, q.f.add(q.r.scale(f * .5)).add(q.u.scale(-.2)), q.u.scale(-.6), r * 1.0, r * .14, BONE, HOT, al, 3);
 				}
+				if (i == at) { float bt = Mth.sin(time * (big ? .2F : .5F)), lg = Mth.sin(time * (big ? .2F : .5F) - .9F); for (int s = -1; s <= 1; s += 2) wing(q.move(s * r * .6, r * .55, 0), s, k * (big ? 2.5F : 2.1F), .92F, bt, lg, al, time, glow, solid); }
 			}
 			last = c; lf = q;
 		}
-		Fr tail = Fr.of(p[n], p[n - 1].subtract(p[n])); for (int i = 0; i < 5; i++) { double a = (i - 2) * .38; strip(glow, p[n], tail.at(Math.sin(a) * k * 1.6, Math.sin(time * .3 + i) * .2 * k, -Math.cos(a) * k * 2.4), .55F * k, .02F, i % 2 == 0 ? EMBER : GOLD, .7F * al, .1F * al); }
-		head(Fr.of(p[0], p[0].subtract(p[1])).move(0, k * .12, k * .5), k, jaw, al, time, glow, solid);
+		Fr tail = Fr.of(p[n], p[n].subtract(p[n - 1])); for (int s = -1; s <= 1; s++) { horn(solid, p[n], tail.f.add(tail.r.scale(s * .7)), tail.r.scale(-s * .35), k * (s == 0 ? 2.2 : 1.5), k * .2, 0x5A1A20, HORN, al, 3); tongue(glow, p[n], tail.f.add(tail.r.scale(s * .5)), tail.u, k * 2.6, k * .7F, time * .5F + s, .2F, .7F * al); }
+		head(Fr.of(p[0], p[0].subtract(p[1])).move(0, k * .1, k * .35), k, jaw, al, time, glow, solid);
 	}
 
+	// {z, 반폭, 아래, 위}
+	private static final double[][] SKULL = {{-.75, .5, -.3, .42}, {-.35, .66, -.3, .62}, {.15, .68, -.2, .64}, {.55, .56, -.14, .54}, {.95, .4, -.1, .4}, {1.45, .33, -.08, .33}, {1.85, .33, -.09, .33}, {2.12, .24, -.06, .24}, {2.22, .1, .0, .15}},
+			JAW = {{-.1, .54, -.3, -.02}, {.4, .5, -.32, -.02}, {1.0, .34, -.24, -.02}, {1.6, .27, -.2, .0}, {1.98, .18, -.14, .02}, {2.06, .08, -.08, .0}};
 	/** 용의 머리. k = 크기, jaw = 벌린 정도(0~1) */
 	private static void head(Fr q, float k, float jaw, float al, float time, List<float[]> glow, List<float[]> solid) {
-		int top = 0x7A1C1A, side = 0x5C1417, low = 0x9A3A22; Fr up = q.pitch(-jaw * .28);
-		block(solid, up, -.7 * k, .62 * k, -.28 * k, .55 * k, .45 * k, .66 * k, -.12 * k, .62 * k, top, side, RIDGE, al);          // 뒤통수
-		block(solid, up, .45 * k, .54 * k, -.12 * k, .52 * k, 1.75 * k, .33 * k, -.06 * k, .26 * k, shade(top, 1.1F), side, RIDGE, al);   // 주둥이
-		block(solid, up, 1.45 * k, .36 * k, .1 * k, .4 * k, 1.86 * k, .27 * k, .06 * k, .32 * k, 0xA83420, top, RIDGE, al);           // 콧등
-		Fr dn = q.move(0, -.14 * k, -.1 * k).pitch(jaw * .62);
-		block(solid, dn, 0, .52 * k, -.3 * k, -.02 * k, 1.62 * k, .24 * k, -.16 * k, .02 * k, 0xC0402A, low, BELLY, al);
-		if (jaw > .15F) puff(glow, q.at(0, -.05 * k, .7 * k), k * (.7F + .5F * jaw), EMBER, .8F * jaw * al);
-		for (int sd = -1; sd <= 1; sd += 2) {
-			for (int i = 0; i < 5; i++) { double z = (.62 + i * .24) * k, w = (.5 - i * .045) * k; horn(solid, up.at(sd * w, -.08 * k, z), up.u.scale(-1), up.f.scale(-.15), (i == 3 ? .36 : .22) * k, .07 * k, BONE, HOT, al, 1); if (i < 4) horn(solid, dn.at(sd * w * .86, .0, z), dn.u, dn.f.scale(-.15), (i == 3 ? .3 : .18) * k, .06 * k, BONE, HOT, al, 1); }
-			// 눈썹뼈와 눈
-			block(solid, up.move(sd * .5 * k, .5 * k, .5 * k), -.5 * k, .13 * k, -.05 * k, .2 * k, .32 * k, .1 * k, -.08 * k, .06 * k, 0xB04020, RIDGE, RIDGE, al);
-			Vec3 eye = up.at(sd * .6 * k, .32 * k, .56 * k); puff(glow, eye, .34F * k, GOLD, al); puff(glow, eye, .16F * k, 0xFFFFFF, al); strip(glow, eye, up.at(sd * .95 * k, .5 * k, -.5 * k), .16F * k, .02F, GOLD, .6F * al, 0);
-			// 큰 뿔 · 작은 뿔 · 볼 가시
-			horn(solid, up.at(sd * .4 * k, .5 * k, -.35 * k), up.f.scale(-1).add(up.u.scale(.55)).add(up.r.scale(sd * .35)), up.u.scale(.42).add(up.f.scale(.12)), 1.9 * k, .2 * k, 0x8A5A34, HORN, al, 5);
-			horn(solid, up.at(sd * .56 * k, .2 * k, -.5 * k), up.f.scale(-1).add(up.r.scale(sd * .7)), up.u.scale(.25), 1.05 * k, .14 * k, 0x8A5A34, HORN, al, 3);
-			for (int i = 0; i < 3; i++) horn(solid, q.at(sd * .55 * k, (.05 - i * .17) * k, (-.35 - i * .06) * k), q.f.scale(-1).add(q.r.scale(sd * (.9 - i * .15))).add(q.u.scale(-.25 * i)), q.f.scale(-.2), (.8 - i * .15) * k, .11 * k, 0xA02A1C, EMBER, al, 2);
-			Vec3 w0 = up.at(sd * .3 * k, .05 * k, 1.7 * k);   // 수염
-			for (int i = 1; i <= 7; i++) { double z = i / 7.0; Vec3 w1 = up.at(sd * (.3 + z * 1.5 + .2 * Math.sin(time * .25 + i * .8)) * k, (.05 + .35 * Math.sin(time * .2 - i * .7) * z - z * .3) * k, (1.7 - z * z * 3.2) * k); strip(glow, w0, w1, .12F * k * (1.1F - (float) z), .1F * k * (1.1F - (float) z), GOLD, .8F * al, .7F * al); w0 = w1; }
+		if (al <= .01F) return; Fr up = q.pitch(-jaw * .34), dn = q.move(0, -.12 * k, -.05 * k).pitch(jaw * .68);
+		loft(solid, up, SKULL, k, 0x3A2028, SCALE, 0x5A1618, al); loft(solid, dn, JAW, k, 0x8A1C22, 0x2E181E, BELLY, al);
+		if (jaw > .12F) { puff(glow, q.at(0, -.05 * k, .5 * k), k * (.55F + .55F * jaw), EMBER, .85F * jaw * al); puff(glow, q.at(0, -.05 * k, .35 * k), k * .38F, HOT, .8F * jaw * al); }
+		for (int i = 0; i < 6; i++) { double z = 1.75 - i * .3; horn(solid, up.at(0, (.31 + i * .055) * k, z * k), up.u.scale(.9).subtract(up.f.scale(.9)), up.f.scale(-.4), (.2 + i * .07) * k, .06 * k, 0x5A3A30, HORN, al, 2); }   // 콧등을 따라 커지는 가시
+		horn(solid, dn.at(0, -.16 * k, 1.75 * k), dn.f.scale(.3).subtract(dn.u), dn.f.scale(-.6), .42 * k, .08 * k, 0x5A3A30, HORN, al, 2);
+		for (int s = -1; s <= 1; s += 2) {
+			for (int i = 0; i < 7; i++) {   // 이빨: 앞의 송곳니가 가장 김
+				double z = (.55 + i * .235) * k, w = (.47 - i * .034) * k, L = (i == 5 ? .5 : i == 2 ? .34 : .2) * k; horn(solid, up.at(s * w, -.05 * k, z), up.u.scale(-1).add(up.r.scale(s * .12)), up.f.scale(-.25), L, .062 * k, BONE, HOT, al, 2);
+				if (i < 6) horn(solid, dn.at(s * w * .84, -.02 * k, z + .1 * k), dn.u.add(dn.r.scale(s * .12)), dn.f.scale(-.25), L * .8, .055 * k, BONE, HOT, al, 2);
+			}
+			horn(solid, up.at(s * .52 * k, .5 * k, .72 * k), up.f.scale(-1).add(up.u.scale(.28)).add(up.r.scale(s * .3)), up.u.scale(.25), 1.0 * k, .15 * k, 0x4A2A2E, HORN, al, 3);   // 눈썹뼈
+			Vec3 eye = up.at(s * .6 * k, .3 * k, .62 * k); strip(glow, up.at(s * .5 * k, .27 * k, .86 * k), up.at(s * .68 * k, .36 * k, .42 * k), .13F * k, .08F * k, EYE, al, al); puff(glow, eye, .3F * k, GOLD, .75F * al); tongue(glow, up.at(s * .66 * k, .36 * k, .42 * k), up.f.scale(-1).add(up.u.scale(.35)).add(up.r.scale(s * .3)), up.u, 1.2 * k, .2F * k, time * .6F + s, .05F, .85F * al);   // 눈에서 새는 불꽃
+			strip(glow, up.at(s * .16 * k, .28 * k, 2.02 * k), up.at(s * .2 * k, .3 * k, 1.86 * k), .08F * k, .05F * k, EMBER, al, al);
+			horn(solid, up.at(s * .38 * k, .5 * k, -.3 * k), up.f.scale(-1).add(up.u.scale(.5)).add(up.r.scale(s * .42)), up.u.scale(.7).add(up.f.scale(.3)), 2.5 * k, .23 * k, 0x3A2226, HORN, al, 7);   // 큰 뿔 · 아랫뿔
+			horn(solid, up.at(s * .58 * k, .16 * k, -.42 * k), up.f.scale(-1).add(up.r.scale(s * .75)), up.f.scale(.7).add(up.u.scale(.1)), 1.5 * k, .16 * k, 0x3A2226, HORN, al, 5);
+			for (int i = 0; i < 4; i++) { Vec3 b = q.at(s * .56 * k, (.12 - i * .16) * k, (-.42 - i * .05) * k), e = q.f.scale(-1).add(q.r.scale(s * (.95 - i * .16))).add(q.u.scale(.35 - .4 * i)); horn(solid, b, e, q.f.scale(-.3), (1.05 - i * .16) * k, .085 * k, 0x5A1A20, EMBER, al, 3); }   // 볼 갈기 가시
 		}
-		for (int i = 0; i < 9; i++) { double a = (i - 4) * .34; Vec3 m = q.at(Math.sin(a) * .55 * k, Math.cos(a) * .55 * k, -.6 * k); strip(glow, m, m.add(q.r.scale(Math.sin(a) * 1.1 * k)).add(q.u.scale((Math.cos(a) * .9 + .15 * Math.sin(time * .35 + i * 1.7)) * k)).subtract(q.f.scale((1.7 + .3 * Math.sin(time * .3 + i)) * k)), .5F * k, .03F, i % 2 == 0 ? CRIMSON : EMBER, .75F * al, .05F * al); }   // 불꽃 갈기
+		for (int i = 0; i < 9; i++) { double a = (i - 4) * .36; Vec3 out = q.r.scale(Math.sin(a)).add(q.u.scale(Math.cos(a))); tongue(glow, q.c.add(out.scale(.5 * k)).subtract(q.f.scale(.55 * k)), out.scale(.55).subtract(q.f), out, (1.7 + .5 * h(i, 61)) * k, .62F * k, time * .45F + i * 1.9F, .3F, .62F * al); }   // 불꽃 갈기
 	}
 
 	// ================================================================ 좌클릭: 발톱 자국 셋
 	private static void claw(Fx1 s, Vec3 a, float t, List<float[]> glow, List<float[]> solid) {
 		Fr q = Fr.yaw(a, (float) s.b.x).pitch(Math.toRadians(s.b.y)); q = q.roll(Math.toRadians(s.b.z));
 		int fly = s.flags; if (fly > 0) q = q.move(0, 0, Math.min(fly, t * 1.4));
-		float R = s.size, open = fly > 0 ? 1 : outCubic(t / 3.2F), fade = fly > 0 ? Math.min(1, (s.life - t) / 5F) : 1 - smooth((t - 3) / (s.life - 3));
+		float R = s.size, open = fly > 0 ? 1 : outCubic(t / 3F), fade = fly > 0 ? Math.min(1, (s.life - t) / 5F) : 1 - smooth((t - 3.5F) / (s.life - 3.5F));
 		for (int k = -1; k <= 1; k++) {
-			double off = k * R * .34, rr = R * (k == 0 ? 1 : .86); int N = 14;
-			Vec3 p = null; float lw = 0, le = 0;
-			for (int i = 0; i <= N * open + .01; i++) {
-				float u = i / (float) N; double th = (u - .5) * 2.3; Vec3 c = q.at(Math.sin(th) * rr, off + Math.cos(th) * .1 * R * k, Math.cos(th) * rr * .55 - .3 * R);
-				float w = (float) Math.sin(Math.PI * Mth.clamp(u * .92F + .06F, 0, 1)) * .3F * R / 2.4F, e = fade * (fly > 0 ? 1 : .35F + .65F * u);
-				if (p != null) {
-					Vec3 v0 = q.u.scale(lw), v1 = q.u.scale(w);
-					quad(solid, p.subtract(v0.scale(1.25)), p.add(v0.scale(1.25)), c.add(v1.scale(1.25)), c.subtract(v1.scale(1.25)), 0x5A0A08, .55F * le, .55F * le, .55F * e, .55F * e);
-					quad(glow, p.subtract(v0.scale(1.8)), p.add(v0.scale(1.8)), c.add(v1.scale(1.8)), c.subtract(v1.scale(1.8)), CRIMSON, .4F * le, .4F * le, .4F * e, .4F * e);
-					quad(glow, p.subtract(v0), p.add(v0), c.add(v1), c.subtract(v1), EMBER, .9F * le, .9F * le, .9F * e, .9F * e);
-					quad(glow, p.subtract(v0.scale(.35)), p.add(v0.scale(.35)), c.add(v1.scale(.35)), c.subtract(v1.scale(.35)), HOT, le, le, e, e);
-				}
-				p = c; lw = w; le = e;
+			double off = k * R * .33, rr = R * (k == 0 ? 1.06 : .88); final int N = 18; Vec3 pi = null, po = null, pc = null; float pe = 0;
+			for (int i = 0; i <= N * open + .01; i++) {   // 초승달: 바깥 활은 넓고 안쪽 활은 파임
+				float u = i / (float) N; double th = (u - .5) * 2.5, belly = Math.pow(Math.sin(Math.PI * Math.min(1, u * .9 + .05)), 1.4) * .62 * R / 2.4 * (1.05 - .12 * k * k), y = off + Math.cos(th) * .12 * R * k, x = Math.sin(th), z = Math.cos(th) * .6;
+				Vec3 out = q.at(x * rr, y, z * rr - .3 * R), in = q.at(x * (rr - belly), y - belly * .25, z * (rr - belly) - .3 * R), c = out.lerp(in, .22); float e = fade * (fly > 0 ? 1 : .25F + .75F * u);
+				if (po != null) { quad(solid, pi, po, out, in, 0x2A060C, .75F * pe, .5F * pe, .5F * e, .75F * e); quad(glow, pi, pc, c, in, CRIMSON, 0, .9F * pe, .9F * e, 0); quad(glow, pc, po, out, c, EMBER, .95F * pe, .15F * pe, .15F * e, .95F * e); strip(glow, pc, c, .035F * R / 2.4F, .035F * R / 2.4F, HOT, .9F * pe, .9F * e); }
+				pi = in; po = out; pc = c; pe = e;
+				if (i % 4 == 2 && fly == 0) tongue(glow, in, q.f.scale(-.4).add(q.r.scale(-.9)), q.u, .5 * R / 2.4 * (1 + t * .15), .16F * R / 2.4F, t + i, .4F, .6F * e);   // 자국에 남은 불씨
 			}
-			for (int i = 0; i < 5; i++) { double th = (h(i, k + 7) - .5) * 2.2, z = t * (.05 + .1 * h(i, k + 20)); puff(glow, q.at(Math.sin(th) * rr, off + (h(i, k + 40) - .5) * t * .12, Math.cos(th) * rr * .55 - .3 * R + z).add(0, t * .02, 0), .16F * R / 2.4F * fade, GOLD, fade); }
+			if (po != null && (open < 1 || fly > 0)) horn(solid, pc, fly > 0 ? q.f : q.r, q.f.scale(-.5), .75 * R / 2.4, .09 * R / 2.4, SCALE, HOT, fade, 3);   // 앞서 가는 발톱 끝
+			for (int i = 0; i < 6; i++) { double th = (h(i, k + 7) - .5) * 2.2; Vec3 c = q.at(Math.sin(th) * rr, off + (h(i, k + 40) - .5) * t * .14, Math.cos(th) * rr * .6 - .3 * R + t * (.05 + .1 * h(i, k + 20))); strip(glow, c, c.add(q.f.scale(.22)).add(0, .06, 0), .07F * fade, .01F, GOLD, fade, .2F); }
 		}
+		if (fly > 0) for (int i = 0; i < 6; i++) tongue(glow, q.at((h(i, 3) - .5) * R * 1.6, (h(i, 4) - .5) * R * .9, 0), q.f.scale(-1), q.u, 1.6 + h(i, 5), .4F, t * .8F + i, .2F, .7F * fade);
 	}
 
-	// ================================================================ 숨결: 입 앞에서 뿜는 불 (서 있는 방향을 따라감)
+	// ================================================================ 숨결: 어깨 위에 나타난 용의 머리가 함께 불을 뿜음
 	private static void flame(Fr m, float t, float end, float range, float spread, int n, float k, List<float[]> glow, List<float[]> solid) {
-		for (int i = 0; i < n; i++) {
-			float life = 11 + 4 * h(i, 1), period = life + 1, b = h(i, 2) * period; float x = t - b; if (x < 0) continue; int loop = (int) (x / period); x -= loop * period; if (t - x > end || x > life) continue;
-			float u = x / life, z = range * outCubic(u * .75F) * 1.02F; double a = h(i + loop * 97, 3) * TAU, r = Math.sqrt(h(i + loop * 97, 4)) * spread * z;
-			Vec3 p = m.at(Math.cos(a) * r, Math.sin(a) * r * .8 + u * u * .8, .3 + z); float sz = k * (.22F + 1.0F * u), al = 1 - smooth((u - .45F) / .55F);
-			int c = u < .3F ? mix(HOT, GOLD, u / .3F) : u < .65F ? mix(GOLD, EMBER, (u - .3F) / .35F) : mix(EMBER, 0xC01808, (u - .65F) / .35F);
-			puff(glow, p, sz * 1.5F, c, .62F * al); if (i % 3 == 0) puff(glow, p, sz * .6F, HOT, .6F * al * (1 - u)); if (i % 4 == 0 && u > .55F) puff(solid, p.add(0, .4, 0), sz * 1.1F, SMOKE, .35F * al);
+		float grow = outCubic(t / 5F), cut = 1 - smooth((t - end) / 5F); final int L = 16;
+		for (int b = 0; b < 4; b++) {   // 가운데 줄기와, 그것을 감아 도는 불의 띠 셋
+			Vec3[] p = new Vec3[L + 1]; float[] w0 = new float[L + 1], w1 = new float[L + 1], a0 = new float[L + 1], a1 = new float[L + 1]; int[] c0 = new int[L + 1], c1 = new int[L + 1];
+			for (int j = 0; j <= L; j++) {
+				float u = j / (float) L * grow; double w = b * TAU / 3 + u * 6 - t * .55, r = b == 3 ? 0 : (.12 + spread * range * .5 * u) * k; p[j] = m.at(Math.cos(w) * r, Math.sin(w) * r, u * range * (b == 3 ? .85 : 1));
+				float f = cut * Math.min(1, .25F + u * 4) * (1 - u * u); w0[j] = (.14F + (b == 3 ? .5F : .95F) * u) * k; w1[j] = w0[j] * .4F; a0[j] = .75F * f; a1[j] = .9F * f; c0[j] = heat(.3F + .7F * u); c1[j] = heat(.12F + .5F * u);
+			}
+			ribbon(glow, p, w0, c0, a0); ribbon(glow, p, w1, c1, a1);
+		}
+		for (int i = 0; i < n; i++) {   // 갈라져 흩날리는 불꽃 혀
+			float life = 10 + 4 * h(i, 1), period = life + 1, b = h(i, 2) * period; float x = t - b; if (x < 0) continue; int loop = (int) (x / period); x -= loop * period; if (t - x > end || x > life) continue;
+			float u = x / life, z = range * outCubic(u * .72F); double a = h(i + loop * 97, 3) * TAU, r = Math.sqrt(h(i + loop * 97, 4)) * spread * z; Vec3 out = m.r.scale(Math.cos(a)).add(m.u.scale(Math.sin(a))), p = m.at(0, u * u * .6, .3 + z).add(out.scale(r));
+			tongue(glow, p, m.f.add(out.scale(spread * 1.2)).add(0, .12, 0), out, (1.0 + 2.1 * u) * k, k * (.26F + .8F * u), t * .7F + i * 2.1F, .1F + u * .55F, .75F * (1 - smooth((u - .5F) / .5F)));
+			if (i % 5 == 0 && u > .5F) puff(solid, p.add(0, .5, 0), k * (.5F + u), SMOKE, .3F * (1 - smooth((u - .6F) / .4F)));
 		}
 	}
 	private static void breath(Fx1 s, Vec3 cam, float t, List<float[]> glow, List<float[]> solid) {
 		Minecraft mc = Minecraft.getInstance(); Entity e = mc.level == null ? null : mc.level.getEntity(s.flags); if (e == null) return;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false); boolean own = e == mc.player && mc.options.getCameraType().isFirstPerson(); Vec3 d = e.getViewVector(pt);
-		Fr m = Fr.of(e.getEyePosition(pt).subtract(cam).add(0, own ? -.45 : -.1, 0), d); float end = DragonArts.BREATHE, in = smooth(t / 6F), out = 1 - smooth((t - end) / 9F);
-		for (int i = 0; i < 2; i++) { Fr r = m.move(0, 0, 1.0 + i * .7); float R = (.75F + i * .45F) * in * out; annulus(glow, r.c, r.r, r.u, R * .86F, R, i == 0 ? GOLD : EMBER, .8F, 20); for (int j = 0; j < 6; j++) { double a = j * TAU / 6 + t * (i == 0 ? .12 : -.09); strip(glow, r.at(Math.cos(a) * R, Math.sin(a) * R, 0), r.at(Math.cos(a) * R * 1.35, Math.sin(a) * R * 1.35, .15), .16F, .02F, GOLD, .9F, .2F); } }
-		if (t < 7) { puff(glow, m.at(0, 0, 1), 1.4F * in, GOLD, .7F); for (int i = 0; i < 10; i++) { double a = h(i, 9) * TAU, r = 2.4 * (1 - t / 7); strip(glow, m.at(Math.cos(a) * r, Math.sin(a) * r, 1 + r * .4), m.at(Math.cos(a) * r * .7, Math.sin(a) * r * .7, 1), .08F, .02F, EMBER, .8F, .2F); } return; }
-		flame(m.move(0, 0, .8), t - 6, end - 6, s.size, .4F, 150, 1.1F, glow, solid);
+		Fr m = Fr.of(e.getEyePosition(pt).subtract(cam).add(0, own ? -.55 : -.1, 0), d); float end = DragonArts.BREATHE, in = outCubic(t / 6F), out = 1 - smooth((t - end) / 9F);
+		if (!own) { float jaw = t < 5 ? .1F : smooth((t - 5) / 3F) * out; Fr hd = m.move(0, 1.45 + .06 * Math.sin(t * .4), -.7 + in * .8); head(hd, .8F * (.4F + .6F * in), jaw, in * out, t, glow, solid);   // 머리 위 용의 머리
+			for (int i = 0; i < 5; i++) tongue(glow, hd.at((i - 2) * .18, -.1, -.45), hd.f.scale(-1).add(0, .25, 0), hd.u, 1.5 * in, .55F, t * .5F + i, .45F, .6F * out * in); }
+		if (t < 7) { float u = t / 7; puff(glow, m.at(0, .2, 1), 1.1F * u, GOLD, .7F); for (int i = 0; i < 12; i++) { double a = i * TAU / 12 + t * .3, r = 2.6 * (1 - u); tongue(glow, m.at(Math.cos(a) * r, Math.sin(a) * r, 1 + r * .4), m.r.scale(-Math.cos(a)).add(m.u.scale(-Math.sin(a))), m.f, .9, .16F, t + i, .3F, .8F * u); } return; }
+		Fr mouth = own ? m.move(0, -.1, 1.3) : m.move(0, 1.2, 1.3).pitch(.1); flame(mouth, t - 6, end - 6, s.size, .36F, 64, 1F, glow, solid);
 	}
 
 	// ================================================================ 날개 (용혈 각성 · 비룡 강하)
 	private static void wings(Fx1 s, Vec3 cam, float t, List<float[]> glow, List<float[]> solid) {
 		Minecraft mc = Minecraft.getInstance(); Entity e = mc.level == null ? null : mc.level.getEntity(s.flags); if (!(e instanceof net.minecraft.world.entity.LivingEntity le) || e.isInvisible()) return;
 		if (e == mc.player && mc.options.getCameraType().isFirstPerson()) return;
-		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), in = outCubic(t / 9F) * (1 - smooth((t - s.life + 10) / 10F)); if (in <= .01F) return;
-		Fr q = Fr.yaw(e.getPosition(pt).subtract(cam).add(0, e.isCrouching() ? 1.05 : 1.3, 0), Mth.rotLerp(pt, le.yBodyRotO, le.yBodyRot)).move(0, 0, -.2);
-		boolean air = !e.onGround(); double beat = Math.sin(t * (air ? .55 : .14)) * (air ? .5 : .13); float k = s.size * (.35F + .65F * in);
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), out = 1 - smooth((t - s.life + 10) / 10F), in = outCubic(t / 5F) * out; if (in <= .01F) return;
+		Fr q = Fr.yaw(e.getPosition(pt).subtract(cam).add(0, e.isCrouching() ? 1.05 : 1.32, 0), Mth.rotLerp(pt, le.yBodyRotO, le.yBodyRot)).move(0, 0, -.2);
+		Vec3 v = e.getDeltaMovement(); boolean air = !e.onGround(); float run = Mth.clamp((float) v.horizontalDistance() * 3.2F, 0, 1);
+		float burst = smooth((t - 2) / 6F) * (1 - smooth((t - 16) / 14F)), rest = air ? (v.y < -.9 ? .3F : 1) : .5F + .12F * run, open = Mth.clamp(Math.max(rest, burst) * out, 0, 1);   // 펼쳐지며 나타났다가 반쯤 접어 쉼. 내리꽂을 때는 몸에 붙임
+		float sp = air ? .62F : .13F + .1F * run, am = air ? (v.y < -.9 ? .15F : .85F) : .16F + .12F * run, beat = Mth.sin(t * sp) * am, lag = Mth.sin(t * sp - 1F) * am, k = s.size * (.45F + .55F * in);
 		for (int sd = -1; sd <= 1; sd += 2) {
-			double lift = .5 + beat + (1 - in) * .9; Vec3 sh = q.at(sd * .16, 0, 0), el = q.at(sd * .75 * k, (.55 * Math.sin(lift) + .15) * k, -.35 * k), wr = q.at(sd * (1.15 + .35 * Math.cos(lift)) * k, (.95 * Math.sin(lift) + .4) * k, -.3 * k);
-			Vec3[] f = new Vec3[5];
-			for (int i = 0; i < 5; i++) { double a = lift * .9 + .35 - i * .47, len = (2.0 - i * .16) * k; f[i] = wr.add(q.r.scale(sd * Math.cos(a) * len)).add(q.u.scale(Math.sin(a) * len - i * .05 * k)).add(q.f.scale((-.25 - i * .1) * k)); }
-			Vec3 root = q.at(sd * .15, -.55 * k, -.25 * k);
-			for (int i = 0; i < 5; i++) {   // 막: 손가락뼈 사이마다 안으로 파인 가장자리
-				Vec3 a = f[i], b = i < 4 ? f[i + 1] : root, mid = a.add(b).scale(.5).add(wr.subtract(a.add(b).scale(.5)).scale(.24)); int c = mix(0xA81C14, 0x5A0C14, i / 5F);
-				quad(solid, wr, a, mid, b, c, .9F * in, .78F * in, .82F * in, .78F * in); quad(glow, wr, a, mid, b, i % 2 == 0 ? EMBER : CRIMSON, .05F * in, .5F * in, .22F * in, .5F * in);
-				strip(glow, a, mid, .05F * k, .04F * k, GOLD, .8F * in, .5F * in); strip(glow, mid, b, .04F * k, .05F * k, GOLD, .5F * in, .8F * in);
-				horn(solid, wr, a.subtract(wr), Vec3.ZERO, a.distanceTo(wr), .055 * k, 0x8A2418, HORN, in, 1);
-			}
-			quad(solid, sh, el, wr, root, 0x7A1414, .9F * in); horn(solid, sh, el.subtract(sh), Vec3.ZERO, el.distanceTo(sh) * 1.25, .12 * k, SCALE, 0xA83020, in, 2); horn(solid, el, wr.subtract(el), Vec3.ZERO, wr.distanceTo(el) * 1.3, .1 * k, SCALE, 0xA83020, in, 2);
-			horn(solid, wr, q.u.add(q.r.scale(sd * -.2)), q.f.scale(.5), .42 * k, .07 * k, BONE, HOT, in, 2);
-			for (int i = 0; i < 4; i++) { float x = (t * .06F + h(i, sd + 3)) % 1; Vec3 p = f[i].add(0, -x * 1.2, 0); puff(glow, p, .14F * k * (1 - x), i % 2 == 0 ? GOLD : EMBER, .9F * in); }
+			wing(q, sd, k, open, beat, lag, in, t, glow, solid);
+			for (int i = 0; i < 6; i++) { float x = (t * .045F + h(i, sd + 3)) % 1; double w = .7 + 2.5 * h(i, sd + 9) * (.4 + .6 * open); Vec3 p = q.at(sd * w * k, (1.2 - w * .35 - x * 1.6) * k, (-.7 - .5 * h(i, 13)) * k); strip(glow, p, p.add(0, .16 * k, 0), .07F * k * (1 - x), .01F, heat(.2F + x * .7F), .9F * in * (1 - x), 0); }   // 막에서 떨어지는 불티
 		}
+		if (t < 12) { float u = t / 12; for (int i = 0; i < 14; i++) { double a = i * TAU / 14; Vec3 d = q.r.scale(Math.cos(a)).add(q.u.scale(Math.sin(a))); tongue(glow, q.c.add(d.scale(.3 + 2.4 * u)).add(q.f.scale(-.4)), d, q.f, 1.3 * k, .45F * k, t + i, .15F + .5F * u, .8F * (1 - u)); } }
 	}
 
-	// ================================================================ 비룡 강하: 갈라진 땅과 불기둥
+	// ================================================================ 비룡 강하: 용의 발이 내리찍힌 자리
 	private static void cracks(Vec3 c, float R, int n, float t, float fade, int seed, List<float[]> glow, List<float[]> solid) {
 		float grow = outCubic(t / 5F);
 		for (int i = 0; i < n; i++) {
-			double a = (i + h(i, seed) * .6) * TAU / n; Vec3 p = c.add(Math.cos(a) * .4, 0, Math.sin(a) * .4); int seg = 5;
-			for (int j = 1; j <= seg; j++) { float u = j / (float) seg; if (u > grow + .2F) break; a += (h(i * 7 + j, seed + 1) - .5) * .5; double r = R * (.75 + .35 * h(i, seed + 2)) * u; Vec3 q = c.add(Math.cos(a) * r, 0, Math.sin(a) * r); float w = .5F * (1 - u * .8F); flat(solid, p, q, w * 1.5F, 0x1A0606, .8F * fade); flat(glow, p, q, w, CRIMSON, .8F * fade); flat(glow, p.add(0, .01, 0), q.add(0, .01, 0), w * .4F, HOT, fade * fade); p = q; }
+			double a = (i + h(i, seed) * .6) * TAU / n; Vec3 p = c.add(Math.cos(a) * .4, 0, Math.sin(a) * .4); int seg = 6;
+			for (int j = 1; j <= seg; j++) {
+				float u = j / (float) seg; if (u > grow + .2F) break; a += (h(i * 7 + j, seed + 1) - .5) * .6; double r = R * (.75 + .35 * h(i, seed + 2)) * u; Vec3 q = c.add(Math.cos(a) * r, 0, Math.sin(a) * r); float w = .34F * (1 - u * .8F);
+				flat(solid, p, q, w * 2F, 0x0E0608, .85F * fade); flat(glow, p.add(0, .01, 0), q.add(0, .01, 0), w, EMBER, .75F * fade); flat(glow, p.add(0, .02, 0), q.add(0, .02, 0), w * .35F, mix(GOLD, CRIMSON, Mth.clamp(t / 20F, 0, 1)), fade);
+				if (j == 3) { double b = a + (h(i, seed + 5) > .5 ? .7 : -.7); Vec3 z = q.add(Math.cos(b) * R * .2, 0, Math.sin(b) * R * .2); flat(solid, q, z, w, 0x0E0608, .8F * fade); flat(glow, q.add(0, .01, 0), z.add(0, .01, 0), w * .5F, EMBER, .8F * fade); } p = q;
+			}
 		}
 	}
 	private static void flat(List<float[]> o, Vec3 a, Vec3 b, float w, int col, float al) { Vec3 d = b.subtract(a), s = new Vec3(-d.z, 0, d.x); if (s.lengthSqr() < 1e-8) return; s = s.normalize().scale(w / 2); quad(o, a.subtract(s), a.add(s), b.add(s), b.subtract(s), col, al); }
+	/** 솟구치는 불기둥: 꼬이며 타오르는 혀 여럿 */
 	private static void pillar(Vec3 c, float x, float life, float h, float r, int seed, List<float[]> glow) {
-		if (x < 0 || x > life) return; float u = x / life, up = outCubic(u * 2.2F), al = 1 - smooth((u - .35F) / .65F);
-		for (int i = 0; i < 4; i++) { Vec3 a = c.add((h(i, seed) - .5) * r, 0, (h(i, seed + 1) - .5) * r); strip(glow, a, a.add((h(i, seed + 2) - .5) * r, h * up * (.6 + .4 * h(i, seed + 3)), (h(i, seed + 4) - .5) * r), r * (1.3F - .8F * u), .05F, i % 2 == 0 ? EMBER : GOLD, .75F * al, .05F); }
-		for (int i = 0; i < 5; i++) { float q = (u + h(i, seed + 5)) % 1; puff(glow, c.add((h(i, seed + 6) - .5) * r * 1.6, h * up * q, (h(i, seed + 7) - .5) * r * 1.6), r * (.9F - .6F * q), mix(GOLD, CRIMSON, q), .8F * al); }
+		if (x < 0 || x > life) return; float u = x / life, up = outCubic(u * 2.4F), al = 1 - smooth((u - .4F) / .6F);
+		for (int i = 0; i < 5; i++) { double a = i * TAU / 5 + seed + x * .16; Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)); tongue(glow, c.add(d.scale(r * .45 * (1 + u))).add(0, h * .25 * u, 0), Y.add(d.scale(.12)), new Vec3(-d.z, 0, d.x), h * up * (.65 + .35 * h(i, seed + 3)), r * 1.15F, x * .55F + i * 1.7F, u * .45F, .8F * al); }
+	}
+	/** 땅에서 솟아 활짝 벌어지는 뿔의 고리 */
+	private static void crown(Vec3 c, double r, int n, double len, double w, double lean, float up, float al, int seed, List<float[]> glow, List<float[]> solid) {
+		if (up <= 0 || al <= .01F) return;
+		for (int i = 0; i < n; i++) { double a = (i + .3 * h(i, seed)) * TAU / n; Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)); double L = len * (.7 + .5 * h(i, seed + 1)) * up; Vec3 b = c.add(d.scale(r)).add(0, -.3, 0); horn(solid, b, Y.add(d.scale(lean)), d.scale(lean * .6), L, w, 0x1A0E12, mix(EMBER, HORN, .5F), al, 4); strip(glow, b.add(0, .3, 0), b.add(d.scale(lean * L * .5)).add(0, L * .6, 0), (float) w * .8F, .02F, EMBER, .7F * al, 0); }
 	}
 	private static void slam(Fx1 s, Vec3 a, float t, List<float[]> glow, List<float[]> solid) {
-		Vec3 c = a.add(0, .07, 0); float R = s.size, fade = 1 - smooth((t - 12) / (s.life - 12));
-		cracks(c, R * 1.15F, 11, t, fade, 3, glow, solid);
-		for (int i = 0; i < 3; i++) { float x = t - i * 2.5F; if (x < 0) continue; float r = R * (1.1F + i * .15F) * outCubic(x / 9F), al = 1 - smooth(x / 12F); gradRing(glow, c.add(0, .05 + i * .04, 0), X, Z, r * .72F, r, i == 1 ? GOLD : EMBER, 0, .85F * al, 40); }
-		if (t < 8) { float u = t / 8; puff(glow, a.add(0, .8, 0), R * .75F * outCubic(u * 1.6F), GOLD, 1 - u); puff(glow, a.add(0, .8, 0), R * .35F, 0xFFFFFF, 1 - u); }
-		for (int i = 0; i < 9; i++) { double q = i * TAU / 9 + .3; float x = t - 1 - 3 * h(i, 5); pillar(c.add(Math.cos(q) * R * .72, 0, Math.sin(q) * R * .72), x, 17, 3.6F + 2 * h(i, 6), .8F, i * 11, glow); }
-		for (int i = 0; i < 26; i++) { double q = h(i, 11) * TAU; float v = .16F + .24F * h(i, 12), y = t * (.42F * h(i, 13) + .12F) - t * t * .018F; if (y < -.2F) continue; box(solid, a.add(Math.cos(q) * v * t * 1.3, y, Math.sin(q) * v * t * 1.3), .09F + .12F * h(i, 14), .09F, .1F, 0x3A2220, fade); }
+		Vec3 c = a.add(0, .07, 0); float R = s.size, fade = 1 - smooth((t - 14) / (s.life - 14)); Fr q = Fr.yaw(c, (float) s.b.x);
+		cracks(c, R * 1.2F, 11, t, fade, 3, glow, solid);
+		float hit = outCubic(t / 2.5F), lift = smooth((t - 9) / 9F); if (lift < 1) for (int k = -1; k <= 1; k++) {   // 하늘에서 내리찍은 용의 발톱 셋 (+뒷발톱)
+			Vec3 tip = q.at(k * R * .3, 0, R * (.62 - .12 * k * k)), root = q.at(k * R * .13, R * .75, -R * .1); double drop = (1 - hit) * 5 + lift * 3; tip = tip.add(0, drop, 0); root = root.add(0, drop, 0); Vec3 kn = root.lerp(tip, .5).add(0, R * .22, 0); float al = 1 - lift;
+			rod(solid, root, kn, R * .03, R * .085, RIDGE, 0x4A2028, al * .9F); horn(solid, kn, tip.subtract(kn), Vec3.ZERO, tip.distanceTo(kn) * 1.12, R * .095, 0x3A2226, HOT, al, 4); strip(glow, kn, tip, R * .05F, .02F, GOLD, .8F * al, .3F * al); }
+		for (int i = 0; i < 2; i++) { float x = t - i * 3; if (x < 0) continue; float r = R * (1.15F + i * .15F) * outCubic(x / 9F), al = 1 - smooth(x / 13F); gradRing(glow, c.add(0, .05 + i * .04, 0), X, Z, r * .7F, r, i == 1 ? GOLD : CRIMSON, 0, .85F * al, 44); }
+		if (t < 8) { float u = t / 8; puff(glow, a.add(0, .8, 0), R * .5F * outCubic(u * 1.6F), GOLD, .8F * (1 - u)); for (int i = 0; i < 16; i++) { double w = i * TAU / 16; Vec3 d = new Vec3(Math.cos(w), .18 + .3 * h(i, 21), Math.sin(w)); tongue(glow, a.add(0, .3, 0).add(d.scale(R * .7 * outCubic(u * 1.5F))), d, Y, R * .5, .9F, t + i, .05F + .6F * u, 1 - u); } }
+		crown(c, R * .82, 13, 2.5, .26, .55, outCubic((t - 2) / 4F) * (1 - smooth((t - 18) / 12F)), fade, 7, glow, solid);
+		for (int i = 0; i < 8; i++) { double w = i * TAU / 8 + .3; pillar(c.add(Math.cos(w) * R * .58, 0, Math.sin(w) * R * .58), t - 1 - 3 * h(i, 5), 18, 3.4F + 2 * h(i, 6), .75F, i * 11, glow); }
+		for (int i = 0; i < 24; i++) { double w = h(i, 11) * TAU; float v = .16F + .24F * h(i, 12), y = t * (.42F * h(i, 13) + .12F) - t * t * .018F; if (y < -.2F) continue; box(solid, a.add(Math.cos(w) * v * t * 1.3, y, Math.sin(w) * v * t * 1.3), .05F + .08F * h(i, 14), .05F, .06F, 0x3A2024, fade); }
 	}
 
-	// ================================================================ 용아 폭풍: 세 겹으로 솟는 이빨
-	private static void sigil(Vec3 c, float R, float t, float al, List<float[]> glow) {   // 바닥 용 문양
-		if (al <= .01F) return; Fr q = new Fr(c, Z, Y, X); double sp = t * .02;
-		annulus(glow, c, X, Z, R * .96F, R, GOLD, .85F * al, 56); annulus(glow, c, X, Z, R * .88F, R * .9F, EMBER, .7F * al, 56); annulus(glow, c, X, Z, R * .5F, R * .53F, EMBER, .7F * al, 40); gradRing(glow, c, X, Z, 0, R * .96F, CRIMSON, .28F * al, .06F * al, 40);
-		for (int i = 0; i < 12; i++) { double a = i * TAU / 12 + sp; Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a)), e = new Vec3(-d.z, 0, d.x); Vec3 b0 = c.add(d.scale(R * .55)); quad(glow, b0.add(e.scale(R * .07)), b0.subtract(e.scale(R * .07)), c.add(d.scale(R * .86)).add(e.scale(R * .05)), c.add(d.scale(R * .86)).add(e.scale(R * .05)), i % 3 == 0 ? GOLD : CRIMSON, .8F * al); }
-		for (int k = 0; k < 3; k++) for (int j = 0; j < 9; j++) { double a0 = k * TAU / 3 - sp * 2 + j * .24, a1 = a0 + .24, r0 = R * (.46 - j * .042), r1 = R * (.46 - (j + 1) * .042); flat(glow, c.add(Math.cos(a0) * r0, 0, Math.sin(a0) * r0), c.add(Math.cos(a1) * r1, 0, Math.sin(a1) * r1), R * .05F * (1 - j / 10F), GOLD, .8F * al); }   // 휘감긴 꼬리 셋
+	// ================================================================ 용아 폭풍: 땅속의 용이 입을 벌렸다가 다묾
+	private static void sigil(Vec3 c, float R, float t, float al, List<float[]> glow) {   // 바닥: 제 꼬리를 문 용 + 룬
+		if (al <= .01F) return; double sp = t * .025;
+		gradRing(glow, c, X, Z, 0, R, CRIMSON, .22F * al, .05F * al, 40); annulus(glow, c, X, Z, R * .97F, R, GOLD, .85F * al, 60); annulus(glow, c, X, Z, R * .56F, R * .575F, EMBER, .7F * al, 44);
+		final int N = 40; for (int j = 0; j < N; j++) {   // 몸통이 점점 굵어지는 용의 고리
+			double u = j / (double) N, a0 = sp + u * TAU * .94, a1 = sp + (u + 1.0 / N) * TAU * .94, w = R * (.02 + .075 * Math.pow(u, .6)), r = R * .78; Vec3 d0 = new Vec3(Math.cos(a0), 0, Math.sin(a0)), d1 = new Vec3(Math.cos(a1), 0, Math.sin(a1)); quad(glow, c.add(d0.scale(r - w)), c.add(d0.scale(r + w)), c.add(d1.scale(r + w)), c.add(d1.scale(r - w)), mix(CRIMSON, EMBER, (float) u), .3F * al, .85F * al, .85F * al, .3F * al);
+			if (j % 2 == 0) quad(glow, c.add(d0.scale(r + w)), c.add(d1.scale(r + w)), c.add(d0.scale(r + w * 2.1)), c.add(d0.scale(r + w * 2.1)), GOLD, .9F * al);
+		}
+		double ha = sp + TAU * .945; Vec3 d = new Vec3(Math.cos(ha), 0, Math.sin(ha)), g = new Vec3(-d.z, 0, d.x), hc = c.add(d.scale(R * .78)); quad(glow, hc.add(d.scale(R * .12)), hc.subtract(d.scale(R * .12)), hc.subtract(d.scale(R * .05)).add(g.scale(R * .26)), hc.add(d.scale(R * .05)).add(g.scale(R * .26)), GOLD, .95F * al); for (int i = -1; i <= 1; i += 2) flat(glow, hc.add(d.scale(i * R * .08)), hc.add(d.scale(i * R * .19)).subtract(g.scale(R * .17)), R * .035F, HOT, al);
+		for (int i = 0; i < 14; i++) { double a = i * TAU / 14 - sp * 1.6; Vec3 e = new Vec3(Math.cos(a), 0, Math.sin(a)), f = new Vec3(-e.z, 0, e.x), m = c.add(e.scale(R * .46)); int k = i % 3; flat(glow, m.subtract(e.scale(R * .05)), m.add(e.scale(R * .05)), R * .018F, GOLD, .9F * al); flat(glow, m.add(e.scale(R * (.05 - k * .04))), m.add(e.scale(R * (.01 - k * .02))).add(f.scale(R * .05)), R * .016F, GOLD, .9F * al); if (k > 0) flat(glow, m.subtract(e.scale(R * .03)), m.add(f.scale(-R * .045)), R * .016F, GOLD, .9F * al); }
 	}
 	private static void fangs(Fx1 s, Vec3 a, float t, List<float[]> glow, List<float[]> solid) {
-		float bite = t - DragonArts.BITE, out = 1 - smooth((bite - 5) / 12F); Vec3 c = a.add(0, .06, 0);
+		float bite = t - DragonArts.BITE, out = 1 - smooth((bite - 7) / 11F); Vec3 c = a.add(0, .06, 0);
 		sigil(c, s.size * 1.08F * outCubic(t / 7F), t, Math.min(1, t / 4F) * out, glow);
 		for (int k = 0; k < 3; k++) {
-			float x = t - DragonArts.FANG_T[k] + 2; if (x < 0) continue; float up = outCubic(x / 4F), close = bite < -4 ? 0 : smooth((bite + 4) / 5F); int n = 7 + k * 5; double r = 2.6 * (k + 1), len = 2.5 + k * .95;
+			float x = t - DragonArts.FANG_T[k] + 2; if (x < 0) continue; float up = outCubic(x / 4F), close = bite < -4 ? 0 : smooth((bite + 4) / 5F); int n = 7 + k * 5; double r = 2.6 * (k + 1), len = 2.4 + k * .9;
 			for (int i = 0; i < n; i++) {
-				double q = (i + k * .5) * TAU / n; Vec3 d = new Vec3(Math.cos(q), 0, Math.sin(q)); double L = len * (.8 + .35 * h(i, k)) * up; Vec3 b = c.add(d.scale(r)).add(0, -.3 - (1 - out) * 2.5, 0);
-				Vec3 dir = Y.add(d.scale(.38 - close * .75)), bend = d.scale(-.35 - close * .45); horn(solid, b, dir, bend, L, .46 + k * .07, 0xA8764A, 0xFFF6E0, Math.min(1, out * 1.6F), 4);
-				if (x < 8) { puff(glow, b.add(0, .5, 0), 1.3F * (1 - x / 8), EMBER, 1 - x / 8); strip(glow, b, b.add(dir.normalize().scale(L * 1.5)), .5F, .02F, GOLD, .7F * (1 - x / 8), 0); }
-				strip(glow, b.add(0, .3, 0), b.add(d.scale(.1)).add(0, L * .55, 0), .22F, .02F, CRIMSON, .5F * out, 0);
+				double w = (i + k * .5) * TAU / n; Vec3 d = new Vec3(Math.cos(w), 0, Math.sin(w)), e = new Vec3(-d.z, 0, d.x); boolean tusk = i % 3 == 0; double L = len * (tusk ? 1.2 : .72 + .2 * h(i, k)) * up; Vec3 b = c.add(d.scale(r)).add(0, -.35 - (1 - out) * 2.8, 0);
+				Vec3 dr = Y.add(d.scale(.4 - close * .8)), bend = d.scale(-.4 - close * .5); float al = Math.min(1, out * 1.6F); horn(solid, b, dr, bend, L, (tusk ? .5 : .34) + k * .07, 0x7A4A30, 0xFFF6E0, al, 5);
+				horn(solid, b, e.scale(.55).add(Y.scale(.5)), Vec3.ZERO, .95 * up, .3, 0x5A0E18, 0xA8242C, al, 1); horn(solid, b, e.scale(-.55).add(Y.scale(.5)), Vec3.ZERO, .95 * up, .3, 0x5A0E18, 0xA8242C, al, 1);   // 잇몸
+				if (x < 8 && i % 2 == 0) tongue(glow, b.add(0, .4, 0), Y.add(d.scale(.3)), e, L * 1.5 + .4, .8F, t + i, .1F + x * .06F, 1 - x / 8);
+				strip(glow, b.add(0, .3, 0), b.add(d.scale(.1)).add(0, L * .5, 0), .16F, .02F, EMBER, .55F * out * (1 - close), 0);
 			}
 		}
-		if (bite >= 0) { float u = bite / 12F; puff(glow, a.add(0, 2, 0), 6.5F * outCubic(u * 1.5F), GOLD, 1 - smooth(u)); puff(glow, a.add(0, 2, 0), 3F, 0xFFFFFF, 1 - smooth(u * 1.8F)); for (int i = 0; i < 18; i++) { double q = i * TAU / 18; double z = 3 + bite * .7; Vec3 d = new Vec3(Math.cos(q), .35 + .5 * h(i, 8), Math.sin(q)); strip(glow, a.add(0, 1.6, 0).add(d.scale(z)), a.add(0, 1.6, 0).add(d.scale(z + 2.6)), .24F, .02F, i % 2 == 0 ? HOT : EMBER, 1 - smooth(u), 0); } cracks(c, s.size, 9, bite, out, 9, glow, solid); }
+		if (bite > -15) {   // 땅을 뚫고 솟는 거대한 머리: 크게 벌리고 올라와 한입에 다묾
+			float rise = outCubic((bite + 15) / 11F), jaw = bite < 0 ? smooth((bite + 14) / 8F) : 1 - smooth(bite / 2.5F), k = 4.1F; Fr hd = Fr.yaw(a.add(0, -10 + 8.6 * rise - (1 - out) * 9, 0), (float) s.b.x + 90).pitch(-1.42); float al = Math.min(1, out * 1.5F);
+			head(hd, k, Math.max(.03F, jaw * 1.25F), al, t, glow, solid);
+			for (int i = 0; i < 12; i++) { double w = i * TAU / 12 + t * .05; Vec3 d = new Vec3(Math.cos(w), 0, Math.sin(w)); tongue(glow, a.add(d.scale(2.9)), Y.add(d.scale(.5)), new Vec3(-d.z, 0, d.x), 4.5 * rise, 1.4F, t * .5F + i * 2, .2F, .65F * al); }
+		}
+		if (bite >= 0) { float u = bite / 12F; puff(glow, a.add(0, 6, 0), 2.2F, HOT, 1 - smooth(u * 2F)); for (int i = 0; i < 20; i++) { double w = i * TAU / 20; double z = 3 + bite * .7; Vec3 d = new Vec3(Math.cos(w), .35 + .5 * h(i, 8), Math.sin(w)); tongue(glow, a.add(0, 1.6, 0).add(d.scale(z)), d, Y, 2.8, .5F, t + i, .1F + u * .6F, 1 - smooth(u)); } }
 	}
 
 	// ================================================================ 용제 강림
 	private static void descent(Fx1 s, Vec3 a, float t, List<float[]> glow, List<float[]> solid) {
 		float R = s.size, x = t - DragonArts.HIT, end = 1 - smooth((t - DragonArts.DESCENT + 24) / 24F); Vec3 c = a.add(0, .08, 0);
 		sigil(c, R * outCubic(t / 14F), t * (1 + smooth((t - 60) / 40F)), Math.min(1, t / 6F) * (x < 0 ? 1 : 1 - smooth(x / 14F)), glow);
-		if (t < DragonArts.RISE + 12) { float u = smooth(t / DragonArts.RISE), o = 1 - smooth((t - DragonArts.RISE) / 12F); strip(glow, a, a.add(0, 34 * u, 0), 3.4F * o, 1.2F * o, EMBER, .8F, .1F); strip(glow, a, a.add(0, 34 * u, 0), 1.2F * o, .4F * o, HOT, 1, .2F); for (int i = 0; i < 24; i++) { float q = (t * .05F + h(i, 1)) % 1; double w = h(i, 2) * TAU + q * 2, r = R * .9 * (1 - q); puff(glow, a.add(Math.cos(w) * r, q * 6, Math.sin(w) * r), .32F, GOLD, .9F * o * q); } }
+		if (t < DragonArts.RISE + 12) {   // 땅이 열리며 불길이 솟음
+			float u = smooth(t / DragonArts.RISE), o = 1 - smooth((t - DragonArts.RISE) / 12F); strip(glow, a, a.add(0, 30 * u, 0), 1.6F * o, .5F * o, HOT, 1, .1F);
+			for (int i = 0; i < 9; i++) { double w = i * TAU / 9 + t * .12; Vec3 d = new Vec3(Math.cos(w), 0, Math.sin(w)); tongue(glow, a.add(d.scale(1.6 + 1.4 * u)), Y.add(d.scale(-.12)), new Vec3(-d.z, 0, d.x), 15 * u * (.6 + .6 * h(i, 3)), 2.4F, t * .5F + i, .15F, .8F * o); }
+			for (int i = 0; i < 24; i++) { float q = (t * .05F + h(i, 1)) % 1; double w = h(i, 2) * TAU + q * 2, r = R * .95 * (1 - q); Vec3 p = a.add(Math.cos(w) * r, .3 + q * 2.5, Math.sin(w) * r); strip(glow, p, p.add(Math.cos(w) * .8, -.2, Math.sin(w) * .8), .16F, .02F, heat(1 - q), .9F * o * q, 0); }
+		}
 		if (t > DragonArts.RISE - 4 && x < 26) {
-			float jaw = t > DragonArts.DIVE - 6 ? smooth((t - DragonArts.DIVE + 6) / 8F) : .25F + .2F * Mth.sin(t * .22F); final float ft = t;
-			dragon(i -> a.add(DragonArts.head(ft - i * .56)), 46, 1.75F, jaw, 1, t, glow, solid);
-			for (int i = 0; i < 34; i++) { float lag = i * .8F + (t * .7F) % .8F; if (t - lag < DragonArts.RISE) break; Vec3 p = a.add(DragonArts.head(t - lag)); float z = lag / 27F; puff(glow, p.add((h(i, 3) - .5) * 3, (h(i, 4) - .5) * 3 - z, (h(i, 5) - .5) * 3), 1.5F * (1 - z * .6F), i % 3 == 0 ? GOLD : i % 3 == 1 ? EMBER : CRIMSON, .5F * (1 - z)); }
-			if (t > DragonArts.DIVE && x < 0) { Vec3 p = a.add(DragonArts.head(t)); puff(glow, p, 5.5F, EMBER, .8F); puff(glow, p, 2.6F, HOT, .9F); }
-			if (x < 0 && t > DragonArts.RISE + 8) for (int k = 0; k < 3; k++) for (int j = 0; j < 12; j++) {   // 땅 위 불 소용돌이
-				double w = k * TAU / 3 + t * .16 + j * .17, w1 = w + .17, r = R * (.92 - j * .035), r1 = r - R * .035; Vec3 p = a.add(Math.cos(w) * r, .3 + j * .16, Math.sin(w) * r), q = a.add(Math.cos(w1) * r1, .46 + j * .16, Math.sin(w1) * r1); float al = .7F * (1 - j / 12F); strip(glow, q, p, .9F * (1 - j / 13F), 1F * (1 - j / 13F), k == 0 ? GOLD : EMBER, al, al); }
+			float jaw = t > DragonArts.DIVE - 6 ? smooth((t - DragonArts.DIVE + 6) / 8F) : .2F + .18F * Mth.sin(t * .22F); final float ft = t;
+			dragon(i -> a.add(DragonArts.head(ft - i * .56)), 46, 1.85F, jaw, 1, t, glow, solid);
+			for (int i = 0; i < 22; i++) { float lag = i * 1.2F + (t * .7F) % 1.2F; if (t - lag - 1 < DragonArts.RISE) break; Vec3 p = a.add(DragonArts.head(t - lag)), b = a.add(DragonArts.head(t - lag - 1)); float z = lag / 27F; Vec3 off = new Vec3((h(i, 3) - .5) * 2.6, (h(i, 4) - .5) * 2.6, (h(i, 5) - .5) * 2.6); tongue(glow, p.add(off), b.subtract(p).add(0, .15, 0), Y, 3.4, 1.0F, t * .5F + i, .1F + z * .7F, .7F * (1 - z)); }   // 몸을 따라 흐르는 용염
+			if (t > DragonArts.DIVE && x < 0) { Vec3 p = a.add(DragonArts.head(t)), v = p.subtract(a.add(DragonArts.head(t - 1))); puff(glow, p, 2.6F, HOT, .8F); for (int i = 0; i < 12; i++) { double w = i * TAU / 12 + t * .4; Fr f = Fr.of(p, v.scale(-1)); tongue(glow, f.at(Math.cos(w) * 1.9, Math.sin(w) * 1.9, -1), f.f.add(f.r.scale(Math.cos(w) * .35)).add(f.u.scale(Math.sin(w) * .35)), f.r, 7, 1.6F, t + i, .1F, .85F); } }
+			if (x < 0 && t > DragonArts.RISE + 8) for (int k = 0; k < 4; k++) for (int j = 0; j < 14; j++) {   // 땅 위 불 소용돌이
+				double w = k * TAU / 4 + t * .17 + j * .17, w1 = w + .17, r = R * (.95 - j * .04), r1 = r - R * .04; Vec3 p = a.add(Math.cos(w) * r, .25 + j * .2, Math.sin(w) * r), q = a.add(Math.cos(w1) * r1, .45 + j * .2, Math.sin(w1) * r1); float al = .7F * (1 - j / 14F), wd = 1.1F * (1 - j / 15F); strip(glow, q, p, wd, wd, heat(.75F - j * .04F), al * .8F, al * .8F); strip(glow, q, p, wd * .35F, wd * .35F, heat(.3F), al, al); }
 		}
 		if (x < 0) return;
-		// 내리꽂힘: 화구 → 고리 → 불기둥 숲 → 갈라진 땅
+		// 내리꽂힘: 터지는 불의 돔 → 왕관처럼 솟는 뿔 → 불기둥 숲 → 갈라진 땅
 		cracks(c, R * 1.25F, 18, x, end, 21, glow, solid);
-		if (x < 22) { float u = x / 22F, r = R * .8F * outCubic(u * 1.8F), al = 1 - smooth(u); puff(glow, a.add(0, 3, 0), r * 1.5F, EMBER, al); puff(glow, a.add(0, 3, 0), r, GOLD, al); puff(glow, a.add(0, 3, 0), r * .5F, 0xFFFFFF, 1 - smooth(u * 1.7F)); dome(a, r * .95F, CRIMSON, .5F * al, glow); dome(a, r * .7F, GOLD, .5F * al, glow);
-			strip(glow, a, a.add(0, 40, 0), 7F * (1 - u), 3F * (1 - u), EMBER, .8F * al, .1F); strip(glow, a, a.add(0, 40, 0), 2.6F * (1 - u), 1F * (1 - u), 0xFFFFFF, al, .2F); }
+		if (x < 22) { float u = x / 22F, r = R * .95F * outCubic(u * 1.8F), al = 1 - smooth(u); puff(glow, a.add(0, 3, 0), r * .7F, HOT, 1 - smooth(u * 1.6F)); dome(a, r, CRIMSON, .6F * al, glow); dome(a, r * .78F, EMBER, .5F * al, glow); dome(a, r * .5F, GOLD, .6F * al, glow);
+			strip(glow, a, a.add(0, 40, 0), 5F * (1 - u), 1.5F * (1 - u), EMBER, .7F * al, .05F); strip(glow, a, a.add(0, 40, 0), 1.8F * (1 - u), .6F * (1 - u), HOT, al, .1F);
+			for (int i = 0; i < 20; i++) { double w = i * TAU / 20; Vec3 d = new Vec3(Math.cos(w), .25 + .7 * h(i, 17), Math.sin(w)).normalize(); tongue(glow, a.add(d.scale(r * .75)).add(0, .5, 0), d, Y, R * .55, 1.7F, x * .6F + i, .1F + u * .6F, .9F * al); } }
 		for (int i = 0; i < 4; i++) { float q = x - i * 3; if (q < 0) continue; float r = R * (1.35F + i * .12F) * outCubic(q / 13F), al = 1 - smooth(q / 17F); gradRing(glow, c.add(0, .1 + i * .3, 0), X, Z, r * .74F, r, i % 2 == 0 ? GOLD : CRIMSON, 0, .8F * al, 56); }
-		for (int i = 0; i < 26; i++) { float ring = i < 9 ? .35F : i < 17 ? .65F : .95F; double w = i * 2.4 + h(i, 7); pillar(c.add(Math.cos(w) * R * ring, 0, Math.sin(w) * R * ring), x - ring * 7 - 14 * h(i, 9) * (i % 2), 22, 6 + 5 * h(i, 10), 1.5F, i * 13 + 5, glow); }
-		for (int i = 0; i < 44; i++) { double w = h(i, 31) * TAU; float v = .25F + .42F * h(i, 32), y = x * (.75F * h(i, 33) + .25F) - x * x * .02F; if (y < -.3F) continue; Vec3 p = a.add(Math.cos(w) * v * x, y, Math.sin(w) * v * x); box(solid, p, .16F + .22F * h(i, 34), .15F, .18F, 0x34201E, end); if (i % 2 == 0) puff(glow, p, .7F, EMBER, .6F * end); }
+		float gone = 1 - smooth((x - 38) / 16F); crown(c, R * .5, 12, 5.5, .55, .35, outCubic((x - 2) / 5F) * gone, end, 41, glow, solid); crown(c, R * .85, 20, 4, .45, .7, outCubic((x - 5) / 5F) * gone, end, 47, glow, solid);
+		for (int i = 0; i < 20; i++) { float ring = i < 7 ? .35F : i < 13 ? .68F : 1F; double w = i * 2.4 + h(i, 7); pillar(c.add(Math.cos(w) * R * ring, 0, Math.sin(w) * R * ring), x - ring * 7 - 14 * h(i, 9) * (i % 2), 24, 6 + 5 * h(i, 10), 1.5F, i * 13 + 5, glow); }
+		for (int i = 0; i < 40; i++) { double w = h(i, 31) * TAU; float v = .25F + .42F * h(i, 32), y = x * (.75F * h(i, 33) + .25F) - x * x * .02F; if (y < -.3F) continue; Vec3 p = a.add(Math.cos(w) * v * x, y, Math.sin(w) * v * x); box(solid, p, .16F + .22F * h(i, 34), .15F, .18F, 0x1E1216, end); if (i % 2 == 0) tongue(glow, p, new Vec3(-Math.cos(w), .3 - y * .05, -Math.sin(w)), Y, 1.4, .4F, x + i, .3F, .7F * end); }
 	}
 	private static void dome(Vec3 c, float r, int col, float al, List<float[]> glow) {
 		int N = 20, M = 5; for (int j = 0; j < M; j++) { double e0 = j * Math.PI / 2 / M, e1 = (j + 1) * Math.PI / 2 / M; for (int i = 0; i < N; i++) { double a0 = i * TAU / N, a1 = (i + 1) * TAU / N; float k = al * (1 - j / (float) M * .8F); quad(glow, sp(c, r, a0, e0), sp(c, r, a1, e0), sp(c, r, a1, e1), sp(c, r, a0, e1), col, k, k, k * .8F, k * .8F); } }
@@ -294,18 +391,27 @@ public final class DragonFx {
 		for (int k = 0; k < n; k++) { final int fk = k; float fire = ((t + k * 6) % 14) / 14F; dragon(i -> DragonArts.orbit(feet, now - i * .95, fk, n), 15, .3F, fire > .8F || fire < .12F ? .9F : .12F, al, t + k * 9, glow, solid); }
 	}
 	private static void bolt(Fx1 s, Vec3 a, Vec3 b, float t, List<float[]> glow, List<float[]> solid) {
-		float fly = s.flags; if (t < fly) { Vec3 d = b.subtract(a), p = a.add(d.scale(t / fly)), n = d.normalize(); puff(glow, p, .75F, s.color, .9F); puff(glow, p, .36F, HOT, 1); strip(glow, p, p.subtract(n.scale(Math.min(2.2, t * 1.8))), .6F, .02F, s.color, .8F, 0); return; }
-		float x = (t - fly) / 10F; puff(glow, b, 2.1F * outCubic(x * 1.5F), s.color, 1 - x); puff(glow, b, 1.1F * outCubic(x * 1.5F), HOT, 1 - x); for (int i = 0; i < 8; i++) { Vec3 d = new Vec3(h(i, 1) - .5, h(i, 2) - .2, h(i, 3) - .5).normalize(); strip(glow, b.add(d.scale(.6 + x * 1.4)), b.add(d.scale(1.2 + x * 2)), .14F, .02F, GOLD, 1 - x, 0); }
+		float fly = s.flags; if (t < fly) { Vec3 d = b.subtract(a), p = a.add(d.scale(t / fly)), n = d.normalize().scale(-1); Fr f = Fr.of(p, n); puff(glow, p, .42F, HOT, 1); for (int i = 0; i < 4; i++) { double w = i * TAU / 4 + t * .9; tongue(glow, f.at(Math.cos(w) * .16, Math.sin(w) * .16, -.1), f.f.add(f.r.scale(Math.cos(w) * .2)), f.u, Math.min(2.4, .6 + t * 1.6), .5F, t + i, .1F, .9F); } return; }
+		float x = (t - fly) / 10F; dome(b.add(0, -.6, 0), 1.9F * outCubic(x * 1.6F), s.color, .6F * (1 - x), glow); puff(glow, b, .9F, HOT, 1 - smooth(x * 1.6F)); for (int i = 0; i < 9; i++) { Vec3 d = new Vec3(h(i, 1) - .5, h(i, 2) - .15, h(i, 3) - .5).normalize(); tongue(glow, b.add(d.scale(.4 + x * 1.2)), d, Y, 1.3, .35F, t + i, .1F + x * .6F, 1 - x); }
 	}
 	private static void roar(Fx1 s, Vec3 a, float t, List<float[]> glow, List<float[]> solid) {
-		if (s.flags == 1) { for (int i = 0; i < 3; i++) { float x = t - i * 3; if (x < 0) continue; float r = s.size * outCubic(x / 12F), al = 1 - smooth(x / 15F); dome(a.add(0, -1.3, 0), r, i == 1 ? GOLD : s.color, .2F * al, glow); gradRing(glow, a.add(0, -1.2 + i * .1, 0), X, Z, r * .75F, r * 1.15F, EMBER, 0, .8F * al, 40); } for (int i = 0; i < 20; i++) { float q = (t * .05F + h(i, 1)) % 1; double w = h(i, 2) * TAU; strip(glow, a.add(Math.cos(w) * 1.3, -1.3 + q * 5, Math.sin(w) * 1.3), a.add(Math.cos(w) * 1.2, -1.3 + q * 5 + 1.2, Math.sin(w) * 1.2), .16F, .02F, i % 2 == 0 ? GOLD : CRIMSON, .8F * (1 - t / s.life), 0); } return; }
+		if (s.flags == 1) {   // 각성: 몸에서 터져 나가는 고리와 불길
+			for (int i = 0; i < 3; i++) { float x = t - i * 3; if (x < 0) continue; float r = s.size * outCubic(x / 12F), al = 1 - smooth(x / 15F); dome(a.add(0, -1.3, 0), r, i == 1 ? GOLD : CRIMSON, .2F * al, glow); gradRing(glow, a.add(0, -1.2 + i * .1, 0), X, Z, r * .75F, r * 1.15F, i == 1 ? GOLD : EMBER, 0, .8F * al, 40); }
+			float al = 1 - smooth((t - 8) / 14F); for (int i = 0; i < 14; i++) { double w = i * TAU / 14 + t * .1; Vec3 d = new Vec3(Math.cos(w), 0, Math.sin(w)); tongue(glow, a.add(0, -1.3, 0).add(d.scale(.8 + t * .07)), Y.add(d.scale(.25)), new Vec3(-d.z, 0, d.x), 3.4 * outCubic(t / 5F) * (.6 + .5 * h(i, 3)), .6F, t * .6F + i * 2, .1F + t * .02F, .8F * al); }
+			return;
+		}
 		Fr q = Fr.yaw(a, (float) s.b.x); float in = outCubic(t / 6F), out = 1 - smooth((t - 29) / 11F), jaw = smooth((t - 4) / 4F) * out;
-		float shake = t > 7 && t < 28 ? .06F * Mth.sin(t * 5.1F) : 0; Fr hd = q.move(shake, 1.1 + shake, .6 + in * 2.6);
-		head(hd, 2.1F * (.5F + .5F * in), jaw, Math.min(1, out * 1.3F) * in, t, glow, solid);
-		for (int i = 0; i < 6; i++) { double z = -1.6 - i * 1.0; puff(glow, hd.at(Math.sin(t * .2 + i) * .5, -.3 - i * .22, z), 2.4F - i * .25F, i % 2 == 0 ? CRIMSON : EMBER, .45F * out * in); }   // 불길로 흩어지는 목
+		float shake = t > 7 && t < 28 ? .06F * Mth.sin(t * 5.1F) : 0; Fr hd = q.move(shake, 2.5 + shake, .8 + in * 2.6).pitch(.12); float al = Math.min(1, out * 1.3F) * in;
+		Vec3 from = q.at(0, -1.0, .5), to = hd.at(0, -.1, -1.2);   // 등에서 솟아 휘어 오르는 불의 목
+		for (int i = 0; i < 6; i++) {
+			double u = i / 5.0; Vec3 p = from.lerp(to, u).add(0, Math.sin(u * Math.PI) * .7, 0).add(q.r.scale(Math.sin(u * Math.PI) * .5)), nx = from.lerp(to, u + .1).add(0, Math.sin((u + .1) * Math.PI) * .7, 0); Fr n = Fr.of(p, nx.subtract(p)); if (p.lengthSqr() < 5) continue; double r = .25 + .6 * u; float f = al * (float) (.1 + .9 * u * u);
+			loft(solid, n, new double[][]{{-.1, r * 1.05, -r, r}, {.75, r * .9, -r * .85, r * .85}}, 1, 0x3A2028, SCALE, BELLY, f); horn(solid, n.at(0, r, .2), n.u.subtract(n.f), n.f.scale(-.4), .5 + r * .7, .16, 0x3A1A20, HORN, f, 2);
+			for (int j = -1; j <= 1; j += 2) tongue(glow, n.at(j * r * .8, 0, 0), Y.add(n.r.scale(j * .8)), n.f, 1.5 + u, .7F, t * .4F + i + j, .35F, .5F * al);
+		}
+		head(hd, 1.75F * (.5F + .5F * in), jaw, al, t, glow, solid);
 		for (int k = 0; k < 3; k++) for (int j = 0; j < 3; j++) {   // 앞으로 밀려가는 소리 고리
-			float x = t - 8 - k * 8 - j * 1.6F; if (x < 0 || x > 13) continue; float z = 2 + s.size * outCubic(x / 13F), r = 1 + z * .5F, al = (1 - x / 13F) * (k == 2 ? 1 : .7F); Fr w = hd.move(0, -.8, z); gradRing(glow, w.c, w.r, w.u, r * .78F, r, j == 0 ? HOT : j == 1 ? GOLD : CRIMSON, 0, .7F * al, 36);
-			if (j == 0) for (int i = 0; i < 10; i++) { double g = i * TAU / 10 + k; strip(glow, w.at(Math.cos(g) * r, Math.sin(g) * r, 0), w.at(Math.cos(g) * r * .8, Math.sin(g) * r * .8, -3), .3F, .02F, EMBER, .7F * al, 0); }
+			float x = t - 8 - k * 8 - j * 1.6F; if (x < 0 || x > 13) continue; float z = 2 + s.size * outCubic(x / 13F), r = 1 + z * .5F, f = (1 - x / 13F) * (k == 2 ? 1 : .7F); Fr w = hd.move(0, -.8, z + 1.5); gradRing(glow, w.c, w.r, w.u, r * .8F, r, j == 0 ? HOT : j == 1 ? GOLD : CRIMSON, 0, .7F * f, 36);
+			if (j == 0) for (int i = 0; i < 12; i++) { double g = i * TAU / 12 + k; tongue(glow, w.at(Math.cos(g) * r, Math.sin(g) * r, 0), w.f.scale(-1), w.r, 3.6, .6F, t + i, .25F, .75F * f); }
 		}
 	}
 }

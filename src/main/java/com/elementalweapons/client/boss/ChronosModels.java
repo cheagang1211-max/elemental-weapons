@@ -15,13 +15,18 @@ import com.elementalweapons.boss.ModEntities;
 import com.elementalweapons.client.boss.gen.*;
 import com.elementalweapons.mob.ModMobs;
 
-/** 크로노스의 보스 2종과 시간의 몬스터 3종 (모양은 tools/bossgen/chronos.py) */
+/** 크로노스·전설의 보스 7종과 시간·용·공간의 몬스터 (모양은 tools/bossgen/chronos.py) */
 final class ChronosModels {
 	private ChronosModels() {}
 
 	static void register() {
 		boss("chrono", ChronoModel::createBodyLayer, ChronoModel::new);
 		boss("escapel", EscapelModel::createBodyLayer, EscapelModel::new);
+		boss("valkar", ValkarModel::createBodyLayer, ValkarModel::new);   // 전설의 보스 5종 (tools/bossgen/legends.py)
+		boss("ossarion", OssarionModel::createBodyLayer, OssarionModel::new);
+		boss("mobius", MobiusModel::createBodyLayer, MobiusModel::new);
+		boss("penrose", PenroseModel::createBodyLayer, PenroseModel::new);
+		boss("aeterna", AeternaModel::createBodyLayer, AeternaModel::new);
 		mob("clock_soldier", ClockSoldierModel::createBodyLayer, ClockSoldierModel::new);
 		mob("gear_drone", GearDroneModel::createBodyLayer, GearDroneModel::new);
 		mob("time_wraith", TimeWraithModel::createBodyLayer, TimeWraithModel::new);

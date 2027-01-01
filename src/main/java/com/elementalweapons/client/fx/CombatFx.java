@@ -277,7 +277,7 @@ public final class CombatFx {
 			float now = mc.level.getGameTime() + partial;
 			for (Ghost g : GHOSTS) {
 				float age = (now - g.born) / g.life;
-				if (age < 0 || age > 1) continue;
+				if (age < 0 || age > 1 || g.pos.add(0, 1, 0).distanceToSqr(c) < 9) continue;   // 화면을 덮는 바로 앞 잔상은 뺌
 				ghost(g.pos.subtract(c), g.yaw, g.color, 0.55F * (1 - age) * (1 - age), SOLID);
 				ghost(g.pos.subtract(c), g.yaw, g.color, 0.5F * (1 - age), quads);
 			}
@@ -300,7 +300,7 @@ public final class CombatFx {
 			out.submitCustomGeometry(ps, RenderTypes.debugQuads(), (pose, vc) -> { for (float[] q : solid) both(vc, pose, q); });
 		}
 		if (quads.isEmpty()) return;
-		out.submitCustomGeometry(ps, DEBUG_TYPE ? RenderTypes.debugQuads() : RenderTypes.lightning(), (pose, vc) -> {
+		out.order(1).submitCustomGeometry(ps, DEBUG_TYPE ? RenderTypes.debugQuads() : RenderTypes.lightning(), (pose, vc) -> {
 			for (float[] q : quads) both(vc, pose, q);
 		});
 	}

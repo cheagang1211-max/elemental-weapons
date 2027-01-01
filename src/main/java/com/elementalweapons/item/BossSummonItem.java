@@ -39,7 +39,7 @@ public class BossSummonItem extends Item {
 		// 공중 세계: 천공성 1층 '보스 관문'에서만 → 보스 전용 방으로 이동해 싸움
 		if (com.elementalweapons.world.sky.ModSky.active(server)) {
 			if (!com.elementalweapons.world.sky.BossGate.nearGate(sp)) {
-				sp.sendSystemMessage(Component.literal("☠ 보스 소환석은 천공성 1층 '보스 관문' 앞에서 우클릭하세요. (B키로 천공성 귀환 · 스폰 바로 동쪽)").withStyle(ChatFormatting.LIGHT_PURPLE));
+				sp.sendSystemMessage(Component.literal("☠ 보스 소환석은 천공성 1층 '보스 관문' 앞에서 우클릭하세요. (ESC 메뉴 → 천공성으로 귀환 · 스폰 바로 동쪽)").withStyle(ChatFormatting.LIGHT_PURPLE));
 				return InteractionResult.FAIL;
 			}
 			ItemStack refund = user.isCreative() ? ItemStack.EMPTY : user.getItemInHand(hand).copyWithCount(1);
@@ -49,6 +49,7 @@ public class BossSummonItem extends Item {
 			ElementalBoss boss = bossType.get().create(server, EntitySpawnReason.SPAWN_ITEM_USE);
 			if (boss == null) return InteractionResult.FAIL;
 			boss.snapTo(pos.x, pos.y, pos.z, user.getYRot() + 180.0F, 0.0F);
+			boss.challenge(java.util.List.of(sp));
 			server.addFreshEntity(boss);
 			ItemStack refund = user.isCreative() ? ItemStack.EMPTY : user.getItemInHand(hand).copyWithCount(1);
 			com.elementalweapons.boss.BossFight.start(server, boss, pos.add(0, -1, 0), null, sp, refund);

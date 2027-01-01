@@ -10,16 +10,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 보스 전용 방 18개 — 천공성 보스 관문에서 소환석을 쓰면 이곳으로 이동.
+ * 보스 전용 방 23개 — 천공성 보스 관문에서 소환석을 쓰면 이곳으로 이동.
  * 세계 먼 곳(x 30000)에 보스마다 하나씩, 처음 쓸 때 지어짐. 방마다 테마·장식이 모두 다름.
  */
 public final class BossRooms {
 	private BossRooms() {}
 
 	public static final List<String> BOSSES = List.of("silva", "hydra", "marina", "frost_giant", "voltra", "storm_wyvern", "zephyros", "sphinx",
-			"ignis", "lava_queen", "steam_colossus", "lumiel", "crystal_golem", "twilight_twins", "nox", "prima", "escapel", "chrono");
+			"ignis", "lava_queen", "steam_colossus", "lumiel", "crystal_golem", "twilight_twins", "nox", "prima", "escapel", "chrono",
+			"valkar", "ossarion", "mobius", "penrose", "aeterna");
 	public static final String[] NAMES = {"숲의 성소", "독늪의 둥지", "해저 신전", "얼음 왕좌", "폭풍 첨탑", "번개 절벽", "바람의 정원", "사막의 신전",
-			"화산 분화구", "용암 궁정", "증기 공장", "빛의 대성당", "수정 동굴", "황혼의 정원", "그림자 성채", "근원의 제단", "태엽 연병장", "멈춘 시간의 방"};
+			"화산 분화구", "용암 궁정", "증기 공장", "빛의 대성당", "수정 동굴", "황혼의 정원", "그림자 성채", "근원의 제단", "태엽 연병장", "멈춘 시간의 방",
+			"용기사의 투기장", "뼈의 왕좌", "뒤틀린 예배당", "끝없는 회랑", "시공의 옥좌"};
 	public static final int R = 24, Y = 150;
 
 	public static BlockPos center(int idx) { return new BlockPos(30000, Y, 30000 + idx * 600); }
@@ -50,7 +52,12 @@ public final class BossRooms {
 			new Theme("deepslate_bricks", "polished_blackstone", "deepslate_tiles", "crying_obsidian", "soul_lantern", "deepslate_tiles"), // 녹스
 			new Theme("obsidian", "end_stone_bricks", "obsidian", "crying_obsidian", "beacon", null),
 			new Theme("waxed_cut_copper", "polished_andesite", "waxed_cut_copper", "waxed_copper_block", "ochre_froglight", null),      // 에스카펠
-			new Theme("smooth_quartz", "polished_blackstone", "polished_blackstone_bricks", "gold_block", "ochre_froglight", null)};    // 크로노                    // 프리마
+			new Theme("smooth_quartz", "polished_blackstone", "polished_blackstone_bricks", "gold_block", "ochre_froglight", null),     // 크로노
+			new Theme("polished_blackstone_bricks", "red_nether_bricks", "blackstone", "gilded_blackstone", "shroomlight", null),     // 발카르
+			new Theme("soul_soil", "bone_block", "deepslate_bricks", "bone_block", "sea_lantern", null),                              // 오사리온
+			new Theme("purpur_block", "end_stone_bricks", "purpur_block", "purpur_pillar", "pearlescent_froglight", null),             // 뫼비우스
+			new Theme("calcite", "polished_deepslate", "smooth_quartz", "polished_deepslate", "sea_lantern", null),                   // 펜로즈
+			new Theme("smooth_quartz", "amethyst_block", "obsidian", "gold_block", "pearlescent_froglight", null)};                   // 아이테르나
 
 	/** 방 짓기 (서버 스레드, 처음 한 번) */
 	public static void build(ServerLevel l, int idx) {
@@ -202,6 +209,33 @@ public final class BossRooms {
 					int x = (int) Math.round(Math.cos(k * Math.PI / 2 + Math.PI / 4) * 17), z = (int) Math.round(Math.sin(k * Math.PI / 2 + Math.PI / 4) * 17);
 					for (int y = 1; y <= 9; y++) { int w = y == 1 || y == 9 ? 2 : Math.abs(y - 5) / 2; for (int dx = -w; dx <= w; dx++) for (int dz = -w; dz <= w; dz++) set(l, c, x + dx, y, z + dz, b(y == 1 || y == 9 ? "gold_block" : Math.max(Math.abs(dx), Math.abs(dz)) < w || w == 0 ? "smooth_sandstone" : "glass")); }
 				}
+			}
+			case "valkar" -> {   // 용암 고리 + 안으로 휜 커다란 뿔 + 붉은 깃발 기둥
+				ring(l, c, 20, 0, "lava"); ring(l, c, 13, 0, "magma_block");
+				for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4; for (int y = 1; y <= 13; y++) { double r = 18 - y * y * .045; int w = y < 11 ? 1 : 0; for (int dx = 0; dx <= w; dx++) for (int dz = 0; dz <= w; dz++) set(l, c, (int) Math.round(Math.cos(a) * r) + dx, y, (int) Math.round(Math.sin(a) * r) + dz, b(y > 11 ? "shroomlight" : y < 3 ? "gilded_blackstone" : "bone_block")); } }
+				for (int k = 0; k < 8; k++) { int x = (int) Math.round(Math.cos(k * Math.PI / 4 + Math.PI / 8) * (R - 2.4)), z = (int) Math.round(Math.sin(k * Math.PI / 4 + Math.PI / 8) * (R - 2.4)); for (int y = 5; y <= 11; y++) set(l, c, x, y, z, b("red_wool")); }
+			}
+			case "ossarion" -> {   // 방 전체를 감싼 용의 갈비뼈 + 등뼈 + 영혼 불
+				for (int k = -3; k <= 3; k++) for (int i = 0; i <= 40; i++) { double a = Math.PI * i / 40; int x = (int) Math.round(Math.cos(a) * 19), y = 1 + (int) Math.round(Math.sin(a) * 17), z = k * 5; if (x * x + z * z < (R - 1) * (R - 1)) { set(l, c, x, y, z, b("bone_block")); if (y > 3) set(l, c, x, y, z + 1, b("bone_block")); } }
+				for (int z = -18; z <= 18; z++) { set(l, c, 0, 19, z, b("bone_block")); if (z % 3 == 0) set(l, c, 0, 20, z, b("bone_block")); if (z % 6 == 0) set(l, c, 0, 18, z, b("soul_lantern")); }
+				for (int k = 0; k < 12; k++) { int x = (int) (Math.cos(k * .5236) * 16), z = (int) (Math.sin(k * .5236) * 16); set(l, c, x, 0, z, b("soul_soil")); set(l, c, x, 1, z, b("soul_fire")); }
+			}
+			case "mobius" -> {   // 머리 위를 도는 반 바퀴 꼬인 띠 + 바닥의 꼬리를 문 고리
+				for (int i = 0; i < 220; i++) { double a = i * Math.PI * 2 / 220, h = a / 2; for (double q = -3; q <= 3; q += .5) { double r = 15 + Math.cos(h) * q; set(l, c, (int) Math.round(Math.cos(a) * r), 13 + (int) Math.round(Math.sin(h) * q), (int) Math.round(Math.sin(a) * r), b(Math.abs(q) > 2.6 ? "pearlescent_froglight" : "crying_obsidian")); } }
+				ring(l, c, 9, 0, "crying_obsidian"); ring(l, c, 18, 0, "pearlescent_froglight");
+				for (int k = 0; k < 6; k++) column(l, c, (int) (Math.cos(k * 1.047) * 18), (int) (Math.sin(k * 1.047) * 18), "purpur_pillar", 6);
+			}
+			case "penrose" -> {   // 안으로 겹친 문틀 + 허공에서 끊긴 계단 + 네모 안의 네모 바닥
+				for (int q = 4; q <= 16; q += 4) for (int i = -q; i <= q; i++) for (int[] s : new int[][]{{i, q}, {i, -q}, {q, i}, {-q, i}}) if (s[0] * s[0] + s[1] * s[1] < 400) set(l, c, s[0], 0, s[1], b(q % 8 == 0 ? "sea_lantern" : "obsidian"));
+				for (int k = 0; k < 4; k++) for (int q = 0; q < 3; q++) for (int u = -4 + q; u <= 4 - q; u++) for (int y = 1; y <= 10 - q; y++) if (Math.abs(u) == 4 - q || y == 10 - q) { int r = 19 - q * 2; set(l, c, k % 2 == 0 ? (k == 0 ? r : -r) : u, y, k % 2 == 0 ? u : (k == 1 ? r : -r), b(q == 1 ? "polished_deepslate" : "smooth_quartz")); }
+				for (int k = 0; k < 4; k++) for (int i = 0; i < 9; i++) { double a = k * Math.PI / 2 + Math.PI / 4 + i * .09; int x = (int) Math.round(Math.cos(a) * 15), z = (int) Math.round(Math.sin(a) * 15); for (int w = 0; w < 2; w++) set(l, c, x + w, 6 + i, z, b(i % 2 == 0 ? "calcite" : "amethyst_block")); }
+			}
+			case "aeterna" -> {   // 반은 시계판, 반은 접힌 공간. 머리 위에 두 세계의 고리
+				for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) { double r = Math.hypot(x, z); if (r > R - 2) continue; if (x < 0) set(l, c, x, 0, z, b("smooth_quartz")); else set(l, c, x, 0, z, b((Math.max(Math.abs(x), Math.abs(z)) / 3) % 2 == 0 ? "crying_obsidian" : "amethyst_block")); if (x == 0) set(l, c, x, 0, z, b("gold_block")); }
+				for (int k = 3; k <= 9; k++) for (int r = 15; r <= (k % 3 == 0 ? 21 : 18); r++) set(l, c, (int) Math.round(Math.cos(k * Math.PI / 6) * r), 0, (int) Math.round(Math.sin(k * Math.PI / 6) * r), b(k % 3 == 0 ? "ochre_froglight" : "gold_block"));
+				for (int i = 0; i < 200; i++) { double a = i * Math.PI / 100, x = Math.cos(a) * 17, z = Math.sin(a) * 17; for (int w = 0; w < 2; w++) { set(l, c, (int) Math.round(x), 14 + (int) Math.round(x * .18) + w, (int) Math.round(z), b(x < 0 ? "gold_block" : "crying_obsidian")); if (i % 20 == 0) set(l, c, (int) Math.round(x), 13 + (int) Math.round(x * .18), (int) Math.round(z), b(x < 0 ? "ochre_froglight" : "pearlescent_froglight")); } }
+				for (int k = 0; k < 6; k++) spike(l, c, (int) (Math.cos(k * .5 - 1.25) * 18), (int) (Math.sin(k * .5 - 1.25) * 18), "amethyst_block", 5 + k % 3 * 2);
+				for (int k = 0; k < 3; k++) wallGear(l, c, Math.PI + (k - 1) * .8, 7, 4, "gold_block");
 			}
 			default -> {}
 		}

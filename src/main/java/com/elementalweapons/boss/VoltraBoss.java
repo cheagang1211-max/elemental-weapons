@@ -31,7 +31,7 @@ import com.elementalweapons.spell.ElectricStormSpell;
 import com.elementalweapons.spell.Fx;
 
 /**
- * ⚡ 뇌신 볼트라 — 전기 속성 수호자 (체력 10억)
+ * ⚡ 뇌신 볼트라 — 전기 속성 수호자 (체력 60억)
  *
  * 패턴
  *  1. 천둥 강림   : 플레이어 발밑에 경고 원 → 1초 뒤 벼락 (계속 움직여야 함)
@@ -44,7 +44,7 @@ public class VoltraBoss extends ElementalBoss implements PosedEntity {
 	@Override
 	public boolean isFloatingBoss() { return true; }
 
-	public static final long MAX_HEALTH = 1_000_000_000L;
+	public static final long MAX_HEALTH = 6_000_000_000L;
 
 	private static final com.elementalweapons.fx.FxOptions SPARK = Fx.dust(0x9FF3FF, 1.4F);
 	private static final com.elementalweapons.fx.FxOptions CORE = Fx.dust(0xF2FBFF, 1.8F);

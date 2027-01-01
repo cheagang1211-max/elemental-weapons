@@ -192,6 +192,7 @@ public final class BossGate {
 		if (boss == null) return false;
 		Vec3 pos = Vec3.atBottomCenterOf(c).add(0, 3, 0);
 		boss.snapTo(pos.x, pos.y, pos.z, 0F, 0F);
+		boss.challenge(party);
 		ow.addFreshEntity(boss);
 		BossFight.start(ow, boss, Vec3.atBottomCenterOf(c).add(0, 1, 0), null, p, refund, true);
 		ElectricStormSpell.drawBolt(ow, pos);
@@ -243,6 +244,9 @@ public final class BossGate {
 		q.teleportTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5);
 		q.resetFallDistance();
 	}
+
+	/** 그 방에서 아직 싸우는 중인지 */
+	public static boolean fighting(int room) { Run r = RUNS.get(room); return r != null && !r.boss.isRemoved() && !r.boss.isDeadOrDying(); }
 
 	/** 보스방 안인지 (죽었을 때 부활 위치 등) */
 	public static int roomAt(Vec3 p) {

@@ -97,6 +97,8 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		sell(o, ModBlocks.item("time_shard"), 3, shard, 2);
 		sell(o, ModBlocks.item("dragon_scale"), 3, shard, 2);
 		sell(o, shard, 3, ModBlocks.item("dragon_scale"), 2);
+		sellTwo(o, shard, 32, ModBlocks.item("orichalcum_ingot"), 16, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("mobius"));
+		sellTwo(o, shard, 56, com.elementalweapons.item.ModItems.BOSS_CORES.get("mobius"), 1, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("penrose"));
 	}
 
 	/** 용의 무덤 야영지의 비늘 상인: 용의 비늘로 바꿔 줌 */
@@ -113,6 +115,8 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		sell(o, ModBlocks.item("orichalcum_ingot"), 4, scale, 2);
 		sell(o, ModBlocks.item("time_shard"), 3, scale, 2);
 		sell(o, scale, 3, ModBlocks.item("time_shard"), 2);
+		sellTwo(o, scale, 32, ModBlocks.item("orichalcum_ingot"), 16, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("valkar"));
+		sellTwo(o, scale, 56, com.elementalweapons.item.ModItems.BOSS_CORES.get("valkar"), 1, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("ossarion"));
 	}
 
 	/** 마을 특산품 장인: 그 마을 광산의 특산 광물을 받아 음식·강화 재료로 바꿔 줌 */
@@ -129,7 +133,7 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 	}
 
 	protected static void sellTwo(MerchantOffers offers, Item cost, int n, Item cost2, int n2, Item result) {
-		offers.add(new MerchantOffer(new ItemCost(cost, n), java.util.Optional.of(new ItemCost(cost2, n2)), new ItemStack(result), 16, 4, 0.05F));
+		offers.add(new MerchantOffer(new ItemCost(cost, n), java.util.Optional.of(new ItemCost(cost2, n2)), new ItemStack(result), Shopkeepers.NO_LIMIT, 4, 0F));
 	}
 
 	/** 돌아다니거나 밤에 투명 물약을 마시지 않고, 가게 자리에서 손님만 바라봄 */
@@ -172,7 +176,7 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 	@Override public boolean isInvulnerableTo(ServerLevel level, net.minecraft.world.damagesource.DamageSource source) { return !source.isCreativePlayer() || super.isInvulnerableTo(level, source); }
 
 	protected static void sell(MerchantOffers offers, Item cost, int costCount, Item result, int resultCount) {
-		offers.add(new MerchantOffer(new ItemCost(cost, costCount), new ItemStack(result, resultCount), 16, 2, 0.05F));
+		offers.add(new MerchantOffer(new ItemCost(cost, costCount), new ItemStack(result, resultCount), Shopkeepers.NO_LIMIT, 2, 0F));
 	}
 
 	@Override public int getAttackPose() { return 0; }

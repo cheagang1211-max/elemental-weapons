@@ -72,7 +72,7 @@ public final class ModGrowth {
 		Jobs.initialize();
 		com.elementalweapons.item.ArmorStyle.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(GrowthPayloads.GoHome.TYPE, GrowthPayloads.GoHome.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(GrowthPayloads.GoHome.TYPE, (payload, ctx) -> Recall.request(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(GrowthPayloads.GoHome.TYPE, (payload, ctx) -> Recall.request(ctx.player(), payload.home()));
 		Recall.initialize();
 		PayloadTypeRegistry.serverboundPlay().register(GrowthPayloads.OpenCraft.TYPE, GrowthPayloads.OpenCraft.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(GrowthPayloads.OpenCraft.TYPE, (payload, ctx) -> ctx.player().openMenu(new net.minecraft.world.SimpleMenuProvider(
@@ -172,8 +172,8 @@ public final class ModGrowth {
 
 	/** 보스 처치 → 근처 64칸 플레이어 모두 경험치 */
 	public static void bossKilled(ServerLevel level, ElementalBoss boss) {
-		long hp = boss.maxBigHealth();
-		long xp = hp >= 5_000_000_000L ? 50_000 : hp >= 2_500_000_000L ? 12_000 : hp >= 1_500_000_000L ? 6_000 : 3_000;
+		int rec = boss.recommendedLevel();   // 경험치는 권장 레벨을 따름
+		long xp = rec >= 200 ? 400_000 : rec >= 160 ? 200_000 : rec >= 150 ? 150_000 : rec >= 130 ? 110_000 : rec >= 80 ? 30_000 : rec >= 40 ? 12_000 : 5_000;
 		for (ServerPlayer p : level.players()) if (p.distanceToSqr(boss) < 64 * 64) { addXp(p, xp); Jobs.onBossKill(p); com.elementalweapons.trial.DailyQuests.bossKilled(p); bossGift(p); Achieve.boss(p, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).getPath()); }
 	}
 
@@ -206,7 +206,7 @@ public final class ModGrowth {
 			applyStats(p);
 			int before = level - gained;
 			if (before < Jobs.LV2 && level >= Jobs.LV2 || before < Jobs.LV3 && level >= Jobs.LV3)
-				p.sendSystemMessage(Component.literal("⚔ " + (level >= Jobs.LV3 ? 3 : 2) + "차 전직 시험을 받을 수 있습니다! 천공성 1층 훈련장의 '전직 교관'을 찾아가세요. (B키로 천공성 귀환)").withStyle(ChatFormatting.LIGHT_PURPLE));
+				p.sendSystemMessage(Component.literal("⚔ " + (level >= Jobs.LV3 ? 3 : 2) + "차 전직 시험을 받을 수 있습니다! 천공성 1층 훈련장의 '전직 교관'을 찾아가세요. (ESC 메뉴 → 천공성으로 귀환)").withStyle(ChatFormatting.LIGHT_PURPLE));
 			if (level >= Evolution.LEVEL && level - gained < Evolution.LEVEL) Evolution.check(p);
 		}
 	}
@@ -417,9 +417,9 @@ public final class ModGrowth {
 		mod(p, Attributes.ATTACK_DAMAGE, id("job_attack"), Jobs.damageMult(p) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);   // 전직 단계 보너스
 		// 핵 강화
 		mod(p, Attributes.ATTACK_SPEED, id("core_attack_speed"), CoreForge.value(p, 0) + CoreForge.value(p, 13), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		mod(p, Attributes.ATTACK_DAMAGE, id("core_attack_mult"), CoreForge.value(p, 1) + CoreForge.value(p, 15) + CoreForge.value(p, 16), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		mod(p, Attributes.ATTACK_DAMAGE, id("core_attack_mult"), CoreForge.value(p, 1) + CoreForge.value(p, 15) + CoreForge.value(p, 16) + CoreForge.value(p, 22), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		mod(p, Attributes.ATTACK_DAMAGE, id("core_attack"), CoreForge.value(p, 8), AttributeModifier.Operation.ADD_VALUE);
-		mod(p, Attributes.MAX_HEALTH, id("core_health"), CoreForge.value(p, 2) + CoreForge.value(p, 14), AttributeModifier.Operation.ADD_VALUE);
+		mod(p, Attributes.MAX_HEALTH, id("core_health"), CoreForge.value(p, 2) + CoreForge.value(p, 14) + CoreForge.value(p, 19), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.ARMOR, id("core_armor"), CoreForge.value(p, 3) + CoreForge.value(p, 11), AttributeModifier.Operation.ADD_VALUE);
 		mod(p, Attributes.MOVEMENT_SPEED, id("core_speed"), CoreForge.value(p, 4) + CoreForge.value(p, 12), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		mod(p, Attributes.ARMOR_TOUGHNESS, id("core_toughness"), CoreForge.value(p, 7), AttributeModifier.Operation.ADD_VALUE);

@@ -205,7 +205,7 @@ public final class DevSelfTest {
 		p.getInventory().clearContent();
 		String tl = com.elementalweapons.chronos.TimeLife.trial(level, p); if (!tl.isEmpty()) bad.append(" 놀이:").append(tl);
 		bad.append(com.elementalweapons.item.Trinkets.watchTrial(level, p));
-		for (String r : new String[]{"escapel_summon", "chrono_summon", "chrono_watch"}) {
+		for (String r : new String[]{"escapel_summon", "chrono_summon", "chrono_watch", "valkar_summon", "ossarion_summon", "mobius_summon", "penrose_summon", "aeterna_summon"}) {
 			var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, ElementalWeaponsMod.id(r));
 			if (level.getServer().getRecipeManager().byKey(key).isEmpty()) bad.append(" 제작법:").append(r);
 		}

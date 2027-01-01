@@ -43,7 +43,7 @@ public final class Legend {
 	}
 	private static double stats(Growth g) { return .005 * (g.str() + g.mag()); }
 	/** 평타(공격력)에 더해지는 마법 계수 */
-	public static double magical(Player p) { return arcane(p) ? ModGrowth.get(p).mag() * .01 + ModGrowth.paragon(p).arc() * .01 + CoreForge.value(p, 6) : 0; }
+	public static double magical(Player p) { return arcane(p) ? ModGrowth.get(p).mag() * .01 + ModGrowth.paragon(p).arc() * .01 + CoreForge.value(p, 6) + CoreForge.value(p, 20) : 0; }
 
 	public static String passive(PlayerClass c) { return switch (c) { case CHRONOMANCER -> "멈춘 심장"; case DRAGONLORD -> "용혈"; case SPATIALIST -> "굴절"; case AEONIST -> "영원회귀 · 시공 공명"; default -> ""; }; }
 	public static String passiveText(PlayerClass c) {

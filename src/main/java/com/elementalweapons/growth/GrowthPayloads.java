@@ -34,11 +34,10 @@ public final class GrowthPayloads {
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 
-	/** 클라 → 서버: B키 귀환 (1초 뒤 천공성 1층 승강기 앞) */
-	public record GoHome() implements CustomPacketPayload {
-		public static final GoHome INSTANCE = new GoHome();
+	/** 클라 → 서버: B키 (맵의 시작 점으로) · 메뉴의 귀환 (home, 바로 천공성) */
+	public record GoHome(boolean home) implements CustomPacketPayload {
 		public static final Type<GoHome> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ElementalWeaponsMod.MOD_ID, "go_home"));
-		public static final StreamCodec<ByteBuf, GoHome> CODEC = StreamCodec.unit(INSTANCE);
+		public static final StreamCodec<ByteBuf, GoHome> CODEC = net.minecraft.network.codec.ByteBufCodecs.BOOL.map(GoHome::new, GoHome::home);
 		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 

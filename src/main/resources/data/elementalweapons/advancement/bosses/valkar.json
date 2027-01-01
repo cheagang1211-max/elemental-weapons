@@ -1,0 +1,19 @@
+{
+	"display": {
+		"icon": {
+			"id": "elementalweapons:valkar_core"
+		},
+		"title": "적룡기사 발카르 토벌",
+		"description": "적룡기사 발카르을(를) 쓰러뜨린다\n§6보상: 원소 가루 24 · 강화석 6 · 가호석 1 · 경험치",
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"parent": "elementalweapons:bosses/chrono",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

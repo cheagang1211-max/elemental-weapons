@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SES",
+		"ECE",
+		"SNS"
+	],
+	"key": {
+		"S": "elementalweapons:space_shard",
+		"E": "elementalweapons:element_essence",
+		"C": "elementalweapons:mobius_core",
+		"N": "elementalweapons:crystal_golem_core"
+	},
+	"result": {
+		"id": "elementalweapons:penrose_summon",
+		"count": 1
+	}
+}

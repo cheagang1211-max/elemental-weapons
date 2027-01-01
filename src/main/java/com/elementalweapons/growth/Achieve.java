@@ -76,7 +76,7 @@ public final class Achieve {
 		if (best >= 10) grant(p, "craft/enh10");
 		if (best >= 15) grant(p, "craft/enh15");
 		if (best >= Enhancement.MAX) grant(p, "craft/enh30");
-		for (int i = 0; i < 20; i++) if (CoreForge.level(p, i) > 0) { grant(p, "craft/core"); break; }
+		for (int i = 0; i < CoreForge.IDS.length; i++) if (CoreForge.level(p, i) > 0) { grant(p, "craft/core"); break; }
 	}
 
 	/**

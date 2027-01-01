@@ -27,12 +27,15 @@ import com.elementalweapons.world.ModBlocks;
 public final class Shopkeepers {
 	private Shopkeepers() {}
 
+	/** 거래 횟수 제한 없음 (값도 오르지 않음) */
+	static final int NO_LIMIT = Integer.MAX_VALUE;
+
 	private static void offer(MerchantOffers o, Item cost, int n, ItemStack result) {
-		o.add(new MerchantOffer(new ItemCost(cost, n), result, 32, 3, 0.05F));
+		o.add(new MerchantOffer(new ItemCost(cost, n), result, NO_LIMIT, 3, 0F));
 	}
 
 	private static void offer(MerchantOffers o, Item cost, int n, Item cost2, int n2, ItemStack result) {
-		o.add(new MerchantOffer(new ItemCost(cost, n), java.util.Optional.of(new ItemCost(cost2, n2)), result, 32, 3, 0.05F));
+		o.add(new MerchantOffer(new ItemCost(cost, n), java.util.Optional.of(new ItemCost(cost2, n2)), result, NO_LIMIT, 3, 0F));
 	}
 
 	/** 대장장이: 무기 강화 재료, 갑옷·도구, 모루 */
@@ -100,7 +103,7 @@ public final class Shopkeepers {
 		}
 
 		private void offerBook(MerchantOffers o, Item cost, int n, ItemStack cost2, ItemStack result) {
-			o.add(new MerchantOffer(new ItemCost(cost, n), java.util.Optional.of(new ItemCost(cost2.getItem(), cost2.getCount())), result, 16, 5, 0.05F));
+			o.add(new MerchantOffer(new ItemCost(cost, n), java.util.Optional.of(new ItemCost(cost2.getItem(), cost2.getCount())), result, NO_LIMIT, 5, 0F));
 		}
 	}
 

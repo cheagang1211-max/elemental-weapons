@@ -75,7 +75,7 @@ public class GameMenuScreen extends Screen {
 				{"캐릭터 변경", "다른 캐릭터로 이어서 하기", new ItemStack(Items.PLAYER_HEAD), "", (Runnable) () -> { change = System.currentTimeMillis(); send(Characters.Change.INSTANCE); }},
 				{"성장 · 직업", "능력치, 핵 강화, 초월", p.getMainHandItem().isEmpty() ? new ItemStack(Items.EXPERIENCE_BOTTLE) : p.getMainHandItem().copyWithCount(1), evo ? "전직!" : "", (Runnable) () -> go(new GrowthScreen())},
 				{"오늘의 의뢰", ready > 0 ? "받을 보상이 있어요" : "날마다 새로운 의뢰 셋", new ItemStack(Items.WRITABLE_BOOK), ready > 0 ? "" + ready : "", (Runnable) () -> go(new QuestScreen())},
-				{"천공성으로 귀환", "잠깐 멈춰 있으면 돌아가요", new ItemStack(Items.ENDER_PEARL), "", (Runnable) () -> send(GrowthPayloads.GoHome.INSTANCE)},
+				{"천공성으로 귀환", "잠깐 멈춰 있으면 돌아가요", new ItemStack(Items.ENDER_PEARL), "", (Runnable) () -> send(new GrowthPayloads.GoHome(true))},
 				{"휴대 제작대", "어디서나 아이템 만들기", new ItemStack(Items.CRAFTING_TABLE), "", (Runnable) () -> send(GrowthPayloads.OpenCraft.INSTANCE)},
 				{"발전 과제", "이룬 일과 보상 보기", new ItemStack(Items.GOLDEN_APPLE), "", (Runnable) () -> go(new AdvancementsScreen(p.connection.getAdvancements(), this))},
 				{"모험 안내", "조작법, 지역, 보스, 성장 순서", new ItemStack(Items.FILLED_MAP), "", (Runnable) () -> go(new GuideScreen(this))},

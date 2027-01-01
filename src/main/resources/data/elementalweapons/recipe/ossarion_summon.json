@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SES",
+		"ECE",
+		"SNS"
+	],
+	"key": {
+		"S": "elementalweapons:dragon_scale",
+		"E": "elementalweapons:element_essence",
+		"C": "elementalweapons:valkar_core",
+		"N": "elementalweapons:nox_core"
+	},
+	"result": {
+		"id": "elementalweapons:ossarion_summon",
+		"count": 1
+	}
+}

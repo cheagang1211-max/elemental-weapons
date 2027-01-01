@@ -37,16 +37,20 @@ public final class CoreForge {
 
 	public static final int MAX = 10;
 	public static final String[] IDS = {"voltra", "ignis", "marina", "silva", "zephyros", "nox", "lumiel", "crystal_golem",
-			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima", "escapel", "chrono"};
+			"lava_queen", "frost_giant", "sphinx", "steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "prima", "escapel", "chrono",
+			"valkar", "ossarion", "mobius", "penrose", "aeterna"};
 	public static final String[] NAMES = {"뇌신", "이그니스", "마리나", "실바", "제피로스", "녹스", "루미엘", "골렘",
-			"용암 여왕", "서리 거인", "스핑크스", "증기 거신", "폭풍 와이번", "황혼 쌍둥이", "히드라", "프리마", "에스카펠", "크로노"};
+			"용암 여왕", "서리 거인", "스핑크스", "증기 거신", "폭풍 와이번", "황혼 쌍둥이", "히드라", "프리마", "에스카펠", "크로노",
+			"발카르", "오사리온", "뫼비우스", "펜로즈", "아이테르나"};
 	/** 능력 이름, 단계당 수치, 단위 (%면 백분율 표시) */
 	public static final String[] STAT = {"공격 속도", "근접 공격력", "최대 체력", "방어력", "이동 속도", "보스 피해", "마법 피해", "방어 강도",
-			"근접 공격력", "넉백 저항", "쿨타임 감소", "방어력", "이동 속도", "공격 속도", "최대 체력", "모든 피해", "근접 공격력", "쿨타임 감소"};
-	public static final double[] PER = {0.02, 0.015, 1, 0.5, 0.01, 0.02, 0.02, 0.4, 0.3, 0.03, 0.01, 0.5, 0.01, 0.02, 2, 0.02, 0.02, 0.015};
-	public static final boolean[] PCT = {true, true, false, false, true, true, true, false, false, true, true, false, true, true, false, true, true, true};
+			"근접 공격력", "넉백 저항", "쿨타임 감소", "방어력", "이동 속도", "공격 속도", "최대 체력", "모든 피해", "근접 공격력", "쿨타임 감소",
+			"보스 피해", "최대 체력", "마법 피해", "쿨타임 감소", "모든 피해"};
+	public static final double[] PER = {0.02, 0.015, 1, 0.5, 0.01, 0.02, 0.02, 0.4, 0.3, 0.03, 0.01, 0.5, 0.01, 0.02, 2, 0.02, 0.02, 0.015, 0.025, 3, 0.03, 0.01, 0.04};
+	public static final boolean[] PCT = {true, true, false, false, true, true, true, false, false, true, true, false, true, true, false, true, true, true, true, false, true, true, true};
 	public static final int[] COLORS = {0xFFFFE14D, 0xFFFF6A3D, 0xFF4DA6FF, 0xFF5BD96A, 0xFFA8F0E0, 0xFF9A6AFF, 0xFFFFF0A0, 0xFF9FE8FF,
-			0xFFFF8A3D, 0xFFBEE6FF, 0xFFE8C77A, 0xFFC0A080, 0xFF7AD0FF, 0xFFD080FF, 0xFF4DE0B0, 0xFFFFD34D, 0xFFE8A050, 0xFFFFE9B0};
+			0xFFFF8A3D, 0xFFBEE6FF, 0xFFE8C77A, 0xFFC0A080, 0xFF7AD0FF, 0xFFD080FF, 0xFF4DE0B0, 0xFFFFD34D, 0xFFE8A050, 0xFFFFE9B0,
+			0xFFFF6048, 0xFF58FFD8, 0xFFB890FF, 0xFF90E8FF, 0xFFFFC8FF};
 
 	private static final Codec<List<Integer>> CODEC = Codec.INT.listOf();
 	private static final StreamCodec<io.netty.buffer.ByteBuf, List<Integer>> STREAM = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
@@ -96,12 +100,12 @@ public final class CoreForge {
 	}
 
 	// ── 다른 곳에서 쓰는 배율 ──
-	/** 보스 피해 배율 (녹스 + 프리마) */
-	public static double bossMult(Player p) { return 1 + value(p, 5) + value(p, 15); }
-	/** 마법 피해 배율 (루미엘 + 프리마) */
-	public static double spellMult(Player p) { return 1 + value(p, 6) + value(p, 15); }
-	/** 쿨타임 남는 비율 (스핑크스) */
-	public static double cooldownFactor(Player p) { return 1 - value(p, 10) - value(p, 17); }
+	/** 보스 피해 배율 (녹스 · 프리마 · 발카르 · 아이테르나) */
+	public static double bossMult(Player p) { return 1 + value(p, 5) + value(p, 15) + value(p, 18) + value(p, 22); }
+	/** 마법 피해 배율 (루미엘 · 프리마 · 뫼비우스 · 아이테르나) */
+	public static double spellMult(Player p) { return 1 + value(p, 6) + value(p, 15) + value(p, 20) + value(p, 22); }
+	/** 쿨타임 남는 비율 (스핑크스 · 크로노 · 펜로즈) */
+	public static double cooldownFactor(Player p) { return 1 - value(p, 10) - value(p, 17) - value(p, 21); }
 
 	public static void upgradeForTest(ServerPlayer p, int i) { upgrade(p, i); }
 

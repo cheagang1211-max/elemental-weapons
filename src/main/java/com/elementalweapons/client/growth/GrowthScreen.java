@@ -19,7 +19,7 @@ public class GrowthScreen extends Screen {
 	private static final String[] PDESCS = {"모든 피해 +1% (상한 없음)", "마법 피해 +1%, 쿨타임 감소 (최대 35%)", "최대 체력 +1, 방어 강도 (최대 16)", "이동 속도·공격 속도 (최대 30%/50%)"};
 	private static final int[] PCOLORS = {0xFFFF5A5A, 0xFFC27AFF, 0xFFFFD34D, 0xFF6AE8FF};
 	public static boolean paragonMode = false;
-	private static final int PW = 164, PG = 4, RH = 10;
+	private static final int PW = 164, PG = 4, RH = 8;
 	private int left, top, px;
 	private boolean narrow;
 	public static boolean coreMode = false;
@@ -41,7 +41,7 @@ public class GrowthScreen extends Screen {
 		for (int i = 0; i < coreBtns.length; i++) {
 			final int idx = i;
 			coreBtns[i] = addRenderableWidget(GameButton.builder(Component.literal("+"), b -> ClientPlayNetworking.send(new com.elementalweapons.growth.CoreForge.Up(idx)))
-					.bounds(px + PW - 15, top + 26 + i * RH, 12, 10).build());
+					.bounds(px + PW - 15, top + 26 + i * RH, 12, RH).build());
 		}
 		for (int i = 0; i < 4; i++) {
 			final int stat = i;
@@ -239,17 +239,17 @@ public class GrowthScreen extends Screen {
 			boolean max = lv >= com.elementalweapons.growth.CoreForge.MAX;
 			if (it != null) {
 				g.pose().pushMatrix();
-				g.pose().translate(px + 3, y + 1.5F);
+				g.pose().translate(px + 3, y);
 				g.pose().scale(0.5F, 0.5F);
 				g.item(new net.minecraft.world.item.ItemStack(it), 0, 0);
 				g.pose().popMatrix();
 			}
 			int col = com.elementalweapons.growth.CoreForge.COLORS[i];
-			small(g, com.elementalweapons.growth.CoreForge.NAMES[i], px + 13, y + 3, 0.62F, lv > 0 ? col : 0xFF8A83A8);
-			small(g, max ? "MAX" : "Lv" + lv, px + 52, y + 3, 0.62F, max ? 0xFFFFD34D : 0xFFFFFFFF);
+			small(g, com.elementalweapons.growth.CoreForge.NAMES[i], px + 13, y + 1.5F, 0.62F, lv > 0 ? col : 0xFF8A83A8);
+			small(g, max ? "MAX" : "Lv" + lv, px + 52, y + 1.5F, 0.62F, max ? 0xFFFFD34D : 0xFFFFFFFF);
 			String st = com.elementalweapons.growth.CoreForge.STAT[i] + " " + com.elementalweapons.growth.CoreForge.fmt(i, com.elementalweapons.growth.CoreForge.value(i, lv));
-			small(g, st, px + 67, y + 3, 0.58F, lv > 0 ? 0xFF9FF0FF : 0xFF6A6488);
-			if (!max) small(g, have + "/" + need, px + 127, y + 3, 0.58F, have >= need ? 0xFF7CFF8A : 0xFFFF7A7A);
+			small(g, st, px + 67, y + 1.5F, 0.58F, lv > 0 ? 0xFF9FF0FF : 0xFF6A6488);
+			if (!max) small(g, have + "/" + need, px + 127, y + 1.5F, 0.58F, have >= need ? 0xFF7CFF8A : 0xFFFF7A7A);
 			coreBtns[i].active = !max && have >= need;
 			coreBtns[i].visible = !max;
 		}

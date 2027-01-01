@@ -196,9 +196,11 @@ public final class CrystalMine {
 		if (s >= 0 && t % 60 == 0) p.sendOverlayMessage(Component.literal("⛏ " + NAME[s] + " 광맥").withColor(COLOR[s]));
 	}
 
+	public static final Vec3 ARRIVE = Vec3.atBottomCenterOf(C).add(0, 1, HUB - 3);
+
 	private static void enter(ServerLevel ow, ServerPlayer p) {
 		ensureBuilt(ow);
-		Vec3 at = Vec3.atBottomCenterOf(C).add(0, 1, HUB - 3);
+		Vec3 at = ARRIVE;
 		Fx.burst(ow, com.elementalweapons.fx.P.PORTAL, p.position().add(0, 1, 0), 40, 0.6, 0.4);
 		p.teleportTo(ow, at.x, at.y, at.z, java.util.Set.of(), 180, 0, true);
 		Fx.sound(ow, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 0.8F);

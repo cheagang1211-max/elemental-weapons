@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SOS",
+		"OCO",
+		"SOS"
+	],
+	"key": {
+		"S": "elementalweapons:space_shard",
+		"O": "elementalweapons:orichalcum_ingot",
+		"C": "elementalweapons:nox_core"
+	},
+	"result": {
+		"id": "elementalweapons:mobius_summon",
+		"count": 1
+	}
+}

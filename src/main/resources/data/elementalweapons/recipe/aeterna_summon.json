@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"TOS",
+		"ECE",
+		"TPS"
+	],
+	"key": {
+		"T": "elementalweapons:time_shard",
+		"S": "elementalweapons:space_shard",
+		"E": "elementalweapons:element_essence",
+		"C": "elementalweapons:chrono_core",
+		"O": "elementalweapons:ossarion_core",
+		"P": "elementalweapons:penrose_core"
+	},
+	"result": {
+		"id": "elementalweapons:aeterna_summon",
+		"count": 1
+	}
+}

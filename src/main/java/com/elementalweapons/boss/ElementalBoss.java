@@ -49,6 +49,8 @@ public abstract class ElementalBoss extends Monster {
 
 	protected final ServerBossEvent bossBar;
 	private long bigHealth;
+	/** 도전한 일행에 맞춘 체력 배율 (1 이상) */
+	private double vigor = 1;
 	private int phase = 1;
 
 	private BossPattern current = null;
@@ -77,7 +79,19 @@ public abstract class ElementalBoss extends Monster {
 	public abstract Element element();
 	/** 두 번째 속성 (혼합 속성 보스). 없으면 null */
 	public Element secondaryElement() { return null; }
+	/** 기본 체력 (권장 레벨의 한 사람 기준) */
 	public abstract long maxBigHealth();
+	/** 권장 레벨 */
+	public int recommendedLevel() { return 15; }
+	/** 실제 최대 체력 = 기본 체력 x 일행 배율 */
+	public long fullHealth() { return Math.round(maxBigHealth() * vigor); }
+	/** 일행 배율: 권장 레벨을 넘긴 만큼의 1.5제곱 x 한 사람 늘 때마다 +60% */
+	public static double vigorFor(int recommended, int level, int party) { return Math.max(1, Math.pow(level / (double) recommended, 1.5)) * (1 + .6 * (Math.max(1, party) - 1)); }
+	/** 싸움 시작: 일행 가운데 가장 높은 레벨과 사람 수에 맞춰 체력을 정하고 가득 채움 */
+	public void challenge(List<ServerPlayer> party) {
+		int top = 1; for (ServerPlayer p : party) top = Math.max(top, com.elementalweapons.growth.ModGrowth.get(p).level());
+		vigor = vigorFor(recommendedLevel(), top, party.size()); bigHealth = fullHealth(); updateBossBar();
+	}
 	public abstract Component bossName();
 	protected abstract BossEvent.BossBarColor barColor();
 	protected abstract List<BossPattern> patterns();
@@ -164,7 +178,7 @@ public abstract class ElementalBoss extends Monster {
 	}
 
 	private void checkPhase(ServerLevel level) {
-		double ratio = (double) bigHealth / maxBigHealth();
+		double ratio = (double) bigHealth / fullHealth();
 		int newPhase = ratio > 0.66 ? 1 : ratio > 0.33 ? 2 : 3;
 		if (newPhase > phase) {
 			phase = newPhase;
@@ -174,10 +188,10 @@ public abstract class ElementalBoss extends Monster {
 	}
 
 	protected void updateBossBar() {
-		float progress = (float) ((double) bigHealth / maxBigHealth());
+		float progress = (float) ((double) bigHealth / fullHealth());
 		bossBar.setProgress(Mth.clamp(progress, 0.0F, 1.0F));
 		bossBar.setName(bossName().copy()
-				.append(Component.literal("   " + BigDamage.fmt(bigHealth) + " / " + BigDamage.fmt(maxBigHealth()))
+				.append(Component.literal("   " + BigDamage.big(bigHealth) + " / " + BigDamage.big(fullHealth()))
 						.withStyle(ChatFormatting.WHITE)));
 	}
 
@@ -198,13 +212,15 @@ public abstract class ElementalBoss extends Monster {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putLong("BigHealth", bigHealth);
+		output.putDouble("Vigor", vigor);
 		output.putInt("Phase", phase);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
-		bigHealth = input.getLongOr("BigHealth", maxBigHealth());
+		vigor = Math.max(1, input.getDoubleOr("Vigor", 1));
+		bigHealth = Math.min(fullHealth(), input.getLongOr("BigHealth", fullHealth()));
 		phase = input.getIntOr("Phase", 1);
 		updateBossBar();
 	}

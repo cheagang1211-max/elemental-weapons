@@ -72,7 +72,7 @@ public final class GrowthClient {
 	private static void tick(Minecraft mc) {
 		tick++;
 		if (mc.player == null) { lastLevel = -1; return; }
-		while (HOME_KEY.consumeClick()) ClientPlayNetworking.send(com.elementalweapons.growth.GrowthPayloads.GoHome.INSTANCE);
+		while (HOME_KEY.consumeClick()) ClientPlayNetworking.send(new com.elementalweapons.growth.GrowthPayloads.GoHome(false));
 		while (QUEST_KEY.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new QuestScreen());
 		while (OPEN_KEY.consumeClick()) {
 			if (mc.gui.screen() == null) mc.gui.setScreen(new GrowthScreen());

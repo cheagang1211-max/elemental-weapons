@@ -98,6 +98,7 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 	}
 
 	@Override public long maxBigHealth() { return def().health; }
+	@Override public int recommendedLevel() { return def().level; }
 	@Override protected BossEvent.BossBarColor barColor() { return def().barColor; }
 	@Override protected double hoverDistance() { return def().hoverDistance; }
 	@Override protected double hoverHeight() { return def().hoverHeight; }
@@ -126,7 +127,7 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 
 	/** 최종 보스: 체력 1/7마다 단계(속성)가 바뀜 */
 	private int stage() {
-		double ratio = (double) getBigHealth() / maxBigHealth();
+		double ratio = (double) getBigHealth() / fullHealth();
 		return Math.max(0, Math.min(6, (int) ((1.0 - ratio) * 7)));
 	}
 
@@ -307,6 +308,9 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 			case HANDS -> hands(s, e, level, t);
 			case STASIS -> stasis(s, e, level, t);
 			case ECHO -> echo(s, e, level, t);
+			case BREATH -> breath(s, e, level, target, t);
+			case FOLD -> fold(s, e, level, t);
+			case PORTAL -> portal(s, e, level, t);
 		}
 	}
 
@@ -695,6 +699,90 @@ public class ConfiguredBoss extends ElementalBoss implements PosedEntity {
 			schedule(g, 35, s.radius(), s.damage(), e);
 			if (t % 16 == 0) Fx.sound(level, g, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 0.6F);
 		}
+	}
+
+	/** 용의 숨결: 앞쪽 부채꼴을 25틱 동안 겨눈 뒤, 표적을 천천히 따라 돌며 불을 뿜음 (옆이나 등 뒤로 피함) */
+	private void breath(PatternSpec s, Element e, ServerLevel level, LivingEntity target, int t) {
+		if (target == null) return;
+		setAttackPose(t < 25 ? 1 : 3);
+		if (t == 0) { anchor = BossFx.ground(level, getX(), getZ()); beamAngle = Math.atan2(target.getZ() - getZ(), target.getX() - getX()); lastHit.clear(); Fx.sound(level, this.position(), SoundEvents.ENDER_DRAGON_GROWL, 2.5F, 0.7F); }
+		moveTowards(anchor.add(0, 1.5, 0), 0.25);
+		if (t >= 88) return;
+		double want = Math.atan2(target.getZ() - getZ(), target.getX() - getX()), d = Math.atan2(Math.sin(want - beamAngle), Math.cos(want - beamAngle)), turn = t < 25 ? .05 : .016 + getPhase() * .005;
+		beamAngle += Math.max(-turn, Math.min(turn, d));
+		float yaw = (float) Math.toDegrees(beamAngle) - 90; setYRot(yaw); setYBodyRot(yaw); setYHeadRot(yaw);
+		double half = Math.toRadians(26 + s.count() * 4), R = s.radius(); Vec3 c = new Vec3(getX(), anchor.y + .2, getZ());
+		if (t < 25) {
+			if (t % 3 == 0) { for (int i = -1; i <= 1; i += 2) Fx.line(level, t > 15 ? BossFx.WARN_RED : BossFx.WARN_YELLOW, c, c.add(Math.cos(beamAngle + i * half) * R, 0, Math.sin(beamAngle + i * half) * R), 0.7);
+				for (int i = -6; i <= 6; i++) Fx.at(level, t > 15 ? BossFx.WARN_RED : BossFx.WARN_YELLOW, c.add(Math.cos(beamAngle + i * half / 6) * R, 0, Math.sin(beamAngle + i * half / 6) * R)); }
+			return;
+		}
+		Vec3 mouth = new Vec3(getX() + Math.cos(beamAngle) * getBbWidth() * .6, getY() + getEyeHeight() * .8, getZ() + Math.sin(beamAngle) * getBbWidth() * .6);
+		if (t % 2 == 0) for (int i = 0; i < 4; i++) {
+			double a = beamAngle + rnd(half * .9), r = R * (.65 + .35 * this.getRandom().nextDouble()); Vec3 to = c.add(Math.cos(a) * r, .2 + this.getRandom().nextDouble() * .8, Math.sin(a) * r);
+			com.elementalweapons.spell.Vfx.beam(level, mouth, to, 1.3F, ElementFx.color(i == 3 && s.element() != null && secondaryElement() != null ? secondaryElement() : e), 7, 0); Fx.burst(level, ElementFx.particle(e), to, 3, .7, .04);
+		}
+		if (t % 3 == 0) for (Player p : BossFx.players(level, c, R + 1)) {
+			double a = Math.atan2(p.getZ() - c.z, p.getX() - c.x), off = Math.abs(Math.atan2(Math.sin(a - beamAngle), Math.cos(a - beamAngle)));
+			if (off < half && p.getY() - c.y < 5 && canHit(p, 10)) hurt(level, p, s.damage(), e);
+		}
+		if (t % 8 == 0) Fx.sound(level, this.position(), SoundEvents.BLAZE_SHOOT, 2.0F, 0.6F);
+	}
+
+	/** 접히는 바닥: 방을 띠로 나눠 한 줄씩 걸러 접음 → 다음 번엔 나머지 줄. 안전한 줄로 옮겨 다녀야 함 */
+	private void fold(PatternSpec s, Element e, ServerLevel level, int t) {
+		setAttackPose(t % 30 < 22 ? 1 : 2);
+		hold();
+		if (t == 0) { anchor = BossFx.ground(level, getX(), getZ()); beamAngle = this.getRandom().nextInt(4) * Math.PI / 4; lastHit.clear(); }
+		int wave = t / 30, k = t % 30; if (wave >= 3) return;
+		double a = beamAngle + (getPhase() >= 3 && wave == 2 ? Math.PI / 2 : 0), w = s.radius(); Vec3 along = new Vec3(Math.cos(a), 0, Math.sin(a)), across = new Vec3(-along.z, 0, along.x);
+		if (k < 22) {
+			if (k % 4 == 0) for (int i = -7; i <= 7; i++) if (Math.floorMod(i + wave, 2) == 0) {
+				double off = i * w, L = Math.sqrt(Math.max(0, 22 * 22 - off * off)); if (L < 2) continue; var col = k > 12 ? BossFx.WARN_RED : BossFx.WARN_YELLOW;
+				for (int q = -1; q <= 1; q++) Fx.line(level, col, anchor.add(across.scale(off + q * w * .42)).add(along.scale(-L)).add(0, .15, 0), anchor.add(across.scale(off + q * w * .42)).add(along.scale(L)).add(0, .15, 0), 1.3);
+			}
+			if (k % 7 == 0) Fx.sound(level, anchor, SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 0.5F + k * .03F);
+		} else if (k == 22) {
+			for (int i = -7; i <= 7; i++) if (Math.floorMod(i + wave, 2) == 0) {
+				double off = i * w, L = Math.sqrt(Math.max(0, 22 * 22 - off * off)); if (L < 2) continue; Vec3 m = anchor.add(across.scale(off));
+				for (int q = 0; q < 3; q++) com.elementalweapons.spell.Vfx.beam(level, m.add(along.scale(-L)).add(0, .3 + q * .9, 0), m.add(along.scale(L)).add(0, .3 + q * .9, 0), (float) w * (.95F - q * .22F), ElementFx.color(q == 1 && secondaryElement() != null ? secondaryElement() : e), 12, 0);
+				for (double x = -L; x < L; x += 4) Fx.burst(level, ElementFx.dust(e, 2.0F), m.add(along.scale(x)).add(0, .6, 0), 3, .8, .05);
+			}
+			for (Player p : BossFx.players(level, anchor, 24)) {
+				double off = p.position().subtract(anchor).dot(across); int i = (int) Math.round(off / w);
+				if (Math.floorMod(i + wave, 2) == 0 && p.getY() - anchor.y < 3) { hurt(level, p, s.damage(), e); Fx.launch(p, 0, 0.5, 0); }
+			}
+			Fx.sound(level, anchor, SoundEvents.ENDERMAN_TELEPORT, 2.5F, 0.5F); Fx.sound(level, anchor, SoundEvents.GENERIC_EXPLODE, 1.6F, 1.3F);
+		}
+	}
+
+	/** 차원문 포화: 방 둘레에 문이 열리고, 문과 문을 잇는 선을 따라 빛이 꿰뚫음 (선에서 비켜 서기) */
+	private void portal(PatternSpec s, Element e, ServerLevel level, int t) {
+		setAttackPose(t % 32 < 22 ? 1 : 3);
+		hold();
+		if (t == 0) { anchor = BossFx.ground(level, getX(), getZ()); lastHit.clear(); }
+		int wave = t / 32, k = t % 32, n = s.count() + getPhase(); if (wave >= 3) return;
+		if (k == 0) {
+			markedPos.clear(); List<Player> ps = BossFx.players(level, anchor, 30);
+			for (int i = 0; i < n; i++) {
+				double a = this.getRandom().nextDouble() * Math.PI * 2; Vec3 from = anchor.add(Math.cos(a) * 20, 1.1, Math.sin(a) * 20), aim = i < ps.size() * 2 && !ps.isEmpty() ? ps.get(i % ps.size()).position() : anchor.add(rnd(10), 0, rnd(10));
+				Vec3 d = new Vec3(aim.x - from.x, 0, aim.z - from.z); d = d.lengthSqr() < .01 ? new Vec3(1, 0, 0) : d.normalize(); Vec3 to = from.add(d.scale(Math.max(8, -2 * from.subtract(anchor).multiply(1, 0, 1).dot(d))));
+				markedPos.add(from); markedPos.add(to);
+				for (Vec3 g : new Vec3[]{from, to}) com.elementalweapons.spell.Vfx.circle(level, g.add(0, .6, 0), 1.9F, ElementFx.color(e), 32, true);
+			}
+			Fx.sound(level, anchor, SoundEvents.ENDERMAN_TELEPORT, 2.0F, 1.5F);
+		}
+		for (int i = 0; i + 1 < markedPos.size(); i += 2) {
+			Vec3 a = markedPos.get(i), b = markedPos.get(i + 1);
+			if (k < 22 && k % 3 == 0) Fx.line(level, k > 13 ? BossFx.WARN_RED : BossFx.WARN_YELLOW, a.add(0, -.9, 0), b.add(0, -.9, 0), 0.7);
+			if (k < 22) continue;
+			if (k == 22) { com.elementalweapons.spell.Vfx.beam(level, a, b, (float) s.radius() * 1.6F, ElementFx.color(e), 10, 0); com.elementalweapons.spell.Vfx.beam(level, a, b, (float) s.radius() * .6F, 0xFFFFFF, 8, 0); }
+			if (k < 29) for (Player p : BossFx.players(level, anchor, 28)) {
+				Vec3 d = b.subtract(a), v = p.position().subtract(a); double L = d.horizontalDistance(), u = (v.x * d.x + v.z * d.z) / L, off = Math.abs(v.x * d.z - v.z * d.x) / L;
+				if (u > 0 && u < L && off < s.radius() * .8 + .3 && p.getY() - anchor.y < 3 && canHit(p, 12)) hurt(level, p, s.damage(), e);
+			}
+		}
+		if (k == 22) Fx.sound(level, anchor, SoundEvents.BEACON_DEACTIVATE, 2.5F, 1.8F);
 	}
 
 	private void orbit(PatternSpec s, Element e, ServerLevel level, int t) {

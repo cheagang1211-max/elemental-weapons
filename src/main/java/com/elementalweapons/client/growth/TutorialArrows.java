@@ -36,7 +36,7 @@ public final class TutorialArrows {
 			}
 			case 9 -> {
 				var g = com.elementalweapons.world.sky.BossGate.GATE;
-				if (!inCitadel) return new Target(new Vec3(0.5, p.getY(), 0.5), "천공성 (B키로 귀환)");
+				if (!inCitadel) return new Target(new Vec3(0.5, p.getY(), 0.5), "천공성 (ESC 메뉴 → 귀환)");
 				return new Target(new Vec3(g.getX() + 0.5, g.getY(), g.getZ() + 0.5), "보스 관문");
 			}
 			default -> { return null; }

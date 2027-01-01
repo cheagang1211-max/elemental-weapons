@@ -144,6 +144,13 @@ public final class Outposts {
 		return out;
 	}
 
+	/** 그 지역의 시작 점: 천공성을 오가는 용의 둥지 가운데 (두 용 사이) */
+	public static com.elementalweapons.growth.Recall.Spot start(int region) {
+		for (int[] r : ROOSTS) if (r[5] == region) return new com.elementalweapons.growth.Recall.Spot(REGION_KO[region], new net.minecraft.world.phys.Vec3(r[0] + .5, r[1] + 1, r[2] + .5),
+				(float) Math.toDegrees(Math.atan2(r[3], -r[4])));   // 천공성을 등지고 섬 안쪽을 봄
+		return null;
+	}
+
 	public static int[] roost(int i) { return i < ROOSTS.size() ? ROOSTS.get(i) : null; }
 
 	// ---------------- 그리기 ----------------

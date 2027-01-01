@@ -19,6 +19,8 @@ public final class BossDef {
 	/** true면 체력 1/7마다 속성이 바뀜 (최종 보스) */
 	public boolean shifting;
 	public long health = 1_000_000_000L;
+	/** 권장 레벨: 이보다 높은 일행이 오면 체력이 함께 늘어남 */
+	public int level = 15;
 	public BossEvent.BossBarColor barColor = BossEvent.BossBarColor.WHITE;
 	public ChatFormatting nameColor = ChatFormatting.WHITE;
 	public String icon = "✦";
@@ -41,6 +43,7 @@ public final class BossDef {
 	public BossDef element(Element primary, Element secondary) { this.primary = primary; this.secondary = secondary; return this; }
 	public BossDef shifting() { this.shifting = true; return this; }
 	public BossDef health(long hp) { this.health = hp; return this; }
+	public BossDef level(int lv) { this.level = lv; return this; }
 	public BossDef look(String icon, ChatFormatting nameColor, BossEvent.BossBarColor bar) { this.icon = icon; this.nameColor = nameColor; this.barColor = bar; return this; }
 	public BossDef size(float w, float h, float eye, float renderScale, float shadow) { this.width = w * 1.3F; this.height = h * 1.3F; this.eyeHeight = eye * 1.3F; this.renderScale = renderScale * 1.35F; this.shadow = shadow * 1.3F; return this; }
 	public BossDef hover(double height, double distance, double speed, boolean floating) { this.hoverHeight = height; this.hoverDistance = distance; this.speed = speed; this.floating = floating; return this; }

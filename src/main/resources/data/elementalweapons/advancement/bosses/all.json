@@ -63,7 +63,22 @@
 		"chrono": {
 			"trigger": "minecraft:impossible"
 		},
+		"valkar": {
+			"trigger": "minecraft:impossible"
+		},
+		"ossarion": {
+			"trigger": "minecraft:impossible"
+		},
+		"mobius": {
+			"trigger": "minecraft:impossible"
+		},
+		"penrose": {
+			"trigger": "minecraft:impossible"
+		},
 		"prima": {
+			"trigger": "minecraft:impossible"
+		},
+		"aeterna": {
 			"trigger": "minecraft:impossible"
 		}
 	},
@@ -120,7 +135,22 @@
 			"chrono"
 		],
 		[
+			"valkar"
+		],
+		[
+			"ossarion"
+		],
+		[
+			"mobius"
+		],
+		[
+			"penrose"
+		],
+		[
 			"prima"
+		],
+		[
+			"aeterna"
 		]
 	]
 }

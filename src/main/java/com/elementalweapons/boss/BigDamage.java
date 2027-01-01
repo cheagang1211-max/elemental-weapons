@@ -86,6 +86,13 @@ public final class BigDamage {
 	}
 
 	/** 1234567 → "1,234,567" */
+	/** 큰 체력 표시: 2조 5,000억 · 72억 3,400만 */
+	public static String big(long n) {
+		if (n < 10_000) return fmt(n);
+		if (n < 100_000_000L) return fmt(n / 10_000) + "만";
+		if (n < 1_000_000_000_000L) { long m = n % 100_000_000L / 10_000; return fmt(n / 100_000_000L) + "억" + (n < 10_000_000_000L && m > 0 ? " " + fmt(m) + "만" : ""); }
+		long e = n % 1_000_000_000_000L / 100_000_000L; return fmt(n / 1_000_000_000_000L) + "조" + (e > 0 ? " " + fmt(e) + "억" : "");
+	}
 	public static String fmt(long n) {
 		return String.format("%,d", n);
 	}

@@ -70,13 +70,16 @@ BOSS = [("voltra", "뇌신 볼트라", "voltra_core", None),
         ("frost_giant", "얼음 거인", "frost_giant_core", "marina"), ("sphinx", "사막 스핑크스", "sphinx_core", "zephyros"),
         ("steam_colossus", "증기 거신", "steam_colossus_core", "lava_queen"), ("storm_wyvern", "뇌운 와이번", "storm_wyvern_core", "sphinx"),
         ("twilight_twins", "황혼의 쌍둥이", "twilight_twins_core", "nox"), ("hydra", "독꽃 히드라", "hydra_core", "silva"),
-        ("escapel", "태엽 기사단장 에스카펠", "escapel_core", "storm_wyvern"), ("chrono", "시계태엽 거신 크로노", "chrono_core", "escapel")]
+        ("escapel", "태엽 기사단장 에스카펠", "escapel_core", "storm_wyvern"), ("chrono", "시계태엽 거신 크로노", "chrono_core", "escapel"),
+        ("valkar", "적룡기사 발카르", "valkar_core", "chrono"), ("ossarion", "뼈의 용왕 오사리온", "ossarion_core", "valkar"),
+        ("mobius", "뒤틀린 사도 뫼비우스", "mobius_core", "chrono"), ("penrose", "무한 회랑 펜로즈", "penrose_core", "mobius")]
 adv(f"{B}/root", None, "rift_key", "보스 토벌", "원소 세계를 지배하는 강대한 존재들에 맞선다", TICK, bg=f"{NS}:block/abyss_stone", toast=False)
 for bid, name, icon, par in BOSS:
-    fusion = bid in ("steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "escapel", "chrono")
+    fusion = bid in ("steam_colossus", "storm_wyvern", "twilight_twins", "hydra", "escapel", "chrono", "valkar", "ossarion", "mobius", "penrose")
     adv(f"{B}/{bid}", f"{B}/{par or 'root'}", icon, f"{name} 토벌", f"{name}을(를) 쓰러뜨린다", frame="goal" if fusion else "task")
 adv(f"{B}/prima", f"{B}/twilight_twins", "prima_core", "근원에 닿다", "최종 보스 원소의 근원 프리마를 쓰러뜨린다", frame="challenge")
-ALL = [b[0] for b in BOSS] + ["prima"]
+adv(f"{B}/aeterna", f"{B}/penrose", "aeterna_core", "영원 너머", "시공의 지배자 아이테르나를 쓰러뜨린다", frame="challenge")
+ALL = [b[0] for b in BOSS] + ["prima", "aeterna"]
 adv(f"{B}/all", f"{B}/prima", "element_essence", "원소 세계의 정복자", "모든 보스를 한 번 이상 쓰러뜨린다",
     {b: {"trigger": "minecraft:impossible"} for b in ALL}, frame="challenge", req=[[b] for b in ALL])
 

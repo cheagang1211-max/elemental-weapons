@@ -75,7 +75,7 @@ public final class HeartDefense {
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, n) -> { if (!(e instanceof ServerPlayer p)) return true; Game g = run(p); if (g == null || !inRoom(p)) return true; g.fallen(p); return false; });
 	}
-	private static boolean inRoom(ServerPlayer p) { return Math.abs(p.getX() - 30000) < 80 && p.getZ() > Z0 - 80 && p.getZ() < Z0 + SLOTS * 256; }
+	public static boolean inRoom(ServerPlayer p) { return Math.abs(p.getX() - 30000) < 80 && p.getZ() > Z0 - 80 && p.getZ() < Z0 + SLOTS * 256; }
 	private static ServerPlayer tester;   // 자동 점검용
 	private static ServerPlayer find(ServerLevel l, UUID id) { return tester != null && tester.getUUID().equals(id) ? tester : l.getServer().getPlayerList().getPlayer(id); }
 	private static Game run(ServerPlayer p) { for (Game g : RUN) if (g != null && g.who.contains(p.getUUID())) return g; return null; }
