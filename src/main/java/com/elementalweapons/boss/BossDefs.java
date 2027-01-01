@@ -212,7 +212,7 @@ public final class BossDefs {
 				.pattern(BARRAGE, "톱니 투척", ELECTRIC, 1, 2, 7, 5, 2.0)
 				.pattern(ECHO, "늦은 칼날", ELECTRIC, 2, 3, 13, 0, 2.6)
 				.pattern(SLAM, "정각의 종", ELECTRIC, 3, 3, 14, 0, 16)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("time_shard"), 16, 28).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 6, 9));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 3, 5).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 6, 9));
 
 		add(BossDef.of("chrono", "시계태엽 거신 크로노", "Chrono, the Clockwork Titan").element(LIGHT, DARK).health(800_000_000_000L).level(150)
 				.look("⌛", GOLD, BossEvent.BossBarColor.YELLOW).size(3.8F, 7.0F, 6.0F, 2.6F, 2.6F).hover(2.0, 7.0, 0.26, true)
@@ -226,7 +226,7 @@ public final class BossDefs {
 				.pattern(METEOR, "무너지는 시계탑", LIGHT, 2, 2, 18, 0, 6.5)
 				.pattern(VORTEX, "시간의 틈", DARK, 3, 2, 14, 0, 6.5)
 				.pattern(BLINK, "일 초 건너뛰기", DARK, 3, 2, 14, 0, 5.0)
-				.drop(() -> ModItems.ELEMENT_ESSENCE, 10, 14).drop(() -> com.elementalweapons.world.ModBlocks.item("time_shard"), 32, 48).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 10, 14));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 14, 19).drop(() -> ModItems.BLESS_STONE, 1, 2).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 10, 14));
 
 		// ======================= 전설: 용 =======================
 		add(BossDef.of("valkar", "적룡기사 발카르", "Valkar, the Crimson Dragoon").element(FIRE, DARK).health(500_000_000_000L).level(130)
@@ -239,7 +239,7 @@ public final class BossDefs {
 				.pattern(METEOR, "비룡 낙하", FIRE, 2, 3, 20, 0, 6.5)
 				.pattern(SLAM, "적룡 강타", DARK, 2, 2, 16, 0, 18)
 				.pattern(MARK, "용살의 낙인", DARK, 3, 3, 20, 0, 4.2)
-				.drop(() -> ModItems.ELEMENT_ESSENCE, 10, 14).drop(() -> com.elementalweapons.world.ModBlocks.item("dragon_scale"), 28, 40).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 12, 16));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 14, 19).drop(() -> ModItems.BLESS_STONE, 1, 2).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 12, 16));
 
 		add(BossDef.of("ossarion", "뼈의 용왕 오사리온", "Ossarion, the Bone Dragon King").element(DARK, FIRE).health(1_000_000_000_000L).level(160)
 				.look("☠", DARK_AQUA, BossEvent.BossBarColor.GREEN).size(5.0F, 5.0F, 4.4F, 2.5F, 3.2F).hover(1.5, 9.0, 0.30, true)
@@ -252,7 +252,7 @@ public final class BossDefs {
 				.pattern(DASH, "해골 강습", DARK, 2, 2, 18, 3, 4.2)
 				.pattern(VORTEX, "넋을 삼키는 입", DARK, 2, 2, 16, 0, 7.0)
 				.pattern(METEOR, "불타는 묘비", FIRE, 3, 3, 23, 0, 7.0)
-				.drop(() -> ModItems.ELEMENT_ESSENCE, 14, 20).drop(() -> com.elementalweapons.world.ModBlocks.item("dragon_scale"), 44, 64).drop(() -> ModItems.BLESS_STONE, 2, 4));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 20, 28).drop(() -> ModItems.BLESS_STONE, 3, 5));
 
 		// ======================= 전설: 공간 =======================
 		add(BossDef.of("mobius", "뒤틀린 사도 뫼비우스", "Mobius, the Twisted Apostle").element(DARK, WIND).health(500_000_000_000L).level(130)
@@ -265,7 +265,7 @@ public final class BossDefs {
 				.pattern(BEAM, "한 면뿐인 빛", WIND, 2, 2, 12, 3, 20)
 				.pattern(FOLD, "접히는 예배당", DARK, 2, 3, 17, 0, 3.2)
 				.pattern(MARK, "꼬인 매듭", DARK, 3, 2, 20, 0, 4.2)
-				.drop(() -> ModItems.ELEMENT_ESSENCE, 10, 14).drop(() -> com.elementalweapons.world.ModBlocks.item("space_shard"), 28, 40).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 12, 16));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 14, 19).drop(() -> ModItems.BLESS_STONE, 1, 2).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 12, 16));
 
 		add(BossDef.of("penrose", "무한 회랑 펜로즈", "Penrose, the Endless Corridor").element(LIGHT, DARK).health(1_000_000_000_000L).level(160)
 				.look("△", AQUA, BossEvent.BossBarColor.WHITE).size(4.4F, 5.6F, 4.0F, 2.5F, 2.6F).hover(2.5, 7.0, 0.24, true)
@@ -277,7 +277,7 @@ public final class BossDefs {
 				.pattern(BARRAGE, "쏟아지는 계단", DARK, 1, 2, 11, 6, 2.4)
 				.pattern(METEOR, "떨어지는 문틀", LIGHT, 2, 2, 23, 0, 7.0)
 				.pattern(ECHO, "되풀이되는 발소리", DARK, 3, 3, 18, 0, 3.0)
-				.drop(() -> ModItems.ELEMENT_ESSENCE, 14, 20).drop(() -> com.elementalweapons.world.ModBlocks.item("space_shard"), 44, 64).drop(() -> ModItems.BLESS_STONE, 2, 4));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 20, 28).drop(() -> ModItems.BLESS_STONE, 3, 5));
 
 		// ======================= 전설: 시공 =======================
 		add(BossDef.of("aeterna", "시공의 지배자 아이테르나", "Aeterna, Sovereign of Spacetime").element(LIGHT, DARK).health(2_500_000_000_000L).level(200)
@@ -293,6 +293,6 @@ public final class BossDefs {
 				.pattern(VORTEX, "사건의 지평선", DARK, 2, 2, 20, 0, 7.0)
 				.pattern(BLINK, "동시에 여러 곳", DARK, 3, 2, 20, 0, 5.5)
 				.pattern(BEAM, "창세의 빛", LIGHT, 3, 3, 17, 4, 22)
-				.drop(() -> ModItems.ELEMENT_ESSENCE, 28, 40).drop(() -> com.elementalweapons.world.ModBlocks.item("time_shard"), 48, 64).drop(() -> com.elementalweapons.world.ModBlocks.item("space_shard"), 48, 64).drop(() -> com.elementalweapons.world.ModBlocks.item("dragon_scale"), 48, 64).drop(() -> ModItems.BLESS_STONE, 6, 9));
+				.drop(() -> ModItems.ELEMENT_ESSENCE, 44, 60).drop(() -> ModItems.BLESS_STONE, 10, 14));
 	}
 }

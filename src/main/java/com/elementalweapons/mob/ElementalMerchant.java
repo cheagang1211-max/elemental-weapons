@@ -114,7 +114,6 @@ public class ElementalMerchant extends WanderingTrader implements PosedEntity {
 		sell(o, scale, 1, Items.COOKED_BEEF, 6);
 		sell(o, ModBlocks.item("orichalcum_ingot"), 4, scale, 2);
 		sell(o, ModBlocks.item("time_shard"), 3, scale, 2);
-		sell(o, scale, 3, ModBlocks.item("time_shard"), 2);
 		sellTwo(o, scale, 32, ModBlocks.item("orichalcum_ingot"), 16, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("valkar"));
 		sellTwo(o, scale, 56, com.elementalweapons.item.ModItems.BOSS_CORES.get("valkar"), 1, com.elementalweapons.item.ModItems.BOSS_SUMMONS.get("ossarion"));
 	}

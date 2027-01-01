@@ -144,7 +144,7 @@ public final class DailyQuests {
 		ModGrowth.addXp(p, xp);
 		List<ItemStack> get = new ArrayList<>(List.of(new ItemStack(ModItems.ENHANCE_STONE, 2), new ItemStack(com.elementalweapons.world.ModBlocks.item("element_dust"), 10)));
 		if (all) {
-			get.add(new ItemStack(ModItems.BLESS_STONE)); get.add(new ItemStack(com.elementalweapons.world.ModBlocks.item("time_shard"), 4));
+			get.add(new ItemStack(ModItems.BLESS_STONE)); get.add(new ItemStack(com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2));
 			if (streak % 7 == 0) { get.add(new ItemStack(ModItems.ELEMENT_ESSENCE, 2)); get.add(new ItemStack(com.elementalweapons.rift.RiftItems.RIFT_KEY, 2)); }
 		}
 		p.sendSystemMessage(Component.literal((all ? "✉ 오늘의 의뢰를 모두 끝냈습니다! (" + streak + "일째) " : "✉ 의뢰 보상: ") + TrialTower.give(p, get) + ", 경험치 +" + xp).withStyle(all ? ChatFormatting.GOLD : ChatFormatting.AQUA));

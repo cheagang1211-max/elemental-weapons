@@ -144,7 +144,8 @@ public final class TrialTower {
 		});
 	}
 
-	public static boolean inRoom(ServerPlayer p) { return Math.abs(p.getX() - 30000) < 60 && p.getZ() > 59900 && p.getZ() < 60000 + SLOTS * 256; }
+	public static boolean inRoom(ServerPlayer p) { return inRoom(p.position()); }
+	public static boolean inRoom(Vec3 v) { return Math.abs(v.x - 30000) < 60 && v.z > 59900 && v.z < 60000 + SLOTS * 256; }
 	private static boolean nearAltar(ServerPlayer p) { return p.level() == p.level().getServer().overworld() && p.position().distanceToSqr(Vec3.atCenterOf(Chronos.ALTAR)) < 9 * 9; }
 	public static int best(ServerPlayer p) { return p.getAttachedOrElse(BEST, 0); }
 	/** 시작할 수 있는 층인지: 1층, 또는 이미 넘은 5의 배수 바로 위층 */

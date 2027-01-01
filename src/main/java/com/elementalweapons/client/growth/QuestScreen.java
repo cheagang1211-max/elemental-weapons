@@ -68,7 +68,7 @@ public class QuestScreen extends Screen {
 		}
 		int y = top + 142;
 		g.text(font, "하나마다: 강화석 2 · 원소 가루 10 · 경험치", left + 12, y, 0xFFB8B0D0, false);
-		g.text(font, "셋 모두: 가호석 1 · 시간의 파편 4  (7일마다 원소 정수 2 · 열쇠 2)", left + 12, y + 12, 0xFFFFD34D, false);
+		g.text(font, "셋 모두: 가호석 1 · 오리하르콘 2 (7일마다 원소 정수 2 · 열쇠 2)", left + 12, y + 12, 0xFFFFD34D, false);
 	}
 
 	@Override public boolean isPauseScreen() { return false; }
