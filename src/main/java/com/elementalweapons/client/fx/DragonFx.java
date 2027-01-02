@@ -48,6 +48,8 @@ public final class DragonFx {
 				case DragonArts.TWIN -> twins(s, cam, now, t, glow, solid);
 				case DragonArts.ROAR -> roar(s, a, t, glow, solid);
 				case DragonArts.BOLT -> bolt(s, a, s.b.subtract(cam), t, glow, solid);
+				case DragonArts.RUSH -> rush(s, a, t, glow, solid);
+				case DragonArts.SCALES -> scales(s, cam, t, glow, solid);
 				default -> { }
 			}
 		}
@@ -383,6 +385,47 @@ public final class DragonFx {
 		int N = 20, M = 5; for (int j = 0; j < M; j++) { double e0 = j * Math.PI / 2 / M, e1 = (j + 1) * Math.PI / 2 / M; for (int i = 0; i < N; i++) { double a0 = i * TAU / N, a1 = (i + 1) * TAU / N; float k = al * (1 - j / (float) M * .8F); quad(glow, sp(c, r, a0, e0), sp(c, r, a1, e0), sp(c, r, a1, e1), sp(c, r, a0, e1), col, k, k, k * .8F, k * .8F); } }
 	}
 	private static Vec3 sp(Vec3 c, double r, double a, double e) { return c.add(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
+
+	// ================================================================ R 화룡 질주
+	private static void rush(Fx1 s, Vec3 a, float t, List<float[]> glow, List<float[]> solid) {
+		final double v = DragonArts.RUSH_V, L = s.b.length(); float end = (float) (L / v), x = t - end, out = 1 - smooth((t - s.life + 12) / 12F); final int n = 30; Vec3 foot = a.add(0, -1.2, 0);
+		if (t < 16) { cracks(foot, 3.2F, 9, t, 1 - smooth((t - 8) / 8F), 71, glow, solid); for (int i = 0; i < 9; i++) { double w = i * TAU / 9; Vec3 d = new Vec3(Math.cos(w), 0, Math.sin(w)); tongue(glow, foot.add(d.scale(1.3 + t * .06)), Y.add(d.scale(.5)), new Vec3(-d.z, 0, d.x), 2.6 * outCubic(t / 4F), .6F, t * .6F + i, .1F + t * .03F, .8F * (1 - smooth((t - 4) / 12F))); } }   // 땅이 갈라지며 솟음
+		if (t * v - n * .5 < L + 7) {
+			final double hd = t * v; dragon(i -> a.add(DragonArts.rush(s.b, hd - i * .5)), n, .95F, x < 0 ? .75F + .2F * Mth.sin(t * .9F) : .3F, 1, t, glow, solid);
+			if (x < 0 && t > 1) { Vec3 p = a.add(DragonArts.rush(s.b, hd)); Fr f = Fr.of(p, DragonArts.rush(s.b, hd - 1).subtract(DragonArts.rush(s.b, hd))); for (int i = 0; i < 8; i++) { double w = i * TAU / 8 + t * .5; tongue(glow, f.at(Math.cos(w) * 1.0, Math.sin(w) * 1.0, -.6), f.f.add(f.r.scale(Math.cos(w) * .3)).add(f.u.scale(Math.sin(w) * .3)), f.r, 3.6, .8F, t + i, .12F, .75F); } }
+		}
+		for (int i = 0; i * 1.15 < L; i++) {   // 지나간 자리에 남는 불길
+			double z = i * 1.15 + h(i, 73) * .8; float q = t - (float) (z / v) - 2; if (q < 0) continue; Vec3 p = a.add(DragonArts.rush(s.b, Math.min(z, L))).add((h(i, 74) - .5) * 1.7, -1.25, (h(i, 75) - .5) * 1.7); float fl = .75F * Math.min(1, q / 3F) * out * (.7F + .3F * Mth.sin(t * .4F + i));
+			tongue(glow, p, Y, i % 2 == 0 ? X : Z, (1.1 + .9 * h(i, 76)) * (q < 8 ? 1.5 - q / 16 : 1), .5F, t * .45F + i * 2, .15F + Math.min(.5F, q * .012F), fl); if (i % 2 == 0) { Vec3 w = a.add(DragonArts.rush(s.b, Math.min(z + 1.6, L))).add(0, -1.22, 0); flat(glow, p.add(0, .03, 0), w, .22F, EMBER, .5F * out); }
+		}
+		if (x < 0) return;
+		Vec3 c = a.add(s.b).add(0, -1.2, 0); cracks(c, 6, 11, x, out, 77, glow, solid); crown(c, 3.4, 11, 2.6, .28, .6, outCubic(x / 4F) * (1 - smooth((x - 22) / 12F)), out, 79, glow, solid);
+		if (x < 16) { float u = x / 16F; dome(c, 5.5F * outCubic(u * 1.7F), EMBER, .5F * (1 - u), glow); puff(glow, c.add(0, 1.4, 0), 2.6F, HOT, 1 - smooth(u * 1.8F)); for (int i = 0; i < 14; i++) { double w = i * TAU / 14; Vec3 d = new Vec3(Math.cos(w), .4 + .5 * h(i, 81), Math.sin(w)).normalize(); tongue(glow, c.add(0, .4, 0).add(d.scale(4 * outCubic(u * 1.5F))), d, Y, 2.8, .8F, t + i, .1F + u * .6F, .9F * (1 - smooth(u))); } }
+		for (int i = 0; i < 5; i++) { double w = i * TAU / 5; pillar(c.add(Math.cos(w) * 2.6, 0, Math.sin(w) * 2.6), x - 1 - 3 * h(i, 82), 18, 4.2F, .9F, i * 7 + 3, glow); }
+	}
+
+	// ================================================================ G 역린: 몸을 두른 비늘이 버티다가 터져 나감
+	private static void scales(Fx1 s, Vec3 cam, float t, List<float[]> glow, List<float[]> solid) {
+		Minecraft mc = Minecraft.getInstance(); Entity e = mc.level == null ? null : mc.level.getEntity(s.flags); if (e == null) return;
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), x = t - DragonArts.GUARD; boolean own = e == mc.player && mc.options.getCameraType().isFirstPerson(); Vec3 c = e.getPosition(pt).subtract(cam).add(0, 1.0, 0), g = c.add(0, -.93, 0);
+		final int ROW = 5; float pulse = .5F + .5F * Mth.sin(t * .55F), fade = x < 0 ? 1 : 1 - smooth((x - 6) / 14F);
+		for (int r = 0; r < ROW; r++) { int N = 7 + (r < 3 ? r * 2 : (ROW - 1 - r) * 3 + 2); double el = -.5 + r * .46;
+			if (own && x < 0 && r > 0 && r < 4) continue;   // 1인칭: 눈앞은 비워 둠
+			for (int i = 0; i < N; i++) {
+				float in = outCubic((t - r * 1.2F - h(i, r + 90) * 3) / 5F); if (in <= 0) continue;
+				double an = (i + r % 2 * .5) * TAU / N + t * .018 * (r % 2 == 0 ? 1 : -1), fly = x < 0 ? (1 - in) * 2.2 : x * (.42 + .25 * h(i, r + 95)), R = s.size + fly; Vec3 d = new Vec3(Math.cos(an) * Math.cos(el), Math.sin(el), Math.sin(an) * Math.cos(el)), sd = new Vec3(-Math.sin(an), 0, Math.cos(an)), up = sd.cross(d).scale(-1);
+				if (up.y < 0) up = up.scale(-1); Vec3 p = c.add(d.scale(R)); double W = .46, H = .72; if (x > 0) { double q = x * .35 + i; up = up.scale(Math.cos(q)).add(d.scale(Math.sin(q))); }
+				Vec3 top = p.add(up.scale(H * .75)).subtract(d.scale(.14)), bot = p.subtract(up.scale(H)).add(d.scale(.16)), lf = p.add(sd.scale(W)).subtract(d.scale(.05)), rt = p.subtract(sd.scale(W)).subtract(d.scale(.05)), mid = p.add(d.scale(.14)); float al = in * fade;   // 가운데가 솟은 마름모 비늘
+				quad(solid, top, lf, mid, top, 0x4A1E26, al); quad(solid, lf, bot, mid, lf, 0x2A1218, al); quad(solid, bot, rt, mid, bot, 0x1E0C12, al); quad(solid, rt, top, mid, rt, 0x38161E, al);
+				float li = al * (x < 0 ? .45F + .4F * pulse : 1); strip(glow, lf, bot, .05F, .07F, GOLD, li, li); strip(glow, rt, bot, .05F, .07F, GOLD, li, li); strip(glow, mid, bot, .03F, .05F, EMBER, li, li);
+				if (x > 0) tongue(glow, p, d.scale(-1), up, 1.5, .28F, t + i, .15F, .7F * al);
+			}
+		}
+		if (x < 0) { float in = Math.min(1, t / 5F); annulus(glow, g, X, Z, s.size * .96F, s.size * 1.05F, GOLD, .7F * in, 44); gradRing(glow, g, X, Z, 0, s.size, CRIMSON, .05F, .3F * in, 36); for (int i = 0; i < 8; i++) { double w = i * TAU / 8 + t * .06; Vec3 d = new Vec3(Math.cos(w), 0, Math.sin(w)); if (!own) tongue(glow, g.add(d.scale(s.size)), Y, new Vec3(-d.z, 0, d.x), 1.1 + .4 * pulse, .35F, t * .5F + i, .3F, .6F * in); } return; }
+		float u = x / 16F; if (u < 1) { dome(g, 7F * outCubic(u * 1.5F), GOLD, .3F * (1 - u), glow); if (!own) puff(glow, c, 2.2F, HOT, .9F * (1 - smooth(u * 2.4F))); }
+		for (int i = 0; i < 2; i++) { float q = x - i * 3; if (q < 0) continue; float r = 7.5F * outCubic(q / 11F); gradRing(glow, g.add(0, .05 + i * .05, 0), X, Z, r * .7F, r, i == 0 ? GOLD : CRIMSON, 0, .8F * (1 - smooth(q / 15F)), 44); }
+		cracks(g, 5.5F, 9, x, fade, 97, glow, solid); crown(g, 3.2, 12, 1.9, .2, .8, outCubic(x / 3F) * (1 - smooth((x - 9) / 9F)), fade, 99, glow, solid);
+	}
 
 	// ================================================================ V
 	private static void twins(Fx1 s, Vec3 cam, float now, float t, List<float[]> glow, List<float[]> solid) {

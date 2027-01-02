@@ -264,6 +264,8 @@ final class MotionBook {
 		s(108, "천 개의 시곗바늘|62|0|0 N0 T0 aG oG;.08 LD cL aCL oCH;.18 UP bk2 aUPR oUP py 3;.3 SR fd rx -1.6 ry -.1 re -.1 wx 1.3 oWD py 0;.72 SR fd rx -1.55 ry -.2 re -.1 wx 1.3 oWD;.82 UP bk2 aUPR oUP py 5;.9 WDD fd2 aSM oBK py 0;1 N0 T0 aG oG");
 		s(109, "시공 파열|28|.8|0 N0 T0 aG oG;.16 SR fd rx -1.55 ry -.1 re -.1 wx 1.2 oCH;.3 SR fd rx -1.55 ry -.1 rt 1.2 re -.1 wx 1.2 oCH;.6 SR fd rx -1.5 ry -.2 rt 1.6 re -.2 wx 1.2 oWD;.76 WDD bk2 rx -1.5 rz 1.2 ry .2 re -.1 wx .9 oWD;1 N0 T0 aG oG");
 		s(110, "영원의 종언|200|0|0 N0 T0 aG oG;.04 CR fd2 aCR oCH py -3;.09 UP bk2 aUPR oUP py 6;.16 UP bk rx -2.5 rz .8 re -.1 wx .3 lx -2.5 lz -.8 le -.1 py 10;.56 UP bk rx -2.2 rz 1.05 re -.1 wx .3 lx -2.2 lz -1.05 le -.1 py 13;.62 UP fd rx -1.6 ry -.1 re -.1 wx 1.25 lx -1.6 ly .5 lz 0 le -.6 py 13;.7 UP fd rx -1.6 ry -.1 rt 1.5 re -.1 wx 1.25 lx -1.6 ly .5 lz 0 le -.6 py 13;.735 WD bk2 rx -1.5 rz 1.4 ry .2 re -.05 wx .8 lx -1.5 lz -1.4 ly -.2 le -.05 py 12;.9 WD bk rx -1.2 rz 1.2 re -.1 wx .7 lx -1.2 lz -1.2 le -.1 py 3;1 N0 T0 aG oG py 0");
+		s(111, "화룡 질주|24|0|0 N0 T0 aG oG;.14 LD cR2 aHR2 oCH;.3 SR oL fd2 aFW oWD pz 3;.62 SR fd2 aFW oWD pz 2;1 N0 T0 aG oG pz 0");
+		s(112, "역린|40|0|0 N0 T0 aG oG;.12 CR fd2 aCR oCH py -3 hx .3;.74 CR fd2 aCR oCH py -3 hx .35;.82 WDD bk2 rx -.6 rz 1.35 ry .3 re -.4 wx .6 lx -.6 lz -1.35 ly -.3 le -.4 py 2 hx -.4;.93 WDD bk rx -.5 rz 1.2 re -.5 wx .6 lx -.5 lz -1.2 le -.5;1 N0 T0 aG oG py 0");
 		s(83, "마총 궁극기|36|1|0 N0 T0 pH oDN;.16 WD T0 pH rt 3.1 oCH;.3 WD T0 pH rt 6.283 oCH;.42 WDD fd bx .2 pB rt 6.283;.7 WDD bx .2 by -.15 bz 0 pB rt 6.283;.84 WDD bk pBR rt 6.283 pz -3;1 WD T0 pB rt 6.283");
 	}
 

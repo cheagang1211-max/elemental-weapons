@@ -58,6 +58,7 @@ public final class DevSelfTest {
 			if (tick == 16) checkMobs(level);
 			if (tick == 17) checkGear();
 			if (tick == 18) checkReclaim(level);
+			if (tick == 19) { String t = com.elementalweapons.world.sky.TreeChange.check(level); if (!t.isEmpty()) failures++; ElementalWeaponsMod.LOGGER.info("[SELFTEST] {} TREES 나무 7종{}", t.isEmpty() ? "OK  " : "FAIL", t); }
 			if (tick >= 20 && tick <= 90) checkDragonMagnet(level, tick - 20);
 			if (tick == 21) for (int rg = 0; rg < 7; rg++) com.elementalweapons.world.sky.TownMines.trialAt(level, rg);
 			if (tick == 450) checkMines(level);

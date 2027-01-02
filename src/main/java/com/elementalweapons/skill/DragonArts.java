@@ -46,13 +46,13 @@ public final class DragonArts {
 	private DragonArts() {}
 
 	// 연출 번호 (CombatFxNet.Vfx.kind)
-	public static final int CLAW = 60, BREATH = 61, SLAM = 62, WINGS = 63, FANGS = 64, DRAGON = 65, TWIN = 66, ROAR = 67, BOLT = 68;
+	public static final int CLAW = 60, BREATH = 61, SLAM = 62, WINGS = 63, FANGS = 64, DRAGON = 65, TWIN = 66, ROAR = 67, BOLT = 68, RUSH = 69, SCALES = 70;
 	public static final int EMBER = 0xFF7A2E, CRIMSON = 0xFF3524, GOLD = 0xFFC94A;
 	public static final int MAX_BLOOD = 10, AWAKE = 240, BREATHE = 34;
 	/** 궁극기: 길이, 솟는 때, 내리꽂기 시작, 닿는 때, 반지름, 맴도는 높이 */
 	public static final int DESCENT = 176, RISE = 16, DIVE = 104, HIT = 118, R = 13;
 
-	private static final class St { int blood; long last, gain, awake; }
+	private static final class St { int blood, struck; long last, gain, awake, guard; }
 	private static final Map<UUID, St> ST = new HashMap<>();
 	private static St st(Player p) { return ST.computeIfAbsent(p.getUUID(), k -> new St()); }
 	public static void forget(UUID id) { ST.remove(id); }
@@ -65,7 +65,7 @@ public final class DragonArts {
 	/** 주는 피해 배율 */
 	public static float blood(Player p) { return lord(p) ? (1 + .03F * stacks(p)) * (awake(p) ? 1.25F : 1) : 1; }
 	/** 받는 피해 배율 */
-	public static float shell(Player p) { return lord(p) ? (1 - .015F * stacks(p)) * (awake(p) ? .7F : 1) : 1; }
+	public static float shell(Player p) { return lord(p) ? (1 - .015F * stacks(p)) * (awake(p) ? .7F : 1) * (guarding(p) ? .15F : 1) : 1; }
 	/** 때리거나 맞으면 피가 끓음 (0.2초에 한 겹까지) */
 	public static void boil(ServerPlayer p, int n) {
 		if (!lord(p)) return;
@@ -158,7 +158,7 @@ public final class DragonArts {
 	}
 
 	// ================================================================ Z · X · C
-	static boolean skill(ServerLevel l, ServerPlayer p, int slot, float m) { return switch (slot) { case 0 -> swoop(l, p, m); case 1 -> awaken(l, p, m); default -> fangs(l, p, m); }; }
+	static boolean skill(ServerLevel l, ServerPlayer p, int slot, float m) { return switch (slot) { case 0 -> swoop(l, p, m); case 1 -> awaken(l, p, m); case 2 -> fangs(l, p, m); case 4 -> rush(l, p, m); default -> scales(l, p, m); }; }
 
 	/** 비룡 강하: 날개를 펴고 솟구쳤다가 바라보는 곳으로 내리꽂음 */
 	private static boolean swoop(ServerLevel l, ServerPlayer p, float m) {
@@ -213,6 +213,72 @@ public final class DragonArts {
 			for (LivingEntity e : foes(l, p, c.add(0, 1, 0), 8.6)) { hit(l, p, e, 22 * m); if (!(e instanceof ElementalBoss)) { Vec3 d = c.subtract(e.position()).multiply(.14, 0, .14); Fx.launch(e, d.x, .3, d.z); } }
 			Vfx.ring(l, c.add(0, .3, 0), 1, 10, 1.2F, .9F, GOLD, 16, true); Fx.burst(l, FxOptions.of(FxOptions.STAR, GOLD, .45F, 22), c.add(0, 1.5, 0), 34, 2, .2);
 			Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE, 1.5F, .7F); Fx.sound(l, c, SoundEvents.ENDER_DRAGON_GROWL, .7F, 1.5F); CombatFxNet.shake(l, c, 11, .9F);
+			return true;
+		});
+		return true;
+	}
+
+	// ================================================================ R · G
+	/** 화룡 질주: 땅을 뚫고 나온 용이 앞으로 내달리며 적을 물고 감. 속도(틱마다), 가장 먼 거리 */
+	public static final double RUSH_V = 1.5, RUSH_L = 30;
+	/** 용의 몸이 z만큼 나아간 자리 (화면 쪽과 같이 씀). to = 달려갈 방향 × 거리. 앞은 땅속에서 솟고, 끝에서는 땅속으로 파고듦 */
+	public static Vec3 rush(Vec3 to, double z) {
+		double len = Math.max(.1, to.length()); Vec3 d = to.scale(1 / len), s = new Vec3(-d.z, 0, d.x); s = s.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : s.normalize();
+		double k = Mth.clamp(z, 0, len), e = Math.min(1, Math.min(k / 5, (len - k) / 4)); Vec3 p = d.scale(k).add(s.scale(Math.sin(k * .42) * 1.5 * e)).add(0, Math.sin(k * .3) * .5 * e, 0);
+		return z < 0 ? p.add(d.scale(z * .55)).add(0, z * .85, 0) : z > len ? p.add(d.scale((z - len) * .45)).add(0, -(z - len) * .95, 0) : p;
+	}
+	private static boolean rush(ServerLevel l, ServerPlayer p, float m) {
+		Vec3 d = p.getLookAngle(); d = new Vec3(d.x, Mth.clamp(d.y, -.3, .35), d.z); if (d.horizontalDistance() < .3) d = Fx.flatLook(p);
+		Vec3 from = p.position().add(0, 1.3, 0); final Vec3 dir = d.normalize(); double len = 4;
+		while (len < RUSH_L) { BlockPos b = BlockPos.containing(from.add(dir.scale(len + 1))); if (!l.getBlockState(b).getCollisionShape(l, b).isEmpty() && !l.getBlockState(b.above()).getCollisionShape(l, b.above()).isEmpty()) break; len++; }   // 벽 앞에서 멈춤
+		final Vec3 to = dir.scale(len); final int end = (int) Math.ceil(len / RUSH_V); Set<LivingEntity> bit = new HashSet<>();
+		send(l, RUSH, from, to, 1, EMBER, end + 46, 0);
+		Fx.sound(l, from, SoundEvents.ENDER_DRAGON_GROWL, 1.3F, 1.1F); Fx.sound(l, from, SoundEvents.GENERIC_EXPLODE, .9F, 1.2F); CombatFxNet.shake(l, from, 8, .5F);
+		Skills.run(l, p, a -> {
+			if (a <= end) {
+				Vec3 at = from.add(rush(to, a * RUSH_V));
+				for (LivingEntity e : foes(l, p, at, 2.9)) {
+					if (bit.add(e)) { hit(l, p, e, 15 * m); e.igniteForSeconds(4); Fx.burst(l, FxOptions.of(FxOptions.SPARK, GOLD, .35F, 12), mid(e), 12, .4, .18); Fx.sound(l, at, SoundEvents.PLAYER_ATTACK_CRIT, .9F, .7F); }
+					if (!(e instanceof ElementalBoss)) Fx.launch(e, dir.x * 1.1, .12, dir.z * 1.1);   // 물고 달림
+				}
+				if (a % 5 == 2) Fx.sound(l, at, SoundEvents.ENDER_DRAGON_FLAP, 1F, .8F);
+			}
+			if (a == end) {
+				Vec3 c = ground(l, from.add(to));
+				for (LivingEntity e : foes(l, p, c.add(0, 1, 0), 5.5)) { hit(l, p, e, 22 * m); away(e, c, .5, .7); }
+				Vfx.ring(l, c.add(0, .2, 0), .8F, 7, 1F, .9F, GOLD, 15, true); Vfx.rocks(l, c, 3, 14, 24);
+				Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE, 1.5F, .7F); CombatFxNet.shake(l, c, 11, .9F);
+			}
+			if (a > 6 && a % 10 == 0) {   // 지나간 자리에 남은 용염
+				Set<LivingEntity> burnt = new HashSet<>();
+				for (double z = 1; z < Math.min(to.length(), (a - 2) * RUSH_V); z += 2.5) for (LivingEntity e : foes(l, p, from.add(rush(to, z)).add(0, -.5, 0), 1.9)) if (burnt.add(e)) hit(l, p, e, 2.5F * m);
+			}
+			return a >= end + 38;
+		});
+		return true;
+	}
+
+	/** 역린: 비늘을 세워 1.6초 동안 공격을 버티고, 맞은 만큼 세게 비늘을 쏘아 냄 */
+	public static final int GUARD = 32;
+	public static boolean guarding(Player p) { St s = ST.get(p.getUUID()); return s != null && s.guard > p.level().getGameTime(); }
+	/** 역린 중에 맞은 횟수를 셈 */
+	public static void struck(ServerPlayer p) {
+		if (!guarding(p)) return;
+		St s = st(p); if (s.struck < 8) s.struck++;
+		Fx.sound((ServerLevel) p.level(), p.position(), SoundEvents.ANVIL_LAND, .35F, 1.5F + s.struck * .06F); Fx.burst((ServerLevel) p.level(), FxOptions.of(FxOptions.SPARK, GOLD, .3F, 10), p.position().add(0, 1.1, 0), 8, .7, .12);
+	}
+	private static boolean scales(ServerLevel l, ServerPlayer p, float m) {
+		St s = st(p); s.guard = l.getGameTime() + GUARD; s.struck = 0;
+		send(l, SCALES, p.position(), Vec3.ZERO, 2.1F, GOLD, GUARD + 20, p.getId());
+		Fx.sound(l, p.position(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.5F, .6F); Fx.sound(l, p.position(), SoundEvents.ENDER_DRAGON_GROWL, .6F, 1.6F);
+		Skills.run(l, p, a -> {
+			if (a < GUARD) return false;
+			int n = s.struck; s.guard = 0; float r = 7 + n * .3F; Vec3 c = p.position();
+			for (LivingEntity e : foes(l, p, c.add(0, 1, 0), r)) { hit(l, p, e, (14 + 5 * n) * m); slow(e, 40, 2); away(e, c, .9, .45); }
+			p.heal(p.getMaxHealth() * .025F * n); boil(p, 3 + n);
+			Vfx.ring(l, c.add(0, .2, 0), .8F, r + 1, 1F, 1F, GOLD, 15, true); CombatFxNet.shake(l, c, 9, .5F + n * .07F);
+			Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE, 1.2F, 1F); Fx.sound(l, c, SoundEvents.TRIDENT_THUNDER.value(), .6F + n * .1F, 1.2F);
+			if (n > 0) p.sendOverlayMessage(Component.literal("역린! " + n + "번 막아 낸 만큼 되갚았습니다").withStyle(q -> q.withColor(GOLD)));
 			return true;
 		});
 		return true;

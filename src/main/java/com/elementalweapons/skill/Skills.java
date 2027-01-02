@@ -53,7 +53,8 @@ public final class Skills {
 	public static void cast(ServerPlayer p, int slot) {
 		boolean aeon = p.getMainHandItem().getItem() instanceof ElementalWeaponItem kw && kw.type() == WeaponType.KEY;   // 시공술사는 V·R까지 무기 기술
 		if (!aeon && slot == JobSkills.SLOT && p.isAlive() && !p.isSpectator()) { JobSkills.cast(p); return; }
-		if (slot < 0 || slot > (aeon ? 4 : 2) || !p.isAlive() || p.isSpectator()) return;
+		boolean fang = DragonArts.holds(p);   // 용제는 R·G 기술이 더 있음
+		if (slot < 0 || slot > (aeon ? 4 : fang ? 5 : 2) || !p.isAlive() || p.isSpectator()) return;
 		ServerLevel level = (ServerLevel) p.level();
 		ItemStack held = p.getMainHandItem();
 		WeaponType type; Element el = null; boolean wood = false;
@@ -61,14 +62,14 @@ public final class Skills {
 		else if (held.getItem() instanceof TrainingWeaponItem t) { type = t.type(); wood = true; }
 		else { p.sendOverlayMessage(Component.literal("스킬은 직업 무기를 손에 들고 써야 합니다").withStyle(ChatFormatting.GRAY)); return; }
 		if (!ModGrowth.canUse(p, type)) { ModGrowth.denyMessage(p, type); return; }
-		SkillInfo.Info[] infos = wood ? SkillInfo.WOOD : SkillInfo.of(type);
+		SkillInfo.Info more = wood ? null : SkillInfo.extra(type, slot), info = more != null ? more : wood && slot > 0 ? SkillInfo.WOOD[0] : (wood ? SkillInfo.WOOD : SkillInfo.of(type))[slot];
 		if (wood && slot > 0) { p.sendOverlayMessage(Component.literal("X·C 스킬은 10레벨 속성 진화 후에 열립니다").withStyle(ChatFormatting.GOLD)); return; }
 		long now = level.getGameTime();
-		long[] ready = READY.computeIfAbsent(p.getUUID(), k -> new long[WeaponType.values().length * 3 + 5]);
-		int key = wood || slot > 2 ? WeaponType.values().length * 3 + slot : type.ordinal() * 3 + slot;   // 무기 종류마다 따로 (시공술사의 V·R은 끝 두 칸)
+		long[] ready = READY.computeIfAbsent(p.getUUID(), k -> new long[WeaponType.values().length * 3 + 6]);
+		int key = wood || slot > 2 ? WeaponType.values().length * 3 + slot : type.ordinal() * 3 + slot;   // 무기 종류마다 따로 (시공술사의 V·R, 용제의 R·G는 끝 칸들)
 		if (aeon && slot == 0 && AeonArts.comeBack(level, p)) return;   // 시공 도약을 한 번 더: 떠난 자리로
 		if (ready[key] > now) {
-			p.sendOverlayMessage(Component.literal(infos[slot].name() + " 대기 " + String.format("%.1f", (ready[key] - now) / 20.0) + "초").withStyle(ChatFormatting.GRAY));
+			p.sendOverlayMessage(Component.literal(info.name() + " 대기 " + String.format("%.1f", (ready[key] - now) / 20.0) + "초").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		int tier = SkillInfo.tier(ModGrowth.get(p).level());
@@ -82,7 +83,7 @@ public final class Skills {
 		}
 		if (!ok) return;
 		com.elementalweapons.spell.WeaponVisual.announce(p, wood ? 62 : type == WeaponType.SPEAR ? 400 + slot : type == WeaponType.KATANA ? 410 + slot : type == WeaponType.GAUNTLET ? 420 + slot : type == WeaponType.GUN ? 430 + slot : type == WeaponType.CLOCK ? 450 + slot : type == WeaponType.FANG ? 460 + slot : type == WeaponType.TESSERACT ? 470 + slot : type == WeaponType.KEY ? 480 + slot : type.ordinal() * 3 + slot);   // 스킬마다 다른 동작
-		int cd = (int) Math.round(infos[slot].cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
+		int cd = (int) Math.round(info.cooldown() * (1 - ModGrowth.paragon(p).cooldownCut()));
 		if (type == WeaponType.CLOCK) cd = ChronoArts.cut(p, cd);
 		if (type == WeaponType.KEY) cd = AeonArts.cut(p, cd);
 		ready[key] = now + cd;

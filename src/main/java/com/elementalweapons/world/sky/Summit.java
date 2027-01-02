@@ -30,7 +30,7 @@ import com.elementalweapons.spell.Fx;
 /**
  * 7층 천상의 정상에서 할 수 있는 것
  *  · 강화의 제단 (돔 신전 안 북쪽): 우클릭 → 무기 강화 창
- *  · 천상의 종 (돔 신전 안 남쪽): 하루에 한 번 하사품 (강화석·원소 가루·속성 수정, 가끔 가호석·원소 정수)
+ *  · 천상의 종 (돔 신전 안 남쪽): 하루에 한 번 하사품 (강화석·원소 가루·속성 수정, 원소 정수, 가끔 가호석)
  *  · 천상의 샘 (성문 문턱의 빛): 들어서면 체력·나쁜 효과 회복
  */
 public final class Summit {
@@ -145,7 +145,7 @@ public final class Summit {
 		gifts.add(new ItemStack(Enhancement.dust(), 20));
 		gifts.add(new ItemStack(Enhancement.crystalFor(e), 3 + r.nextInt(3)));
 		if (r.nextFloat() < 0.3F) gifts.add(new ItemStack(ModItems.BLESS_STONE));
-		if (r.nextFloat() < 0.25F) gifts.add(new ItemStack(ModItems.ELEMENT_ESSENCE));
+		gifts.add(new ItemStack(ModItems.ELEMENT_ESSENCE, r.nextFloat() < 0.3F ? 2 : 1));
 		StringBuilder sb = new StringBuilder();
 		for (ItemStack s : gifts) {
 			sb.append(sb.length() == 0 ? "" : ", ").append(s.getHoverName().getString()).append(" ×").append(s.getCount());

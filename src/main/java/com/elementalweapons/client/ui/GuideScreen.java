@@ -35,6 +35,7 @@ class GuideScreen extends SubScreen {
 					{"달리다가 " + key(o.keyShift), "총사만: 낮게 미끄러지는 슬라이딩. 미끄러지면서도 쏠 수 있어요"},
 					{key(SkillClient.KEYS[0]) + " · " + key(SkillClient.KEYS[1]) + " · " + key(SkillClient.KEYS[2]), "직업 스킬 셋. 뒤의 둘은 10레벨 전직 뒤에 열려요"},
 					{key(SkillClient.KEYS[3]), "2차 전직 뒤에 쓰는 전직 기술"},
+					{key(SkillClient.KEYS[4]) + " · " + key(SkillClient.KEYS[5]), "레전더리 직업의 추가 기술. 용제는 둘 다, 시공술사는 앞의 것을 써요"},
 					{key(GrowthClient.OPEN_KEY), "성장 창: 능력치, 핵 강화, 초월"},
 					{key(GrowthClient.QUEST_KEY), "오늘의 의뢰"},
 					{key(GrowthClient.HOME_KEY), "지금 있는 맵의 시작 점으로. 거기서 한 번 더 누르면 천공성으로 가요"}};
@@ -85,6 +86,8 @@ class GuideScreen extends SubScreen {
 					{"멈춘 시계", "광장 남서쪽. 시간의 파편 12개로 되살리면 레전더리 직업 '시간술사'가 열려요"}};
 			default -> new String[][]{
 					{"보스", "소환석을 만들어 천공성의 보스 관문에서 사용해요. 모두 23종이고, 강한 일행이 갈수록 체력도 늘어나요"},
+					{"보스방 다시 입장", "싸우다 나가졌다면 5분 안에 관문 고리로 들어가요. 보스 체력은 그대로예요"},
+					{"원소 정수", "보스·수호자·의뢰·탑·균열, 그리고 몬스터와 이 세계의 광석에서도 가끔 나와요"},
 					{"시련의 탑", "크로노스 시계탑 안 제단에서 도전하는 30층. 쓰러져도 잃는 것이 없어요"},
 					{"오늘의 의뢰", "5레벨부터 날마다 셋. 이어서 하면 7일마다 큰 보상을 줘요"},
 					{"원소 광산", "마을마다 하나씩. 그 마을에서만 나는 특산 광물이 있어요"},

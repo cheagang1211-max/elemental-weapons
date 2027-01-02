@@ -393,7 +393,9 @@ public final class Capital {
 	}
 
 	// ---------------- 층 장식: 나무 · 모닥불 쉼터 · 짐수레 · 우물 · 꽃밭 ----------------
-	private void decor(int f) {
+	private void decor(int f) { decor(f, 0); }
+	/** only 0 = 모두 새로, 1 = 옛 나무만 지움, 2 = 새 나무만 세움 */
+	private void decor(int f, int only) {
 		int Y = FY[f], R = FR[f];
 		if (maxX < -R || minX > R || maxZ < -R || minZ > R) return;
 		int cell = 9;
@@ -412,7 +414,9 @@ public final class Capital {
 				if (!hasFloor(x, z, Y)) continue;
 				if (ceiling(x, z, Y) - Y < 9) continue;
 				int k = (s / 25) % 100;
+				if (only == 1) { if (k < 42) fell(x, Y, z, s); continue; }
 				if (k < 42) tree(x, Y, z, s);
+				else if (only == 2) continue;
 				else if (k < 52) lamp(x, Y, z);
 				else if (k < 60) campfireRing(x, Y, z, s);
 				else if (k < 68) cart(x, Y, z, s);
@@ -425,19 +429,34 @@ public final class Capital {
 
 	private static final String[][] TREES = {{"oak_log", "oak_leaves"}, {"birch_log", "birch_leaves"}, {"spruce_log", "spruce_leaves"}, {"oak_log", "azalea_leaves"}, {"dark_oak_log", "dark_oak_leaves"}};
 
-	/** 손질한 둥근 나무 (초록 잎) */
+	/** 이미 지어진 천공성의 둥근 나무를 새 모양으로 */
+	void retree() { for (int f = 0; f < 4; f++) decor(f, 1); for (int f = 0; f < 4; f++) decor(f, 2); }
+
+	/** 정원 나무: 다섯 가지 나무가 저마다 다른 모양 (구름 가지 · 버드나무 · 불꽃꼴 · 고리 · 바람에 누운 것) */
+	private static final int[] SHAPE = {1, 0, 2, 4, 3};
 	private void tree(int x, int Y, int z, int s) {
+		String[] t = TREES[s % TREES.length]; int c = ceiling(x, z, Y) - Y;
+		BlockState leaf = b(t[1]).setValue(BlockStateProperties.PERSISTENT, true), log = b(t[0]);
+		Trees.Shape shape = new Trees.Shape(SHAPE[s % TREES.length], c > 17 && s % 4 != 0 ? Trees.MID : Trees.SMALL, s);
+		for (int pass = 0; pass < 2; pass++) for (var e : shape.cells.entrySet()) {
+			boolean wood = e.getValue() < 3; if (wood != (pass == 0)) continue;
+			int px = x + BlockPos.getX(e.getKey()), py = Y + 1 + BlockPos.getY(e.getKey()), pz = z + BlockPos.getZ(e.getKey());
+			if (in(px, pz) && py < Y + c - 1 && (air(px, py, pz) || wood && get(px, py, pz).canBeReplaced())) set(px, py, pz, wood ? Trees.axis(log, e.getValue()) : leaf);
+		}
+		set(x, Y, z, st(Blocks.GRASS_BLOCK));
+	}
+
+	/** 6.1까지의 둥근 나무를 지움 (그 나무의 통나무·잎인 칸만) */
+	private void fell(int x, int Y, int z, int s) {
 		String[] t = TREES[s % TREES.length];
 		BlockState leaf = b(t[1]).setValue(BlockStateProperties.PERSISTENT, true), log = b(t[0]);
 		boolean tall = t[0].startsWith("spruce");
 		int H = 5 + s % 3 + (tall ? 2 : 0);
 		for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -3; dy <= 3; dy++) {
 			double d = tall ? Math.hypot(dx, dz) + Math.max(0, dy) * 0.9 - (dy < -1 ? 0.5 : 0) : Math.sqrt(dx * dx + dz * dz + dy * dy * 1.5);
-			if (d <= (tall ? 2.6 : 3.0) - (h(x + dx, dy, z + dz) % 4 == 0 ? 0.6 : 0) && air(x + dx, Y + H + dy, z + dz)) set(x + dx, Y + H + dy, z + dz, leaf);
+			if (d <= (tall ? 2.6 : 3.0) - (h(x + dx, dy, z + dz) % 4 == 0 ? 0.6 : 0) && get(x + dx, Y + H + dy, z + dz).is(leaf.getBlock())) set(x + dx, Y + H + dy, z + dz, st(Blocks.AIR));
 		}
-		for (int y = Y + 1; y < Y + H + 1; y++) set(x, y, z, log);
-		set(x, Y, z, st(Blocks.GRASS_BLOCK));
-		if (h(x, 5, z) % 3 == 0) set(x + 1, Y + 1, z, st(Blocks.FERN));
+		for (int y = Y + 1; y < Y + H + 1; y++) if (get(x, y, z).is(log.getBlock())) set(x, y, z, st(Blocks.AIR));
 	}
 
 	/** 모닥불 + 통나무 의자 4개 */

@@ -35,6 +35,7 @@ public final class ModSky {
 		Regrow.initialize();
 		Annex.initialize();
 		TownRebuild.initialize();
+		TreeChange.initialize();
 		PlaceNames.initialize();
 		ArenaDuel.initialize();
 		ShrineBlessing.initialize();
@@ -46,6 +47,7 @@ public final class ModSky {
 		Registry.register(BuiltInRegistries.DENSITY_FUNCTION_TYPE, ElementalWeaponsMod.id("sky_islands"), SkyDensity.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, ElementalWeaponsMod.id("sky_regions"), SkyBiomeSource.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, ElementalWeaponsMod.id("sky_painter"), SkyPainter.CODEC);
+		Trees.register();
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			ServerLevel ow = server.overworld();

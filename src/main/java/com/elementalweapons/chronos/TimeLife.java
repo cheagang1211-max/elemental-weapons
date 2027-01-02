@@ -127,7 +127,7 @@ public final class TimeLife {
 			if (!(e instanceof ElementalMob m) || m.def() == null || !ModMobs.TIME.contains(m.def()) || !(e.getKillCredit() instanceof ServerPlayer p) || !LegendGoods.timeHome(m.position())) return;
 			if (p.getRandom().nextDouble() < value(p, 5)) m.spawnAtLocation((ServerLevel) p.level(), new ItemStack(shard()));
 		});
-		LegendGoods.initialize(); ClockEvents.initialize(); SkyRace.initialize(); HeartDefense.initialize(); IsleRest.initialize();
+		LegendGoods.initialize(); com.elementalweapons.world.EssenceDrops.initialize(); ClockEvents.initialize(); SkyRace.initialize(); HeartDefense.initialize(); IsleRest.initialize();
 	}
 
 	/** 받침돌 일곱 개 놓기 (이미 지어진 도시에도) */

@@ -61,7 +61,7 @@ public final class Legend {
 				|| !(ModGrowth.get(p).playerClass() == PlayerClass.CHRONOMANCER ? ChronoArts.heart(p) : ModGrowth.get(p).playerClass() == PlayerClass.AEONIST && com.elementalweapons.skill.AeonArts.heart(p)));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((e, src, base, taken, blocked) -> {
 			if (taken <= 0) return;
-			if (e instanceof ServerPlayer p) DragonArts.boil(p, 1);
+			if (e instanceof ServerPlayer p) { DragonArts.boil(p, 1); DragonArts.struck(p); }
 			if (src.getEntity() instanceof ServerPlayer p && p != e) DragonArts.boil(p, 1);
 		});
 	}

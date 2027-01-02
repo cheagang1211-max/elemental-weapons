@@ -11,6 +11,10 @@ public final class SkillInfo {
 	/** 나무 무기: Z = 구르기, X·C 는 속성 진화 후 해금 */
 	public static final Info[] WOOD = {new Info("구르기", 60), new Info("잠김 (10레벨 진화)", 0), new Info("잠김 (10레벨 진화)", 0)};
 
+	/** 용제의 R·G (4·5번 칸). V(3번)는 전직 기술이라 비워 둠 */
+	public static final Info[] DRAGON = {new Info("화룡 질주", 400), new Info("역린", 560)};
+	public static Info extra(WeaponType t, int slot) { return t == WeaponType.FANG && slot >= 4 && slot < 4 + DRAGON.length ? DRAGON[slot - 4] : null; }
+
 	public static Info[] of(WeaponType t) {
 		return switch (t) {
 			case SWORD -> new Info[]{new Info("질풍 찌르기", 100), new Info("십자 베기", 160), new Info("천검 낙하", 600)};
@@ -27,6 +31,7 @@ public final class SkillInfo {
 			case GAUNTLET -> new Info[]{new Info("순보 붕권", 100), new Info("백열권", 180), new Info("유성각", 480)};
 			case GUN -> new Info[]{new Info("전술 구르기", 120), new Info("산탄 폭격", 160), new Info("마탄 포격", 500)};
 			case FANG -> new Info[]{new Info("비룡 강하", 200), new Info("용혈 각성", 560), new Info("용아 폭풍", 520)};
+			// R·G는 아래 extra에 따로
 			case TESSERACT -> new Info[]{new Info("점멸", 130), new Info("거울 차원", 560), new Info("특이점", 520)};
 			case KEY -> new Info[]{new Info("시공 도약", 150), new Info("정지된 차원", 560), new Info("영겁의 특이점", 520), new Info("평행세계의 나", 480), new Info("천 개의 시곗바늘", 600)};   // Z·X·C·V·R
 			case CLOCK -> new Info[]{new Info("시간 되감기", 240), new Info("시간 가속", 440), new Info("시간 정지", 640)};

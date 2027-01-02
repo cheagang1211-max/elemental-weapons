@@ -279,10 +279,7 @@ ore("ore_aether", f"{NS}:aether_ore", 9, 20, -40, 140, STONES)
 ore("ore_orichalcum", f"{NS}:orichalcum_ore", 4, 4, -80, -8, [f"{NS}:abyss_stone"])
 for t in THEMES:
     key = t[0]; trunk, foliage, count = TREE_SHAPES[key]
-    w(f"{WG}/feature/{key}_tree.json", {"type": "minecraft:tree", "below_trunk_provider": "minecraft:soil_beneath_tree", "decorators": [],
-        "foliage_placer": foliage, "foliage_provider": {"id": f"{NS}:{key}_leaves"}, "ignore_vines": True,
-        "minimum_size": {"type": "minecraft:two_layers_feature_size"}, "trunk_placer": trunk,
-        "trunk_provider": {"id": f"{NS}:{key}_log", "properties": {"axis": "y"}}})
+    w(f"{WG}/feature/{key}_tree.json", {"type": f"{NS}:region_tree", "wood": key})   # 모양은 world/sky/Trees.java
     w(f"{WG}/placed_feature/{key}_trees.json", {"feature": f"{NS}:{key}_tree", "placement": [{"type": "minecraft:count", "count": count}, {"type": "minecraft:in_square"},
         {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"},
         {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": "minecraft:oak_sapling"}}, {"type": "minecraft:biome"}]})

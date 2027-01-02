@@ -50,7 +50,7 @@ public final class BossDefs {
 				.pattern(DASH, "화염 돌진", FIRE, 1, 2, 9, 1, 3.5)
 				.pattern(METEOR, "용암 운석", FIRE, 2, 3, 15, 0, 6.0)
 				.pattern(BEAM, "용의 숨결", FIRE, 3, 3, 8, 1, 18)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("ember_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4));
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("ember_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4).drop(() -> ModItems.ELEMENT_ESSENCE, 1, 2));
 
 		add(BossDef.of("marina", "심해의 여왕 마리나", "Marina, Queen of the Deep").element(WATER, null).health(6_500_000_000L).level(15)
 				.look("≋", AQUA, BossEvent.BossBarColor.BLUE).size(2.4F, 5.0F, 4.0F, 2.0F, 1.5F).hover(3.0, 8.0, 0.28, true)
@@ -60,7 +60,7 @@ public final class BossDefs {
 				.pattern(ORBIT, "물방울 궤도", WATER, 1, 2, 5, 6, 1.4)
 				.pattern(SUMMON, "심해의 하수인", WATER, 1, 1, 0, 2, 0)
 				.pattern(NOVA, "파도 고리", WATER, 2, 3, 9, 0, 8.0)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("tide_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4));
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("tide_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4).drop(() -> ModItems.ELEMENT_ESSENCE, 1, 2));
 
 		add(BossDef.of("silva", "고대수 실바", "Silva, the Ancient Tree").element(GRASS, null).health(7_000_000_000L).level(15)
 				.look("❀", GREEN, BossEvent.BossBarColor.GREEN).size(3.6F, 6.0F, 5.0F, 2.4F, 2.2F).hover(0.5, 6.0, 0.22, false)
@@ -70,7 +70,7 @@ public final class BossDefs {
 				.pattern(SUMMON, "숲의 수호자", GRASS, 1, 1, 0, 2, 0)
 				.pattern(NOVA, "꽃가루 폭발", GRASS, 2, 2, 8, 0, 8.0)
 				.pattern(MARK, "생명 흡수의 표식", GRASS, 3, 3, 13, 0, 3.8)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("bloom_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4));
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("bloom_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4).drop(() -> ModItems.ELEMENT_ESSENCE, 1, 2));
 
 		add(BossDef.of("zephyros", "폭풍새 제피로스", "Zephyros, the Storm Bird").element(WIND, null).health(6_500_000_000L).level(15)
 				.look("☁", WHITE, BossEvent.BossBarColor.WHITE).size(4.0F, 3.0F, 2.2F, 2.2F, 2.0F).hover(7.0, 10.0, 0.38, true)
@@ -80,7 +80,7 @@ public final class BossDefs {
 				.pattern(BARRAGE, "깃털 탄막", WIND, 1, 2, 5, 4, 2.0)
 				.pattern(VORTEX, "폭풍의 눈", WIND, 2, 2, 9, 0, 6.0)
 				.pattern(BEAM, "진공 칼날", WIND, 3, 3, 8, 3, 16)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("gale_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4));
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("gale_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4).drop(() -> ModItems.ELEMENT_ESSENCE, 1, 2));
 
 		add(BossDef.of("nox", "그림자 군주 녹스", "Nox, Lord of Shadows").element(DARK, null).health(7_000_000_000L).level(15)
 				.look("☾", DARK_PURPLE, BossEvent.BossBarColor.PURPLE).size(2.4F, 5.0F, 4.2F, 2.0F, 1.5F).hover(2.5, 6.0, 0.30, true)
@@ -90,7 +90,7 @@ public final class BossDefs {
 				.pattern(SUMMON, "망령 소환", DARK, 1, 1, 0, 2, 0)
 				.pattern(ORBIT, "공허 구체", DARK, 1, 2, 6, 6, 1.4)
 				.pattern(VORTEX, "심연의 손", DARK, 2, 3, 10, 0, 6.0)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("umbral_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4));
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("umbral_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4).drop(() -> ModItems.ELEMENT_ESSENCE, 1, 2));
 
 		add(BossDef.of("lumiel", "성기사 루미엘", "Lumiel, the Holy Paladin").element(LIGHT, null).health(7_000_000_000L).level(15)
 				.look("✦", YELLOW, BossEvent.BossBarColor.YELLOW).size(2.4F, 5.2F, 4.4F, 2.0F, 1.5F).hover(3.0, 7.0, 0.30, true)
@@ -100,7 +100,7 @@ public final class BossDefs {
 				.pattern(DASH, "성검 돌격", LIGHT, 1, 2, 10, 1, 3.5)
 				.pattern(METEOR, "심판의 빛", LIGHT, 2, 3, 15, 0, 6.0)
 				.pattern(NOVA, "신성 결계", LIGHT, 3, 2, 10, 0, 9.0)
-				.drop(() -> com.elementalweapons.world.ModBlocks.item("radiant_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4));
+				.drop(() -> com.elementalweapons.world.ModBlocks.item("radiant_crystal"), 8, 16).drop(() -> com.elementalweapons.world.ModBlocks.item("orichalcum_ingot"), 2, 4).drop(() -> ModItems.ELEMENT_ESSENCE, 1, 2));
 
 		// ======================= 지역 지배자 =======================
 		add(BossDef.of("crystal_golem", "수정 골렘", "Crystal Golem").element(LIGHT, null).health(40_000_000_000L).level(40)

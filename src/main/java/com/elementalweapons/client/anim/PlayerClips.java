@@ -151,6 +151,9 @@ public final class PlayerClips {
 		"천 개의 시곗바늘|H|62|rx -.6 -2.9 -1.6;lx -.6 -1.6 -1.3;bx .2 -.2 .1",
 		"시공 파열|S|28|rx -1.5 -1.5 -1.4;lx -.6 -.6 -1.2;bx .1 .1 -.1",
 		"영원의 종언|R|200|rx -2.8 -2.3 -1.4;lx -2.6 -2.3 -1.4;bx -.3 -.2 .4",
+		// ---- 용아검 R·G 111~112
+		"화룡 질주|S|24|rx -2.4 -1.4 -1.3;lx -.4 .5 .4;bx -.2 .4 .3",
+		"역린|H|40|rx -.8 -1.3 -.6;lx -.8 -1.3 -.6;bx .4 .4 -.3",
 	};
 	public static final List<Clip> ALL = Clip.parseAll(SPECS, SET);
 
@@ -162,7 +165,7 @@ public final class PlayerClips {
 		if (server >= 470) return server == 473 ? 103 : 98 + Math.min(2, server - 470);   // 테서랙트 Z·X·C·V
 		if (server == 115) return 101;                                // 테서랙트 우클릭
 		if (server == 315) return 102;                                // 테서랙트 궁극기
-		if (server >= 460) return server == 463 ? 97 : 92 + Math.min(2, server - 460);   // 용아검 Z·X·C·V
+		if (server >= 460) return server == 464 ? 111 : server == 465 ? 112 : server == 463 ? 97 : 92 + Math.min(2, server - 460);   // 용아검 Z·X·C·V
 		if (server == 114) return 95;                                 // 용아검 우클릭
 		if (server == 314) return 96;                                 // 용아검 궁극기
 		if (server == 453) return 91;                                 // 시계바늘 V

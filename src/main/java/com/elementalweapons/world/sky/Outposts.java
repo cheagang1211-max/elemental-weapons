@@ -262,6 +262,8 @@ public final class Outposts {
 		return minX + 15 >= v.x - TownModel.S && minX <= v.x + TownModel.S && minZ + 15 >= v.z - TownModel.S && minZ <= v.z + TownModel.S;
 	}
 	static boolean townChunk(int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ)) return true; return false; }
+	/** 마을이 차지한 땅인지 (칸 단위) */
+	static boolean townLand(int x, int z) { for (int k = 0; k < 7; k++) if (near(k, x & ~15, z & ~15) && town(k).owns(x, z)) return true; return false; }
 	static boolean townsReady(int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ) && !HAS_NPC[k]) return false; return true; }
 	static void tidyTowns(net.minecraft.server.level.ServerLevel l, int minX, int minZ) { for (int k = 0; k < 7; k++) if (near(k, minX, minZ)) town(k).tidy(l, minX, minZ); }
 	static void stampTowns(W w, boolean part) { for (int k = 0; k < 7; k++) if (near(k, w.minX, w.minZ)) town(k).stamp(w, part); }

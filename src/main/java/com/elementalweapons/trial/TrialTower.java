@@ -340,7 +340,7 @@ public final class TrialTower {
 				if (first) get.add(new ItemStack(shard, 1 + floor / 6)); else if (floor % 5 == 0) get.add(new ItemStack(shard, 1 + floor / 10));
 				if (floor % 5 == 0) {
 					get.add(new ItemStack(ModItems.ENHANCE_STONE, first ? 4 + floor / 5 : 2));
-					if (first) { get.add(new ItemStack(ModItems.BLESS_STONE, 1 + floor / 10)); if (floor >= 10) get.add(new ItemStack(ModItems.ELEMENT_ESSENCE, floor / 10)); }
+					if (first) { get.add(new ItemStack(ModItems.BLESS_STONE, 1 + floor / 10)); get.add(new ItemStack(ModItems.ELEMENT_ESSENCE, 1 + floor / 10)); } else get.add(new ItemStack(ModItems.ELEMENT_ESSENCE, floor >= 20 ? 2 : 1));
 				}
 				if (first && floor == TOP) get.add(new ItemStack(com.elementalweapons.item.Trinkets.WATCH));
 				long xp = Math.round((first ? 220 : 90) * Math.pow(floor, 1.15));

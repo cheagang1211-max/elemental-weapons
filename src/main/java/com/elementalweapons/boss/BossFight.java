@@ -79,6 +79,22 @@ public class BossFight {
 
 	private static final java.util.Map<java.util.UUID, List<net.minecraft.world.item.ItemStack>> REFUNDS = new java.util.HashMap<>();
 
+	/** 아직 못 돌려준 소환석은 세계에 적어 두어 서버를 껐다 켜도 이어짐 */
+	private static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.Map<String, List<net.minecraft.world.item.ItemStack>>> OWED =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.<java.util.Map<String, List<net.minecraft.world.item.ItemStack>>>builder()
+			.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, net.minecraft.world.item.ItemStack.CODEC.listOf())).buildAndRegister(ElementalWeaponsMod.id("boss_refunds"));
+	public static void keepRefunds(ServerLevel ow) {
+		java.util.Map<String, List<net.minecraft.world.item.ItemStack>> m = new java.util.HashMap<>();
+		REFUNDS.forEach((id, l) -> m.put(id.toString(), List.copyOf(l)));
+		ow.setAttached(OWED, m);
+		REFUNDS.clear();
+	}
+	public static void loadRefunds(ServerLevel ow) {
+		REFUNDS.clear();
+		ow.getAttachedOrElse(OWED, java.util.Map.of()).forEach((id, l) -> { List<net.minecraft.world.item.ItemStack> c = new ArrayList<>(); for (var s : l) c.add(s.copy()); REFUNDS.put(java.util.UUID.fromString(id), c); });
+		ow.setAttached(OWED, java.util.Map.of());
+	}
+
 	/** 다시 살아났을 때 돌려줄 아이템 */
 	private static final java.util.Map<java.util.UUID, Vec3> RESPAWN_AT = new java.util.HashMap<>();
 

@@ -65,7 +65,7 @@ public final class Regrow {
 		if (st.isAir()) return false;
 		if (st.getBlock() instanceof CropBlock) return false;
 		if (st.is(BlockTags.LOGS)) return true;
-		if (st.getBlock() instanceof LeavesBlock) return !st.getValueOrElse(LeavesBlock.PERSISTENT, false);
+		if (st.is(BlockTags.LEAVES)) return !st.getValueOrElse(LeavesBlock.PERSISTENT, false);
 		return st.getBlock() instanceof VegetationBlock;
 	}
 
@@ -87,6 +87,9 @@ public final class Regrow {
 		}
 		ow.setAttached(PLACED, List.copyOf(placed));
 	}
+
+	/** 사람이 놓은 자연 블록인지 */
+	static boolean isPlaced(ServerLevel l, BlockPos pos) { load(l); return placed.contains(pos.asLong()); }
 
 	/** BlockItem 으로 블록을 놓았을 때 (mixin) */
 	public static void onPlaced(ServerLevel l, BlockPos pos) {
@@ -129,7 +132,7 @@ public final class Regrow {
 				BlockState st = p.equals(pos) ? state : l.getBlockState(p);
 				if (!natural(st) || placed.contains(p.asLong()) || queued.contains(p.asLong())) continue;
 				boolean log = st.is(BlockTags.LOGS);
-				if (!log && !(st.getBlock() instanceof LeavesBlock)) continue;
+				if (!log && !(st.is(BlockTags.LEAVES))) continue;
 				ps.add(p.asLong()); ss.add(st);
 				if (Math.abs(p.getX() - pos.getX()) > 9 || Math.abs(p.getZ() - pos.getZ()) > 9 || Math.abs(p.getY() - pos.getY()) > 24) continue;
 				for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
@@ -137,7 +140,7 @@ public final class Regrow {
 					if (seen.add(n.asLong())) {
 						// 잎에서는 잎/통나무로만, 통나무에서는 어디로든 (가지 따라가기)
 						BlockState ns = l.getBlockState(n);
-						if (!log && !ns.is(BlockTags.LOGS) && !(ns.getBlock() instanceof LeavesBlock)) continue;
+						if (!log && !ns.is(BlockTags.LOGS) && !(ns.is(BlockTags.LEAVES))) continue;
 						q.add(n);
 					}
 				}
@@ -194,7 +197,7 @@ public final class Regrow {
 			for (int pass = 0; pass < 2; pass++)
 				for (int i = 0; i < p.pos().size(); i++) {
 					BlockState st = p.states().get(i);
-					boolean leaf = st.getBlock() instanceof LeavesBlock;
+					boolean leaf = st.is(BlockTags.LEAVES);
 					if ((pass == 0) == leaf) continue;
 					BlockPos bp = BlockPos.of(p.pos().get(i));
 					if (ArenaSweep.inside(bp.getX(), bp.getY(), bp.getZ())) continue;   // 균열 결투장에는 자라지 않음

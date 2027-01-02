@@ -157,7 +157,7 @@ public class Rift {
 	private void success(List<ServerPlayer> ps) {
 		finished = true;
 		long xp = Math.round(1500 * Math.pow(1 + tier, 1.25));
-		int ess = 1 + tier / 3;
+		int ess = 1 + (tier + 1) / 2;
 		for (ServerPlayer p : ps) {
 			ModGrowth.addXp(p, xp);
 			com.elementalweapons.trial.DailyQuests.add(p, com.elementalweapons.trial.DailyQuests.Kind.RIFT, -1, 1);
