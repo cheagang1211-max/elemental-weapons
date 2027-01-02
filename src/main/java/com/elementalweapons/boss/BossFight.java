@@ -147,6 +147,9 @@ public class BossFight {
 		ACTIVE.add(f);
 	}
 
+	/** 지금 진행 중인 보스전의 보스인지 */
+	public static boolean fights(ElementalBoss b) { for (BossFight f : ACTIVE) if (f.boss == b) return true; return false; }
+
 	private java.util.UUID summoner;
 	private net.minecraft.world.item.ItemStack refund = net.minecraft.world.item.ItemStack.EMPTY;
 	private boolean aborted;

@@ -198,6 +198,7 @@ public final class BossGate {
 			p.sendOverlayMessage(Component.literal("다른 도전자가 " + BossRooms.NAMES[idx] + "에서 싸우는 중입니다. 잠시 뒤에 다시 오세요.").withStyle(ChatFormatting.RED));
 			return false;
 		}
+		hold(ow, idx);   // 방이 먼저 자리 잡게: 막 불려 온 땅이 다시 내려가며 보스를 데려가지 않게 함
 		long built = ow.getAttachedOrElse(BUILT, 0L);
 		BlockPos door = BossRooms.entrance(idx);
 		if ((built & (1L << idx)) == 0 || ow.getBlockState(door.below()).isAir() && ow.getBlockState(door.below(2)).isAir()) {   // 방이 없거나 바닥이 사라졌으면 (다시) 지음
@@ -297,6 +298,14 @@ public final class BossGate {
 		}
 	}
 
+	private static void hold(ServerLevel ow, int idx) { ow.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, net.minecraft.world.level.ChunkPos.containing(BossRooms.center(idx)), 3); }
+
+	/** 예전 싸움에서 남은 주인 없는 보스는 치움 (서버가 갑자기 꺼졌을 때 등) */
+	private static void sweep(ServerLevel ow, Run run) {
+		for (ElementalBoss b : ow.getEntitiesOfClass(ElementalBoss.class, new net.minecraft.world.phys.AABB(BossRooms.center(run.room)).inflate(50)))
+			if (b != run.boss && !b.isDeadOrDying() && !BossFight.fights(b)) b.cancelFight();
+	}
+
 	private static void tickRuns(ServerLevel ow) {
 		long now = ow.getGameTime();
 		for (var it = RUNS.entrySet().iterator(); it.hasNext(); ) {
@@ -318,7 +327,8 @@ public final class BossGate {
 			}
 			if (run.boss.isRemoved() && run.boss.getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK) giveUp(ow, run);   // 방이 내려가 버림: 소환석은 돌려줌
 			if (run.boss.isRemoved()) { RETURN_AT.remove(idx); EMPTY_FOR.remove(idx); it.remove(); continue; }   // 실패로 끝남 (소환석은 BossFight가 반환)
-			ow.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.PORTAL, net.minecraft.world.level.ChunkPos.containing(BossRooms.center(idx)), 3);   // 방이 비어도 보스가 사라지지 않게 붙들어 둠
+			hold(ow, idx);   // 방이 비어도 보스가 사라지지 않게 붙들어 둠
+			sweep(ow, run);
 			callBack(ow, run, in, HOLD - EMPTY_FOR.getOrDefault(idx, 0));
 			if (run.boss.isNoAi() != in.isEmpty()) run.boss.setNoAi(in.isEmpty());   // 빈 방에서는 그 자리에 멈춰 있음
 			// 아무도 없이 5분 → 보스전 취소 + 소환석 반환
